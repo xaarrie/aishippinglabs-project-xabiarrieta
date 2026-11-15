@@ -14,6 +14,7 @@ using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 namespace ProjectTimeline.Tests;
 
+[Collection(AgentTelemetryCollection.Name)]
 public sealed class StructuredAgentRunTests
 {
     private static readonly TimelineFactExtraction Source = new("Title", "Source");
@@ -259,6 +260,101 @@ public sealed class StructuredAgentRunTests
 
     private static string ModelReaderWriterJson(OpenAI.Chat.ChatResponseFormat format) =>
         System.ClientModel.Primitives.ModelReaderWriter.Write(format).ToString();
+
+    private const string EmptyReview = """
+        {"additions":[],"invalidations":[],"questions":[],"invalidationAssessments":[]}
+        """;
+
+    // This handler is the only HTTP transport: no request can reach a network service.
+    private static string Completion(string text = EmptyReview, string finish = "stop", string? refusal = null) =>
+        JsonSerializer.Serialize(new
+        {
+            id = "offline", model = "gpt-4o-mini", created = 0,
+            choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } } },
+            usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 }
+        });
+
+    private sealed class CaptureHandler(Func<int, string>? reply = null) : HttpMessageHandler
+    {
+        public List<JsonElement> Requests { get; } = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/v1/chat/completions", request.RequestUri!.AbsolutePath);
+            using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
+            Requests.Add(body.RootElement.Clone());
+            return new(HttpStatusCode.OK) { Content = new StringContent(reply?.Invoke(Requests.Count) ?? Completion(), Encoding.UTF8, "application/json") };
+        }
+    }
+
+    private sealed class RealCounter(Action? afterCount = null) : IAgentRequestTokenCounter
+    {
+        public List<long> Costs { get; } = [];
+        public IReadOnlyList<ChatMessage>? Messages;
+        public ChatOptions? Options;
+        public long CountTokens(IReadOnlyList<ChatMessage> messages, ChatOptions options, CancellationToken ct)
+        {
+            Assert.Null(options.RawRepresentationFactory);
+            Messages = messages;
+            Options = options;
+            var count = new AgentRequestTokenCounter().CountTokens(messages, options, ct);
+            Costs.Add(count);
+            afterCount?.Invoke();
+            return count;
+        }
+    }
+
+    private static IChatClient Tracked(CustomOpenAIClient client) => (IChatClient)typeof(CustomOpenAIClient)
+        .GetMethod("GetTrackedChatClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+        .Invoke(client, ["gpt-4o-mini"])!;
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Strict_request_owns_messages_nested_values_options_and_tool_schema_before_counting(bool alreadyTracked)
+    {
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var client = CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http);
+        var leaf = Tracked(alreadyTracked ? new CustomOpenAIClient(new UsageTrackingChatClient(client.GetChatClient("gpt-4o-mini")), true) : client);
+        var document = JsonDocument.Parse("""{"type":"object","properties":{"query":{"type":"string","maxLength":40}}}""");
+        var options = CustomOpenAIClient.StrictJsonSchemaOptions(document.RootElement, "owned", "Owned description.");
+        options.Instructions = "kept instructions";
+        options.StopSequences = ["kept stop"];
+        options.Tools = [AIFunctionFactory.CreateDeclaration("lookup", "kept tool", document.RootElement)];
+        var values = new List<object?> { "kept value" };
+        var arguments = new Dictionary<string, object?> { ["nested"] = new Dictionary<string, object?> { ["values"] = values } };
+        var result = new Dictionary<string, object?> { ["value"] = document.RootElement };
+        var text = new TextContent("kept message");
+        ChatMessage[] messages = [new(ChatRole.User, [text]),
+            new(ChatRole.Assistant, [new FunctionCallContent("call1", "lookup", arguments)]),
+            new(ChatRole.Tool, [new FunctionResultContent("call1", result)])];
+        var counter = new RealCounter(() =>
+        {
+            document.Dispose();
+            text.Text = "mutated message";
+            values[0] = "mutated argument";
+            result["value"] = "mutated result";
+            options.Tools.Clear();
+            options.StopSequences[0] = "mutated stop";
+            options.AdditionalProperties!.Clear();
+            options.ResponseFormat = Microsoft.Extensions.AI.ChatResponseFormat.Json;
+            options.RawRepresentationFactory = _ => throw new Xunit.Sdk.XunitException("Late caller factory invoked");
+            messages[0].Role = ChatRole.System;
+        });
+        using var cost = AgentCostSession.Start();
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60))
+        { InputBudget = new(128000, 2048) { Counter = counter } });
+        await leaf.GetResponseAsync(messages, options, operation.Token);
+        var request = Assert.Single(handler.Requests);
+        Assert.DoesNotContain("mutated", request.GetRawText());
+        var function = Assert.Single(request.GetProperty("tools").EnumerateArray()).GetProperty("function");
+        Assert.Equal("lookup", function.GetProperty("name").GetString());
+        Assert.Equal(40, function.GetProperty("parameters").GetProperty("properties").GetProperty("query").GetProperty("maxLength").GetInt32());
+        Assert.Equal("owned", request.GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString());
+        Assert.Single(counter.Costs);
+        Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
+    }
 
     [Theory]
     [InlineData(false)]

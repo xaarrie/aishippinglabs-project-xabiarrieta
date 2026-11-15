@@ -36,6 +36,12 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             });
         }
 
+        // Review uses the existing environment-selected credential, but never the legacy
+        // SDK-default retry path. The injectable HTTP seam needs no environment access in tests.
+        public static CustomOpenAIClient CreateReviewClient(string apiKey, HttpClient? transport = null,
+            AgentTelemetryOptions? telemetryOptions = null) => new(apiKey, transport,
+                isolateHarnessFacilities: true, telemetryOptions: telemetryOptions);
+
         public Task<float[]> EmbedAsync(string input, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(input) || input.Length > 4000)
@@ -197,9 +203,105 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
         private IChatClient GetTrackedChatClient(string model)
         {
             var client = GetChatClient(model);
-            var tracked = client is UsageTrackingChatClient ? client : new UsageTrackingChatClient(client, model);
-            // Call-time ambient admission stays above accounting, even for already initialized agents.
-            return new SearchResponseAdmissionClient(new ExecutionBudgetChatClient(tracked));
+            // Emit only the counted immutable exact format below input admission.
+            // With no opt-in this wrapper is transparent, including already tracked clients.
+            var strictClient = new StrictJsonSchemaClient(client);
+            IChatClient tracked = client is UsageTrackingChatClient ? strictClient : new UsageTrackingChatClient(strictClient, model);
+            // Call-time ambient input/execution admission stays above accounting and below
+            // SDK tool aggregation, even for already initialized agents and every continuation.
+            return new SearchResponseAdmissionClient(new StrictRequestSnapshotClient(new ExecutionBudgetChatClient(tracked)));
+        }
+
+        internal const string StrictJsonSchemaKey = "ProjectTimeline.Response.StrictJsonSchema";
+        // Data only: owns the original schema independently of caller JsonDocument lifetime.
+        // No callbacks, mutable options, ambient state or adapter-wide strict normalization.
+        internal sealed class StrictJsonSchemaSetting
+        {
+            private readonly string schema;
+            private readonly string name;
+            private readonly string? description;
+            internal System.Text.Json.JsonElement WireFormat { get; }
+
+            internal StrictJsonSchemaSetting(System.Text.Json.JsonElement schema, string name, string? description)
+            {
+                try
+                {
+                    if (schema.ValueKind != System.Text.Json.JsonValueKind.Object || string.IsNullOrEmpty(name)
+                        || name.Length > 64 || name.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-'))
+                        || description?.Length > 4096)
+                        throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest);
+                    this.schema = schema.GetRawText();
+                    if (Encoding.UTF8.GetByteCount(this.schema) > 128 * 1024)
+                        throw new AgentInputBudgetException(AgentInputBudgetReason.InputLimit);
+                    using var document = System.Text.Json.JsonDocument.Parse(this.schema,
+                        new System.Text.Json.JsonDocumentOptions { MaxDepth = 32 });
+                    this.name = name;
+                    this.description = description;
+                    using var wire = System.Text.Json.JsonDocument.Parse(
+                        System.ClientModel.Primitives.ModelReaderWriter.Write(CreateNativeFormat()).ToMemory());
+                    WireFormat = wire.RootElement.Clone();
+                }
+                catch (Exception ex) when (ex is System.Text.Json.JsonException or ObjectDisposedException or InvalidOperationException)
+                { throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest); }
+            }
+
+            internal OpenAI.Chat.ChatResponseFormat CreateNativeFormat() =>
+                OpenAI.Chat.ChatResponseFormat.CreateJsonSchemaFormat(name, BinaryData.FromString(schema), description, jsonSchemaIsStrict: true);
+        }
+
+        /// <summary>One immutable exact strict format, counted before framework-owned native serialization.</summary>
+        public static ChatOptions StrictJsonSchemaOptions(System.Text.Json.JsonElement schema, string name, string? description = null) => new()
+        {
+            AdditionalProperties = new() { [StrictJsonSchemaKey] = new StrictJsonSchemaSetting(schema, name, description) }
+        };
+
+        internal static StrictJsonSchemaSetting? GetStrictJsonSchemaSetting(ChatOptions options) =>
+            options.AdditionalProperties?.TryGetValue(StrictJsonSchemaKey, out var value) == true
+                ? value as StrictJsonSchemaSetting : null;
+
+        private sealed class StrictRequestSnapshotClient(IChatClient inner) : DelegatingChatClient(inner)
+        {
+            public override Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions? options = null,
+                CancellationToken cancellationToken = default)
+            {
+                if (options?.AdditionalProperties?.ContainsKey(StrictJsonSchemaKey) != true)
+                    return base.GetResponseAsync(messages, options, cancellationToken);
+                return AgentExecutionBudget.RunAsync(async token =>
+                {
+                    (IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> Messages, ChatOptions Options) owned;
+                    try { owned = AgentRequestTokenCounter.SnapshotStrict(messages, options, token); }
+                    catch (AgentInputBudgetException) { throw; }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+                    catch (Exception) { throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest); }
+                    token.ThrowIfCancellationRequested();
+                    return await base.GetResponseAsync(owned.Messages, owned.Options, token);
+                }, cancellationToken);
+            }
+
+            public override IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null, CancellationToken cancellationToken = default)
+            {
+                if (options?.AdditionalProperties?.ContainsKey(StrictJsonSchemaKey) == true)
+                    throw new NotSupportedException("Exact strict formats support task-based runs only.");
+                return base.GetStreamingResponseAsync(messages, options, cancellationToken);
+            }
+        }
+
+        private sealed class StrictJsonSchemaClient(IChatClient inner) : DelegatingChatClient(inner)
+        {
+            public override Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions? options = null,
+                CancellationToken cancellationToken = default)
+            {
+                if (options is null || GetStrictJsonSchemaSetting(options) is not { } format)
+                    return base.GetResponseAsync(messages, options, cancellationToken);
+                var mapped = options.Clone();
+                mapped.AdditionalProperties = null;
+                mapped.ResponseFormat = null;
+                // Pure emission from already-counted immutable data, NOT a caller factory exemption.
+                // Fresh native options set ONLY response_format; the installed adapter handles the rest.
+                mapped.RawRepresentationFactory = _ => new ChatCompletionOptions { ResponseFormat = format.CreateNativeFormat() };
+                return base.GetResponseAsync(messages, mapped, cancellationToken);
+            }
         }
 
         private const string SearchAdmissionKey = "ProjectTimeline.Search.ResponseAdmission";

@@ -457,13 +457,15 @@ public sealed class AgentResearchExecutionTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Explicit_key_production_SDK_path_sends_one_attempt_on_503_and_obeys_six_call_limit(bool harness)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Explicit_key_and_review_SDK_paths_send_one_attempt_on_503_and_obey_six_call_limit(bool harness, bool review)
     {
         using var handler = new OfflineHttp();
         using var http = new HttpClient(handler);
-        var provider = new CustomOpenAIClient("offline-placeholder", http, true);
+        var provider = review ? CustomOpenAIClient.CreateReviewClient("offline-placeholder", http)
+            : new CustomOpenAIClient("offline-placeholder", http, true);
         ICustomAgent agent = harness ? new LocalCustomHarnessAgent(provider) : new LocalCustomAgent(provider);
         agent.Init("offline", "gpt-4o-mini", "offline", []);
         using var session = AgentCostSession.Start();
@@ -481,6 +483,73 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(6, session.GetSnapshot().Totals.CallCount);
         Assert.Equal(6, session.GetSnapshot().Totals.UnknownUsageCallCount);
         Assert.All(handler.Bodies, body => Assert.Contains("1500", body));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task Review_SDK_adapter_and_tool_loop_admit_small_results_and_block_large_results(bool harness, bool oversized)
+    {
+        using var handler = new ToolHttp();
+        using var http = new HttpClient(handler);
+        var provider = CustomOpenAIClient.CreateReviewClient("offline-placeholder", http);
+        var tools = 0;
+        var tool = AIFunctionFactory.Create(() => { tools++; return oversized ? new string('r', 100000) : "ok"; }, "lookup");
+        ICustomAgent agent = harness ? new LocalCustomHarnessAgent(provider) : new LocalCustomAgent(provider);
+        agent.Init("offline", "gpt-4o-mini", "Use lookup.", [tool]);
+        using var session = AgentCostSession.Start();
+        using var scope = AgentExecutionBudget.Start(new(4, 1500, TimeSpan.FromSeconds(60))
+        { InputBudget = new(200000, 2000) });
+        if (oversized)
+        {
+            var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => agent.RunAsync("offline", CancellationToken.None));
+            Assert.Equal(AgentInputBudgetReason.InputLimit, error.Reason);
+        }
+        else await agent.RunAsync("offline", CancellationToken.None);
+        Assert.Equal(1, tools);
+        Assert.Equal(oversized ? 1 : 2, handler.Calls);
+        Assert.Equal(handler.Calls, session.GetSnapshot().Totals.CallCount);
+        Assert.Equal(handler.Calls, scope.ProviderCallCount);
+    }
+
+    [Theory]
+    [InlineData("future_reference")]
+    [InlineData("audio")]
+    public async Task Review_SDK_raw_completion_cannot_hide_unsupported_context_on_a_continuation(string rawField)
+    {
+        using var handler = new ToolHttp(rawField);
+        using var http = new HttpClient(handler);
+        var provider = CustomOpenAIClient.CreateReviewClient("offline-placeholder", http);
+        var agent = new LocalCustomHarnessAgent(provider);
+        agent.Init("offline", "gpt-4o-mini", "Use lookup.", [AIFunctionFactory.Create(() => "ok", "lookup")]);
+        using var cost = AgentCostSession.Start();
+        using var scope = AgentExecutionBudget.Start(new(4, 1500, TimeSpan.FromSeconds(60))
+        { InputBudget = new(200000, 2000) });
+        var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => agent.RunAsync("offline", CancellationToken.None));
+        Assert.Equal(AgentInputBudgetReason.UnsupportedRequest, error.Reason);
+        Assert.Equal(1, handler.Calls);
+        Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    private sealed class ToolHttp(string? rawField = null) : HttpMessageHandler
+    {
+        public int Calls;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var first = ++Calls == 1;
+            var message = first
+                ? "\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{}\"}}]"
+                : "\"role\":\"assistant\",\"content\":\"ok\"";
+            if (first && rawField is not null)
+                message += ",\"" + rawField + "\":{\"id\":\"hidden-context\",\"data\":\"\",\"expires_at\":1,\"transcript\":\"private\"}";
+            var body = "{\"id\":\"offline\",\"object\":\"chat.completion\",\"created\":1,\"model\":\"gpt-4o-mini\",\"choices\":[{\"index\":0,\"message\":{" +
+                message + "},\"finish_reason\":\"" + (first ? "tool_calls" : "stop") +
+                "\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":2,\"total_tokens\":12}}";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+        }
     }
 
     private sealed class OfflineHttp : HttpMessageHandler

@@ -2,8 +2,11 @@ using Microsoft.Extensions.AI;
 
 namespace ProjectTimeline.BusinessLogic.Agents.Framework;
 
-/// <summary>Opt-in task-based provider limits. These do not bound input tokens or internal transport retries.</summary>
-public sealed record AgentExecutionBudgetOptions(int MaxProviderCalls, int MaxOutputTokens, TimeSpan Timeout);
+/// <summary>Opt-in task-based provider limits, with optional request-input admission. Transport retries are separate.</summary>
+public sealed record AgentExecutionBudgetOptions(int MaxProviderCalls, int MaxOutputTokens, TimeSpan Timeout)
+{
+    public AgentInputBudgetOptions? InputBudget { get; init; }
+}
 
 public enum AgentExecutionBudgetReason { ProviderCallLimit, RequestCanceled, DeadlineExceeded, ScopeDisposed }
 
@@ -48,6 +51,7 @@ public sealed class AgentExecutionBudget : IDisposable
         if (options.MaxProviderCalls <= 0 || options.MaxOutputTokens <= 0 || options.Timeout <= TimeSpan.Zero ||
             options.Timeout.TotalMilliseconds > uint.MaxValue - 1)
             throw new ArgumentOutOfRangeException(nameof(options), "Execution limits must be positive and the timeout supported.");
+        AgentInputBudget.Validate(options);
         Options = options;
         this.requestToken = requestToken;
         previous = Ambient.Value;
@@ -163,10 +167,15 @@ internal sealed class ExecutionBudgetChatClient(IChatClient inner) : DelegatingC
         if (scope is null) return base.GetResponseAsync(messages, options, cancellationToken);
         return AgentExecutionBudget.RunAsync(async token =>
         {
+            if (scope.Options.InputBudget is not null && options is not null && options.GetType() != typeof(ChatOptions))
+                throw new AgentInputBudgetException(AgentInputBudgetReason.UnsupportedRequest);
             var bounded = options?.Clone() ?? new ChatOptions();
             bounded.MaxOutputTokens = Math.Min(bounded.MaxOutputTokens ?? scope.Options.MaxOutputTokens, scope.Options.MaxOutputTokens);
-            scope.Reserve(token); // Crucially BEFORE UsageTrackingChatClient.BeginCall.
-            return await base.GetResponseAsync(messages, bounded, token).ConfigureAwait(false);
+            // Materialize/count the actual SDK turn, including function continuations, before
+            // reserving a billable attempt or entering UsageTrackingChatClient.BeginCall.
+            var admitted = AgentInputBudget.Admit(messages, bounded, scope.Options.InputBudget, token);
+            scope.Reserve(token);
+            return await base.GetResponseAsync(admitted, bounded, token).ConfigureAwait(false);
         }, cancellationToken);
     }
 
