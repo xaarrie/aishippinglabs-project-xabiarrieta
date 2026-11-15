@@ -1,0 +1,151 @@
+using System.Linq.Expressions;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using ProjectTimeline.BusinessLogic;
+using ProjectTimeline.DataAccessLogic;
+using Xunit;
+
+namespace ProjectTimeline.Tests;
+
+public sealed class TimelineFactReviewSnapshotProjectTests
+{
+    [Fact]
+    public async Task Genuine_capture_retains_project_without_changing_public_json_or_capture_budget()
+    {
+        await using var f = await SeedAsync();
+        var writes = new WriteGuard();
+        await using var db = Guarded(f, writes);
+        var search = new TimelineFactSearch(db, f.Scope, f.Actor.Id, false);
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(db, search);
+        Assert.Equal(f.Project.Id, snapshot.ProjectId);
+        Assert.NotNull(snapshot.Generation);
+        Assert.Single(snapshot.Generation.Candidates);
+        await snapshot.RevalidateAsync(db, search);
+        var projection = new { snapshot.Source, snapshot.Generation, snapshot.Facts, snapshot.Questions,
+            snapshot.Answers, snapshot.PreviousProposal, snapshot.Coverage };
+        var bytes = snapshot.Options.RequireBytes(projection, snapshot.Options.MaximumCaptureBytes);
+        var bounded = await TimelineFactReviewSnapshot.CaptureAsync(db, search,
+            options: new() { MaximumCaptureBytes = bytes });
+        Assert.Equal(f.Project.Id, bounded.ProjectId);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => TimelineFactReviewSnapshot.CaptureAsync(db, search,
+            options: new() { MaximumCaptureBytes = bytes - 1 }));
+        string[] publicNames = ["Source", "SourceFingerprint", "SourceStatus", "SourceCreatedAtUtc", "ExpectedRevision",
+            "Coverage", "Generation", "Candidates", "Facts", "Questions", "Answers", "PreviousProposal", "Options"];
+        Assert.Equal(publicNames.Order(), JsonSerializer.SerializeToElement(snapshot).EnumerateObject().Select(x => x.Name).Order());
+        Assert.False(JsonSerializer.SerializeToElement(snapshot, JsonSerializerOptions.Web).TryGetProperty("projectId", out _));
+        Assert.Equal(TimelineExtractionSource.From(f.Entry), snapshot.Source);
+        Assert.False(db.ChangeTracker.HasChanges());
+        Assert.Equal(0, writes.Attempts);
+    }
+
+    [Fact]
+    public async Task Another_permitted_search_cannot_replace_the_original_project()
+    {
+        await using var f = await SeedAsync();
+        var destination = await AddDestinationAsync(f);
+        var writes = new WriteGuard();
+        await using var db = Guarded(f, writes);
+        var originalSearch = new TimelineFactSearch(db, f.Scope, f.Actor.Id, false);
+        var original = await TimelineFactReviewSnapshot.CaptureAsync(db, originalSearch);
+        Move(f, destination.Id); // Fixture mutation is deliberately outside the measured context.
+        var alternate = new TimelineFactSearch(db, new(destination.Id, f.Timeline.Id, f.Entry.Id), f.Actor.Id, false);
+        Assert.Equal(original.Source, TimelineExtractionSource.From(await alternate.AuthorizePlanningAsync(default)));
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => original.RevalidateAsync(db, alternate));
+        Assert.Equal(f.Project.Id, original.ProjectId);
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => original.RevalidateAsync(db, originalSearch));
+        var recaptured = await TimelineFactReviewSnapshot.CaptureAsync(db, alternate);
+        Assert.Equal(destination.Id, recaptured.ProjectId);
+        Assert.Equal(original.Source, recaptured.Source);
+        Assert.Equal(f.Project.Id, original.ProjectId);
+        Assert.False(db.ChangeTracker.HasChanges());
+        Assert.Equal(0, writes.Attempts);
+    }
+
+    [Fact]
+    public async Task Actual_project_move_during_capture_is_rejected_by_the_capture_bracket()
+    {
+        await using var f = await SeedAsync();
+        var destination = await AddDestinationAsync(f);
+        var writes = new WriteGuard();
+        var mutation = new CaptureMutation(() => Move(f, destination.Id));
+        await using var db = Guarded(f, writes, mutation);
+        var search = new TimelineFactSearch(db, f.Scope, f.Actor.Id, false);
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => TimelineFactReviewSnapshot.CaptureAsync(db, search));
+        Assert.Equal(1, mutation.Fired);
+        await using var raw = f.Unguarded();
+        Assert.Equal(destination.Id, (await raw.Set<Timeline>().SingleAsync()).ProjectId);
+        Assert.Equal(TimelineExtractionSource.From(f.Entry),
+            TimelineExtractionSource.From(await raw.Set<TimelineEntry>().SingleAsync()));
+        Assert.Equal(0, writes.Attempts);
+    }
+
+    private static async Task<TimelineFactReviewFixture> SeedAsync()
+    {
+        var f = await TimelineFactReviewFixture.CreateAsync();
+        await using var raw = f.Unguarded();
+        var id = Guid.NewGuid();
+        var addition = new TimelineFactAddition { ProposalId = id, Claim = "Alice owns delivery.", EntityKey = "alice",
+            EntityType = "Person", SourceQuote = "Alice owns delivery." };
+        (await raw.Set<Timeline>().SingleAsync()).FactRevision = 1;
+        raw.AddRange(addition, new TimelineFactProposal { Id = id, EntryId = f.Entry.Id, Status = "Generated",
+            ExpectedRevision = 1, SourceFingerprint = TimelineFactEvidence.Fingerprint(f.Entry) },
+            new TimelineFactJob { Id = id, EntryId = f.Entry.Id, State = "Completed", Kind = "Extraction",
+                WorkKey = $"extraction:{f.Entry.Id:N}:{id:N}", ExtractionRevision = 0,
+                SourceFingerprint = TimelineFactEvidence.Fingerprint(f.Entry),
+                ExtractionResultHash = TimelineFactEvidence.ResultHash([TimelineFactEvidence.CandidateEvidence(addition)]) });
+        await raw.SaveChangesAsync();
+        return f;
+    }
+
+    private static async Task<Project> AddDestinationAsync(TimelineFactReviewFixture f)
+    {
+        var destination = new Project { Code = "B", Name = "Other permitted project", OwnerId = f.Actor.Id };
+        await using var raw = f.Unguarded();
+        raw.Add(destination);
+        await raw.SaveChangesAsync();
+        return destination;
+    }
+
+    private static void Move(TimelineFactReviewFixture f, Guid projectId)
+    {
+        using var raw = f.Unguarded();
+        raw.Set<Timeline>().Single().ProjectId = projectId;
+        raw.SaveChanges();
+    }
+
+    private static ProjectTimelineDbContext Guarded(TimelineFactReviewFixture f, params IInterceptor[] interceptors)
+        => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>(
+            (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>()).AddInterceptors(interceptors).Options);
+
+    private sealed class CaptureMutation(Action mutate) : IQueryExpressionInterceptor
+    {
+        public int Fired { get; private set; }
+        public Expression QueryCompilationStarting(Expression expression, QueryExpressionEventData eventData)
+        {
+            if (Fired == 0 && expression.ToString().Contains("TimelineFactSearchHit", StringComparison.Ordinal))
+            {
+                Fired++;
+                mutate();
+            }
+            return expression;
+        }
+    }
+
+    private sealed class WriteGuard : SaveChangesInterceptor
+    {
+        public int Attempts { get; private set; }
+        public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+        {
+            Attempts++;
+            throw new InvalidOperationException("Capture/revalidation must not write.");
+        }
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
+            InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            Attempts++;
+            throw new InvalidOperationException("Capture/revalidation must not write.");
+        }
+    }
+}
