@@ -1,0 +1,225 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ProjectTimeline.BusinessLogic;
+using ProjectTimeline.BusinessLogic.Agents;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
+using Xunit;
+using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
+
+namespace ProjectTimeline.Tests;
+
+public sealed class TimelineFactGuidedPairJudgmentAgentTests
+{
+    private const string Literal = "  A\r\ne\u0301 / é / 🧭 \"quoted\"  ";
+
+    // STRUCTURAL DATA only, not authentic native source or installed state.
+    private static TimelineFactGuidedEffectiveState Data(string claim = Literal)
+    {
+        var initial = TimelineFactGuidedEffectiveState.Empty(Anchor());
+        var response = TimelineFactGuidedResponse.Issue(initial, 7,
+            new() { Additions = [Addition(claim) with { SourceQuote = Literal }, Addition("opposing claim")] },
+            initial.Anchor.Baseline.CandidateIds, [Evidence(0), Evidence(1)], []);
+        return initial.Prepare(initial.Anchor, initial.Identity, [response],
+            response.Outputs.Select(x => x.Id).Reverse(), []).Next;
+    }
+
+    private sealed class Handler(Func<JsonObject, HttpResponseMessage> reply) : HttpMessageHandler
+    {
+        internal int Calls;
+        internal JsonObject? Body;
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            Calls++;
+            Body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!.AsObject();
+            return reply(Body);
+        }
+    }
+
+    private static JsonObject Input(JsonObject body) => JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>())!.AsObject();
+    private static JsonObject Reply(JsonObject body, string state = "Conflict")
+    {
+        var input = Input(body);
+        return new JsonObject
+        {
+            ["inputId"] = input["inputId"]!.DeepClone(), ["viewId"] = input["pair"]!["sourceView"]!["viewId"]!.DeepClone(),
+            ["leftId"] = input["pair"]!["left"]!["value"]!.DeepClone(), ["rightId"] = input["pair"]!["right"]!["value"]!.DeepClone(),
+            ["state"] = state, ["rationale"] = state switch
+            {
+                "Compatible" => "The claims describe independent conditions and can coexist.",
+                "Unresolved" => "The subject's time scope is semantically ambiguous between the two claims.",
+                _ => "Same subject and conditions; the assertions cannot both hold."
+            }
+        };
+    }
+
+    private static HttpResponseMessage Completion(string text, string finish = "stop", string? refusal = null, bool duplicate = false)
+    {
+        var choice = new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } };
+        return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new
+        {
+            id = "offline", model = "gpt-4o-mini", created = 0, choices = duplicate ? new[] { choice, choice } : [choice]
+        }), Encoding.UTF8, "application/json") };
+    }
+
+    private static TimelineFactGuidedPairJudgmentAgent Producer(Handler handler) => new(
+        new CustomOpenAIClient("fake-offline-credential", new HttpClient(handler)), "gpt-4o-mini");
+
+    [Theory]
+    [InlineData("Compatible")]
+    [InlineData("Conflict")]
+    [InlineData("Unresolved")]
+    public async Task Explicit_states_bind_exact_literal_snapshot_and_one_strict_native_request(string state)
+    {
+        var view = Data();
+        var pair = Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs());
+        var handler = new Handler(body => Completion(Reply(body, state).ToJsonString()));
+        var result = await Producer(handler).JudgeAsync(view, pair, default);
+        Assert.Equal(state, result.State);
+        Assert.Equal(pair, result.Pair);
+        Assert.False(string.IsNullOrWhiteSpace(result.Rationale));
+        Assert.Equal(1, handler.Calls);
+        var body = handler.Body!;
+        var input = Input(body);
+        Assert.Equal(Literal, input["left"]!["claim"]!.GetValue<string>());
+        Assert.Equal(Literal, input["left"]!["sourceQuote"]!.GetValue<string>());
+        Assert.Equal(input.ToJsonString(), JsonNode.Parse(result.Input.GetRawText())!.ToJsonString());
+        Assert.Equal("gpt-4o-mini", body["model"]!.GetValue<string>());
+        Assert.Equal(12000, body["max_completion_tokens"]!.GetValue<int>());
+        var schema = body["response_format"]!["json_schema"]!;
+        Assert.True(schema["strict"]!.GetValue<bool>());
+        Assert.Equal("guided_pair_judgment", schema["name"]!.GetValue<string>());
+        Assert.Equal(6, schema["schema"]!["required"]!.AsArray().Count);
+        Assert.False(schema["schema"]!["additionalProperties"]!.GetValue<bool>());
+        Assert.Contains("timelineFactGuidedPairJudgment", body["messages"]![0]!.ToJsonString());
+        Assert.Empty(typeof(TimelineFactGuidedPairJudgmentAgent.Judgment).GetConstructors());
+    }
+
+    [Theory]
+    [InlineData("sibling")]
+    [InlineData("unknown")]
+    [InlineData("inactive")]
+    [InlineData("self")]
+    [InlineData("reversed")]
+    public async Task Invalid_structural_pairs_fail_before_provider(string attack)
+    {
+        var view = Data();
+        var pair = Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs());
+        switch (attack)
+        {
+            case "sibling": view = view.Prepare(view.Anchor, view.Identity, [], view.ActiveOutputIds, []).Next; break;
+            case "unknown": pair = pair with { Left = new(pair.Left.SessionId, Guid.NewGuid()) }; break;
+            case "inactive": view = view.Prepare(view.Anchor, view.Identity, [], [pair.Right], []).Next;
+                pair = pair with { SourceView = view.Identity }; break;
+            case "self": pair = pair with { Right = pair.Left }; break;
+            case "reversed": pair = pair with { Left = pair.Right, Right = pair.Left }; break;
+        }
+        var handler = new Handler(body => Completion(Reply(body).ToJsonString()));
+        await Assert.ThrowsAsync<ArgumentException>(() => Producer(handler).JudgeAsync(view, pair, default));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData("malformed")]
+    [InlineData("null")]
+    [InlineData("empty")]
+    [InlineData("missing")]
+    [InlineData("blank")]
+    [InlineData("null-state")]
+    [InlineData("numeric-state")]
+    [InlineData("lowercase-state")]
+    [InlineData("null-rationale")]
+    [InlineData("empty-object")]
+    [InlineData("wrong-input")]
+    [InlineData("wrong-view")]
+    [InlineData("wrong-left")]
+    [InlineData("wrong-right")]
+    [InlineData("unsupported")]
+    [InlineData("duplicate-property")]
+    [InlineData("duplicate-envelope")]
+    [InlineData("length")]
+    [InlineData("refusal")]
+    [InlineData("extra")]
+    public async Task Invalid_replies_are_failures_never_default_judgments(string attack)
+    {
+        var view = Data();
+        var handler = new Handler(body =>
+        {
+            var reply = Reply(body);
+            if (attack == "missing") reply.Remove("state");
+            if (attack == "blank") reply["rationale"] = "  ";
+            if (attack == "null-state") reply["state"] = null;
+            if (attack == "numeric-state") reply["state"] = 0;
+            if (attack == "lowercase-state") reply["state"] = "compatible";
+            if (attack == "null-rationale") reply["rationale"] = null;
+            if (attack.StartsWith("wrong-", StringComparison.Ordinal))
+                reply[attack[6..] + "Id"] = Guid.NewGuid().ToString();
+            if (attack == "unsupported") reply["state"] = "Resolved";
+            if (attack == "extra") reply["questions"] = new JsonArray();
+            var text = attack switch
+            {
+                "malformed" => "{", "null" => "null", "empty" => "", "empty-object" => "{}",
+                "duplicate-property" => reply.ToJsonString().Insert(1, "\"state\":\"Compatible\","),
+                _ => reply.ToJsonString()
+            };
+            return Completion(text, attack == "length" ? "length" : "stop",
+                attack == "refusal" ? "refused" : null, attack == "duplicate-envelope");
+        });
+        await Assert.ThrowsAsync<TimelineFactProviderException>(() => Producer(handler).JudgeAsync(view,
+            Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs()), default));
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public async Task Retryable_provider_failure_is_one_actual_HTTP_attempt()
+    {
+        var view = Data();
+        var handler = new Handler(_ => new(HttpStatusCode.TooManyRequests));
+        await Assert.ThrowsAsync<TimelineFactProviderException>(() => Producer(handler).JudgeAsync(view,
+            Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs()), default));
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Cancellation_before_or_after_reply_prevents_judgment(bool after)
+    {
+        var view = Data();
+        using var cancel = new CancellationTokenSource();
+        var handler = new Handler(body => { cancel.Cancel(); return Completion(Reply(body).ToJsonString()); });
+        if (!after) cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Producer(handler).JudgeAsync(view,
+            Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs()), cancel.Token));
+        Assert.Equal(after ? 1 : 0, handler.Calls);
+    }
+
+    [Fact]
+    public async Task Repeated_execution_issues_distinct_nonces_and_results_retain_only_frozen_data()
+    {
+        var view = Data();
+        var pair = Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs());
+        var handler = new Handler(body => Completion(Reply(body).ToJsonString()));
+        var producer = Producer(handler);
+        var first = await producer.JudgeAsync(view, pair, default);
+        var second = await producer.JudgeAsync(view, pair, default);
+        Assert.NotEqual(first.Input.GetProperty("inputId").GetString(), second.Input.GetProperty("inputId").GetString());
+        Assert.Equal(2, handler.Calls);
+        var fields = first.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.All(fields, field => Assert.True(field.FieldType == typeof(JsonElement)
+            || field.FieldType == typeof(TimelineFactGuidedSemanticPair) || field.FieldType == typeof(string)));
+        Assert.Equal(first.Pair, second.Pair);
+    }
+
+    [Fact]
+    public async Task Oversized_input_fails_admission_without_HTTP()
+    {
+        var view = Data(new string('x', 30000));
+        var handler = new Handler(body => Completion(Reply(body).ToJsonString()));
+        await Assert.ThrowsAsync<TimelineFactProviderException>(() => Producer(handler).JudgeAsync(view,
+            Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs()), default));
+        Assert.Equal(0, handler.Calls);
+    }
+}

@@ -1,0 +1,13 @@
+Merge review records and unavailable operations
+
+A project writer can create a merge review record for a timeline with a required summary of at most 4000 characters. A project reader can list the timeline's reviews, newest first.
+A writer can change a review status to Open, Approved, Rejected or Closed. The service validates the status without case sensitivity.
+The review record contains its timeline, author, summary, status and timestamps.
+Incomplete: the merge review service records review state; it does not itself merge timeline content, detect merge conflicts or enforce an approval workflow.
+
+The API also exposes project RAG index, RAG query and lifecycle-analysis routes. These call a not-implemented handler rather than providing completed indexing, query or lifecycle analysis. Timeline fact research is a separate implemented feature, described in 13.TimelineFactSearch.txt.
+
+Source references
+- dotnet/src/ProjectTimeline.BusinessLogic/MergeReviewService.cs
+- dotnet/src/ProjectTimeline.DataAccessLogic/Entities.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/Program.cs

@@ -31,9 +31,12 @@ public static class TimelineFactHosting
         });
         services.AddScoped<TimelineFactService>();
         services.AddScoped(sp => new TimelineFactApplication(sp.GetRequiredService<ProjectTimelineDbContext>(),
-            () => new LocalCustomHarnessAgent(new CustomOpenAIClient(isolateHarnessFacilities: true,
+            () => new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient(
+                Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "",
                 telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>())),
-            sp.GetRequiredService<TimelineFactProcessing>()));
+            sp.GetRequiredService<TimelineFactProcessing>(),
+            () => new CustomOpenAIClient(configuration["OPENAI_API_KEY"] ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "",
+                transport: null, isolateHarnessFacilities: false, telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>())));
         services.AddScoped(sp => new TimelineFactProcessing(
             () => new ProjectTimelineDbContext(sp.GetRequiredService<DbContextOptions<ProjectTimelineDbContext>>()),
             new DeferredProvider(() => sp.GetRequiredService<ITimelineFactProvider>())));

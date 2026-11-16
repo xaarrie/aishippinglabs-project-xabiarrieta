@@ -1,0 +1,12 @@
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsEvaluator -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsEvaluator\bin\Debug\net10.0\ProjectTimeline.FactsEvaluator.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:03.50

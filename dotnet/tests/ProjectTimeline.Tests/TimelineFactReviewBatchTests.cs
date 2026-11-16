@@ -1,0 +1,532 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using ProjectTimeline.BusinessLogic.Agents.AgentModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using ProjectTimeline.BusinessLogic;
+using ProjectTimeline.BusinessLogic.Agents;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
+using ProjectTimeline.DataAccessLogic;
+using Xunit;
+
+namespace ProjectTimeline.Tests;
+
+public sealed class TimelineFactReviewBatchTests
+{
+    [Fact]
+    public async Task Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+            "same-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
+        f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync();
+        var ids = await GenerateAsync(f, candidates);
+        var assigned = new List<Guid>();
+        var toolsSeen = new List<AITool>();
+        var calls = 0;
+        AgentExecutionBudget? shared = null;
+        var fake = new FactReviewFakeAgent();
+        fake.Script = () =>
+        {
+            calls++;
+            var budget = Assert.IsType<AgentExecutionBudget>(AgentExecutionBudget.Current);
+            shared ??= budget;
+            Assert.Same(shared, budget);
+            Assert.Equal(32, budget.Options.MaxProviderCalls);
+            Assert.Equal(TimeSpan.FromMinutes(5), budget.Options.Timeout);
+            Assert.Equal(4096, budget.Options.MaxOutputTokens);
+            Assert.Equal(128000, budget.Options.InputBudget!.ContextWindowTokens);
+            var envelope = JsonDocument.Parse(fake.Message!).RootElement;
+            Assert.False(envelope.GetProperty("original_entry").TryGetProperty("Content", out _));
+            Assert.False(envelope.GetProperty("current_source").GetProperty("complete").GetBoolean());
+            var batch = envelope.GetProperty("pending_extraction_candidates").EnumerateArray().ToArray();
+            assigned.AddRange(batch.Select(x => x.GetProperty("Id").GetGuid()));
+            fake.Result = new() { Additions = batch.Select(x => x.GetProperty("Candidate").Deserialize<TimelineFactCandidate>()!).ToList() };
+            var expansion = fake.Tools.Single(x => x.Name == "expand_current_source");
+            Assert.DoesNotContain(expansion, toolsSeen);
+            toolsSeen.Add(expansion);
+            Assert.True(fake.Message!.Length < f.Entry.Content.Length);
+            return Task.CompletedTask;
+        };
+        var plan = await Planner(f, fake).PlanAsync();
+        Assert.True(calls > 1);
+        Assert.Equal(calls, fake.InitCalls); // Local repacking never initializes or runs the injected fake.
+        Assert.Equal(ids.Order(), assigned.Order());
+        Assert.Equal(assigned.Count, assigned.Distinct().Count());
+        Assert.Equal(candidates.OrderBy(x => x.Claim), plan.Draft.Additions.OrderBy(x => x.Claim));
+        Assert.Empty(plan.Draft.Invalidations);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var targets = await ConflictReviewHttp.SeedAsync(f);
+        using var handler = new ConflictReviewHttp(targets);
+        using var http = new HttpClient(handler);
+        var plan = await new TimelineFactReviewPlanner(f.Db, f.Scope, f.Actor.Id, false,
+            new TimelineFactOptimizationAgent(handler.Agent(http))).PlanAsync();
+        Assert.True(handler.InitialCalls > 1);
+        Assert.Equal(1, handler.AdjudicationCalls);
+        var chosen = Assert.Single(plan.Draft.Additions, x => x.EntityKey == "legacy");
+        Assert.Equal(150, chosen.SourceQuote.Length); // Original assessments use only the short literal token.
+        Assert.Contains(chosen.Claim, handler.KeptClaims);
+        Assert.Equal(chosen.Claim, plan.Draft.Additions[Assert.Single(plan.Draft.Invalidations).InvalidatingAdditionIndex!.Value].Claim);
+        Assert.True(Assert.Single(targets).Valid);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task Unsupported_original_quote_is_not_repaired_by_canonical_candidate()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id);
+        var fake = new FactReviewFakeAgent { Result = new() { Additions = [new("Alice owns delivery.", "alice", "Person", "invented quote")] } };
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+    }
+
+    [Fact]
+    public async Task Oversized_atomic_candidate_fails_before_injected_agent_behavior()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var quote = new string('q', 18000);
+        f.Entry.Content += quote;
+        await f.Db.SaveChangesAsync();
+        await GenerateAsync(f, [new("atomic", "x", "Requirement", quote)]);
+        var fake = new FactReviewFakeAgent();
+        await Assert.ThrowsAnyAsync<Exception>(() => Planner(f, fake).PlanAsync());
+        Assert.Null(fake.Message);
+    }
+
+    [Fact]
+    public async Task Oversized_legacy_source_fails_explicitly_before_agent_not_as_no_changes()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        f.Entry.Content = new string('x', 30000);
+        await f.Db.SaveChangesAsync();
+        var fake = new FactReviewFakeAgent();
+        await Assert.ThrowsAnyAsync<Exception>(() => Planner(f, fake).PlanAsync());
+        Assert.Null(fake.Message);
+    }
+
+    [Theory]
+    [InlineData("source")]
+    [InlineData("generation")]
+    [InlineData("revision")]
+    [InlineData("permission")]
+    [InlineData("stickyRead")]
+    public async Task Later_batch_failure_or_mutation_never_publishes_a_partial_plan(string failure)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+            "same-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
+        f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync();
+        await GenerateAsync(f, candidates);
+        var fake = new FactReviewFakeAgent();
+        var calls = 0;
+        fake.Script = async () =>
+        {
+            calls++;
+            var assigned = JsonDocument.Parse(fake.Message!).RootElement.GetProperty("pending_extraction_candidates");
+            fake.Result = new() { Additions = assigned.EnumerateArray().Select(x => x.GetProperty("Candidate").Deserialize<TimelineFactCandidate>()!).ToList() };
+            if (calls != 1) return;
+            if (failure == "stickyRead")
+            {
+                var read = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_facts"));
+                for (var i = 0; i < 59; i++) await read.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() });
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await read.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
+                return; // Swallowing it cannot permit another batch.
+            }
+            await using var raw = f.Unguarded();
+            if (failure == "source") (await raw.Set<TimelineEntry>().SingleAsync()).Content += " changed";
+            if (failure == "generation") (await raw.Set<TimelineFactJob>().SingleAsync()).ExtractionResultHash = "changed";
+            if (failure == "revision") (await raw.Set<Timeline>().SingleAsync()).FactRevision++;
+            if (failure == "permission") (await raw.Set<User>().SingleAsync()).IsActive = false;
+            await raw.SaveChangesAsync();
+        };
+        var error = await Record.ExceptionAsync(() => Planner(f, fake).PlanAsync());
+        Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException or InvalidOperationException);
+        if (failure == "stickyRead") Assert.Equal(1, calls);
+        else Assert.True(calls > 1);
+        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
+        Assert.All(await f.Db.TimelineFactProposals.ToListAsync(), x => Assert.Equal("Generated", x.Status));
+    }
+
+    [Fact]
+    public async Task Several_small_components_pack_together_despite_identical_entity_keys()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var candidates = Enumerable.Range(0, 2).Select(i => new TimelineFactCandidate("claim" + i,
+            "same-key", "Requirement", "token" + i)).ToArray();
+        f.Entry.Content = "Alice owns delivery.\n" + string.Join(new string('z', 1300), candidates.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync(); await GenerateAsync(f, candidates);
+        var calls = 0;
+        var fake = new FactReviewFakeAgent { Script = () => { calls++; return Task.CompletedTask; } };
+        await Planner(f, fake).PlanAsync();
+        Assert.Equal(1, calls); // Packing is capacity-driven, not one entity/component per call.
+        Assert.Equal(2, JsonDocument.Parse(fake.Message!).RootElement.GetProperty("pending_extraction_candidates").GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("entityOnly", 2)]
+    [InlineData("sharedPassage", 1)]
+    [InlineData("relatedClaim", 1)]
+    [InlineData("overlappingTarget", 1)]
+    public async Task Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(string kind, int count)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        f.Entry.Content = "alpha bravo charlie delta";
+        await f.Db.SaveChangesAsync();
+        await f.AcceptAsync(f.Entry.Content, "historical"); await f.NewSourceAsync();
+        f.Entry.Content = "literal-one" + new string('x', 2000) + "literal-two";
+        await f.Db.SaveChangesAsync();
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
+        var one = new TimelineFactCandidate(kind == "overlappingTarget" ? "alpha bravo modern" : "red river flows",
+            "same", "Requirement", "literal-one");
+        var two = new TimelineFactCandidate(kind switch { "relatedClaim" => "red river stops", "overlappingTarget" => "charlie delta revised", _ => "blue ocean rises" },
+            kind == "entityOnly" ? "same" : "different", "Requirement", kind == "sharedPassage" ? "literal-one" : "literal-two");
+        var assembly = typeof(TimelineFactReviewPlanner).Assembly;
+        var counter = Activator.CreateInstance(assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewRequestCounter")!, nonPublic: true);
+        var type = assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner")!;
+        var planner = Activator.CreateInstance(type, [snapshot, f.Search.Freeze(snapshot), new TimelineFactReviewEvidence(f.Search, f.Db), counter]);
+        var components = (System.Collections.IEnumerable)type.GetMethod("Components", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(planner, [new TimelineFactReviewCandidate[] { new(Guid.NewGuid(), one), new(Guid.NewGuid(), two) }])!;
+        Assert.Equal(count, components.Cast<object>().Count());
+    }
+
+    [Fact]
+    public async Task Outgoing_question_catalogue_round_trips_submissions_without_repeating_answer_bodies()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        const string answer = "  Carol owns release.\nNot Dave. 雪 😀  ";
+        var questions = new TimelineFactQuestion[] { new("Who owns release?", null), new("Which milestone?", "May.") };
+        var previous = await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false,
+            f.Timeline.FactRevision, new([], [], questions));
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search, previous.Id, [new(0, answer)]);
+        var catalogueType = typeof(TimelineFactReviewPlanner).Assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewCurrentSource")!;
+        var originalPassages = (IReadOnlyList<TimelineFactReviewPassage>)catalogueType.GetMethod("Catalogue",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.Invoke(null, [snapshot])!;
+        var fake = new FactReviewFakeAgent();
+        fake.Script = () =>
+        {
+            var envelope = JsonDocument.Parse(fake.Message!).RootElement;
+            var actual = ReadClarifications(envelope);
+            Assert.Equal(new[] { questions[0] with { Answer = answer }, questions[1] }, actual);
+            AssertPreviousQuestionReferences(envelope, questions.Length);
+            var submission = Assert.Single(envelope.GetProperty("user_answers").EnumerateArray());
+            Assert.Equal(0, submission.GetProperty("QuestionIndex").GetInt32());
+            Assert.Equal(answer, submission.GetProperty("Answer").GetString());
+            Assert.Equal(1, CountString(envelope, answer));
+            foreach (var passage in envelope.GetProperty("current_source").GetProperty("passages").EnumerateArray()
+                .Where(x => x.GetProperty("Field").GetString() == "Answer"))
+            {
+                Assert.False(passage.TryGetProperty("Text", out _));
+                var literal = actual[passage.GetProperty("ClarificationIndex").GetInt32()].Answer!;
+                var restored = passage.Deserialize<TimelineFactReviewPassage>()! with { Text = literal.Substring(
+                    passage.GetProperty("Start").GetInt32(), passage.GetProperty("Length").GetInt32()) };
+                Assert.Equal(originalPassages.Single(x => x.Id == restored.Id), restored);
+            }
+            AssertCapacity();
+            return Task.CompletedTask;
+        };
+        var plan = await Planner(f, fake).PlanAsync(previous.Id, [new(0, answer)]);
+        Assert.Equal(answer, plan.Draft.Questions[0].Answer);
+        Assert.Equal("Pending", previous.Status);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(2, true)]
+    public async Task Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(int factCount, bool historicalAnswer)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var service = new TimelineFactService(f.Db);
+        var historicalCandidates = new TimelineFactCandidate[] { new("Alice owns delivery.", "alice", "Person", "Alice owns delivery."),
+            new("Bob owns testing.", "bob", "Person", "Bob owns testing.") };
+        var historical = await service.PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision,
+            new(historicalCandidates.Take(factCount).ToArray(), [], historicalAnswer ? [new("Which release?", "May release. 雪 😀")] : []));
+        await service.AcceptAsync(f.Scope, historical.Id, f.Actor.Id, false);
+        await f.NewSourceAsync();
+        f.Entry.Content = "Carol owns delivery instead of Alice.\nDave owns testing instead of Bob.";
+        await f.Db.SaveChangesAsync();
+        var replacements = new TimelineFactCandidate[] {
+            new("Carol owns delivery instead of Alice.", "carol", "Person", "Carol owns delivery instead of Alice."),
+            new("Dave owns testing instead of Bob.", "dave", "Person", "Dave owns testing instead of Bob.") };
+        var facts = await f.Db.TimelineFacts.OrderBy(x => x.Claim).ToArrayAsync();
+        var baseline = new ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools(f.Search, db: f.Db);
+        var expected = await (Task<IReadOnlyList<ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactSourceContext>>)
+            baseline.GetType().GetMethod("PrepareSeedContextsAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .Invoke(baseline, [await f.Search.SearchAsync("owns delivery testing", 50)])!;
+        var inputs = new List<long>();
+        for (var conversation = 0; conversation < 2; conversation++)
+        {
+            var fake = new FactReviewFakeAgent { Result = new() { Additions = replacements.Take(factCount).ToList(),
+                Invalidations = facts.Select((x, i) => new TimelineFactRetraction(x.Id, "Explicit correction", i)).ToList(),
+                InvalidationAssessments = facts.Select((x, i) => TimelineFactContextReconciliationTests.Assessment(
+                    x, replacements[i], "ExplicitSupersession", i)).ToList() } };
+            fake.Script = () =>
+            {
+                var envelope = JsonDocument.Parse(fake.Message!).RootElement;
+                var contexts = envelope.GetProperty("seed_contexts").EnumerateArray().ToArray();
+                Assert.Equal(factCount, contexts.Length);
+                var catalogue = SeedPassages(envelope);
+                Assert.Equal(catalogue.Length, catalogue.Select(x => x.Id).Distinct().Count());
+                Assert.All(catalogue, x => Assert.NotNull(x.Text));
+                Assert.Equal(historicalAnswer, catalogue.Any(x => x.Field == "Answer" && x.AnswerReference!.Contains(historical.Id.ToString("N"))));
+                var literals = expected.SelectMany(x => x.Passages!).GroupBy(x => x.Id)
+                    .ToDictionary(x => x.Key, x => x.First(p => p.Text is not null));
+                Assert.Equal(literals.Values.OrderBy(x => x.Id), catalogue.OrderBy(x => x.Id));
+                foreach (var context in contexts)
+                {
+                    var factId = envelope.GetProperty("seed_facts")[context.GetProperty("FactIndex").GetInt32()].GetProperty("Id").GetGuid();
+                    var original = expected.Single(x => x.Fact.Id == factId);
+                    var seed = envelope.GetProperty("seed_facts")[context.GetProperty("FactIndex").GetInt32()];
+                    foreach (var property in JsonSerializer.SerializeToElement(original.Fact).EnumerateObject())
+                    {
+                        if (property.Value.ValueKind == JsonValueKind.Null && property.Name != "CreationReviewId")
+                            Assert.False(seed.TryGetProperty(property.Name, out _));
+                        else Assert.Equal(property.Value.GetRawText(), seed.GetProperty(property.Name).GetRawText());
+                    }
+                    Assert.Equal(original.ContextId, context.GetProperty("ContextId").GetString());
+                    Assert.Equal("Complete", context.GetProperty("Scope").GetString());
+                    Assert.Equal(original.Delivery, context.GetProperty("Delivery").GetString());
+                    Assert.Equal(original.TotalPassages, context.GetProperty("TotalPassages").GetInt32());
+                    Assert.False(context.TryGetProperty("NextPassageStart", out _));
+                    var resolved = context.GetProperty("PassageIndices").EnumerateArray().Select(x => catalogue[x.GetInt32()]).ToArray();
+                    Assert.Equal(original.Passages!.Select(x => literals[x.Id]), resolved);
+                }
+                // Assembly must validate both invalidations against THIS conversation's Complete server-owned delivery view.
+                inputs.Add(AssertCapacity());
+                return Task.CompletedTask;
+            };
+            if (factCount == 2 && historicalAnswer)
+            {
+                // Extra attributed historical answers may still exceed this conservative window. No lossy fallback is allowed.
+                var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+                Assert.Contains("cannot fit the model request budget", error.Message);
+                Assert.Null(fake.Message);
+                continue;
+            }
+            var plan = await Planner(f, fake).PlanAsync();
+            Assert.Equal(factCount, plan.Draft.Invalidations.Count);
+            Assert.All(plan.Draft.Invalidations, x => Assert.Equal(replacements[Array.FindIndex(facts, f => f.Id == x.FactId)].Claim,
+                plan.Draft.Additions[x.InvalidatingAdditionIndex!.Value].Claim));
+        }
+        if (inputs.Count > 0)
+        {
+            Assert.Equal(2, inputs.Count); // Both independent conversations received and validated their own complete scope.
+            Assert.Equal(historicalAnswer ? 106950 : 106944, inputs.Max()); // Installed request calibration.
+        }
+        Assert.All(facts, x => Assert.True(x.Valid));
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+
+    internal static TimelineFactQuestion[] ReadClarifications(JsonElement envelope)
+    {
+        var submitted = envelope.GetProperty("user_answers");
+        var catalogue = envelope.GetProperty("clarification_evidence");
+        if (catalogue.ValueKind == JsonValueKind.Array) { Assert.Empty(catalogue.EnumerateArray()); return []; }
+        var columns = catalogue.GetProperty("columns").EnumerateArray().Select(x => x.GetString()).ToArray();
+        var lineage = columns.Length == 4;
+        Assert.Equal(lineage ? new[] { "Question", "Answer", "ExtractionGenerationId", "ExtractionAnswerId" }
+            : new[] { "Question", "Answer" }, columns);
+        var questions = catalogue.GetProperty("rows").EnumerateArray().Select(row =>
+        {
+            Assert.Equal(columns.Length, row.GetArrayLength());
+            var answer = row[1];
+            if (answer.ValueKind == JsonValueKind.Number) answer = catalogue.GetProperty("answer_texts")[answer.GetInt32()];
+            if (answer.ValueKind == JsonValueKind.Object)
+            {
+                var submission = submitted[answer.GetProperty("SubmittedAnswerIndex").GetInt32()];
+                answer = submission.GetProperty("Answer");
+            }
+            return new TimelineFactQuestion(row[0].GetString()!, answer.ValueKind == JsonValueKind.Null ? null : answer.GetString(),
+                !lineage || row[2].ValueKind == JsonValueKind.Null ? null : row[2].GetGuid(),
+                !lineage || row[3].ValueKind == JsonValueKind.Null ? null : row[3].GetGuid());
+        }).ToArray();
+        foreach (var submission in submitted.EnumerateArray())
+            Assert.Equal(submission.GetProperty("Answer").GetString(), questions[submission.GetProperty("QuestionIndex").GetInt32()].Answer);
+        return questions;
+    }
+
+    internal static void AssertPreviousQuestionReferences(JsonElement envelope, int count)
+    {
+        var references = envelope.GetProperty("previous_proposal").GetProperty("questions");
+        Assert.Equal("clarification_evidence", references.GetProperty("catalogue").GetString());
+        Assert.Equal(Enumerable.Range(0, count), references.GetProperty("indices").EnumerateArray().Select(x => x.GetInt32()));
+    }
+
+    internal static TimelineFactReviewPassage[] SeedPassages(JsonElement envelope) => envelope.GetProperty("seed_contexts")
+        .EnumerateArray().SelectMany(x => x.GetProperty("Passages").EnumerateArray())
+        .Select(x => x.Deserialize<TimelineFactReviewPassage>()!).ToArray();
+
+    internal static long AssertCapacity()
+    {
+        var budget = AgentExecutionBudget.Current!;
+        var counter = budget.Options.InputBudget!.Counter;
+        var measured = (long)counter.GetType().GetProperty("LastInputCost",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(counter)!;
+        Assert.True(measured + 4096 + 2048 + 12288 <= 128000, $"Measured input {measured}");
+        return measured;
+    }
+
+    internal static int CountString(JsonElement node, string text) => node.ValueKind switch {
+        JsonValueKind.Object => node.EnumerateObject().Sum(x => CountString(x.Value, text)),
+        JsonValueKind.Array => node.EnumerateArray().Sum(x => CountString(x, text)),
+        JsonValueKind.String => node.GetString() == text ? 1 : 0,
+        _ => 0
+    };
+
+    internal static TimelineFactReviewPlanner Planner(TimelineFactReviewFixture f, FactReviewFakeAgent fake)
+        => new(f.Db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(fake));
+
+    internal static async Task<Guid[]> GenerateAsync(TimelineFactReviewFixture f, TimelineFactCandidate[] candidates)
+    {
+        await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id);
+        await using var raw = f.Unguarded();
+        var job = await raw.Set<TimelineFactJob>().SingleAsync(x => x.EntryId == f.Entry.Id && x.Kind == "Extraction");
+        var row = await raw.Set<TimelineFactAddition>().SingleAsync(x => x.ProposalId == job.Id);
+        for (var i = 0; i < candidates.Length; i++)
+        {
+            var c = candidates[i];
+            var target = i == 0 ? row : new TimelineFactAddition { ProposalId = row.ProposalId };
+            target.Claim = c.Claim; target.EntityKey = c.EntityKey; target.EntityType = c.EntityType;
+            target.SourceKind = c.SourceKind; target.SourceQuote = c.SourceQuote;
+            if (i != 0) raw.Add(target);
+        }
+        await raw.SaveChangesAsync();
+        var rows = await raw.Set<TimelineFactAddition>().Where(x => x.ProposalId == job.Id).OrderBy(x => x.Id).ToListAsync();
+        // Stable synthetic source order without replacing any durable identity.
+        for (var i = 0; i < rows.Count; i++)
+        {
+            rows[i].Claim = candidates[i].Claim; rows[i].EntityKey = candidates[i].EntityKey;
+            rows[i].EntityType = candidates[i].EntityType; rows[i].SourceQuote = candidates[i].SourceQuote;
+            rows[i].SourceKind = candidates[i].SourceKind;
+        }
+        job.ExtractionResultHash = TimelineFactEvidence.ResultHash(rows.Select(TimelineFactEvidence.CandidateEvidence));
+        await raw.SaveChangesAsync();
+        return rows.Select(x => x.Id).ToArray();
+    }
+}
+
+// Synthetic native HTTP only: real planner, admission, strict harness and InMemory persistence boundaries.
+internal sealed class ConflictReviewHttp(IReadOnlyList<TimelineFact> targets) : HttpMessageHandler
+{
+    internal int InitialCalls { get; private set; }
+    internal int AdjudicationCalls { get; private set; }
+    internal AgentExecutionBudget? Budget { get; private set; }
+    internal HashSet<Guid> UnresolvedTargets { get; } = [];
+    internal List<string> KeptClaims { get; } = [];
+    internal List<JsonElement> Adjudications { get; } = [];
+    internal Func<Task>? DuringAdjudication { get; set; }
+    internal string? Fault { get; set; }
+    internal bool Compact { get; init; }
+    internal bool QuestionsOnly { get; set; }
+    internal void NextOperation() => Budget = null;
+    internal ICustomAgent Agent(HttpClient http) => new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("offline-fake", http));
+
+    internal static TimelineFactCandidate[] Choices(string key) => Enumerable.Range(0, 4)
+        .Select(i => new TimelineFactCandidate(key + i, key, "Requirement", key + i + "|" + new string((char)('a' + i), 150 - key.Length - 2))).ToArray();
+
+    internal static async Task<TimelineFact[]> SeedAsync(TimelineFactReviewFixture f, bool mixed = false, bool compact = false)
+    {
+        var keys = compact ? new[] { "aa" } : mixed ? new[] { "legacy", "stable" } : new[] { "legacy" };
+        f.Entry.Title = ""; f.Entry.Content = string.Join(' ', keys);
+        await f.Db.SaveChangesAsync();
+        var service = new TimelineFactService(f.Db);
+        var prior = await service.PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision,
+            new(keys.Select(key => new TimelineFactCandidate(key, key, "Requirement", key)).ToArray(), [], []));
+        await service.AcceptAsync(f.Scope, prior.Id, f.Actor.Id, false);
+        var facts = await f.Db.TimelineFacts.ToArrayAsync();
+        await f.NewSourceAsync();
+        var choices = keys.SelectMany(Choices).Take(compact ? 3 : 8).ToArray();
+        if (compact)
+        {
+            choices[0] = choices[0] with { SourceQuote = choices[0].SourceQuote[..50] };
+            choices[1] = choices[1] with { SourceQuote = choices[0].SourceQuote.Split('|')[0] };
+            choices[2] = choices[2] with { SourceQuote = choices[2].SourceQuote[..50] };
+        }
+        f.Entry.Title = compact ? "" : "unaffected Alice owns delivery.";
+        f.Entry.Content = compact
+            ? choices[0].SourceQuote + " unaffected Alice owns delivery." + new string('z', 1454) + choices[2].SourceQuote
+            : new string('z', 256) + string.Join(new string('z', 1386), choices.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync();
+        await TimelineFactReviewBatchTests.GenerateAsync(f, choices);
+        return facts;
+    }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct)).RootElement;
+        var envelope = JsonDocument.Parse(body.GetProperty("messages").EnumerateArray()
+            .Last(x => x.GetProperty("role").GetString() == "user").GetProperty("content").GetString()!).RootElement;
+        var budget = Assert.IsType<AgentExecutionBudget>(AgentExecutionBudget.Current);
+        Budget ??= budget; Assert.Same(Budget, budget);
+        Assert.Equal(32, budget.Options.MaxProviderCalls); Assert.Equal(4096, budget.Options.MaxOutputTokens);
+        Assert.Equal(TimeSpan.FromMinutes(5), budget.Options.Timeout);
+        Assert.Equal(128000, budget.Options.InputBudget!.ContextWindowTokens);
+        Assert.Equal(2048, budget.Options.InputBudget.SafetyMarginTokens);
+        Assert.Equal(4096, body.GetProperty("max_completion_tokens").GetInt32());
+        string text;
+        if (envelope.TryGetProperty("expected_selection", out var expected))
+        {
+            AdjudicationCalls++; Adjudications.Add(envelope.Clone());
+            Assert.False(body.TryGetProperty("tools", out _));
+            var evidence = envelope.GetProperty("evidence");
+            Assert.All(evidence.GetProperty("seed_contexts").EnumerateArray(), x => Assert.Equal("Complete", x.GetProperty("Scope").GetString()));
+            if (DuringAdjudication is not null) await DuringAdjudication();
+            if (Fault == "provider") throw new HttpRequestException("synthetic provider failure");
+            if (Fault == "deadline") ((CancellationTokenSource)typeof(AgentExecutionBudget).GetField("deadline",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(budget)!).Cancel();
+            var unresolved = evidence.GetProperty("allowed_target_ids").EnumerateArray().Any(x => UnresolvedTargets.Contains(x.GetGuid()));
+            var keep = expected[0].GetProperty("AlternativeIds").EnumerateArray().Last().GetString();
+            if (!unresolved) KeptClaims.Add(evidence.GetProperty("alternatives").EnumerateArray()
+                .Single(x => x.GetProperty("Id").GetString() == keep).GetProperty("Addition").GetProperty("Claim").GetString()!);
+            var applied = evidence.GetProperty("intents").EnumerateArray().Where(x => x.GetProperty("AlternativeId").GetString() == keep)
+                .Select(x => x.GetProperty("Id").GetString()).ToHashSet();
+            text = JsonSerializer.Serialize(new { components = expected.EnumerateArray().Select(c => new {
+                id = c.GetProperty("Id").GetString(), outcome = unresolved ? "Unresolved" : "Resolved",
+                alternatives = c.GetProperty("AlternativeIds").EnumerateArray().Select(id => new { id = id.GetString(), decision = unresolved ? "Defer" : id.GetString() == keep ? "Keep" : "Reject" }),
+                intents = c.GetProperty("IntentIds").EnumerateArray().Select(id => new { id = id.GetString(), decision = unresolved ? "Defer" : applied.Contains(id.GetString()) ? "Apply" : "Reject" }) }) });
+            if (Fault == "json") text = "not JSON";
+        }
+        else
+        {
+            InitialCalls++;
+            var result = new TimelineFactReviewResult();
+            if (envelope.GetProperty("batch_id").GetInt32() == 0)
+                result.Additions.Add(new("Independent", "free", "Requirement", "unaffected"));
+            foreach (var group in envelope.GetProperty("pending_extraction_candidates").EnumerateArray()
+                .Select(x => x.GetProperty("Candidate").Deserialize<TimelineFactCandidate>()!).GroupBy(x => x.EntityKey))
+            {
+                var canonical = group.First();
+                if (Compact && canonical.Claim.EndsWith('1')) continue; // Considered neutral input, not a disputed operation.
+                var modeled = canonical with { SourceQuote = canonical.SourceQuote.Split('|')[0] };
+                var target = targets.Single(x => x.EntityKey == modeled.EntityKey);
+                var index = result.Additions.Count;
+                result.Additions.Add(modeled);
+                result.Invalidations.Add(new(target.Id, Compact ? "r" : "Explicit synthetic correction " + modeled.Claim, index));
+                result.InvalidationAssessments.Add(TimelineFactContextReconciliationTests.Assessment(target, modeled, "ExplicitSupersession", index));
+            }
+            if (QuestionsOnly)
+            {
+                // A genuine first-round question, never a fabricated human answer. The next round proposes competing intent.
+                var question = envelope.GetProperty("batch_id").GetInt32() == 0
+                    ? new TimelineFactQuestion("Unresolved replacement: " + JsonSerializer.Serialize(new {
+                        BatchId = 0, LocalIndex = 1, Addition = result.Additions[1] }) + ". Which alternative should apply?", null) : null;
+                result = new() { Questions = question is null ? [] : [question] };
+            }
+            text = JsonSerializer.Serialize(result, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        var response = JsonSerializer.Serialize(new { id = "offline", model = "gpt-4o-mini", created = 0,
+            choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } },
+            usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 } });
+        return new(HttpStatusCode.OK) { Content = new StringContent(response, Encoding.UTF8, "application/json") };
+    }
+}

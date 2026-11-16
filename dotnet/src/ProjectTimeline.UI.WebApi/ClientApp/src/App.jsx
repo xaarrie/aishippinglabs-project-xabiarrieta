@@ -1,8 +1,10 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { api, clearToken, download, setToken } from "./api.js";
 import FactReview from "./FactReview.jsx";
-import EntryClarifications from "./EntryClarifications.jsx";
+import EntryExtractionWizard from "./EntryExtractionWizard.jsx";
+import EntryDocumentUpload, { useEntryDocumentComposer } from "./EntryDocumentUpload.jsx";
 import TimelineSearchResults from "./TimelineSearchResults.jsx";
+import ProjectTimelineSetup from "./ProjectTimelineSetup.jsx";
 import { createSearchRequestFence, searchTimelineFacts } from "./timelineSearch.js";
 import { hasEntryWriteAccess } from "./entryAccess.js";
 import { createEntrySaveAction, createFactReviewClient, factReviewActions, savedFactSource, entryMatchesFactSource } from "./factReview.js";
@@ -19,8 +21,8 @@ export function resolveRoute(source = location) {
     ["profile", /^\/profile$/], ["users", /^\/users$/], ["user-create", /^\/users\/new$/],
     ["user-edit", /^\/users\/([^/]+)\/edit$/], ["projects", /^\/projects$/], ["project-create", /^\/projects\/new$/],
     ["project-edit", /^\/projects\/([^/]+)\/edit$/], ["project", /^\/projects\/([^/]+)$/],
-    ["timelines", /^\/projects\/([^/]+)\/timelines$/], ["timeline-create", /^\/projects\/([^/]+)\/timelines\/new$/],
-    ["timeline-edit", /^\/projects\/([^/]+)\/timelines\/([^/]+)\/edit$/],
+    // Legacy management URLs open the single workspace, never create or switch timelines.
+    ["project", /^\/projects\/([^/]+)\/timelines(?:\/new|\/[^/]+\/edit)?$/],
     ["entry-create", /^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/new$/],
     ["entry-edit", /^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)\/edit$/],
     ["entry-detail", /^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)$/]
@@ -79,7 +81,6 @@ function SelectField({ name, label, options, value, required = true, disabled = 
 }
 function RoleSelect({ value }) { const [roles, setRoles] = useState([]); const [error, setError] = useState(""); useEffect(() => { api("/api/admin/roles").then(setRoles).catch(e => setError(e.message)); }, []); return <SelectField name="IDUserRole" label="Role" value={value} error={error} hint={!error && !roles.length ? "Loading roles..." : undefined} options={[{ value: "", label: "Select a role" }, ...roles.map(role => ({ value: role.id, label: role.name }))]} />; }
 function OwnerSelect({ value }) { const [users, setUsers] = useState([]); const [error, setError] = useState(""); useEffect(() => { api("/api/admin/users").then(setUsers).catch(e => setError(e.message)); }, []); return <SelectField name="OwnerId" label="Project owner" value={value} error={error} hint={!error && !users.length ? "Loading users..." : undefined} options={[{ value: "", label: "Select an owner" }, ...users.filter(user => user.isActive).map(user => ({ value: user.id, label: `${user.displayName} (${user.email})` }))]} />; }
-function PrimaryTimelineSelect({ projectId, value }) { const [timelines, setTimelines] = useState([]); const [error, setError] = useState(""); useEffect(() => { api(`/api/projects/${projectId}/timelines`).then(setTimelines).catch(e => setError(e.message)); }, [projectId]); return <SelectField name="PrimaryTimelineId" label="Primary timeline" required={false} value={value || ""} error={error} hint={!error && !timelines.length ? "No timelines available." : undefined} options={[{ value: "", label: "No primary timeline" }, ...timelines.map(timeline => ({ value: timeline.id, label: `${timeline.code}: ${timeline.name}` }))]} />; }
 function ParticipantRoleSelect({ name = "ProjectRoleName", value }) { return <SelectField name={name} label="Project role" value={value} options={[{ value: "Contributor", label: "Contributor" }, { value: "Reviewer", label: "Reviewer" }, { value: "Creator", label: "Creator" }]} />; }
 function CollaboratorUserSelect({ projectId }) {
   const { data: users, loading, error } = useResource(`/api/projects/${projectId}/collaborator-users`, []);
@@ -192,12 +193,12 @@ function AccountPage({ titleId, eyebrow = "Account access", title, description, 
   return <main className="auth" aria-labelledby={titleId}><section className="card auth-card"><PageHeader titleId={titleId} eyebrow={eyebrow} title={title} description={description} />{children}</section></main>;
 }
 // Explicit submission lifecycle shared by maintenance forms.
-function ManagedForm({ ariaLabel, onSubmit, onSuccess, submitLabel, pendingLabel = "Saving...", successMessage, cancelHref, cancelLabel = "Cancel", children }) {
+function ManagedForm({ ariaLabel, onSubmit, onSuccess, submitLabel, pendingLabel = "Saving...", successMessage, cancelHref, cancelLabel = "Cancel", submitDisabled = false, errorRecovery = "Please try again; your entered values are retained.", children }) {
   const locked = useRef(false); const mounted = useRef(false);
   const [state, setState] = useState({ pending: false, error: "", message: "" });
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const submit = async values => {
-    if (locked.current) return;
+    if (locked.current || submitDisabled) return;
     locked.current = true; setState({ pending: true, error: "", message: "" });
     try { const result = await onSubmit(values); if (mounted.current) { setState({ pending: false, error: "", message: successMessage || "" }); onSuccess?.(result); } }
     catch (error) { if (mounted.current) setState({ pending: false, error: error.message || "The request could not be completed. Try again.", message: "" }); }
@@ -206,10 +207,10 @@ function ManagedForm({ ariaLabel, onSubmit, onSuccess, submitLabel, pendingLabel
   return <>
     <Form ariaLabel={ariaLabel} className="managed-form" aria-busy={state.pending} onSubmit={submit}>
       <fieldset className="form-body" disabled={state.pending} aria-label={`${ariaLabel} fields`}>{children}</fieldset>
-      <ActionBar label={`${ariaLabel} actions`}><button className="primary" type="submit" disabled={state.pending}>{state.pending ? pendingLabel : submitLabel}</button>{cancelHref && <Link className="secondary" href={cancelHref} aria-disabled={state.pending}>{cancelLabel}</Link>}</ActionBar>
+      <ActionBar label={`${ariaLabel} actions`}><button className="primary" type="submit" disabled={state.pending || submitDisabled}>{state.pending ? pendingLabel : submitLabel}</button>{cancelHref && <Link className="secondary" href={cancelHref} aria-disabled={state.pending}>{cancelLabel}</Link>}</ActionBar>
     </Form>
     {state.pending && <p className="request-feedback" role="status">{pendingLabel} Please wait.</p>}
-    {state.error && <p className="request-feedback request-error" role="alert">{state.error} Please try again; your entered values are retained.</p>}
+    {state.error && <p className="request-feedback request-error" role="alert">{state.error} {errorRecovery}</p>}
     {state.message && <p className="request-feedback request-success" role="status">{state.message}</p>}
   </>;
 }
@@ -297,10 +298,10 @@ function ProjectEdit({ id, onDone, administrator = false }) {
   const resource = useResource(`/api/projects/${id}`, null); const record = resource.data;
   return <FormPage eyebrow="Workspace" title="Edit project" description="Update project details while keeping its identifier stable.">
     {!record ? <LoadFeedback label="project" {...resource} onRetry={resource.reload} /> : <ManagedForm ariaLabel={`Edit ${record.code}`} submitLabel="Save project" cancelHref="/projects" onSubmit={async values => {
-      await api(`/api/projects/${id}`, { method: "PUT", body: JSON.stringify({ ...values, OwnerId: administrator ? values.OwnerId : undefined, PrimaryTimelineId: values.PrimaryTimelineId || null }) }); onDone();
+      await api(`/api/projects/${id}`, { method: "PUT", body: JSON.stringify({ ...values, OwnerId: administrator ? values.OwnerId : undefined, PrimaryTimelineId: record.primaryTimelineId }) }); onDone();
     }}>
       <fieldset><legend>Project identity</legend><div className="form-grid"><p className="context-field"><span>Project code</span><strong>{record.code}</strong><small>Immutable project identifier</small></p><Field name="name" label="Project name" value={record.name} />
-        {administrator ? <OwnerSelect value={record.ownerId} /> : <p className="context-field"><span>Project owner</span><strong>{record.ownerDisplayName}</strong><small>Only Administrators can reassign ownership</small></p>}<PrimaryTimelineSelect projectId={id} value={record.primaryTimelineId} />
+        {administrator ? <OwnerSelect value={record.ownerId} /> : <p className="context-field"><span>Project owner</span><strong>{record.ownerDisplayName}</strong><small>Only Administrators can reassign ownership</small></p>}
       </div></fieldset>
       <fieldset><legend>Project description</legend><label htmlFor="project-description-edit">Description<textarea id="project-description-edit" name="description" defaultValue={record.description || ""} /></label></fieldset>
     </ManagedForm>}
@@ -326,7 +327,7 @@ function Projects({ go }) {
         { key: "name", label: "Name", render: x => <strong className="record-title">{x.name}</strong> },
         { key: "owner", label: "Owner", searchValue: x => x.ownerDisplayName, render: x => x.ownerDisplayName },
         { key: "description", label: "Description", searchValue: x => x.description || "", render: x => <div className="record-description">{x.description ? <details><summary aria-label={`${x.description} — Read full description for project ${x.code}`}><span className="truncate" title={x.description || "No description"}>{x.description}</span></summary><p>{x.description}</p></details> : <span className="muted" title="No description">—</span>}</div> },
-        { key: "actions", label: "Actions", className: "operation-cell", sortable: false, search: false, render: x => <RecordActions label={`project ${x.code}`} primary={<button className="primary" aria-label={`Open workspace for project ${x.code}`} onClick={() => go(`/projects/${x.id}`)}>Open workspace</button>}><Link className="secondary" aria-label={`Timeline for project ${x.code}`} href={`/projects/${x.id}/timelines`}>Timeline</Link><button className="secondary" aria-label={`Edit project ${x.code}`} onClick={() => go(`/projects/${x.id}/edit`)}>Edit</button><ConfirmButton className="danger" disabled={action.pending} label="Delete" ariaLabel={`Delete project ${x.code}`} message={`Delete project ${x.code}? This cannot be undone.`} onConfirm={() => remove(x.id, "Project deleted.")} /></RecordActions> }
+        { key: "actions", label: "Actions", className: "operation-cell", sortable: false, search: false, render: x => <RecordActions label={`project ${x.code}`} primary={<button className="primary" aria-label={`Open workspace for project ${x.code}`} onClick={() => go(`/projects/${x.id}`)}>Open workspace</button>}><button className="secondary" aria-label={`Edit project ${x.code}`} onClick={() => go(`/projects/${x.id}/edit`)}>Edit</button><ConfirmButton className="danger" disabled={action.pending} label="Delete" ariaLabel={`Delete project ${x.code}`} message={`Delete project ${x.code}? This cannot be undone.`} onConfirm={() => remove(x.id, "Project deleted.")} /></RecordActions> }
       ]} />
     {action.pending && <p className="request-feedback" role="status">Deleting project...</p>}<ErrorMessage error={action.error} />{action.message && <p className="request-feedback request-success" role="status">{action.message}</p>}
   </section>;
@@ -339,33 +340,6 @@ function useTimelineContext(projectId, timelineId) {
   return { project: project.data, timeline: timeline.data, loading: project.loading || timeline.loading,
     error: project.error || timeline.error || (mismatch ? "The timeline does not belong to this project." : ""),
     reload: () => { project.reload(); timeline.reload(); } };
-}
-function TimelineEdit({ projectId, id, onDone }) {
-  const { project, timeline, loading, error, reload } = useTimelineContext(projectId, id);
-  return <FormPage eyebrow={project ? `${project.code}: ${project.name}` : "Timeline maintenance"} title="Edit timeline" description="Update the name without changing the timeline identity.">
-    <LoadFeedback label="timeline" loading={loading} error={error} onRetry={reload} />
-    {project && timeline && !error && <ManagedForm key={id} ariaLabel={`Edit ${timeline.code}`} submitLabel="Save timeline" cancelHref={`/projects/${projectId}/timelines`} onSuccess={onDone} onSubmit={values => api(`/api/timelines/${id}`, { method: "PUT", body: JSON.stringify(values) })}><fieldset><legend>Timeline identity</legend><p className="context-field"><span>Immutable timeline identifier</span><strong>{timeline.id}</strong><small>{timeline.code}</small></p><Field name="name" label="Timeline name" value={timeline.name} /></fieldset></ManagedForm>}
-  </FormPage>;
-}
-function TimelineCreate({ projectId, onDone }) {
-  const { data: project, loading, error, reload } = useResource(`/api/projects/${projectId}`, null);
-  return <FormPage eyebrow={project ? `${project.code}: ${project.name}` : "Timeline maintenance"} title="Create timeline" description="This timeline will be owned by the current project.">
-    <LoadFeedback label="project" loading={loading} error={error} onRetry={reload} />
-    {project && <ManagedForm key={projectId} ariaLabel="Create timeline" submitLabel="Create timeline" pendingLabel="Creating timeline..." cancelHref={`/projects/${projectId}/timelines`} onSuccess={created => onDone(created.id)} onSubmit={values => api(`/api/projects/${projectId}/timelines`, { method: "POST", body: JSON.stringify({ code: values.code, name: values.name }) })}><fieldset><legend>Timeline identity</legend><p className="context-field"><span>Parent project</span><strong>{project.code}: {project.name}</strong></p><div className="form-grid"><Field name="code" label="Timeline code" /><Field name="name" label="Timeline name" /></div></fieldset></ManagedForm>}
-  </FormPage>;
-}
-function Timelines({ projectId, go }) {
-  const project = useResource(`/api/projects/${projectId}`, null);
-  const { data: items, loading, error, reload } = useResource(`/api/projects/${projectId}/timelines`, []);
-  const mutation = useWorkspaceAction();
-  return <section className="register-page workspace-page"><PageHeader eyebrow={project.data ? `${project.data.code}: ${project.data.name}` : "Project workspace"} title="Project timelines" description="Consult and maintain timelines inside their parent project."><button className="primary" onClick={() => go(`/projects/${projectId}/timelines/new`)}>Create timeline</button><Link className="secondary" href={`/projects/${projectId}`}>Back to project</Link></PageHeader>
-    <LoadFeedback label="project" loading={project.loading} error={project.error} onRetry={project.reload} />
-    <DataTable label={`${project.data?.code || "Project"} timelines`} loading={loading} error={error} onRetry={reload} empty="No timelines are available yet." rows={items.filter(value => value.projectId === projectId).map(value => ({ key: value.id, value }))} columns={[
-      { key: "code", label: "Code", render: x => <strong>{x.code}</strong> }, { key: "name", label: "Name", render: x => x.name },
-      { key: "project", label: "Project", searchValue: x => x.projectName, render: x => x.projectName || project.data?.name },
-      { key: "actions", label: "Actions", className: "operation-cell", sortable: false, search: false, render: x => <RecordActions label={`timeline ${x.code}`} primary={<Link className="secondary" href={`/projects/${projectId}/timelines/${x.id}/edit`}>Edit</Link>}><ConfirmButton className="danger" disabled={mutation.pending} label="Delete" message={`Delete timeline ${x.code}? This cannot be undone.`} onConfirm={() => mutation.run(async () => { await api(`/api/timelines/${x.id}`, { method: "DELETE" }); reload(); }, "Timeline deleted.")} /></RecordActions> }
-    ]} /><WorkspaceFeedback action={mutation} />
-  </section>;
 }
 function useWorkspaceAction() {
   const locked = useRef(false); const mounted = useRef(false);
@@ -416,7 +390,7 @@ function EntryDetail({ id, projectId, timelineId, user }) {
   const [reviewActive, setReviewActive] = useState(false);
   const [clarificationActive, setClarificationActive] = useState(false);
   const [factRefreshKey, setFactRefreshKey] = useState(0);
-  const [clarificationRefreshKey, setClarificationRefreshKey] = useState(0);
+  const reviewTarget = useRef(null);
   const source = savedFactSource(facts, id);
   const receipt = history.state?.entrySave;
   const editable = factReviewActions(facts, { canWrite, busy: reviewActive || clarificationActive }).edit && !reviewActive && !clarificationActive;
@@ -428,8 +402,10 @@ function EntryDetail({ id, projectId, timelineId, user }) {
     <LoadFeedback label="entry" loading={loading || timeline.loading} error={error || timeline.error || contextError} onRetry={() => { reload(); timeline.reload(); }} hasData={!!entry} />
     {receipt?.id === id && <p className={`request-feedback ${receipt.generationError ? "request-error" : "request-success"}`} role={receipt.generationError ? "alert" : "status"}>{receipt.generationError || "Entry saved. Review the generation status and pending facts below; nothing was automatically accepted."}</p>}
     {verified && <><ActionBar label="Entry source actions"><Link className="secondary" aria-disabled={!editable} href={`/projects/${projectId}/timelines/${timelineId}/entries/${id}/edit`}>Edit source</Link>{facts?.lifecycleState === "Reconciled" && <Link className="primary" href={`/projects/${projectId}/timelines/${timelineId}/entries/new`}>New correction entry</Link>}</ActionBar><section className="workspace-section" aria-label="Saved entry source">{source ? <><div className="entry-metadata"><StatusBadge>{source.status}</StatusBadge><span>By {entry.author.displayName}</span><span>Entry {entry.entryNumber}</span></div><h2>Entry content</h2><p className="entry-content">{source.content}</p><p className="context-field"><span>Entry identifier</span><strong>{entry.id}</strong></p></> : <p role="status">Loading authoritative saved source...</p>}</section>
-      <EntryClarifications key={`clarifications-${id}`} entryId={id} canWrite={canWrite && !!source && facts?.canEdit === true && !facts?.refreshRequired} blocked={reviewActive} refreshKey={`${facts?.generationId ?? ''}:${facts?.lifecycleState ?? ''}:${clarificationRefreshKey}`} onResume={() => setFactRefreshKey(value => value + 1)} onSaved={() => setFactRefreshKey(value => value + 1)} onRefresh={() => setFactRefreshKey(value => value + 1)} onActiveChange={setClarificationActive} />
-      <FactReview key={id} entry={entry} canWrite={canWrite} blocked={clarificationActive} onActiveChange={setReviewActive} onStateChange={setFacts} refreshKey={factRefreshKey} onRefreshClarifications={() => setClarificationRefreshKey(value => value + 1)} />
+      <EntryExtractionWizard key={`extraction-${id}`} entryId={id} facts={facts} canWrite={canWrite} blocked={reviewActive} initialOpen={receipt?.id === id}
+        editSourceHref={editable ? `/projects/${projectId}/timelines/${timelineId}/entries/${id}/edit` : undefined}
+        onFacts={value => { setFacts(value); setFactRefreshKey(key => key + 1); }} onActiveChange={setClarificationActive} onContinue={() => reviewTarget.current?.focus()} />
+      <div ref={reviewTarget} tabIndex={-1}><FactReview key={id} entry={entry} canWrite={canWrite} blocked={clarificationActive} onActiveChange={setReviewActive} onStateChange={setFacts} refreshKey={factRefreshKey} /></div>
       <section className="workspace-section"><h2>Artifacts</h2><ArtifactLinks artifacts={entry.artifacts} />{canWrite && <UploadForm key={id} entryId={entry.id} onUploaded={reload} />}</section></>}
   </section>;
 }
@@ -438,17 +414,19 @@ function EntryComposer({ timelineId, projectId, go, user }) {
   const { project, timeline, loading, error, reload } = useTimelineContext(projectId, timelineId);
   const participants = useResource(`/api/projects/${projectId}/participants`, []);
   const canWrite = hasEntryWriteAccess(user, project, participants.data);
-  const [saveAction] = useState(() => createEntrySaveAction(factClient));
-  const lifetime = useRef(null);
-  const [saved, setSaved] = useState(null);
-  useEffect(() => { const controller = new AbortController(); lifetime.current = controller; return () => controller.abort(); }, []);
-  return <FormPage eyebrow={project && timeline && !error ? `${timeline.code}: ${timeline.name}` : "Timeline conversation"} title="New conversation entry" description="Save the source and automatically generate pending facts, then review and explicitly reconcile. Optional artifacts can be attached on the saved entry.">
+  const editor = useEntryDocumentComposer({ timelineId, canWrite: canWrite && !loading && !error, factClient });
+  const saved = editor.documents.entry;
+  const documentsPending = editor.state.originals.length > editor.documents.confirmedIds.length;
+  return <FormPage eyebrow={project && timeline && !error ? `${timeline.code}: ${timeline.name}` : "Timeline conversation"} title="New conversation entry" description="Type or import editable source text. Explicitly save the entry and its originals before generating pending facts, then review and reconcile.">
     <LoadFeedback label="timeline" loading={loading} error={error} onRetry={reload} />
-    {saved && <p role="status">Entry saved. Generating pending facts; this does not activate them. <Link href={`/projects/${projectId}/timelines/${timelineId}/entries/${saved.id}`}>Open saved entry</Link></p>}
+    {saved && <p role="status">{documentsPending ? "Entry saved, but original documents are pending. Keep this page open and retry saving documents before generation." : editor.generating ? "Entry saved. Generating pending facts; this does not activate them." : "Entry saved. All original documents confirmed."} <Link href={`/projects/${projectId}/timelines/${timelineId}/entries/${saved.id}`}>Open saved entry</Link></p>}
+    {editor.documents.creationUncertain && <p className="request-feedback request-error" role="alert">{editor.documents.error} <Link href={`/projects/${projectId}`}>Check project timeline</Link></p>}
     {project && timeline && !error && !canWrite && <p role="status">Read-only access. Entry creation is unavailable.</p>}
-    {project && timeline && !error && canWrite && <ManagedForm key={`${projectId}-${timelineId}`} ariaLabel="Create timeline entry" submitLabel="Create entry" pendingLabel="Saving entry and generating pending facts..." cancelHref={`/projects/${projectId}`} onSuccess={result => {
+    {project && timeline && !error && canWrite && <ManagedForm key={`${projectId}-${timelineId}`} ariaLabel="Create timeline entry" submitLabel={saved ? "Retry saving documents" : "Create entry"} submitDisabled={editor.submitDisabled} errorRecovery="Your entered values and imported originals are retained on this page." pendingLabel="Saving entry, originals, and generating pending facts..." cancelHref={`/projects/${projectId}`} onSuccess={result => {
       if (result) go(`/projects/${projectId}/timelines/${timelineId}/entries/${result.entry.id}`, { state: { entrySave: { id: result.entry.id, generationError: result.generationError } } });
-    }} onSubmit={values => saveAction.run(options => api(`/api/timelines/${timelineId}/entries`, { ...options, method: "POST", body: JSON.stringify({ ...values, status: "Draft" }) }), { signal: lifetime.current.signal, onSaved: setSaved })}><fieldset><legend>Entry details</legend><p className="context-field"><span>Timeline</span><strong>{timeline.code}: {timeline.name}</strong></p><Field name="title" label="Title" /><label htmlFor="new-entry-content">Content<textarea id="new-entry-content" name="content" required /></label></fieldset><p className="muted">Saving triggers generation and may incur model billing. Candidates remain pending until explicit reconciliation and acceptance.</p></ManagedForm>}
+    }} onSubmit={editor.submit}><fieldset disabled={editor.frozen}><legend>Entry details</legend><p className="context-field"><span>Timeline</span><strong>{timeline.code}: {timeline.name}</strong></p><Field name="title" label="Title" /><label htmlFor="new-entry-content"><span id="new-entry-content-label">Content</span><textarea id="new-entry-content" aria-labelledby="new-entry-content-label" name="content" required value={editor.state.content} onChange={event => editor.draft.setContent(event.target.value)} aria-invalid={editor.oversize || undefined} aria-describedby="new-entry-content-limit" /></label></fieldset>
+      <p id="new-entry-content-limit" className={editor.oversize ? "request-feedback request-error" : "muted"} role={editor.oversize ? "alert" : "status"}>{editor.state.content.length.toLocaleString("en-US")} / 20,000 characters.{editor.oversize && " Content exceeds 20,000 characters. All imported text is shown; edit below the limit before saving."}</p>
+      <EntryDocumentUpload editor={editor} /><p className="muted">Saving triggers generation only after all originals are confirmed saved and may incur model billing. Candidates remain pending until explicit reconciliation and acceptance.</p></ManagedForm>}
   </FormPage>;
 }
 function EntryEdit({ id, projectId, timelineId, go, user }) {
@@ -459,7 +437,7 @@ function EntryEdit({ id, projectId, timelineId, go, user }) {
   const [factState, setFactState] = useState(null);
   const [clarificationActive, setClarificationActive] = useState(false);
   const [factRefreshKey, setFactRefreshKey] = useState(0);
-  const [clarificationRefreshKey, setClarificationRefreshKey] = useState(0);
+  const reviewTarget = useRef(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveAction] = useState(() => createEntrySaveAction(factClient));
@@ -519,8 +497,10 @@ function EntryEdit({ id, projectId, timelineId, go, user }) {
       <ActionBar label="Edit entry actions"><button className="primary" disabled={!editable || saving || reviewActive || clarificationActive}>{saving ? "Saving..." : "Save entry"}</button><Link className="secondary" aria-disabled={saving || reviewActive || clarificationActive} href={`/projects/${projectId}`}>Cancel</Link></ActionBar>
     </Form>
     {saving && <p className="request-feedback" role="status">Saving entry...</p>}
-    <EntryClarifications key={`clarifications-${id}`} entryId={id} canWrite={canWrite && factState?.canEdit === true} blocked={reviewDirty || saving || reviewActive} refreshKey={`${factState?.generationId ?? ''}:${factState?.lifecycleState ?? ''}:${clarificationRefreshKey}`} onResume={() => setFactRefreshKey(value => value + 1)} onSaved={() => setFactRefreshKey(value => value + 1)} onRefresh={() => setFactRefreshKey(value => value + 1)} onActiveChange={setClarificationActive} />
-    <FactReview key={id} entry={entry} canWrite={canWrite && !saving} dirty={reviewDirty} blocked={clarificationActive} onActiveChange={setReviewActive} onStateChange={setFactState} refreshKey={factRefreshKey} onRefreshClarifications={() => setClarificationRefreshKey(value => value + 1)} />
+    <EntryExtractionWizard key={`extraction-${id}`} entryId={id} facts={factState} canWrite={canWrite} dirty={reviewDirty} blocked={saving || reviewActive}
+      onEditSource={() => document.getElementById('edit-entry-title')?.focus()}
+      onFacts={value => { setFactState(value); setFactRefreshKey(key => key + 1); }} onActiveChange={setClarificationActive} onContinue={() => reviewTarget.current?.focus()} />
+    <div ref={reviewTarget} tabIndex={-1}><FactReview key={id} entry={entry} canWrite={canWrite && !saving} dirty={reviewDirty} blocked={clarificationActive} onActiveChange={setReviewActive} onStateChange={setFactState} refreshKey={factRefreshKey} /></div>
     {error && <p className="request-feedback request-error" role="alert">{error} Your editor draft is retained.</p>}
   </FormPage>;
 }
@@ -582,13 +562,10 @@ function TimelineEntries({ timeline, projectId }) {
   </section><aside className="timeline-tools" aria-label={`${timeline.code} tools`}><TimelineSearch key={timeline.id} timeline={timeline} projectId={projectId} /><SnapshotMaintenance key={timeline.id} timelineId={timeline.id} entries={entries} entriesLoading={loading} entriesError={error} /></aside></div>;
 }
 function Workspace({ project, go }) {
-  const { data: timelines, loading, error, reload } = useResource(`/api/projects/${project.id}/timelines`, []);
   return <section className="workspace-page"><PageHeader eyebrow="Project workspace" title={`${project.code}: ${project.name}`} description={project.description || "Timeline delivery workspace."}><Link className="secondary" href="/projects">Back to projects</Link><button className="secondary" onClick={() => go(`/projects/${project.id}/edit`)}>Edit project</button></PageHeader>
-    <dl className="workspace-context"><div><dt>Project owner</dt><dd>{project.ownerDisplayName}</dd></div><div><dt>Primary timeline</dt><dd>{loading ? "Loading timelines..." : error ? "Timelines unavailable" : timelines.find(item => item.id === project.primaryTimelineId)?.name || "No primary timeline"}</dd></div></dl>
-    <section className="workspace-section"><PageHeader headingLevel={2} title="Project timelines" description="Entries, supporting evidence and saved boundaries."><Link className="secondary" href={`/projects/${project.id}/timelines`}>Consult timelines</Link></PageHeader>
-      <LoadFeedback label="timelines" loading={loading} error={error} onRetry={reload} hasData={!!timelines.length} />
-      {!loading && !error && !timelines.length && <p className="empty-state" role="status">No timelines are available yet. Consult timelines to create one.</p>}
-      {timelines.map(timeline => <article className="workspace-timeline" key={timeline.id}><PageHeader headingLevel={3} eyebrow={timeline.id === project.primaryTimelineId ? "Primary timeline" : "Timeline"} title={`${timeline.code}: ${timeline.name}`}><Link className="secondary" href={`/projects/${project.id}/timelines/${timeline.id}/edit`}>Edit timeline</Link></PageHeader><TimelineEntries timeline={timeline} projectId={project.id} /></article>)}
+    <dl className="workspace-context"><div><dt>Project owner</dt><dd>{project.ownerDisplayName}</dd></div></dl>
+    <section className="workspace-section"><PageHeader headingLevel={2} title="Project timeline" description="Entries, supporting evidence and saved boundaries." />
+      <ProjectTimelineSetup key={project.id} projectId={project.id}>{timeline => <article className="workspace-timeline"><PageHeader headingLevel={3} title={`${timeline.code}: ${timeline.name}`} /><TimelineEntries key={timeline.id} timeline={timeline} projectId={project.id} /></article>}</ProjectTimelineSetup>
     </section><Participants key={project.id} project={project} />
   </section>;
 }
@@ -664,7 +641,7 @@ function Shell({ user, route, onUserSaved, onSignOut }) {
       if (target?.isConnected) target.focus({ preventScroll: true });
     };
   }, [drawerOpen]);
-  const path = route.path; const projectMatch = path.match(/^\/projects\/([^/]+)$/); const projectTimelines = path.match(/^\/projects\/([^/]+)\/timelines$/); const timelineCreate = path.match(/^\/projects\/([^/]+)\/timelines\/new$/); const timelineEdit = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/edit$/); const userEdit = path.match(/^\/users\/([^/]+)\/edit$/); const projectEdit = path.match(/^\/projects\/([^/]+)\/edit$/); const administrator = (user.roleCode || user.roleName) === "Admin"; const entryNew = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/new$/); const entryEdit = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)\/edit$/); const entryDetail = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)$/); const [projectState, setProjectState] = useState({ data: null, loading: false, error: null }); useEffect(() => { const projectId = route.params.projectId; if (!projectId) { setProjectState({ data: null, loading: false, error: null }); return undefined; } const controller = new AbortController(); setProjectState({ data: null, loading: true, error: null }); api(`/api/projects/${projectId}`, { signal: controller.signal }).then(data => { if (!controller.signal.aborted) setProjectState({ data, loading: false, error: null }); }).catch(error => { if (error.name !== "AbortError" && !controller.signal.aborted) setProjectState({ data: null, loading: false, error: error.message }); }); return () => controller.abort(); }, [route.path, route.params.projectId]); const selectedProject = projectState.data; const active = target => path === target || (target === "/projects" && path.startsWith("/projects/")); let content; if (path === "/profile") content = <Profile user={user} onSaved={onUserSaved} />; else if (path === "/users") content = (user.roleCode || user.roleName) === "Admin" ? <Users go={go} /> : <NotFound />; else if (path === "/users/new") content = (user.roleCode || user.roleName) === "Admin" ? <UserCreate onDone={() => go("/users")} /> : <NotFound />; else if (userEdit) content = (user.roleCode || user.roleName) === "Admin" ? <UserEdit id={userEdit[1]} onDone={() => go("/users")} /> : <NotFound />; else if (path === "/projects") content = <Projects go={go} />; else if (path === "/projects/new") content = <ProjectCreate onDone={id => go(`/projects/${id}`)} />; else if (projectEdit) content = <ProjectEdit id={projectEdit[1]} administrator={administrator} onDone={() => go(`/projects/${projectEdit[1]}`)} />; else if (entryNew) content = <EntryCreate projectId={entryNew[1]} timelineId={entryNew[2]} go={go} user={user} />; else if (entryEdit) content = <EntryEdit key={path} id={entryEdit[3]} projectId={entryEdit[1]} timelineId={entryEdit[2]} go={go} user={user} />; else if (entryDetail) content = <EntryDetail key={path} user={user} id={entryDetail[3]} projectId={entryDetail[1]} timelineId={entryDetail[2]} go={go} />; else if (projectTimelines) content = <Timelines projectId={projectTimelines[1]} go={go} />; else if (timelineCreate) content = <TimelineCreate projectId={timelineCreate[1]} onDone={() => go(`/projects/${timelineCreate[1]}/timelines`)} />; else if (timelineEdit) content = <TimelineEdit projectId={timelineEdit[1]} id={timelineEdit[2]} onDone={() => go(`/projects/${timelineEdit[1]}/timelines`)} />; else if (projectMatch) content = projectState.loading ? <p role="status">Loading project...</p> : selectedProject ? <Workspace project={selectedProject} go={go} /> : <section className="card"><p role="alert">Unable to load this project.</p><ErrorMessage error={projectState.error} /><Link href="/projects">Return to projects</Link></section>; else content = <NotFound />; return <div className={`app-shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${drawerOpen ? "drawer-open" : ""}`}>
+  const path = route.path; const projectMatch = route.kind === "project"; const userEdit = path.match(/^\/users\/([^/]+)\/edit$/); const projectEdit = path.match(/^\/projects\/([^/]+)\/edit$/); const administrator = (user.roleCode || user.roleName) === "Admin"; const entryNew = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/new$/); const entryEdit = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)\/edit$/); const entryDetail = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)$/); const [projectState, setProjectState] = useState({ data: null, loading: false, error: null }); useEffect(() => { const projectId = route.params.projectId; if (!projectId) { setProjectState({ data: null, loading: false, error: null }); return undefined; } const controller = new AbortController(); setProjectState({ data: null, loading: true, error: null }); api(`/api/projects/${projectId}`, { signal: controller.signal }).then(data => { if (!controller.signal.aborted) setProjectState({ data, loading: false, error: null }); }).catch(error => { if (error.name !== "AbortError" && !controller.signal.aborted) setProjectState({ data: null, loading: false, error: error.message }); }); return () => controller.abort(); }, [route.path, route.params.projectId]); const selectedProject = projectState.data?.id === route.params.projectId ? projectState.data : null; const active = target => path === target || (target === "/projects" && path.startsWith("/projects/")); let content; if (path === "/profile") content = <Profile user={user} onSaved={onUserSaved} />; else if (path === "/users") content = (user.roleCode || user.roleName) === "Admin" ? <Users go={go} /> : <NotFound />; else if (path === "/users/new") content = (user.roleCode || user.roleName) === "Admin" ? <UserCreate onDone={() => go("/users")} /> : <NotFound />; else if (userEdit) content = (user.roleCode || user.roleName) === "Admin" ? <UserEdit id={userEdit[1]} onDone={() => go("/users")} /> : <NotFound />; else if (path === "/projects") content = <Projects go={go} />; else if (path === "/projects/new") content = <ProjectCreate onDone={id => go(`/projects/${id}`)} />; else if (projectEdit) content = <ProjectEdit id={projectEdit[1]} administrator={administrator} onDone={() => go(`/projects/${projectEdit[1]}`)} />; else if (entryNew) content = <EntryCreate projectId={entryNew[1]} timelineId={entryNew[2]} go={go} user={user} />; else if (entryEdit) content = <EntryEdit key={path} id={entryEdit[3]} projectId={entryEdit[1]} timelineId={entryEdit[2]} go={go} user={user} />; else if (entryDetail) content = <EntryDetail key={path} user={user} id={entryDetail[3]} projectId={entryDetail[1]} timelineId={entryDetail[2]} go={go} />; else if (projectMatch) content = projectState.loading ? <p role="status">Loading project...</p> : selectedProject ? <Workspace key={selectedProject.id} project={selectedProject} go={go} /> : <section className="card"><p role="alert">Unable to load this project.</p><ErrorMessage error={projectState.error} /><Link href="/projects">Return to projects</Link></section>; else content = <NotFound />; return <div className={`app-shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${drawerOpen ? "drawer-open" : ""}`}>
     <header ref={topbarRef} className="topbar" role="banner">
       <button ref={menuButtonRef} className="hamburger" type="button" aria-label={sidebarOpen ? "Hide navigation" : "Show navigation"} aria-controls="app-navigation" aria-expanded={sidebarOpen} onClick={() => sidebarOpen ? closeSidebar() : mobile ? setMobileOpen(true) : setDesktopOpen(true)}>Menu</button>
       <Link className="brand" href="/projects">Project Timeline</Link><span className="user-context">{user.email}</span>

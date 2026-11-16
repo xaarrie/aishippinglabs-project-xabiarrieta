@@ -1,0 +1,17 @@
+Fact reconciliation and source protection
+
+The entry fact review presents a current generation and allows a writer to request reconciliation against existing facts. The preview separates proposed additions from facts to invalidate, includes source quotations and reasons, and can ask questions.
+A user can submit answers for a subsequent proposal. A proposal must be explicitly accepted; accepting uses the server proposal identifier and the acceptance request has no body.
+The screen shows pending and accepted proposals, stored facts, invalidation explanations and processing status. Proposal history is read-only.
+Acceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.
+Changed evidence or concurrent updates can produce a conflict. Refresh before creating or accepting another proposal.
+
+Important distinction
+A pending reconciliation proposal is not an accepted proposal. Timeline information search also includes grounded direct extraction that is already effective, as well as accepted-review facts. Do not assume all searchable facts require proposal acceptance.
+Search and review coverage can be incomplete, and displayed lists can be truncated. A lack of a listed conflict is not proof that no conflict exists.
+
+Source references
+- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx
+- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactEndpoints.cs
+- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs
+- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactProcessing.cs

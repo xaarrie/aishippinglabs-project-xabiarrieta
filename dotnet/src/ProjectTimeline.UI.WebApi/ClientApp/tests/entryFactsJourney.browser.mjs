@@ -1,5 +1,5 @@
 // Offline interaction test. Real React/Vite/Chromium; synthetic authorized API only.
-// node tests/entryFactsJourney.browser.mjs <existing-playwright-index.mjs> <chrome.exe>
+// node tests/entryFactsJourney.browser.mjs <existing-playwright-index.mjs> <chrome.exe> [--persisted-drafts-only]
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const server = await createServer({ root, configFile: false, envFile: false, plugins: [react()],
   cacheDir: 'C:/Windows/Temp/project-timeline-t2-vite-cache',
   server: { host: '127.0.0.1', port: 5179, strictPort: true } });
-let browser;
+let browser, releaseDraftRead, testFailure, testFailed = false;
+const persistedOnly = process.argv[4] === '--persisted-drafts-only';
 try {
   await server.listen();
   browser = await chromium.launch({ executablePath: process.argv[3], headless: true });
@@ -22,6 +23,7 @@ try {
   const errors = [], calls = [], entries = new Map(), states = new Map();
   let nextEntry = 0, nextGeneration = 0, nextProposal = 0, failGeneration = false, emptyGeneration = false, readOnly = false;
   let releaseRead, delayedRead, releaseSave, delayedSave, notifySaved;
+  let delayDraftRead, notifyDraftRead, notifyDraftSettled;
   const coverage = { currentExtractionState: 'Completed', entriesWithoutCompletedExtraction: 0 };
   const candidate = claim => ({ claim, entityKey: 'atlas', entityType: 'Project', sourceQuote: claim, sourceKind: 'Entry' });
   const sourceFor = id => {
@@ -48,6 +50,7 @@ try {
     if (!path.startsWith('/api/')) return route.continue();
     calls.push({ path, method, body: request.postData() });
     const respond = (value, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) });
+    if (persistedOnly && method !== 'GET') { errors.push(`Unexpected write ${method} ${path}`); return respond({}, 405); }
     if (path === '/api/me') return respond({ id: 'u', email: 'offline@example.test', displayName: 'Offline user', roleCode: readOnly ? 'User' : 'Admin' });
     if (path === '/api/projects/p') return respond({ id: 'p', code: 'P', name: 'Offline project', ownerId: 'owner' });
     if (path === '/api/projects/p/participants') return respond([{ id: 'part', userId: 'u', projectRoleName: 'Reviewer' }]);
@@ -77,6 +80,13 @@ try {
         const generated = snapshot.proposals.find(p => p.proposalId === snapshot.generationId && p.state === 'Generated');
         snapshot.proposals = snapshot.proposals.filter(p => p.proposalId !== generated?.proposalId).slice(0, generated ? 49 : 50).concat(generated ? [generated] : []);
         snapshot.truncated = true;
+      }
+      if (persistedOnly && id === 'draft-a' && delayDraftRead) {
+        const wait = delayDraftRead; delayDraftRead = null; notifyDraftRead(); await wait;
+        try { await respond(snapshot); } catch (error) {
+          if (!request.failure()) errors.push(`Delayed response failed: ${error.message}`);
+        } finally { notifyDraftSettled(); }
+        return;
       }
       if (delayedRead) { const wait = delayedRead; delayedRead = null; await wait; }
       if (readOnly) Object.assign(snapshot, { canEdit: false, canGenerate: false, canRegenerate: false });
@@ -161,6 +171,95 @@ try {
     await page.getByRole('form', { name: 'Create timeline entry', exact: true }).evaluate(form => { form.requestSubmit(); form.requestSubmit(); });
     await page.waitForURL(new RegExp(`/entries/e${expectedEntry}$`));
   };
+  if (persistedOnly) {
+    const entry = (id, number) => ({ id, timelineId: 't', entryNumber: number, title: `Saved ${id}`, content: `Content ${id}`,
+      status: 'Draft', artifacts: [], author: { displayName: 'Offline user' } });
+    for (const [id, number] of [['draft-a', 1], ['draft-b', 2]]) entries.set(id, entry(id, number));
+    const claim = '<img id="draft-injection" src=x onerror="window.draftInjected=1">';
+    const reason = '<script>window.draftInjected=2</script>';
+    const relatedClaim = '<svg id="related-injection" onload="window.draftInjected=3">';
+    const related = { id: 'related-1', entryId: 'prior-entry', entryNumber: 7, claim: relatedClaim };
+    const pending = (id, status, text, extra = {}) => ({ id, entryId: 'draft-a', status, claim: text,
+      sourceQuote: 'Saved quote', sourceKind: 'Entry', ...extra });
+    const a = { ...baseState(), source: sourceFor('draft-a'), lifecycleState: 'Pending', generationId: 'g-draft', canRegenerate: true,
+      pendingFacts: [
+        pending('draft', 'Draft', claim, { conflictReason: 'Draft reason must stay hidden' }),
+        pending('empty', 'Conflict', 'Complete empty', { conflictReason: reason, relatedFacts: [], relatedFactsIncomplete: false }),
+        pending('partial-empty', 'Conflict', 'Incomplete empty', { relatedFacts: [], relatedFactsIncomplete: true }),
+        pending('partial', 'Conflict', 'Incomplete list', { relatedFacts: [related], relatedFactsIncomplete: true }),
+        pending('legacy', 'Conflict', 'Legacy unavailable'),
+        pending('unknown', 'Conflict', 'Unknown completeness', { relatedFacts: [related], relatedFactsIncomplete: null })
+      ] };
+    a.proposals = [draft('g-draft', 'Generated', [candidate('Separate generated evidence')], { sourceFingerprint: a.source.fingerprint })];
+    states.set('draft-a', a);
+    states.set('draft-b', { ...baseState(), source: sourceFor('draft-b'), lifecycleState: 'Pending',
+      pendingFacts: [{ ...pending('b', 'Draft', 'Entry B draft'), entryId: 'draft-b' }] });
+    const section = page.getByRole('region', { name: 'Persisted draft facts', exact: true });
+    const rows = section.locator(':scope > ul > li');
+    const row = text => rows.filter({ hasText: text });
+    const refresh = async () => {
+      const response = page.waitForResponse(r => new URL(r.url()).pathname === '/api/entries/draft-a/facts');
+      await button('Refresh fact state').click(); await response;
+    };
+    await page.goto(`${origin}${sourcePath('draft-a')}/edit`);
+    await section.waitFor();
+    assert.equal(await rows.count(), 6);
+    assert.equal(await section.locator('button, a, input, select, textarea, form').count(), 0);
+    assert.equal(await section.getByText(claim, { exact: false }).count(), 1);
+    assert.equal(await section.getByText(reason, { exact: false }).count(), 1);
+    assert.equal(await section.getByText(relatedClaim, { exact: false }).count(), 2);
+    assert.equal(await section.getByText('Draft reason must stay hidden', { exact: false }).count(), 0);
+    await row('Complete empty').getByText('No related facts supplied.', { exact: true }).waitFor();
+    for (const label of ['Incomplete empty', 'Incomplete list']) {
+      await row(label).getByText('Related facts are incomplete; this list is not exhaustive.', { exact: true }).waitFor();
+      assert.equal(await row(label).getByText('No related facts supplied.', { exact: true }).count(), 0);
+    }
+    for (const label of ['Legacy unavailable', 'Unknown completeness'])
+      await row(label).getByText('Related facts or their completeness are unavailable.', { exact: true }).waitFor();
+    assert.equal(await row('Unknown completeness').getByText(relatedClaim, { exact: false }).count(), 1);
+    assert.equal(await section.getByText('Separate generated evidence', { exact: true }).count(), 0);
+    await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Separate generated evidence', { exact: true }).waitFor();
+    assert.equal(await section.locator('#draft-injection, #related-injection, script, svg, img').count(), 0);
+    assert.equal(await page.evaluate(() => window.draftInjected), undefined);
+
+    await page.locator('#edit-entry-content').fill('Unsaved local content');
+    await section.waitFor({ state: 'hidden' });
+    await refresh();
+    assert.equal(await page.locator('#edit-entry-content').inputValue(), 'Unsaved local content');
+    assert.equal(await section.count(), 0);
+    await page.locator('#edit-entry-content').fill(entries.get('draft-a').content);
+    await section.waitFor();
+    a.source = { ...a.source, title: 'Changed authoritative source', fingerprint: 'F'.repeat(64) };
+    await refresh();
+    await page.getByText('The saved source changed in another session. Your editor draft is retained; reload the saved source before saving or reconciling.', { exact: true }).waitFor();
+    assert.equal(await section.count(), 0);
+    a.source = sourceFor('draft-a'); await refresh(); await section.waitFor();
+    a.refreshRequired = true; await refresh();
+    await page.getByText('Saved source or fact evidence changed during the read. Refresh before reconciling.', { exact: true }).waitFor();
+    assert.equal(await section.count(), 0);
+    a.refreshRequired = false; await refresh(); await section.waitFor();
+
+    const withDeadline = async (promise, label) => {
+      let timer;
+      try {
+        return await Promise.race([promise, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Timed out waiting for ${label}`)), 30000);
+        })]);
+      } finally { clearTimeout(timer); }
+    };
+    const entered = new Promise(resolve => { notifyDraftRead = resolve; });
+    const settled = new Promise(resolve => { notifyDraftSettled = resolve; });
+    delayDraftRead = new Promise(resolve => { releaseDraftRead = resolve; });
+    await button('Refresh fact state').click(); await withDeadline(entered, 'delayed draft read');
+    await page.evaluate(path => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')); }, sourcePath('draft-b'));
+    await section.getByText('Draft: Entry B draft', { exact: true }).waitFor();
+    releaseDraftRead(); await withDeadline(settled, 'delayed draft response settlement');
+    assert.equal(await section.getByText('Draft: Entry B draft', { exact: true }).count(), 1);
+    assert.equal(await section.getByText(claim, { exact: false }).count(), 0);
+    assert.equal(calls.filter(c => c.method !== 'GET').length, 0, 'no generation, reconciliation or other writes');
+    assert.deepEqual(errors, []);
+    console.log('PASS persisted draft presentation, source fences and delayed navigation; synthetic GETs only');
+  } else {
   await create('Atlas source', 'Atlas capacity is 20 units.');
   await visible('Atlas capacity is 20 units.');
   await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Atlas capacity is 20 units.', { exact: true }).first().waitFor();
@@ -300,6 +399,15 @@ try {
   assert.equal(await page.getByRole('link', { name: 'Edit source', exact: true }).getAttribute('aria-disabled'), 'true');
   assert.deepEqual(errors, []);
   console.log(`PASS retry/backoff/loading and read-only authorization; ${calls.length} mocked API requests; no browser errors; no live backend/model/database calls`);
+  }
+} catch (error) {
+  testFailure = error; testFailed = true;
 } finally {
-  await browser?.close(); await server.close();
+  releaseDraftRead?.();
+  const cleanupFailures = [];
+  try { await browser?.close(); } catch (error) { cleanupFailures.push(error); }
+  try { await server.close(); } catch (error) { cleanupFailures.push(error); }
+  if (testFailed && cleanupFailures.length) throw new AggregateError([testFailure, ...cleanupFailures], 'Test and cleanup failed');
+  if (testFailed) throw testFailure;
+  if (cleanupFailures.length) throw new AggregateError(cleanupFailures, 'Cleanup failed');
 }

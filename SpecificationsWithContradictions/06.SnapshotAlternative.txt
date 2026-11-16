@@ -1,0 +1,7 @@
+Harbor Lantern snapshot capture note
+
+Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern. It was captured at 10:00 UTC on 15 March 2030 from the saved entries available at that time.
+
+The snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.
+
+The snapshot is a record of the selected entries rather than a live view of later edits.

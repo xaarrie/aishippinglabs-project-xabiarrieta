@@ -1,0 +1,4 @@
+The table UserRoles are the roles that are selectable for a user.
+It should not have the UserId
+The User should have the IDUserRole field with a value selected from UserRole table.
+In the existing record the user should have the role Admin

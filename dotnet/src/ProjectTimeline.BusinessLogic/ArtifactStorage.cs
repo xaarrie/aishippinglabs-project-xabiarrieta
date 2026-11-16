@@ -50,5 +50,50 @@ public sealed class ArtifactStorage(IConfiguration configuration)
             throw;
         }
     }
+    // Separate from the legacy, extension-driven 10 MiB artifact policy. This representation
+    // owns immutable, actually bounded bytes that have passed genuine document conversion.
+    public async Task<string> SaveDocumentAsync(string projectCode, string timelineCode, int entryNumber, ValidatedEntryDocument document, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var storageName = $"{Guid.NewGuid():N}{Path.GetExtension(document.FileName).ToLowerInvariant()}";
+        var path = GetSafePath(projectCode, timelineCode, entryNumber, storageName);
+        var created = false;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 16 * 1024, useAsync: true))
+            {
+                created = true;
+                await output.WriteAsync(document.Original, ct);
+                await output.FlushAsync(ct);
+                ct.ThrowIfCancellationRequested();
+            }
+            return storageName;
+        }
+        catch
+        {
+            if (created) File.Delete(path);
+            throw;
+        }
+    }
+
+    internal async Task<bool> DocumentMatchesAsync(string projectCode, string timelineCode, int entryNumber, string storageName, ValidatedEntryDocument document, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var path = GetSafePath(projectCode, timelineCode, entryNumber, storageName);
+        if (!File.Exists(path)) return false;
+        await using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 16 * 1024, useAsync: true);
+        if (input.Length != document.Length) return false;
+        var buffer = new byte[16 * 1024];
+        var offset = 0;
+        while (offset < document.Length)
+        {
+            var read = await input.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, document.Length - offset)), ct);
+            if (read == 0 || !buffer.AsSpan(0, read).SequenceEqual(document.Original.Span.Slice(offset, read))) return false;
+            offset += read;
+        }
+        return await input.ReadAsync(buffer.AsMemory(0, 1), ct) == 0;
+    }
+
     public void Delete(string projectCode, string timelineCode, int entryNumber, string storageName) { var path = GetSafePath(projectCode, timelineCode, entryNumber, storageName); if (File.Exists(path)) File.Delete(path); }
 }

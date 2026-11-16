@@ -93,7 +93,7 @@ public sealed class TimelineFactFullTextSearchTests
         await using (var raw = f.Unguarded())
         {
             raw.Add(new TimelineFact { Id = twinId, EntryId = first.EntryId, CreationReviewId = first.CreationReviewId,
-                AdditionId = Guid.NewGuid(), Claim = first.Claim, EntityKey = first.EntityKey + " keyonly", EntityType = first.EntityType + " typeonly",
+                AdditionId = Guid.NewGuid(), Status = "Accepted", Claim = first.Claim, EntityKey = first.EntityKey + " keyonly", EntityType = first.EntityType + " typeonly",
                 SourceQuote = "hiddenquote", ClarificationEvidence = "hiddenclarification", SourceFingerprint = first.SourceFingerprint });
             await raw.SaveChangesAsync();
         }

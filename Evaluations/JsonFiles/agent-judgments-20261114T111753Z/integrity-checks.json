@@ -1,0 +1,734 @@
+{
+  "checkedUtc": "2026-11-14T11:38:35.994780+00:00",
+  "scope": "writer functional/integrity checks; independent parent ASSESS pending",
+  "suites": {
+    "pilot-extraction": {
+      "subsetOnly": true,
+      "expected": 1,
+      "Human": 1,
+      "LLM": 1,
+      "paired": 1,
+      "missingNumbers": [],
+      "technicalFailureCount": 0,
+      "NoModelCount": 0,
+      "Good": 0,
+      "Bad": 1,
+      "unratedLLM": 0,
+      "humanRatingsPending": 1,
+      "gaps": [],
+      "coverageByCategoryType": {
+        "clarifications/ambiguous-reference": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        }
+      },
+      "checksPassed": true,
+      "canonicalSha256": "4f6634295923c99919de2a382cf56f4a5bbc785c4af6ada0141b0a418bbca3ad",
+      "sourceReportSha256": "2d979c305ea6632c508352f780bfc3c570e07de1d65d0d7017de8f4ed5b10759",
+      "judgeReportSha256": "2a5a94a05067232a9159428b44fede29783cf2313431c14e0a2f526d190e3dd7",
+      "targetCallbackCount": 1
+    },
+    "pilot-verification": {
+      "subsetOnly": true,
+      "expected": 1,
+      "Human": 1,
+      "LLM": 1,
+      "paired": 1,
+      "missingNumbers": [],
+      "technicalFailureCount": 0,
+      "NoModelCount": 0,
+      "Good": 0,
+      "Bad": 1,
+      "unratedLLM": 0,
+      "humanRatingsPending": 1,
+      "gaps": [],
+      "coverageByCategoryType": {
+        "clarifications/answer-backed": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        }
+      },
+      "checksPassed": true,
+      "canonicalSha256": "f1bcb726b3d0845d17dfb70833f5f1676d735244c01c104cf94e36ed04ec7cef",
+      "sourceReportSha256": "4efadf647dc58f7207190b078ac0bbbf2b8ca50d52d527d8693356543410a432",
+      "judgeReportSha256": "ce53450c02099ea9012374fc95678319944e40035205437546291fa611a14f91",
+      "targetCallbackCount": 1,
+      "seedRubricSupportFlagMismatchNumbers": [
+        303
+      ],
+      "seedRubricMissingExpectedIssueNumbers": [],
+      "badDespiteMatchingSupportFlagsNumbers": [],
+      "rubricComparisonCaution": "Mechanical seed-rubric contrast, not human adjudication, exact prose grading, or total quality score."
+    },
+    "full-extraction": {
+      "subsetOnly": false,
+      "expected": 30,
+      "Human": 29,
+      "LLM": 29,
+      "paired": 29,
+      "missingNumbers": [
+        301
+      ],
+      "technicalFailureCount": 1,
+      "NoModelCount": 0,
+      "Good": 23,
+      "Bad": 6,
+      "unratedLLM": 0,
+      "humanRatingsPending": 29,
+      "gaps": [
+        {
+          "Number": 301,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "InvalidEvidence"
+          },
+          "captureStage": "CallbackAdmitted",
+          "callbackCount": 1,
+          "candidateCount": 0,
+          "diagnosticAssessmentIndexes": [],
+          "unknownEvidenceReferenceCount": 1
+        }
+      ],
+      "coverageByCategoryType": {
+        "schema/source": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "authentication/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "navigation/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "maintenance/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "entries/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "empty/empty": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "snapshots/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "permissions/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "artifacts/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "clarifications/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "source-protection/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "search/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "merge-review/source": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "empty/title-only": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "snapshots/title-only": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "permissions/alternative-source": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "ownership/alternative-source": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "snapshots/alternative-source": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "launch/alternative-source": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "clarifications/question-only": {
+          "expected": 1,
+          "Human": 0,
+          "LLM": 0,
+          "Good": 0,
+          "Bad": 0
+        },
+        "clarifications/feedback-only": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "clarifications/answer-backed": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "clarifications/ambiguous-reference": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "evidence/multi-span": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "conditions/planned": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        }
+      },
+      "checksPassed": true,
+      "canonicalSha256": "20babde9901d476ba31dfb17898c77bd4e4dbd6a34fe31fdc38b5af1bc85633a",
+      "sourceReportSha256": "10ae6a335504794d6a2e5531e604e0592ee5906cad8bfe7a8501e200f94a4cd1",
+      "judgeReportSha256": "5e5d672d89cbbc8a7ed438ff54edfb79367f4425608f111c20a2e2117a8532ab",
+      "targetCallbackCount": 30
+    },
+    "full-verification": {
+      "subsetOnly": false,
+      "expected": 53,
+      "Human": 45,
+      "LLM": 45,
+      "paired": 45,
+      "missingNumbers": [
+        6,
+        9,
+        15,
+        151,
+        157,
+        204,
+        205,
+        212
+      ],
+      "technicalFailureCount": 6,
+      "NoModelCount": 2,
+      "Good": 27,
+      "Bad": 18,
+      "unratedLLM": 0,
+      "humanRatingsPending": 45,
+      "gaps": [
+        {
+          "Number": 6,
+          "status": "NoModel",
+          "failure": null,
+          "captureStage": "NoResponse",
+          "callbackCount": 0,
+          "candidateCount": 0,
+          "diagnosticAssessmentIndexes": [],
+          "unknownEvidenceReferenceCount": 0
+        },
+        {
+          "Number": 9,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "InvalidEvidence"
+          },
+          "captureStage": "CallbackAdmitted",
+          "callbackCount": 1,
+          "candidateCount": 1,
+          "diagnosticAssessmentIndexes": [
+            0
+          ],
+          "unknownEvidenceReferenceCount": 1
+        },
+        {
+          "Number": 15,
+          "status": "NoModel",
+          "failure": null,
+          "captureStage": "NoResponse",
+          "callbackCount": 0,
+          "candidateCount": 0,
+          "diagnosticAssessmentIndexes": [],
+          "unknownEvidenceReferenceCount": 0
+        },
+        {
+          "Number": 151,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          "captureStage": "CallbackRejected",
+          "callbackCount": 1,
+          "candidateCount": 1,
+          "diagnosticAssessmentIndexes": [
+            0,
+            1
+          ],
+          "unknownEvidenceReferenceCount": 0
+        },
+        {
+          "Number": 157,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          "captureStage": "CallbackRejected",
+          "callbackCount": 1,
+          "candidateCount": 1,
+          "diagnosticAssessmentIndexes": [
+            0,
+            1
+          ],
+          "unknownEvidenceReferenceCount": 0
+        },
+        {
+          "Number": 204,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          "captureStage": "CallbackRejected",
+          "callbackCount": 1,
+          "candidateCount": 1,
+          "diagnosticAssessmentIndexes": [
+            0,
+            1
+          ],
+          "unknownEvidenceReferenceCount": 0
+        },
+        {
+          "Number": 205,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          "captureStage": "CallbackRejected",
+          "callbackCount": 1,
+          "candidateCount": 1,
+          "diagnosticAssessmentIndexes": [
+            0,
+            1
+          ],
+          "unknownEvidenceReferenceCount": 0
+        },
+        {
+          "Number": 212,
+          "status": "TechnicalFailure",
+          "failure": {
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          "captureStage": "CallbackRejected",
+          "callbackCount": 1,
+          "candidateCount": 2,
+          "diagnosticAssessmentIndexes": [
+            0,
+            1,
+            2
+          ],
+          "unknownEvidenceReferenceCount": 0
+        }
+      ],
+      "coverageByCategoryType": {
+        "schema/positive": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 1,
+          "Bad": 1
+        },
+        "authentication/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "navigation/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "maintenance/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "entries/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "empty/empty-batch": {
+          "expected": 1,
+          "Human": 0,
+          "LLM": 0,
+          "Good": 0,
+          "Bad": 0
+        },
+        "snapshots/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "permissions/positive": {
+          "expected": 1,
+          "Human": 0,
+          "LLM": 0,
+          "Good": 0,
+          "Bad": 0
+        },
+        "artifacts/positive": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 0,
+          "Bad": 2
+        },
+        "clarifications/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "source-protection/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "search/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "merge-review/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "empty/title-only-empty-batch": {
+          "expected": 1,
+          "Human": 0,
+          "LLM": 0,
+          "Good": 0,
+          "Bad": 0
+        },
+        "snapshots/title-only-positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "permissions/alternative-positive": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "ownership/alternative-positive": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "snapshots/alternative-positive": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "launch/alternative-positive": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 2,
+          "Bad": 0
+        },
+        "permissions/alternative-swapped": {
+          "expected": 2,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "ownership/alternative-swapped": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 0,
+          "Bad": 2
+        },
+        "snapshots/alternative-swapped": {
+          "expected": 2,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 0,
+          "Bad": 2
+        },
+        "launch/alternative-swapped": {
+          "expected": 2,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "permissions/mutated": {
+          "expected": 4,
+          "Human": 3,
+          "LLM": 3,
+          "Good": 2,
+          "Bad": 1
+        },
+        "ownership/mutated": {
+          "expected": 3,
+          "Human": 3,
+          "LLM": 3,
+          "Good": 0,
+          "Bad": 3
+        },
+        "launch/mutated": {
+          "expected": 3,
+          "Human": 2,
+          "LLM": 2,
+          "Good": 1,
+          "Bad": 1
+        },
+        "artifacts/mutated": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "launch/mixed-batch": {
+          "expected": 1,
+          "Human": 0,
+          "LLM": 0,
+          "Good": 0,
+          "Bad": 0
+        },
+        "clarifications/question-only": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "clarifications/feedback-only": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "clarifications/answer-backed": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "clarifications/question-not-evidence": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "clarifications/ambiguous-reference": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "evidence/multi-span": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 0,
+          "Bad": 1
+        },
+        "conditions/mutated": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        },
+        "conditions/positive": {
+          "expected": 1,
+          "Human": 1,
+          "LLM": 1,
+          "Good": 1,
+          "Bad": 0
+        }
+      },
+      "checksPassed": true,
+      "canonicalSha256": "79aaa7d57fe9de2221caf9493fe5484db2e49600ce76a4132f004c992c06acda",
+      "sourceReportSha256": "177d5f9b80851c359af7403ab8e1698bf8814fdbc4a6646ac904e3caa39533a1",
+      "judgeReportSha256": "c21c4194e6d020ab774dc1c4390e9d1a4bb940d1b6c2090891e8edec8b226319",
+      "targetCallbackCount": 51,
+      "seedRubricSupportFlagMismatchNumbers": [
+        207,
+        208,
+        303,
+        305
+      ],
+      "seedRubricMissingExpectedIssueNumbers": [
+        155,
+        156,
+        158,
+        206,
+        207,
+        208,
+        209,
+        211,
+        305
+      ],
+      "badDespiteMatchingSupportFlagsNumbers": [
+        7,
+        10,
+        14,
+        16,
+        153,
+        154,
+        155,
+        156,
+        158,
+        202,
+        203,
+        209,
+        213,
+        306
+      ],
+      "rubricComparisonCaution": "Mechanical seed-rubric contrast, not human adjudication, exact prose grading, or total quality score."
+    }
+  },
+  "logicalObservedTargetCallbacksPlusJudgeRows": 159,
+  "billingUsage": "Actual billable tokens/cost unavailable; no automatic retries or suite replays.",
+  "processes": "All nine child commands completed foreground and were reaped by subprocess.communicate; no active command remains.",
+  "drift": {
+    "sourceInputChanged": [],
+    "dllChanged": [],
+    "sourceInputFileCount": 68,
+    "dllFileCount": 36,
+    "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+    "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+  },
+  "credentialScan": {
+    "exactCredentialAndKeyLikeTokenScan": "passed",
+    "flaggedFiles": [],
+    "valuesEmitted": false
+  },
+  "strictJsonParsing": "All JSON/JSONL parsed; duplicate properties rejected."
+}

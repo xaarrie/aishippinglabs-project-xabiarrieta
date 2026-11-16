@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents;
 using ProjectTimeline.DataAccessLogic;
+using ProjectTimeline.UI.WebApi;
 using Xunit;
 
 namespace ProjectTimeline.Tests;
@@ -20,6 +21,42 @@ public sealed class TimelineFactInvalidationCauseTests
             await f.Db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync(), draft);
     private static Task<TimelineFactProposal> Accept(TimelineFactReviewFixture f, TimelineFactProposal proposal) =>
         new TimelineFactService(f.Db).AcceptAsync(f.Scope, proposal.Id, f.Actor.Id, false);
+
+    [Theory]
+    [InlineData("revision")]
+    [InlineData("permission")]
+    [InlineData("cause")]
+    public async Task Resolved_native_selection_still_uses_ordinary_manual_acceptance_guards(string change)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var targets = await ConflictReviewHttp.SeedAsync(f);
+        using var handler = new ConflictReviewHttp(targets);
+        using var http = new HttpClient(handler);
+        var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));
+        var review = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
+        Assert.True(review.Ready); Assert.Single(review.Invalidations);
+        var calls = handler.Budget!.ProviderCallCount;
+        await using (var raw = f.Unguarded())
+        {
+            if (change == "revision") (await raw.Set<Timeline>().SingleAsync()).FactRevision++;
+            if (change == "permission") (await raw.Set<User>().SingleAsync()).IsActive = false;
+            if (change == "cause") (await raw.Set<TimelineFactInvalidation>().SingleAsync()).InvalidatingAdditionId = Guid.NewGuid();
+            await raw.SaveChangesAsync();
+        }
+        var revision = await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync();
+        var proposals = await f.Db.TimelineFactProposals.CountAsync();
+        var jobs = await f.Db.TimelineFactJobs.CountAsync();
+        var error = await Record.ExceptionAsync(() => api.AcceptAsync(f.Entry.Id, review.ProposalId!.Value, f.Actor.Id, false));
+        if (change == "permission") Assert.IsType<UnauthorizedAccessException>(error);
+        else Assert.IsType<TimelineFactConflictException>(error);
+        Assert.Equal(calls, handler.Budget.ProviderCallCount); // Accept never asks the adjudicator to activate anything.
+        Assert.Equal(revision, await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync());
+        Assert.Equal(proposals, await f.Db.TimelineFactProposals.CountAsync());
+        Assert.Equal(jobs, await f.Db.TimelineFactJobs.CountAsync());
+        Assert.True((await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Valid);
+        Assert.Equal("Pending", (await f.Db.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == review.ProposalId)).Status);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
 
     [Fact]
     public async Task New_invalidation_without_explicit_replacement_is_rejected_even_with_one_addition()

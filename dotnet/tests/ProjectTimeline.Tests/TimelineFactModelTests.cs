@@ -21,6 +21,24 @@ public sealed class TimelineFactModelTests
     }
 
     [Fact]
+    public void Reconciliation_model_persists_version_reason_and_restricted_relationships()
+    {
+        using var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var fact = db.Model.FindEntityType(typeof(TimelineFact))!;
+        var version = fact.FindProperty("Version");
+        Assert.NotNull(version);
+        Assert.True(version.IsConcurrencyToken);
+        Assert.Equal(typeof(Guid), version.ClrType);
+        Assert.NotNull(fact.FindProperty("ConflictReason"));
+        var relation = db.Model.FindEntityType("ProjectTimeline.DataAccessLogic.TimelineFactRelation");
+        Assert.NotNull(relation);
+        Assert.Equal(2, relation.FindPrimaryKey()!.Properties.Count);
+        Assert.Equal(2, relation.GetForeignKeys().Count());
+        Assert.All(relation.GetForeignKeys(), key => Assert.Equal(DeleteBehavior.Restrict, key.DeleteBehavior));
+    }
+
+    [Fact]
     public void Effective_facts_use_requested_physical_table_without_renaming_CLR_contract()
     {
         using var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
@@ -38,6 +56,28 @@ public sealed class TimelineFactModelTests
             Assert.All(fact.GetReferencingForeignKeys(), x => Assert.Contains("_TimelineEntryFacts_", x.GetConstraintName()));
         }
         Assert.Same(db.Set<TimelineFact>(), db.TimelineFacts);
+    }
+
+    [Fact]
+    public void Reconciliation_migration_is_additive_and_down_fails_closed_offline()
+    {
+        using var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
+            .UseNpgsql("Host=localhost;Database=unused;Username=unused", x => x.MigrationsAssembly("ProjectTimeline.Database")).Options);
+        var migrator = db.GetService<IMigrator>();
+        var up = migrator.GenerateScript("20261026000200_PersistedFactDrafts", "20261026000300_FactReconciliation");
+        var down = migrator.GenerateScript("20261026000300_FactReconciliation", "20261026000200_PersistedFactDrafts");
+        Assert.Contains("ADD \"Version\" uuid NOT NULL", up);
+        Assert.Contains("ADD \"ConflictReason\" character varying(4000)", up);
+        Assert.Contains("CREATE TABLE \"TimelineFactRelations\"", up);
+        Assert.Contains("FK_TimelineFactRelations_TimelineEntryFacts_FactId", up);
+        Assert.Contains("FK_TimelineFactRelations_TimelineEntryFacts_RelatedFactId", up);
+        Assert.Contains("ON DELETE RESTRICT", up);
+        Assert.DoesNotContain("DELETE FROM \"TimelineEntryFacts\"", up);
+        Assert.DoesNotContain("UPDATE \"TimelineFactProposals\"", up);
+        Assert.DoesNotContain("UPDATE \"TimelineFactInvalidations\"", up);
+        Assert.Contains("RAISE EXCEPTION", down);
+        Assert.DoesNotContain("DROP TABLE", down);
+        Assert.DoesNotContain("DROP COLUMN", down);
     }
 
     [Fact]

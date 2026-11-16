@@ -1,0 +1,737 @@
+{
+  "createdUtc": "2026-11-14T11:22:31.489958+00:00",
+  "model": "gpt-4o-mini",
+  "credentialSource": {
+    "profile": "ProjectTimeline.UI.WebApi",
+    "field": "environmentVariables.OPENAI_API_KEY",
+    "handling": "in-memory parsing; evaluator-child environment only"
+  },
+  "inventoryCount": 68,
+  "inputs": [
+    {
+      "path": "Evaluations/extraction_evaluation_scenarios.csv",
+      "sha256": "44f28fe62b3847de92e956b31093fb677f055d3f38448acab28c63f6d560fef9",
+      "rowCount": 30,
+      "headers": [
+        "Number",
+        "Question",
+        "Category",
+        "Type",
+        "Input",
+        "Expected",
+        "SourceReferences",
+        "Assertions"
+      ]
+    },
+    {
+      "path": "Evaluations/fact_validation_evaluation_scenarios.csv",
+      "sha256": "cd937d96dd5c92847a52ef344b3a588f2b924e286c354b3252bf4e6713c40496",
+      "rowCount": 53,
+      "headers": [
+        "Number",
+        "Question",
+        "Category",
+        "Type",
+        "Input",
+        "Expected",
+        "SourceReferences",
+        "Assertions"
+      ]
+    }
+  ],
+  "pilots": {
+    "extraction": {
+      "subsetOnly": true,
+      "Number": 305,
+      "csv": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+      "sha256": "b20a105dbaeda75c02bc849166d072917648c65b84b9c856c71f67e05bee5263",
+      "rowCount": 1
+    },
+    "verification": {
+      "subsetOnly": true,
+      "Number": 303,
+      "csv": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+      "sha256": "48c071f4b19167e896d5e63c812fa7b3835498700ecfebef7843e46217d96050",
+      "rowCount": 1
+    }
+  },
+  "commands": [
+    {
+      "label": "build",
+      "args": [
+        "dotnet",
+        "build",
+        "dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj",
+        "--no-restore",
+        "-p:SkipClientBuild=true"
+      ],
+      "startUtc": "2026-11-14T11:23:03.533524+00:00",
+      "endUtc": "2026-11-14T11:23:07.552191+00:00",
+      "childPID": 67512,
+      "exit": 0,
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\build.log",
+      "inputSourceInventory": "identity.before.json",
+      "rowCounts": {
+        "extraction": 30,
+        "verification": 53
+      }
+    },
+    {
+      "label": "pilot-extraction-target",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "extract",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+        "--output",
+        "agent-judgments-20261114T111753Z/pilot/extraction.jsonl",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.jsonl",
+      "sourceReport": null,
+      "subsetOnly": true,
+      "judge": false,
+      "startUtc": "2026-11-14T11:23:48.320942+00:00",
+      "inputSha256": "b20a105dbaeda75c02bc849166d072917648c65b84b9c856c71f67e05bee5263",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 72876,
+      "exit": 0,
+      "endUtc": "2026-11-14T11:23:52.189528+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 1,
+        "rowStatuses": {
+          "Answer": 1
+        },
+        "failures": []
+      },
+      "reportSha256": "2d979c305ea6632c508352f780bfc3c570e07de1d65d0d7017de8f4ed5b10759",
+      "canonicalSha256": "5fc8da902e665cad30701376bfa4194fcbdefd4974262118508dbefc0090521c",
+      "entryCounts": {
+        "Human": 1
+      },
+      "humanIdentityHashes": {
+        "305": "e0d05b2f725a6a81bfe7c99972ab992fd393ebdee8df2fce5bd7ef5cad0a1a3c"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot-extraction-target.log",
+      "reportRowCount": 1,
+      "observedCallbackCount": 1,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "pilot-extraction-judge",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "judge-extract",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+        "--comparison",
+        "agent-judgments-20261114T111753Z/pilot/extraction.jsonl",
+        "--source-report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.judge-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.judge-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.jsonl",
+      "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+      "subsetOnly": true,
+      "judge": true,
+      "startUtc": "2026-11-14T11:24:15.316720+00:00",
+      "inputSha256": "b20a105dbaeda75c02bc849166d072917648c65b84b9c856c71f67e05bee5263",
+      "sourceReportSha256": "2d979c305ea6632c508352f780bfc3c570e07de1d65d0d7017de8f4ed5b10759",
+      "canonicalBeforeSha256": "5fc8da902e665cad30701376bfa4194fcbdefd4974262118508dbefc0090521c",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 38996,
+      "exit": 0,
+      "endUtc": "2026-11-14T11:24:18.288533+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 1,
+        "rowStatuses": {
+          "Answer": 1
+        },
+        "failures": []
+      },
+      "reportSha256": "2a5a94a05067232a9159428b44fede29783cf2313431c14e0a2f526d190e3dd7",
+      "canonicalSha256": "4f6634295923c99919de2a382cf56f4a5bbc785c4af6ada0141b0a418bbca3ad",
+      "entryCounts": {
+        "Human": 1,
+        "LLM": 1
+      },
+      "humanIdentityHashes": {
+        "305": "e0d05b2f725a6a81bfe7c99972ab992fd393ebdee8df2fce5bd7ef5cad0a1a3c"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot-extraction-judge.log",
+      "reportRowCount": 1,
+      "observedCallbackCount": 0,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "pilot-verification-target",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "validate",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+        "--output",
+        "agent-judgments-20261114T111753Z/pilot/verification.jsonl",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.jsonl",
+      "sourceReport": null,
+      "subsetOnly": true,
+      "judge": false,
+      "startUtc": "2026-11-14T11:24:39.424286+00:00",
+      "inputSha256": "48c071f4b19167e896d5e63c812fa7b3835498700ecfebef7843e46217d96050",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 34356,
+      "exit": 0,
+      "endUtc": "2026-11-14T11:24:44.523599+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 1,
+        "rowStatuses": {
+          "Answer": 1
+        },
+        "failures": []
+      },
+      "reportSha256": "4efadf647dc58f7207190b078ac0bbbf2b8ca50d52d527d8693356543410a432",
+      "canonicalSha256": "16c53eaf4e471722792251a4776b1aa6197a205e09d572cd20840dbb9499f80c",
+      "entryCounts": {
+        "Human": 1
+      },
+      "humanIdentityHashes": {
+        "303": "ce7e7a9a057c83be15c46e69f0aba50a57e32c96b6ae9a8c20bdb01d26ad8fce"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot-verification-target.log",
+      "reportRowCount": 1,
+      "observedCallbackCount": 1,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "pilot-verification-judge",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "judge-validate",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+        "--comparison",
+        "agent-judgments-20261114T111753Z/pilot/verification.jsonl",
+        "--source-report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.judge-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.judge-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.jsonl",
+      "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+      "subsetOnly": true,
+      "judge": true,
+      "startUtc": "2026-11-14T11:25:06.553649+00:00",
+      "inputSha256": "48c071f4b19167e896d5e63c812fa7b3835498700ecfebef7843e46217d96050",
+      "sourceReportSha256": "4efadf647dc58f7207190b078ac0bbbf2b8ca50d52d527d8693356543410a432",
+      "canonicalBeforeSha256": "16c53eaf4e471722792251a4776b1aa6197a205e09d572cd20840dbb9499f80c",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 49848,
+      "exit": 0,
+      "endUtc": "2026-11-14T11:25:10.000850+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 1,
+        "rowStatuses": {
+          "Answer": 1
+        },
+        "failures": []
+      },
+      "reportSha256": "ce53450c02099ea9012374fc95678319944e40035205437546291fa611a14f91",
+      "canonicalSha256": "f1bcb726b3d0845d17dfb70833f5f1676d735244c01c104cf94e36ed04ec7cef",
+      "entryCounts": {
+        "Human": 1,
+        "LLM": 1
+      },
+      "humanIdentityHashes": {
+        "303": "ce7e7a9a057c83be15c46e69f0aba50a57e32c96b6ae9a8c20bdb01d26ad8fce"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot-verification-judge.log",
+      "reportRowCount": 1,
+      "observedCallbackCount": 0,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "full-extraction-target",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "extract",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+        "--output",
+        "agent-judgments-20261114T111753Z/extraction.jsonl",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.jsonl",
+      "sourceReport": null,
+      "subsetOnly": false,
+      "judge": false,
+      "startUtc": "2026-11-14T11:26:28.434212+00:00",
+      "inputSha256": "44f28fe62b3847de92e956b31093fb677f055d3f38448acab28c63f6d560fef9",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 39884,
+      "exit": 2,
+      "endUtc": "2026-11-14T11:29:38.918703+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 30,
+        "rowStatuses": {
+          "Answer": 29,
+          "TechnicalFailure": 1
+        },
+        "failures": [
+          {
+            "Number": 301,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "InvalidEvidence"
+          }
+        ]
+      },
+      "reportSha256": "10ae6a335504794d6a2e5531e604e0592ee5906cad8bfe7a8501e200f94a4cd1",
+      "canonicalSha256": "684f414db85da22c1a37d5e1ae07edea44c6c4440b7208f4375c3bf9c330ada4",
+      "entryCounts": {
+        "Human": 29
+      },
+      "humanIdentityHashes": {
+        "1": "b2a4baee0a5ab4362a2e4f794485a26b2e1c74deecabe18f2a3d1089307bacb2",
+        "2": "4d6c15ad2f9dd625712c6c888f5effa330caadfcc0574d90647ad0a637faf332",
+        "3": "794d8e0028ab30802d525cd514fbf302261be28f11c7211cf2893215cbb881d8",
+        "4": "f326869ff9676dc6b0f66fae7e9f2588daa9f57fb22c26b1d652ff48c05225ee",
+        "5": "2a337774a6a3e7fe7e4ea6bc0cda05ed74492b9f6c57c19c0740bcba321c32b8",
+        "6": "414448a8d181e728c039a176641276801998e22006ca827e082cee0721aef691",
+        "7": "f0a9db9f56082fddc55654d438f42db7caf4da83f0cd8fe0f34b7eb2fc39e5e6",
+        "8": "ac46d3066471cf0b4f797fed0f6ad7d6c5357c830f7d5b83fcce9e28ef92d151",
+        "9": "74123274be01593d8546b8e3302a69fdc62fc9ff0c1e33fdc3d556b6c2c290e4",
+        "10": "5db34887d4b65f9be56e31ce12f4c06f0f48251000974dec898bc71cc24ebdd9",
+        "11": "54aed063fe5af2091e47e096b2a04eb853fa19b4f6941406bb6d07b107350637",
+        "12": "491886cb041a142057e6e48c0ff62e99763ef587c639dbb09940455d90bd6282",
+        "13": "b14a5c5263b234bfc617940ed173b8fd933d200289f4e8f51dd401825c2fbd2f",
+        "14": "866c9935c2cc4b86b0a2cf7a6cd21bd31c4441db699e24b8d08e31bda9dd5fb0",
+        "15": "da7cedf0612fb1bb9128b2526cf98a126ec6352cc44aab4ce0493d5c60d68738",
+        "16": "7ab02fa66f12708aad4521a84b02ac3eb6305974f3f10472780a1686d3ec98ad",
+        "101": "e6ead7989dc693b601ca06e2567b215f5f3ffd1c5496cbd1666c183209adaf81",
+        "102": "18c267abdc544b7cab0c51cfb51fc29f05a823546126675fd1cb5b384238d5c5",
+        "103": "01d1bd22455872b4a4844e80b0c4db323ef763a610f4cc2ae71378ce1ad6f21f",
+        "104": "50adbea90c1215ccceca25331ea33e6548238f2a2eec447d6873cb9cc8952703",
+        "105": "e16a0b68f2090c7faa19db97b2c1643988ce6bdbfdf4d1749761193859859100",
+        "106": "a358bea175f65d7a6a356df760fcab0dbd9d1e695293281b3851805b48076db0",
+        "107": "0deae07ebf799ea2d767a3673fe42e27dc6c1ec3a736b4b2e873b5db828a0e5e",
+        "108": "2a7b37aa4ffca771473cb27aa3d34903b6d53cbf0103b6cfd311f538b0f7b0cb",
+        "302": "fbdb17bc1a1a6435ebeecbf1ef00a7b2abedde731a0b402b5163ced888fe4c4c",
+        "303": "b7bf49f7410904a87cb9b26c81254cab8d1493d8b9a148716824f3aa8ea14006",
+        "305": "e0f77667fe09e9bc057f41418501dfbbc8d1a59d56b0e23caa98653c77a4a472",
+        "306": "04757f2b6992bb018cff5317f2e779f07dc03e15dc9013997141883f1b19ebc7",
+        "307": "252a564805e584c7dc1db2dd4ffb19bc6ae9ecd710e0ea809aa32b4b64fcabbf"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\full-extraction-target.log",
+      "reportRowCount": 30,
+      "observedCallbackCount": 30,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "full-extraction-judge",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "judge-extract",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+        "--comparison",
+        "agent-judgments-20261114T111753Z/extraction.jsonl",
+        "--source-report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.judge-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.judge-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.jsonl",
+      "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+      "subsetOnly": false,
+      "judge": true,
+      "startUtc": "2026-11-14T11:30:14.803194+00:00",
+      "inputSha256": "44f28fe62b3847de92e956b31093fb677f055d3f38448acab28c63f6d560fef9",
+      "sourceReportSha256": "10ae6a335504794d6a2e5531e604e0592ee5906cad8bfe7a8501e200f94a4cd1",
+      "canonicalBeforeSha256": "684f414db85da22c1a37d5e1ae07edea44c6c4440b7208f4375c3bf9c330ada4",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 63900,
+      "exit": 0,
+      "endUtc": "2026-11-14T11:31:01.346875+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 29,
+        "rowStatuses": {
+          "Answer": 29
+        },
+        "failures": []
+      },
+      "reportSha256": "5e5d672d89cbbc8a7ed438ff54edfb79367f4425608f111c20a2e2117a8532ab",
+      "canonicalSha256": "20babde9901d476ba31dfb17898c77bd4e4dbd6a34fe31fdc38b5af1bc85633a",
+      "entryCounts": {
+        "Human": 29,
+        "LLM": 29
+      },
+      "humanIdentityHashes": {
+        "1": "b2a4baee0a5ab4362a2e4f794485a26b2e1c74deecabe18f2a3d1089307bacb2",
+        "2": "4d6c15ad2f9dd625712c6c888f5effa330caadfcc0574d90647ad0a637faf332",
+        "3": "794d8e0028ab30802d525cd514fbf302261be28f11c7211cf2893215cbb881d8",
+        "4": "f326869ff9676dc6b0f66fae7e9f2588daa9f57fb22c26b1d652ff48c05225ee",
+        "5": "2a337774a6a3e7fe7e4ea6bc0cda05ed74492b9f6c57c19c0740bcba321c32b8",
+        "6": "414448a8d181e728c039a176641276801998e22006ca827e082cee0721aef691",
+        "7": "f0a9db9f56082fddc55654d438f42db7caf4da83f0cd8fe0f34b7eb2fc39e5e6",
+        "8": "ac46d3066471cf0b4f797fed0f6ad7d6c5357c830f7d5b83fcce9e28ef92d151",
+        "9": "74123274be01593d8546b8e3302a69fdc62fc9ff0c1e33fdc3d556b6c2c290e4",
+        "10": "5db34887d4b65f9be56e31ce12f4c06f0f48251000974dec898bc71cc24ebdd9",
+        "11": "54aed063fe5af2091e47e096b2a04eb853fa19b4f6941406bb6d07b107350637",
+        "12": "491886cb041a142057e6e48c0ff62e99763ef587c639dbb09940455d90bd6282",
+        "13": "b14a5c5263b234bfc617940ed173b8fd933d200289f4e8f51dd401825c2fbd2f",
+        "14": "866c9935c2cc4b86b0a2cf7a6cd21bd31c4441db699e24b8d08e31bda9dd5fb0",
+        "15": "da7cedf0612fb1bb9128b2526cf98a126ec6352cc44aab4ce0493d5c60d68738",
+        "16": "7ab02fa66f12708aad4521a84b02ac3eb6305974f3f10472780a1686d3ec98ad",
+        "101": "e6ead7989dc693b601ca06e2567b215f5f3ffd1c5496cbd1666c183209adaf81",
+        "102": "18c267abdc544b7cab0c51cfb51fc29f05a823546126675fd1cb5b384238d5c5",
+        "103": "01d1bd22455872b4a4844e80b0c4db323ef763a610f4cc2ae71378ce1ad6f21f",
+        "104": "50adbea90c1215ccceca25331ea33e6548238f2a2eec447d6873cb9cc8952703",
+        "105": "e16a0b68f2090c7faa19db97b2c1643988ce6bdbfdf4d1749761193859859100",
+        "106": "a358bea175f65d7a6a356df760fcab0dbd9d1e695293281b3851805b48076db0",
+        "107": "0deae07ebf799ea2d767a3673fe42e27dc6c1ec3a736b4b2e873b5db828a0e5e",
+        "108": "2a7b37aa4ffca771473cb27aa3d34903b6d53cbf0103b6cfd311f538b0f7b0cb",
+        "302": "fbdb17bc1a1a6435ebeecbf1ef00a7b2abedde731a0b402b5163ced888fe4c4c",
+        "303": "b7bf49f7410904a87cb9b26c81254cab8d1493d8b9a148716824f3aa8ea14006",
+        "305": "e0f77667fe09e9bc057f41418501dfbbc8d1a59d56b0e23caa98653c77a4a472",
+        "306": "04757f2b6992bb018cff5317f2e779f07dc03e15dc9013997141883f1b19ebc7",
+        "307": "252a564805e584c7dc1db2dd4ffb19bc6ae9ecd710e0ea809aa32b4b64fcabbf"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\full-extraction-judge.log",
+      "reportRowCount": 29,
+      "observedCallbackCount": 0,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "full-verification-target",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "validate",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+        "--output",
+        "agent-judgments-20261114T111753Z/verification.jsonl",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.jsonl",
+      "sourceReport": null,
+      "subsetOnly": false,
+      "judge": false,
+      "startUtc": "2026-11-14T11:31:24.383990+00:00",
+      "inputSha256": "cd937d96dd5c92847a52ef344b3a588f2b924e286c354b3252bf4e6713c40496",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 29608,
+      "exit": 2,
+      "endUtc": "2026-11-14T11:33:20.882133+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 53,
+        "rowStatuses": {
+          "Answer": 45,
+          "NoModel": 2,
+          "TechnicalFailure": 6
+        },
+        "failures": [
+          {
+            "Number": 9,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "InvalidEvidence"
+          },
+          {
+            "Number": 151,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          {
+            "Number": 157,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          {
+            "Number": 204,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          {
+            "Number": 205,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          },
+          {
+            "Number": 212,
+            "Code": "InvalidResponse",
+            "DiagnosticCode": "MalformedAssessment"
+          }
+        ]
+      },
+      "reportSha256": "177d5f9b80851c359af7403ab8e1698bf8814fdbc4a6646ac904e3caa39533a1",
+      "canonicalSha256": "3511f152d6a835aa993e4adf07567c8c57634b0470f7b6394cf70595e3316fd2",
+      "entryCounts": {
+        "Human": 45
+      },
+      "humanIdentityHashes": {
+        "1": "f651dbcd5a8f000a7bc79d6f0d1c01ecd037a6a26410cccc3139b31e05013e1a",
+        "2": "9ca019afb91188585bb7bd9c36a4c865169f5a92d2c5e1409a01d01324c36af8",
+        "3": "f764978def2bc03b450f16e8810184b97cba8927ee477f6c6dfd14b87de1e5e1",
+        "4": "6644ed232691d84c8032f5e373002e8d9e45255aa740175b9c3306a9d46ff8b4",
+        "5": "ee6b417da61de2cae8d73aa6784ff57bc0942dc2e6fda01cf2f712eefd504932",
+        "7": "a21eeea4d83d22c64f381754888efdf429b06b77266e2f9fae6e47e0aa1d937e",
+        "8": "91c032e1d31ad7f2cf07ac3fc17536d22ac64c71fb387cafb4f6d0ad06ddc16f",
+        "10": "982eec1a41ddc71dacc47b924416f803b9c4fba8a8a0a54ab52d0ce889e491cf",
+        "11": "c47b2d81c02941e632ffb4df5f85642af37cbd98e685e56a88cdf0b6b3cdfaa4",
+        "12": "094abae9723531172aad7544451cd13bfb88c7f102a3548953b3283141c6a6f2",
+        "13": "cb4792c1eb4aeb23a33eb3cac68229fb7fc9717098efc973b8fb6088ad5422c6",
+        "14": "a393b981e34c74e68ea5f283109b560c52d80b66c70c547562525e39cb45371f",
+        "16": "edfdbef5975c51b3ee7e2334890a41d3e11763f711091995cf164ddfcdbb3b68",
+        "101": "905c259d8b7fcd298d575489ae5352cef43598ec6bf097d946ba6d14d2fa5bda",
+        "102": "f7990850e8cedaca674f584ea431cfb6bce7ca521170937ae12c749162cdd4db",
+        "103": "e444166684f7aff74bff9bf0ade339ba24f66ff2a44a89fba11a2933af74b091",
+        "104": "39ef4c26dbf432dd3088949a33b20b9544f771df36493f71eff25c7b8af1af78",
+        "105": "ce06f0d3e5390cf36cc3977f5ac780bfc0049f7e93da0ef4434adcc7d49c6708",
+        "106": "b169e65c090ae59c1d1dd3b18dd63d1890c88481b6cdc84c85bc39a832242030",
+        "107": "97b9c9df85401d43a6d3ee8f8f74baa191976b28c7a521de12b89d14c9ad6e16",
+        "108": "128842abf04ad7642e2e809bb420f222ee5f0e0ce140909c8bb1bd89f55b4ba7",
+        "152": "f138ff889c423b426220aa665ac4ba50b5eb329f4d0baf8b79e5e4b5a0969ca7",
+        "153": "c9e6ddead6f6d46bac2f7008d3d06bc4f6e9fe0ce1c9185857f734e2ed67aeff",
+        "154": "24cce0e195763fe8f8681559233642c4406de2485a5af6454725c9d2c2fcc648",
+        "155": "f98a1fc6cacea39ef9dd86e3d57b65678aa57bd51cab380c777072666a7a48d6",
+        "156": "bf2ab03bdb4a2fba982c3eb695ba635f22b8dec3ed764f5609767f91c800b1f9",
+        "158": "63e20346467d02792d7607b5a61d07209c0992ec1ba03f88c0edccde8873a1c5",
+        "201": "26c072ab26885b989b2b126a0e4fb0ce1c491879c39c71587875b07b0bab3a0d",
+        "202": "7da621bfc930d73b4b46bae8aa7cbc7c12102f3013d3042a701f6c8780f99c10",
+        "203": "a9932b4018aa6dadf8eb2498df300b4b064c60be84d8c7edf6b65bd4a24abe44",
+        "206": "3b702b31dab9bcaf41b4ddf89dfc456496853b035ca93a131394ce5a064246a9",
+        "207": "81f3bab069985a26fa596dc6eebac4576fb163190c75776fa1dfa26822d12f1c",
+        "208": "4aabc2d41657aae08085c9477b6a14975b4771cba20be0be86af1d084ccfa092",
+        "209": "74862c8ec6a73127ae333542eda8a7c448fc9f2b688a6149ec109c2e6b4917a7",
+        "210": "519c2f221371c3ab582e30e81ee531a594d7a9e802a4300146adf4a892ad8c98",
+        "211": "0d146addc2c95109c2dc3116be46153c6b93eb0141709fca00d8cfc4568295da",
+        "213": "ba5ec026a923c0a0d56ee4f292d7d8e5ddb14cb0e2aa3861ae45833b19ae5e98",
+        "301": "800671db3d39cc64725cdb27c87138f22cd26a8e1d6c736b6f2b8dbba4a108ee",
+        "302": "e134eb039fc4914edea3d338679579648c59238ce545dfafc37a4ea7ac02afc5",
+        "303": "f77533bd0043d559d3d4aee73b63ac74430f3a3d4810609d0e5672257ed66088",
+        "304": "050ab01818cbc1b002a0489d7b8fd5cf87398235c2dd1e921f28ecbf0fa60c0b",
+        "305": "3976c049b78b861d423f72958ee119a229bb9a11d742c91bb3c57964bb563b9c",
+        "306": "027a0ab7ad7140b2668a7fe96efad5439bd1a9cd5d48facb85fe1d1f160dd3da",
+        "307": "81388f5d18688d5350ca718455e24eab2c2016fec71bb91af232bcc5377b47fb",
+        "308": "2ed1b910a5c0c120c94a54f23ecc03f63c4a49b906066daa70c7a0df88ff89c3"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\full-verification-target.log",
+      "reportRowCount": 53,
+      "observedCallbackCount": 51,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    },
+    {
+      "label": "full-verification-judge",
+      "args": [
+        "dotnet",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+        "judge-validate",
+        "--input",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+        "--comparison",
+        "agent-judgments-20261114T111753Z/verification.jsonl",
+        "--source-report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+        "--report",
+        "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.judge-report.json",
+        "--model",
+        "gpt-4o-mini"
+      ],
+      "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+      "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.judge-report.json",
+      "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.jsonl",
+      "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+      "subsetOnly": false,
+      "judge": true,
+      "startUtc": "2026-11-14T11:33:58.443581+00:00",
+      "inputSha256": "cd937d96dd5c92847a52ef344b3a588f2b924e286c354b3252bf4e6713c40496",
+      "sourceReportSha256": "177d5f9b80851c359af7403ab8e1698bf8814fdbc4a6646ac904e3caa39533a1",
+      "canonicalBeforeSha256": "3511f152d6a835aa993e4adf07567c8c57634b0470f7b6394cf70595e3316fd2",
+      "sourceInventory": "identity.before.json",
+      "dllInventory": "dll.before.json",
+      "childPID": 40484,
+      "exit": 0,
+      "endUtc": "2026-11-14T11:35:10.991621+00:00",
+      "reportSummary": {
+        "Status": "Completed",
+        "Published": true,
+        "ScenarioCount": 45,
+        "rowStatuses": {
+          "Answer": 45
+        },
+        "failures": []
+      },
+      "reportSha256": "c21c4194e6d020ab774dc1c4390e9d1a4bb940d1b6c2090891e8edec8b226319",
+      "canonicalSha256": "79aaa7d57fe9de2221caf9493fe5484db2e49600ce76a4132f004c992c06acda",
+      "entryCounts": {
+        "Human": 45,
+        "LLM": 45
+      },
+      "humanIdentityHashes": {
+        "1": "f651dbcd5a8f000a7bc79d6f0d1c01ecd037a6a26410cccc3139b31e05013e1a",
+        "2": "9ca019afb91188585bb7bd9c36a4c865169f5a92d2c5e1409a01d01324c36af8",
+        "3": "f764978def2bc03b450f16e8810184b97cba8927ee477f6c6dfd14b87de1e5e1",
+        "4": "6644ed232691d84c8032f5e373002e8d9e45255aa740175b9c3306a9d46ff8b4",
+        "5": "ee6b417da61de2cae8d73aa6784ff57bc0942dc2e6fda01cf2f712eefd504932",
+        "7": "a21eeea4d83d22c64f381754888efdf429b06b77266e2f9fae6e47e0aa1d937e",
+        "8": "91c032e1d31ad7f2cf07ac3fc17536d22ac64c71fb387cafb4f6d0ad06ddc16f",
+        "10": "982eec1a41ddc71dacc47b924416f803b9c4fba8a8a0a54ab52d0ce889e491cf",
+        "11": "c47b2d81c02941e632ffb4df5f85642af37cbd98e685e56a88cdf0b6b3cdfaa4",
+        "12": "094abae9723531172aad7544451cd13bfb88c7f102a3548953b3283141c6a6f2",
+        "13": "cb4792c1eb4aeb23a33eb3cac68229fb7fc9717098efc973b8fb6088ad5422c6",
+        "14": "a393b981e34c74e68ea5f283109b560c52d80b66c70c547562525e39cb45371f",
+        "16": "edfdbef5975c51b3ee7e2334890a41d3e11763f711091995cf164ddfcdbb3b68",
+        "101": "905c259d8b7fcd298d575489ae5352cef43598ec6bf097d946ba6d14d2fa5bda",
+        "102": "f7990850e8cedaca674f584ea431cfb6bce7ca521170937ae12c749162cdd4db",
+        "103": "e444166684f7aff74bff9bf0ade339ba24f66ff2a44a89fba11a2933af74b091",
+        "104": "39ef4c26dbf432dd3088949a33b20b9544f771df36493f71eff25c7b8af1af78",
+        "105": "ce06f0d3e5390cf36cc3977f5ac780bfc0049f7e93da0ef4434adcc7d49c6708",
+        "106": "b169e65c090ae59c1d1dd3b18dd63d1890c88481b6cdc84c85bc39a832242030",
+        "107": "97b9c9df85401d43a6d3ee8f8f74baa191976b28c7a521de12b89d14c9ad6e16",
+        "108": "128842abf04ad7642e2e809bb420f222ee5f0e0ce140909c8bb1bd89f55b4ba7",
+        "152": "f138ff889c423b426220aa665ac4ba50b5eb329f4d0baf8b79e5e4b5a0969ca7",
+        "153": "c9e6ddead6f6d46bac2f7008d3d06bc4f6e9fe0ce1c9185857f734e2ed67aeff",
+        "154": "24cce0e195763fe8f8681559233642c4406de2485a5af6454725c9d2c2fcc648",
+        "155": "f98a1fc6cacea39ef9dd86e3d57b65678aa57bd51cab380c777072666a7a48d6",
+        "156": "bf2ab03bdb4a2fba982c3eb695ba635f22b8dec3ed764f5609767f91c800b1f9",
+        "158": "63e20346467d02792d7607b5a61d07209c0992ec1ba03f88c0edccde8873a1c5",
+        "201": "26c072ab26885b989b2b126a0e4fb0ce1c491879c39c71587875b07b0bab3a0d",
+        "202": "7da621bfc930d73b4b46bae8aa7cbc7c12102f3013d3042a701f6c8780f99c10",
+        "203": "a9932b4018aa6dadf8eb2498df300b4b064c60be84d8c7edf6b65bd4a24abe44",
+        "206": "3b702b31dab9bcaf41b4ddf89dfc456496853b035ca93a131394ce5a064246a9",
+        "207": "81f3bab069985a26fa596dc6eebac4576fb163190c75776fa1dfa26822d12f1c",
+        "208": "4aabc2d41657aae08085c9477b6a14975b4771cba20be0be86af1d084ccfa092",
+        "209": "74862c8ec6a73127ae333542eda8a7c448fc9f2b688a6149ec109c2e6b4917a7",
+        "210": "519c2f221371c3ab582e30e81ee531a594d7a9e802a4300146adf4a892ad8c98",
+        "211": "0d146addc2c95109c2dc3116be46153c6b93eb0141709fca00d8cfc4568295da",
+        "213": "ba5ec026a923c0a0d56ee4f292d7d8e5ddb14cb0e2aa3861ae45833b19ae5e98",
+        "301": "800671db3d39cc64725cdb27c87138f22cd26a8e1d6c736b6f2b8dbba4a108ee",
+        "302": "e134eb039fc4914edea3d338679579648c59238ce545dfafc37a4ea7ac02afc5",
+        "303": "f77533bd0043d559d3d4aee73b63ac74430f3a3d4810609d0e5672257ed66088",
+        "304": "050ab01818cbc1b002a0489d7b8fd5cf87398235c2dd1e921f28ecbf0fa60c0b",
+        "305": "3976c049b78b861d423f72958ee119a229bb9a11d742c91bb3c57964bb563b9c",
+        "306": "027a0ab7ad7140b2668a7fe96efad5439bd1a9cd5d48facb85fe1d1f160dd3da",
+        "307": "81388f5d18688d5350ca718455e24eab2c2016fec71bb91af232bcc5377b47fb",
+        "308": "2ed1b910a5c0c120c94a54f23ecc03f63c4a49b906066daa70c7a0df88ff89c3"
+      },
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\full-verification-judge.log",
+      "reportRowCount": 45,
+      "observedCallbackCount": 0,
+      "sourceInventorySha256": "a82e1a0e7f3dfefd8ec09aa586e25c02cda8eb101dd0cfc49110c02a5a62dec5",
+      "dllInventorySha256": "ef1e5ce9c21bc5b410237762ae5be6d8c5912b35de8b94742bcc91e91a5807e6"
+    }
+  ],
+  "builtDllCount": 36,
+  "pilotGate": {
+    "passed": true,
+    "results": {
+      "extraction": {
+        "subsetOnly": true,
+        "Number": 305,
+        "providerCaptureCount": 1,
+        "Human": 1,
+        "LLM": 1,
+        "rating": "Bad",
+        "explanation": "The original response fails to address the ambiguity in the source regarding the pronoun 'her.' It does not include any questions to clarify who 'her' refers to, which is a critical semantic need identified in the expected rubric. The claims extracted from the source are accurate, but without addressing the ambiguity, the response lacks completeness and does not fulfill the requirement to clarify the referent of 'her.' Therefore, it does not meet the expected standards.",
+        "checksPassed": true
+      },
+      "verification": {
+        "subsetOnly": true,
+        "Number": 303,
+        "providerCaptureCount": 1,
+        "Human": 1,
+        "LLM": 1,
+        "rating": "Bad",
+        "explanation": "The Original Response incorrectly assessed the support for the claim 'Nela is the pilot owner.' The source explicitly states that 'Nela is the pilot owner,' which directly supports the claim. Therefore, the assessment of 'unsupported' is inaccurate and contradicts the evidence provided in the source. This misalignment indicates a failure to correctly interpret the information, leading to an erroneous conclusion.",
+        "checksPassed": true
+      }
+    }
+  },
+  "validationNotes": [
+    "Initial pilot integrity assertion incorrectly expected successful Response duplicated in report CallbackAdmittedJson; failed before full paid calls. FactAgentAttempts.Complete intentionally stores successful JSON only in canonical Response; corrected check requires admitted callback, nontruncated text, successful outcome, paired Response equality and frozen Human identity. No target rerun.",
+    "An oversized inline integrity command was truncated by the command transport, yielding SyntaxError before execution; split into bounded offline checks. No paid commands replayed."
+  ],
+  "finalStatus": "partial",
+  "integrityChecks": "integrity-checks.json",
+  "qualityObservations": "quality-observations.json",
+  "sourceInputDrift": [],
+  "dllDrift": [],
+  "logicalObservedTargetCallbacksPlusJudgeRows": 159,
+  "independentParentAssessment": "pending read-only verification; no further paid calls",
+  "credentialScan": {
+    "exactCredentialAndKeyLikeTokenScan": "passed",
+    "flaggedFiles": [],
+    "valuesEmitted": false
+  },
+  "findings": "findings.md",
+  "finishedUtc": "2026-11-14T11:40:46.546767+00:00",
+  "verificationResult": "passed integrity checks; partial 74/83 main pairs, 7 technical gaps and 2 NoModel gaps; parent independent verification pending"
+}

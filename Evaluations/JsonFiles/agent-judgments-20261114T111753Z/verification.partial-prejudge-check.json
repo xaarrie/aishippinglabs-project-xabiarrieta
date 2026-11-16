@@ -1,0 +1,88 @@
+{
+  "judgeSupported": true,
+  "reason": "Completed published partial target; matching CSV identity and 45 captured Human rows, six response-admission technical gaps and two zero-candidate NoModel rows. Not authentication/network/quota/systemic.",
+  "gaps": [
+    {
+      "Number": 6,
+      "status": "NoModel",
+      "failure": null,
+      "captureStage": "NoResponse",
+      "callbackCount": 0,
+      "candidateCount": 0
+    },
+    {
+      "Number": 9,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "InvalidEvidence"
+      },
+      "captureStage": "CallbackAdmitted",
+      "callbackCount": 1,
+      "candidateCount": 1
+    },
+    {
+      "Number": 15,
+      "status": "NoModel",
+      "failure": null,
+      "captureStage": "NoResponse",
+      "callbackCount": 0,
+      "candidateCount": 0
+    },
+    {
+      "Number": 151,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "MalformedAssessment"
+      },
+      "captureStage": "CallbackRejected",
+      "callbackCount": 1,
+      "candidateCount": 1
+    },
+    {
+      "Number": 157,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "MalformedAssessment"
+      },
+      "captureStage": "CallbackRejected",
+      "callbackCount": 1,
+      "candidateCount": 1
+    },
+    {
+      "Number": 204,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "MalformedAssessment"
+      },
+      "captureStage": "CallbackRejected",
+      "callbackCount": 1,
+      "candidateCount": 1
+    },
+    {
+      "Number": 205,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "MalformedAssessment"
+      },
+      "captureStage": "CallbackRejected",
+      "callbackCount": 1,
+      "candidateCount": 1
+    },
+    {
+      "Number": 212,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "MalformedAssessment"
+      },
+      "captureStage": "CallbackRejected",
+      "callbackCount": 1,
+      "candidateCount": 2
+    }
+  ]
+}

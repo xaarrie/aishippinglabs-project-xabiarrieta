@@ -1,0 +1,164 @@
+using System.Runtime.ExceptionServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using ProjectTimeline.BusinessLogic.Agents.Tools;
+using ProjectTimeline.DataAccessLogic;
+
+namespace ProjectTimeline.BusinessLogic;
+
+public sealed record TimelineFactReviewPassage(string Id, string Field, string? AnswerReference,
+    int Start, int Length, string? Text);
+
+/// <summary>Operation-owned immutable catalogue/cache and shared read gate/budget. Delivery belongs to each conversation, never this cache.</summary>
+public sealed class TimelineFactReviewEvidence
+{
+    internal readonly SemaphoreSlim Gate = new(1, 1);
+    internal readonly Dictionary<(string Query, int Limit), IReadOnlyList<TimelineFactSearchHit>> SearchCache = new();
+    internal readonly TimelineFactSearch Search;
+    internal readonly CancellationToken Cancellation;
+    internal readonly TimelineFactReviewOptions Options;
+    private readonly ProjectTimelineDbContext? db;
+    private readonly Dictionary<Guid, HistoricalDocument> documents = new();
+    private readonly Dictionary<Guid, HistoricalCatalogue> catalogues = new();
+    private int catalogueBytes;
+    private TimelineFactReviewSnapshot? currentSnapshot;
+    private IReadOnlyList<TimelineFactReviewPassage>? currentCatalogue;
+    internal IReadOnlyList<TimelineFactReviewPassage> CurrentCatalogue(TimelineFactReviewSnapshot snapshot)
+    {
+        if (currentSnapshot is not null && !ReferenceEquals(currentSnapshot, snapshot))
+            throw new TimelineFactConflictException("A review operation cannot replace its current-source baseline.");
+        if (currentCatalogue is not null) return currentCatalogue;
+        var passages = TimelineFactReviewCurrentSource.Catalogue(snapshot);
+        ReserveCatalogue(passages);
+        currentSnapshot = snapshot;
+        return currentCatalogue = passages;
+    }
+    private int reads;
+    private ExceptionDispatchInfo? failure;
+    public int RemainingReads => Math.Max(0, TimelineFactReviewTools.MaximumCalls - Volatile.Read(ref reads));
+
+    public TimelineFactReviewEvidence(TimelineFactSearch search, ProjectTimelineDbContext? db = null,
+        TimelineFactReviewOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        Search = search; this.db = db; Options = options ?? new(); Options.Validate(); Cancellation = cancellationToken;
+    }
+
+    public TimelineFactReviewTools CreateConversation() => new(this);
+    internal void RequireBudget(int count)
+    {
+        if (count > RemainingReads) throw new InvalidOperationException("Read-only fact search budget exhausted.");
+    }
+    internal void CountRead() { RequireBudget(1); reads++; }
+    internal T BoundReply<T>(T reply, int? maximumBytes = null)
+    {
+        try { Options.RequireBytes(reply, Math.Min(Options.MaximumToolReplyBytes, maximumBytes ?? int.MaxValue)); return reply; }
+        catch (Exception error) { RememberFailure(error); throw; }
+    }
+
+    // Tool dispatch may turn an exception into a tool-result message. Keep the first failure outside
+    // conversation history so neither a swallowed error nor a new delivery view can authorize publication.
+    private void RememberFailure(Exception error)
+        => Interlocked.CompareExchange(ref failure, ExceptionDispatchInfo.Capture(error), null);
+
+    internal async Task<T> ObserveAsync<T>(Func<Task<T>> action)
+    {
+        try { return await action(); }
+        catch (Exception error) { RememberFailure(error); throw; }
+    }
+
+    public void ThrowIfFailed()
+    {
+        Cancellation.ThrowIfCancellationRequested();
+        Volatile.Read(ref failure)?.Throw();
+    }
+
+    internal Task<HistoricalCatalogue?> PrepareCatalogueAsync(TimelineFactSearchHit fact)
+        => catalogues.TryGetValue(fact.Id, out var cached) ? Task.FromResult<HistoricalCatalogue?>(cached) : CatalogueAsync(fact);
+
+    internal async Task<HistoricalCatalogue?> CatalogueAsync(TimelineFactSearchHit fact)
+    {
+        if (db is null) return null;
+        // Even cached content is never substituted for a newly changed/unreadable historical source.
+        var entry = await Search.ReadHistoricalSourceAsync(fact, Cancellation);
+        if (entry is null) return null;
+        var source = TimelineExtractionSource.From(entry);
+        if (documents.TryGetValue(entry.Id, out var existing) && existing.Source != source)
+            throw new TimelineFactConflictException("Historical source changed during planning.");
+        if (catalogues.TryGetValue(fact.Id, out var cached)) return cached;
+        if (existing is null)
+        {
+            Options.RequireBytes(source, Options.MaximumHistoricalDocumentBytes);
+            var prefix = $"review:{entry.Id:N}:{fact.SourceFingerprint}";
+            var spans = TimelineExtractionEvidence.Create(entry.Title, entry.Content, entry.Id, null)
+                .Select(x => new TimelineFactReviewPassage($"{prefix}:{x.Id}", x.Source, null, x.Start, x.Length, x.Text)).ToArray();
+            var document = new HistoricalDocument(source, Array.AsReadOnly(spans));
+            ReserveCatalogue(new { source, spans });
+            documents.Add(entry.Id, document); existing = document;
+        }
+        var answers = AnswerPassages(fact);
+        ReserveCatalogue(answers);
+        var catalogue = new HistoricalCatalogue(fact, existing,
+            Array.AsReadOnly(existing.Passages.Concat(answers).ToArray()));
+        catalogues.Add(fact.Id, catalogue);
+        return catalogue;
+    }
+
+    private IReadOnlyList<TimelineFactReviewPassage> AnswerPassages(TimelineFactSearchHit fact)
+    {
+        if (string.IsNullOrEmpty(fact.ClarificationEvidence) || fact.ClarificationEvidence == "[]") return [];
+        TimelineFactQuestion[] questions;
+        try { questions = JsonSerializer.Deserialize<TimelineFactQuestion[]>(fact.ClarificationEvidence) ?? throw new JsonException(); }
+        catch (JsonException) { throw new TimelineFactConflictException("Historical clarification evidence is invalid."); }
+        var passages = new List<TimelineFactReviewPassage>();
+        for (var i = 0; i < questions.Length; i++)
+        {
+            var question = questions[i] ?? throw new TimelineFactConflictException("Historical clarification evidence is invalid.");
+            if (question.Answer is not { } answer) continue; // Questions alone are never answer evidence.
+            var reference = $"{fact.EntryId:N}:{fact.SourceFingerprint}:review:{fact.CreationReviewId:N}:question:{i}:{Hash(question.Question)}:answer:{question.ExtractionAnswerId:N}:{Hash(answer)}";
+            // Reuse the 256 UTF-16 surrogate-safe DAL codec, with review-only namespaces. Extraction IDs are unchanged.
+            passages.AddRange(TimelineExtractionEvidence.Create("", answer, fact.EntryId, null)
+                .Select(x => new TimelineFactReviewPassage($"review:{reference}:{x.Id}", "Answer", reference, x.Start, x.Length, x.Text)));
+        }
+        return passages.AsReadOnly();
+    }
+
+    private void ReserveCatalogue<T>(T value)
+    {
+        var bytes = Options.RequireBytes(value, Options.MaximumCatalogueBytes);
+        if ((long)catalogueBytes + bytes > Options.MaximumCatalogueBytes)
+            throw new TimelineFactConflictException("Historical passage catalogue exceeds byte bounds.");
+        catalogueBytes += bytes;
+    }
+
+    public async Task RevalidateAsync(CancellationToken ct = default)
+        => await ObserveAsync(async () => { await RevalidateCoreAsync(ct); return true; });
+
+    private async Task RevalidateCoreAsync(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested(); ThrowIfFailed();
+        await Gate.WaitAsync(ct);
+        try
+        {
+            ct.ThrowIfCancellationRequested(); ThrowIfFailed();
+            foreach (var catalogue in catalogues.Values)
+            {
+                ct.ThrowIfCancellationRequested();
+                var current = await Search.ReadHistoricalSourceAsync(catalogue.Fact, ct);
+                if (current is null || TimelineExtractionSource.From(current) != catalogue.Document.Source)
+                    throw new TimelineFactConflictException("Historical context changed during planning; regenerate.");
+            }
+            ct.ThrowIfCancellationRequested(); ThrowIfFailed();
+        }
+        finally { Gate.Release(); }
+    }
+
+    // Fact metadata must not repeat complete answered bodies on every search or context reply.
+    internal static TimelineFactSearchHit PublicFact(TimelineFactSearchHit fact) =>
+        string.IsNullOrEmpty(fact.ClarificationEvidence) || fact.ClarificationEvidence == "[]" ? fact
+        : fact with { ClarificationEvidence = "", ClarificationEvidenceReference = $"review:{fact.EntryId:N}:{fact.SourceFingerprint}:fact:{fact.Id:N}" };
+    private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+    internal sealed record HistoricalDocument(TimelineExtractionSource Source, IReadOnlyList<TimelineFactReviewPassage> Passages);
+    internal sealed record HistoricalCatalogue(TimelineFactSearchHit Fact, HistoricalDocument Document,
+        IReadOnlyList<TimelineFactReviewPassage> Passages);
+}

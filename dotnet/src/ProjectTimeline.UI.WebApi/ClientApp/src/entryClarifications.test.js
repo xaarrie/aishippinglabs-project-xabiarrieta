@@ -150,46 +150,49 @@ test('actual component escapes human text, retains history and hides writer cont
   const code = transformSync(readFileSync(new URL('./EntryClarifications.jsx', import.meta.url), 'utf8'), { loader: 'jsx', format: 'cjs' }).code;
   const module = { exports: {} };
   const fakeRequire = name => name === './api.js' ? { api: () => { throw new Error('No real requests'); } }
-    : name === './entryClarifications.js' ? { ...helpers, createClarificationSession: () => ({ permissions() {}, snapshot: () => view }) } : require(name);
+    : name === './entryClarifications.js' ? helpers : require(name);
   new Function('require', 'module', 'exports', code)(fakeRequire, module, module.exports);
-  const render = canWrite => renderToStaticMarkup(React.createElement(module.exports.default, { entryId, canWrite }));
+  const session = { draft() {}, save() {} };
+  const render = canWrite => renderToStaticMarkup(React.createElement(module.exports.default, { view, session, canWrite }));
   const reader = render(false);
   assert.ok(reader.includes('&lt;img')); assert.ok(reader.includes('&lt;script&gt;human')); assert.ok(!reader.includes('<script>'));
   assert.ok(reader.includes('Old question')); assert.ok(reader.includes('History is truncated'));
   assert.ok(!reader.includes('<textarea')); assert.ok(!reader.includes('>Save answer<')); assert.ok(!reader.includes('>Extract using answers (model run)<'));
-  const writer = render(true); assert.ok(writer.includes('Extract using answers (model run)')); assert.ok(!writer.includes('<textarea'));
+  const writer = render(true); assert.ok(writer.includes('Save and continue')); assert.ok(!writer.includes('<textarea'));
   loaded.current = [{ ...row(), question }]; loaded.canResume = false;
   const unanswered = render(true); assert.match(unanswered, /maxlength="4000"/i); assert.ok(unanswered.includes(`id="clarification-answer-${id}"`));
   assert.ok(unanswered.includes('aria-label="Save answer: &lt;img'));
-  const blocked = renderToStaticMarkup(React.createElement(module.exports.default, { entryId, canWrite: true, blocked: true }));
+  const blocked = renderToStaticMarkup(React.createElement(module.exports.default, { view, session, canWrite: true, blocked: true }));
   assert.match(blocked, /<textarea[^>]*disabled/);
   assert.match(blocked, /<button[^>]*disabled[^>]*>Save answer/);
   assert.match(blocked, /Drafts are retained/);
 });
 
-test('entry integration remains separate and fact refresh does not remount review drafts', () => {
+test('entry integration contains clarification presentation inside the wizard and preserves review drafts', () => {
   const app = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
   const detail = app.slice(app.indexOf('function EntryDetail('), app.indexOf('function EntryCreate('));
-  assert.ok(detail.indexOf('<EntryClarifications') < detail.indexOf('<FactReview'));
+  assert.ok(detail.indexOf('<EntryExtractionWizard') < detail.indexOf('<FactReview'));
+  assert.ok(!detail.includes('<EntryClarifications'));
   assert.ok(detail.includes('refreshKey={factRefreshKey}'));
   const review = readFileSync(new URL('./FactReview.jsx', import.meta.url), 'utf8');
   assert.ok(review.includes('AwaitingClarification:')); assert.ok(review.includes('if (refreshKey) refresh();'));
   const component = readFileSync(new URL('./EntryClarifications.jsx', import.meta.url), 'utf8');
   assert.ok(!component.includes('dangerouslySetInnerHTML')); assert.ok(!component.includes('setInterval'));
+  assert.doesNotMatch(component, /createClarificationClient|createClarificationSession/);
 });
 
-test('detail and edit mount independently fenced clarification controls without remounting drafts', () => {
+test('detail and edit mount one fenced wizard without remounting reconciliation drafts', () => {
   const app = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
   for (const screen of [app.slice(app.indexOf('function EntryDetail('), app.indexOf('function EntryCreate(')),
     app.slice(app.indexOf('function EntryEdit('), app.indexOf('function SnapshotMaintenance('))]) {
-    assert.match(screen, /<EntryClarifications/);
+    assert.match(screen, /<EntryExtractionWizard/);
     assert.match(screen, /blocked=\{[^}]*reviewActive/);
     assert.match(screen, /<FactReview[^\n]*blocked=\{clarificationActive\}/);
-    assert.match(screen, /onResume=\{\(\) => setFactRefreshKey/);
-    assert.match(screen, /onRefresh=\{\(\) => setFactRefreshKey/);
+    assert.match(screen, /onFacts=\{value =>/);
+    assert.match(screen, /setFactRefreshKey\(key => key \+ 1\)/);
   }
   const edit = app.slice(app.indexOf('function EntryEdit('), app.indexOf('function SnapshotMaintenance('));
-  assert.match(edit, /blocked=\{reviewDirty \|\| saving \|\| reviewActive\}/);
+  assert.match(edit, /dirty=\{reviewDirty\} blocked=\{saving \|\| reviewActive\}/);
   assert.match(edit, /saving \|\| reviewActive \|\| clarificationActive/);
 });
 

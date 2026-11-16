@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation comparison</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <h1>Evaluation comparison</h1>
+    <p>Local typed JSONL annotations. Human on the left, LLM on the right. Responses are read-only.</p>
+  </header>
+  <main>
+    <section aria-labelledby="selector-title">
+      <h2 id="selector-title">Select a server-local file</h2>
+      <p>Paths are relative to the root configured at launch. No uploads or file copies.</p>
+      <fieldset id="selector-controls">
+        <legend>Rooted directory selector</legend>
+        <form id="browse-form">
+          <label for="directory-path">Directory (empty = root)</label>
+          <input id="directory-path" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. nested">
+          <button type="submit">Browse</button>
+          <button id="parent-directory" type="button" disabled>Parent directory</button>
+        </form>
+        <p id="directory-current">Loading root…</p>
+        <ul id="directory-items" aria-label="Directories and JSONL files"></ul>
+      </fieldset>
+      <p>Selected file: <strong id="selected-file">None</strong></p>
+    </section>
+    <section aria-label="Save status and recovery">
+      <p id="status" role="status" aria-live="polite">Starting local session…</p>
+      <div class="actions">
+        <button id="retry" type="button" hidden>Retry retained drafts</button>
+        <button id="reload" type="button" disabled>Reload latest (keep drafts)</button>
+        <button id="discard" type="button" hidden>Discard drafts and reload</button>
+      </div>
+      <details id="retained-drafts" hidden>
+        <summary>Retained unsaved annotations (copy before closing if needed)</summary>
+        <pre id="draft-text" tabindex="0"></pre>
+      </details>
+    </section>
+    <fieldset id="filters" disabled>
+      <legend>Filter paired rows</legend>
+      <label for="category-filter">Category</label>
+      <select id="category-filter"><option value="">All categories</option></select>
+      <label for="scenario-filter">Scenario type</label>
+      <select id="scenario-filter"><option value="">All scenario types</option></select>
+      <label for="number-filter">Number (exact)</label>
+      <input id="number-filter" type="text" inputmode="numeric" autocomplete="off">
+    </fieldset>
+    <p id="metrics" role="status" aria-live="polite">Accuracy: n/a · Precision (Bad): n/a · Recall: n/a · Paired ratings: 0</p>
+    <p class="hint">Metrics use filtered pairs with both original Ratings present, Human as truth, Bad as positive. Corrections never change metrics. A metadata filter may match either card; both sides remain visible.</p>
+    <div class="column-headings" aria-hidden="true"><h2>Human</h2><h2>LLM</h2></div>
+    <div id="rows"><p>Select a JSONL file to begin.</p></div>
+  </main>
+  <footer>No model providers or database connections. Edits autosave after a short pause; keep this tab open until “Saved”.</footer>
+</body>
+</html>

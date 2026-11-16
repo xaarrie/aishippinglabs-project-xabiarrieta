@@ -1,0 +1,23 @@
+Entries, snapshots and attached artifacts
+
+An entry has a title, content, status, author and number within its timeline.
+Saving a new entry also creates a fact extraction job. Entry creation uses a serializable transaction when the database is relational.
+Title and content are required and limited to 200 and 20000 characters respectively. Status is required and limited to 30 characters.
+
+A snapshot captures one or more selected entries from the same timeline. Duplicate selections are collapsed.
+The user may provide a summary; otherwise the saved summary concatenates each selected entry number, title and content in entry order. The summary is limited to 20000 characters.
+A snapshot has a number within its timeline and a capture time. An entry belonging to a snapshot cannot be deleted.
+Entries with fact evidence, proposals or processing jobs are also protected against deletion.
+
+Artifact attachments
+A writer can upload attachments to an entry; readers can list and download them, and writers can delete them.
+The allowed extensions are PDF, DOC, DOCX, XLS, XLSX, MD and MARKDOWN. Uploads must be nonempty and match the configured size limit, defaulting to 10 MiB.
+The server checks content types and checks file signatures for PDF and Office formats. It stores files under project code, timeline code and entry number, using a generated storage name and rejecting unsafe paths.
+Incomplete: attaching a file is storage and retrieval; these paths do not establish automatic extraction of its text into entry content.
+
+Source references
+- dotnet/src/ProjectTimeline.BusinessLogic/Services.cs
+- dotnet/src/ProjectTimeline.BusinessLogic/ArtifactStorage.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/Program.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/App.jsx
+- dotnet/src/ProjectTimeline.DataAccessLogic/Entities.cs

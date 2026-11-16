@@ -16,6 +16,8 @@ public sealed record TimelineFactGenerationRequest(bool Regenerate = false, Guid
 public sealed record TimelineEntryClarificationAnswerRequest(Guid ExpectedGenerationId, string Answer);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record TimelineEntryClarificationResumeRequest(Guid ExpectedGenerationId);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record TimelineFactDiscardUnsupportedRequest(Guid ExpectedGenerationId);
 public sealed record TimelineEntryClarificationDto(Guid Id, Guid GenerationId, string QuestionKey, string Question,
     string? Answer, Guid? AnsweredById, DateTime? AnsweredAtUtc, DateTime CreatedAtUtc, string Binding, bool CanAnswer);
 public sealed record TimelineEntryClarificationStateDto(Guid EntryId, Guid? GenerationId, string LifecycleState,
@@ -27,21 +29,36 @@ public sealed record TimelineFactProposalDto(Guid? ProposalId, string State, str
     IReadOnlyList<TimelineFactCandidate> Additions, IReadOnlyList<TimelineFactInvalidationDto> Invalidations,
     IReadOnlyList<TimelineFactQuestion> Questions, TimelineFactCoverage Coverage, IReadOnlyList<string> Warnings,
     string? SourceFingerprint = null);
+public sealed record TimelineFactRelatedDto(Guid Id, Guid EntryId, int EntryNumber, string Claim);
 public sealed record TimelineFactDto(Guid Id, Guid EntryId, string Claim, string SourceQuote, string SourceKind,
-    bool Valid, Guid? CreationReviewId, Guid? InvalidationReviewId, Guid? ExtractionJobId = null, Guid? InvalidatedByFactId = null);
+    bool Valid, Guid? CreationReviewId, Guid? InvalidationReviewId, Guid? ExtractionJobId = null, Guid? InvalidatedByFactId = null,
+    string Status = "Accepted", string? ConflictReason = null, IReadOnlyList<TimelineFactRelatedDto>? RelatedFacts = null,
+    bool? RelatedFactsIncomplete = null);
 public sealed record TimelineFactJobDto(Guid Id, string Kind, string State, int Attempts, DateTime? NextAttemptAtUtc, string? ErrorCode);
 public sealed record TimelineFactSourceDto(Guid EntryId, Guid TimelineId, string Title, string Content, string Status, string Fingerprint);
+public sealed record TimelineFactFindingEvidenceDto(string Source, string SourceKind, int Start, int Length, string Text);
+public sealed record TimelineFactFindingDto(int CandidateIndex, string Claim, string EntityKey, string EntityType,
+    string ClaimedSourceQuote, bool FullySupported, IReadOnlyList<string> Issues, IReadOnlyList<TimelineFactFindingEvidenceDto> Evidence);
 public sealed record TimelineFactFeedbackDto(Guid GenerationId, string Disposition, int CandidateCount, int UnsupportedCount,
-    IReadOnlyList<string> Issues, int QuestionCount);
+    IReadOnlyList<string> Issues, int QuestionCount, IReadOnlyList<TimelineFactFindingDto>? Findings = null);
 public sealed record TimelineFactStateDto(IReadOnlyList<TimelineFactDto> Facts, IReadOnlyList<TimelineFactProposalDto> Proposals,
     IReadOnlyList<TimelineFactJobDto> Processing, TimelineFactCoverage Coverage, bool Truncated,
     string LifecycleState = "NotGenerated", Guid? GenerationId = null, bool CanEdit = false, bool CanGenerate = false, bool CanRegenerate = false,
-    TimelineFactSourceDto? Source = null, bool RefreshRequired = false, TimelineFactFeedbackDto? ExtractionFeedback = null);
+    TimelineFactSourceDto? Source = null, bool RefreshRequired = false, TimelineFactFeedbackDto? ExtractionFeedback = null,
+    bool CanDiscardUnsupported = false, IReadOnlyList<TimelineFactDto>? PendingFacts = null);
 
 /// <summary>Only authenticated server identities enter here. Agent construction is lazy and follows write authorization.</summary>
 public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<ICustomAgent> createAgent,
-    TimelineFactProcessing? processing = null)
+    TimelineFactProcessing? processing = null, Func<CustomOpenAIClient>? createReconciliationClient = null)
 {
+    public async Task<TimelineFactReconciliationResult> ReconcileFactAsync(Guid entryId, Guid factId, Guid actor, bool admin,
+        CancellationToken ct = default)
+    {
+        var scope = await ScopeAsync(entryId, actor, admin, true, ct);
+        var factory = createReconciliationClient ?? throw new TimelineFactProviderException("Unavailable");
+        return await new TimelineFactPersistedReconciliation(db, factory).ReconcileAsync(scope, factId, actor, admin, ct);
+    }
+
     public async Task<TimelineFactStateDto> GenerateAsync(Guid entryId, Guid actor, bool admin,
         TimelineFactGenerationRequest request, CancellationToken ct = default)
     {
@@ -55,6 +72,16 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
         return await ReadAsync(entryId, actor, admin, ct);
     }
 
+    public async Task<TimelineFactStateDto> DiscardUnsupportedAsync(Guid entryId, Guid actor, bool admin,
+        TimelineFactDiscardUnsupportedRequest request, CancellationToken ct = default)
+    {
+        var scope = await ScopeAsync(entryId, actor, admin, true, ct);
+        if (request.ExpectedGenerationId == Guid.Empty)
+            throw new ArgumentException("An exact generation is required.");
+        await new TimelineFactService(db).ContinueSupportedAsync(scope, actor, admin, request.ExpectedGenerationId, ct);
+        return await ReadAsync(entryId, actor, admin, ct);
+    }
+
     public async Task<TimelineEntryClarificationStateDto> ReadClarificationsAsync(Guid entryId, Guid actor, bool admin, CancellationToken ct = default)
     {
         var scope = await ScopeAsync(entryId, actor, admin, false, ct);
@@ -62,7 +89,8 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
         TimelineEntryClarificationDto Map(TimelineEntryClarification row, string binding, bool canAnswer) =>
             new(row.Id, row.GenerationId, row.QuestionKey, row.Question, row.Answer, row.AnsweredById, row.AnsweredAtUtc,
                 row.CreatedAtUtc, binding, canAnswer && row.Answer is null);
-        return new(entryId, state.GenerationId, state.State,
+        var pending = await db.TimelineFacts.AnyAsync(x => x.EntryId == entryId && (x.Status == "Draft" || x.Status == "Conflict"), ct);
+        return new(entryId, state.GenerationId, pending ? "Pending" : state.State,
             state.Current.Select(x => Map(x, state.CarriedIds.Contains(x.Id) ? "CarriedAnswer" : "CurrentQuestion", state.CanAnswer)).ToArray(),
             state.History.Select(x => Map(x, "History", false)).ToArray(), state.Truncated, state.CanAnswer, state.CanResume);
     }
@@ -100,7 +128,8 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
         if (await db.TimelineFactJobs.AnyAsync(x => x.EntryId == entryId && x.Kind == "Extraction" && x.State == "AwaitingClarification", ct))
             throw new TimelineFactConflictException("Resolve extraction questions before reconciliation.");
         if (await db.TimelineFactProposals.AnyAsync(x => x.EntryId == entryId && x.Status == "Accepted", ct)
-            || await db.TimelineFacts.AnyAsync(x => x.EntryId == entryId, ct))
+            || await db.TimelineFacts.AnyAsync(x => x.EntryId == entryId, ct)
+            || await db.TimelineEntries.AnyAsync(x => x.Id == entryId && x.Status == "Accepted", ct))
             throw new TimelineFactConflictException("Accepted reconciliation locks this entry; corrections require a new entry.");
         if (!await (from job in db.TimelineFactJobs
                     join draft in db.TimelineFactProposals on job.Id equals draft.Id
@@ -140,8 +169,16 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
         var before = await ReadSourceAsync(scope, ct);
         var revision = await db.Timelines.AsNoTracking().Where(x => x.Id == scope.TimelineId).Select(x => x.FactRevision).SingleAsync(ct);
         var coverage = await new TimelineFactSearch(db, scope, actor, admin).CoverageAsync(ct);
-        var facts = await db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == entryId).OrderBy(x => x.Id).Take(501)
-            .Select(x => new TimelineFactDto(x.Id, x.EntryId, x.Claim, x.SourceQuote, x.SourceKind, x.Valid, x.CreationReviewId, x.InvalidationReviewId, x.ExtractionJobId, x.InvalidatedByFactId)).ToListAsync(ct);
+        // Existing clients label every item in Facts active or invalidated. Keep pending
+        // rows separate so an older client cannot label a Draft as active.
+        var facts = await db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == entryId && (x.Status == "Accepted" || x.Status == "Invalidated"))
+            .OrderBy(x => x.Id).Take(501)
+            .Select(x => new TimelineFactDto(x.Id, x.EntryId, x.Claim, x.SourceQuote, x.SourceKind, x.Valid, x.CreationReviewId, x.InvalidationReviewId, x.ExtractionJobId, x.InvalidatedByFactId, x.Status)).ToListAsync(ct);
+        var pendingFacts = await db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == entryId && (x.Status == "Draft" || x.Status == "Conflict"))
+            .OrderBy(x => x.Id).Take(501)
+            .Select(x => new TimelineFactDto(x.Id, x.EntryId, x.Claim, x.SourceQuote, x.SourceKind, x.Valid, x.CreationReviewId, x.InvalidationReviewId, x.ExtractionJobId, x.InvalidatedByFactId, x.Status,
+                x.Status == "Conflict" ? x.ConflictReason : null)).ToListAsync(ct);
+        var conflictDetails = await ReadConflictDetailsAsync(pendingFacts.Take(500), scope, actor, admin, ct);
         var proposals = await db.TimelineFactProposals.AsNoTracking().Where(x => x.EntryId == entryId).OrderByDescending(x => x.CreatedAtUtc).ThenByDescending(x => x.Id).Take(51).ToListAsync(ct);
         var jobs = await db.TimelineFactJobs.AsNoTracking().Where(x => x.EntryId == entryId).OrderBy(x => x.Id).Take(101)
             .Select(x => new TimelineFactJobDto(x.Id, x.Kind, x.State, x.Attempts, x.NextAttemptAtUtc,
@@ -157,12 +194,17 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
         var pinned = new[] { generated, reconciliation }.OfType<TimelineFactProposal>();
         var bounded = pinned.Concat(proposals).DistinctBy(x => x.Id).Take(50)
             .OrderByDescending(x => x.CreatedAtUtc).ThenByDescending(x => x.Id);
+        var acceptedReview = await db.TimelineFactProposals.AnyAsync(x => x.EntryId == entryId && x.Status == "Accepted", ct);
+        var locked = acceptedReview || await db.TimelineFacts.AnyAsync(x => x.EntryId == entryId, ct)
+            || generated is not null && before.Status == "Accepted";
         var dtos = new List<TimelineFactProposalDto>();
-        foreach (var proposal in bounded) dtos.Add(await ProposalAsync(proposal, coverage, proposal.Status, ct));
-        var locked = await db.TimelineFactProposals.AnyAsync(x => x.EntryId == entryId && x.Status == "Accepted", ct)
-            || await db.TimelineFacts.AnyAsync(x => x.EntryId == entryId, ct);
+        foreach (var proposal in bounded)
+        {
+            var dto = await ProposalAsync(proposal, coverage, proposal.Status, ct);
+            dtos.Add(locked ? dto with { Ready = false } : dto);
+        }
         var empty = current is not null && !await db.TimelineFactAdditions.AnyAsync(x => x.ProposalId == current.Id, ct);
-        var state = locked ? "Reconciled" : current?.State switch
+        var state = pendingFacts.Count > 0 ? "Pending" : locked && (acceptedReview || !(generated is not null && before.Status == "Accepted" && empty)) ? "Reconciled" : current?.State switch
         {
             "AwaitingClarification" => "AwaitingClarification",
             "Running" => "Loading", "Pending" => "Loading", "Retry" => "Retry",
@@ -195,15 +237,91 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
                 TimelineExtractionFeedbackCodec.Validate(feedback, current, source, snapshot.Input);
                 if (current.State != (feedback.Disposition == "Rejected" ? "Failed" : "AwaitingClarification"))
                     throw new TimelineFactConflictException("Feedback state changed.");
+                if (feedback.Disposition == "Rejected")
+                    TimelineSupportedContinuationEvidence.Reconstruct(feedback, current, source, snapshot.Input, snapshot.Input);
+                var spans = TimelineExtractionEvidence.Create(source.Title, source.Content, source.Id, snapshot.Input)
+                    .ToDictionary(x => x.Id, StringComparer.Ordinal);
+                // The claimed quote is an assertion under review. Only validated canonical spans
+                // become referenced source/actual-answer text, never model-written evidence.
+                var findings = feedback.Findings.OrderBy(x => x.CandidateIndex).Select(x => new TimelineFactFindingDto(
+                    x.CandidateIndex, x.Claim, x.EntityKey, x.EntityType, x.SourceQuote, x.Supported && x.Issues.Count == 0,
+                    !x.Supported && x.Issues.Count == 0 ? ["Unsupported"] : x.Issues,
+                    x.EvidenceIds.Select(id => spans[id]).Select(span => new TimelineFactFindingEvidenceDto(
+                        span.Source, span.SourceKind, span.Start, span.Length, span.Text)).ToArray())).ToArray();
                 summary = new(current.Id, feedback.Disposition, feedback.Findings.Count,
                     feedback.Findings.Count(x => !x.Supported || x.Issues.Count > 0),
-                    feedback.Findings.SelectMany(x => x.Issues).Distinct().Order(StringComparer.Ordinal).ToArray(), feedback.Questions.Count);
+                    feedback.Findings.SelectMany(x => x.Issues).Distinct().Order(StringComparer.Ordinal).ToArray(), feedback.Questions.Count, findings);
             }
             catch (TimelineFactConflictException) { refresh = true; }
         }
-        return new(facts.Take(500).ToArray(), dtos, jobs.Take(100).ToArray(), coverage, facts.Count > 500 || proposals.Count > 50 || jobs.Count > 100,
+        var canDiscard = !refresh && !locked && writable && current is not null
+            && summary is { Disposition: "Rejected", QuestionCount: 0, UnsupportedCount: > 0 }
+            && await CanDiscardUnsupportedAsync(scope, current, source, actor, admin, finalRevision, ct);
+        var finalSource = await ReadSourceAsync(scope, ct);
+        var finalJob = await db.TimelineFactJobs.AsNoTracking().SingleOrDefaultAsync(x => x.EntryId == entryId
+            && x.Kind == "Extraction" && x.State != "Superseded", ct);
+        refresh |= fingerprint != TimelineFactEvidence.Fingerprint(finalSource) || source.Status != finalSource.Status
+            || finalRevision != await db.Timelines.AsNoTracking().Where(x => x.Id == scope.TimelineId).Select(x => x.FactRevision).SingleAsync(ct)
+            || current?.Id != finalJob?.Id || current?.Version != finalJob?.Version;
+        return new(facts.Take(500).ToArray(), dtos, jobs.Take(100).ToArray(), coverage, facts.Count > 500 || pendingFacts.Count > 500 || proposals.Count > 50 || jobs.Count > 100,
             state, current?.Id, writable && !locked, writable && !locked && !waiting && !refresh, writable && !locked && !waiting && !refresh && current is not null,
-            new(source.Id, source.TimelineId, source.Title, source.Content, source.Status, fingerprint), refresh, refresh ? null : summary);
+            new(source.Id, source.TimelineId, source.Title, source.Content, source.Status, fingerprint), refresh, refresh ? null : summary, canDiscard && !refresh,
+            pendingFacts.Take(500).Select(x => !refresh && conflictDetails.TryGetValue(x.Id, out var detail)
+                ? x with { RelatedFacts = detail.Facts, RelatedFactsIncomplete = detail.Incomplete }
+                : x with { ConflictReason = null }).ToArray());
+    }
+
+    private async Task<Dictionary<Guid, (IReadOnlyList<TimelineFactRelatedDto> Facts, bool Incomplete)>> ReadConflictDetailsAsync(
+        IEnumerable<TimelineFactDto> pending, TimelineFactScope scope, Guid actor, bool admin, CancellationToken ct)
+    {
+        var conflicts = pending.Where(x => x.Status == "Conflict").Select(x => x.Id).ToArray();
+        if (conflicts.Length == 0) return [];
+
+        // Bound materialization even for malformed or exceptionally large relation sets.
+        // Counts distinguish a genuinely empty set from one omitted by either cap.
+        var relations = db.Set<TimelineFactRelation>().AsNoTracking().Where(x => conflicts.Contains(x.FactId));
+        var counts = await relations.GroupBy(x => x.FactId)
+            .Select(x => new { FactId = x.Key, Count = x.Count() }).ToDictionaryAsync(x => x.FactId, x => x.Count, ct);
+        var rows = await relations.OrderBy(x => x.FactId).ThenBy(x => x.RelatedFactId)
+            .Take(500 * (TimelineFactSearch.MaximumResults + 1))
+            .Select(x => new { x.FactId, x.RelatedFactId }).ToListAsync(ct);
+        var selected = rows.GroupBy(x => x.FactId).ToDictionary(x => x.Key,
+            x => x.Take(TimelineFactSearch.MaximumResults).Select(y => y.RelatedFactId).ToArray());
+        var ids = selected.Values.SelectMany(x => x).Distinct().Order().ToArray();
+        var hits = new Dictionary<Guid, TimelineFactSearchHit>();
+        var search = new TimelineFactSearch(db, scope, actor, admin);
+        foreach (var batch in ids.Chunk(TimelineFactSearch.MaximumResults))
+            foreach (var hit in await search.FetchAsync(batch, ct)) hits[hit.Id] = hit;
+
+        return conflicts.ToDictionary(id => id, id =>
+        {
+            var requested = selected.GetValueOrDefault(id) ?? [];
+            var visible = requested.Where(hits.ContainsKey).Select(x => hits[x])
+                .OrderBy(x => x.EntryNumber).ThenBy(x => x.Id)
+                .Select(x => new TimelineFactRelatedDto(x.Id, x.EntryId, x.EntryNumber, x.Claim)).ToArray();
+            return ((IReadOnlyList<TimelineFactRelatedDto>)visible, counts.GetValueOrDefault(id) != visible.Length);
+        });
+    }
+
+    // Read-only hint, not authorization. The service rechecks all persisted guards in its
+    // serializable write transaction; neither a true hint nor a client subset grants authority.
+    private async Task<bool> CanDiscardUnsupportedAsync(TimelineFactScope scope, TimelineFactJob current,
+        TimelineEntry source, Guid actor, bool admin, long revision, CancellationToken ct)
+    {
+        if (current.State != "Failed" || current.ExtractionRevision is null || current.ExtractionRevision != revision - 1
+            || current.FactId is not null || current.LastErrorCode is not null || current.NextAttemptAtUtc is not null
+            || current.LeaseOwner is not null || current.LeaseExpiresAtUtc is not null
+            || current.ExtractionResultHash is not null || current.ExtractionSupportJson is not null
+            || !TimelineFactEvidence.ExtractionKey(current)
+            || await db.TimelineEntryClarifications.AnyAsync(x => x.GenerationId == current.Id, ct)
+            || await db.TimelineFactProposals.AnyAsync(x => x.EntryId == source.Id && x.Status != "Superseded", ct)) return false;
+        var auth = new ProjectAuthorization(db);
+        var actorAdmin = admin && await db.Users.AnyAsync(x => x.Id == actor && x.UserRole.RoleName == "Admin", ct);
+        var authorAdmin = await db.Users.AnyAsync(x => x.Id == source.AuthorId && x.UserRole.RoleName == "Admin", ct);
+        return await db.Users.AnyAsync(x => x.Id == actor && x.IsActive, ct)
+            && await auth.CanWriteAsync(scope.ProjectId, actor, actorAdmin, ct)
+            && await db.Users.AnyAsync(x => x.Id == source.AuthorId && x.IsActive, ct)
+            && await auth.CanWriteAsync(scope.ProjectId, source.AuthorId, authorAdmin, ct);
     }
 
     private async Task<TimelineEntry> ReadSourceAsync(TimelineFactScope scope, CancellationToken ct) =>

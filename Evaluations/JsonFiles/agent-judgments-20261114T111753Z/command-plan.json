@@ -1,0 +1,178 @@
+{
+  "pilot-extraction-target": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "extract",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+      "--output",
+      "agent-judgments-20261114T111753Z/pilot/extraction.jsonl",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.jsonl",
+    "sourceReport": null,
+    "subsetOnly": true,
+    "judge": false
+  },
+  "pilot-extraction-judge": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "judge-extract",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+      "--comparison",
+      "agent-judgments-20261114T111753Z/pilot/extraction.jsonl",
+      "--source-report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.judge-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.judge-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.jsonl",
+    "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\extraction.target-report.json",
+    "subsetOnly": true,
+    "judge": true
+  },
+  "pilot-verification-target": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "validate",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+      "--output",
+      "agent-judgments-20261114T111753Z/pilot/verification.jsonl",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.jsonl",
+    "sourceReport": null,
+    "subsetOnly": true,
+    "judge": false
+  },
+  "pilot-verification-judge": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "judge-validate",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+      "--comparison",
+      "agent-judgments-20261114T111753Z/pilot/verification.jsonl",
+      "--source-report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.judge-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.judge-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.jsonl",
+    "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\pilot\\verification.target-report.json",
+    "subsetOnly": true,
+    "judge": true
+  },
+  "full-extraction-target": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "extract",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+      "--output",
+      "agent-judgments-20261114T111753Z/extraction.jsonl",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.jsonl",
+    "sourceReport": null,
+    "subsetOnly": false,
+    "judge": false
+  },
+  "full-extraction-judge": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "judge-extract",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+      "--comparison",
+      "agent-judgments-20261114T111753Z/extraction.jsonl",
+      "--source-report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.judge-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\extraction_evaluation_scenarios.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.judge-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.jsonl",
+    "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\extraction.target-report.json",
+    "subsetOnly": false,
+    "judge": true
+  },
+  "full-verification-target": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "validate",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+      "--output",
+      "agent-judgments-20261114T111753Z/verification.jsonl",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.jsonl",
+    "sourceReport": null,
+    "subsetOnly": false,
+    "judge": false
+  },
+  "full-verification-judge": {
+    "args": [
+      "dotnet",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\src\\ProjectTimeline.FactsEvaluator\\bin\\Debug\\net10.0\\ProjectTimeline.FactsEvaluator.dll",
+      "judge-validate",
+      "--input",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+      "--comparison",
+      "agent-judgments-20261114T111753Z/verification.jsonl",
+      "--source-report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+      "--report",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.judge-report.json",
+      "--model",
+      "gpt-4o-mini"
+    ],
+    "input": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\fact_validation_evaluation_scenarios.csv",
+    "report": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.judge-report.json",
+    "comparison": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.jsonl",
+    "sourceReport": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\JsonFiles\\agent-judgments-20261114T111753Z\\verification.target-report.json",
+    "subsetOnly": false,
+    "judge": true
+  }
+}

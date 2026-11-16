@@ -1,0 +1,437 @@
+using System.Collections;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Storage;
+using ProjectTimeline.BusinessLogic;
+using ProjectTimeline.BusinessLogic.Agents;
+using ProjectTimeline.DataAccessLogic;
+using Xunit;
+
+namespace ProjectTimeline.Tests;
+
+public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
+{
+    [Fact]
+    public async Task Equal_recaptured_baseline_is_not_the_original_store_binding()
+    {
+        using var f = await Fixture.CreateAsync();
+        await f.ReadOnlyAsync(async () =>
+        {
+            await using var db = f.Open();
+            var recaptured = await TimelineFactGuidedReviewInput.CaptureAsync(db, f.Scope, f.Actor.Id, false);
+            Assert.True(f.Input.Baseline.Matches(recaptured.Baseline));
+            Assert.NotSame(f.Input.Baseline, recaptured.Baseline);
+            var delivery = new TimelineFactGuidedCurrentSourceDelivery(recaptured, f.Store, f.Handle);
+            await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.PrepareAsync(delivery));
+            Assert.Empty(delivery.PreparedReturns);
+        });
+    }
+
+    [Theory]
+    [InlineData("Entry")]
+    [InlineData("Clarification")]
+    public async Task Selected_original_literals_are_bounded_immutable_and_do_not_advance_accounting(string kind)
+    {
+        using var f = await Fixture.CreateAsync(kind);
+        await f.ReadOnlyAsync(async () =>
+        {
+            var delivery = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle);
+            var before = JsonSerializer.Serialize(f.Store.GetProgress(f.Handle, f.Input.Baseline));
+            var catalogue = f.Store.IssueAnswerCatalogue(f.Handle, f.Input.Baseline, f.Operation.Version, f.Operation.Candidate, f.Operation);
+            Assert.Equal("GUIDED replacement must not leak", Assert.Single(catalogue!.Entries).Text);
+            var result = await f.PrepareAsync(delivery);
+            var payload = result.Payload;
+            var selected = f.Input.Select(f.Operation.Candidate);
+            Assert.Equal("SelectedOriginalPassages", payload.Kind);
+            Assert.Equal(selected.Id, payload.CandidateId);
+            Assert.Equal(f.Input.Original.SourceFingerprint, payload.SourceFingerprint);
+            Assert.Equal(selected.Candidate, payload.Candidate);
+            Assert.Equal(selected.Passages, payload.Passages);
+            Assert.NotSame(selected.Candidate, payload.Candidate);
+            Assert.NotSame(selected.Passages[0], payload.Passages[0]);
+            Assert.DoesNotContain("GUIDED replacement must not leak", JsonSerializer.Serialize(payload));
+            foreach (var passage in payload.Passages)
+            {
+                var text = passage.Field switch
+                {
+                    "Title" => f.Entry.Title,
+                    "Content" => f.Entry.Content,
+                    _ => Assert.Single(f.Input.Original.Questions).Answer!
+                };
+                Assert.Equal(text.Substring(passage.Start, passage.Length), passage.Text);
+                if (passage.Field == "Answer")
+                {
+                    var question = Assert.Single(f.Input.Original.Questions);
+                    Assert.Contains($"generation:{question.ExtractionGenerationId:N}:answer:{question.ExtractionAnswerId:N}", passage.AnswerReference!);
+                }
+            }
+            Assert.Equal(kind == "Clarification", payload.Passages.Any(x => x.Field == "Answer"));
+            var json = JsonSerializer.SerializeToElement(payload);
+            Assert.Equal(new[] { "Candidate", "CandidateId", "Kind", "Passages", "ReturnId", "SourceFingerprint" },
+                json.EnumerateObject().Select(x => x.Name).Order());
+            Assert.Equal(Math.Max(JsonSerializer.SerializeToUtf8Bytes(payload).Length,
+                JsonSerializer.SerializeToUtf8Bytes(payload, JsonSerializerOptions.Web).Length), result.SerializedBytes);
+            Assert.Equal(before, JsonSerializer.Serialize(f.Store.GetProgress(f.Handle, f.Input.Baseline)));
+            Assert.True(f.Operation.IsLive);
+            Assert.Same(catalogue, f.Store.IssueAnswerCatalogue(f.Handle, f.Input.Baseline, f.Operation.Version, f.Operation.Candidate, f.Operation));
+            var snapshot = delivery.PreparedReturns;
+            Assert.Throws<NotSupportedException>(() => ((IList<TimelineFactGuidedCurrentSourcePayload>)snapshot).Clear());
+            Assert.Throws<NotSupportedException>(() => ((IList<TimelineFactReviewPassage>)payload.Passages).Clear());
+            var fresh = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle);
+            Assert.Empty(fresh.PreparedReturns);
+            await f.PrepareAsync(delivery);
+            Assert.Single(snapshot);
+            Assert.Equal(2, delivery.PreparedReturns.Count);
+            Assert.Empty(fresh.PreparedReturns);
+        });
+    }
+
+    [Theory]
+    [InlineData("baseline")]
+    [InlineData("store")]
+    [InlineData("handle")]
+    [InlineData("capability")]
+    [InlineData("operation")]
+    [InlineData("version")]
+    [InlineData("entry")]
+    [InlineData("generation")]
+    [InlineData("addition")]
+    [InlineData("finished")]
+    [InlineData("callerCancelled")]
+    [InlineData("sessionCancelled")]
+    [InlineData("actor")]
+    [InlineData("scope")]
+    public async Task Authority_failures_leave_preparations_and_accounting_unchanged(string change)
+    {
+        using var f = await Fixture.CreateAsync();
+        using var otherStore = new TimelineFactGuidedSessionStore(1, TimeSpan.FromHours(1));
+        var store = change == "store" ? otherStore : f.Store;
+        var handle = f.Handle;
+        var operation = f.Operation;
+        if (change == "baseline")
+        {
+            var clone = new TimelineFactGuidedBaseline(f.Input.Baseline.Identity, f.Input.Baseline.AdditionIds);
+            handle = store.Register(clone);
+            operation = store.ReserveOperation(handle, clone, 0, operation.Candidate)!;
+        }
+        if (change == "handle") handle = store.Register(f.Input.Baseline);
+        if (change == "capability") handle = new(handle.Id, "foreign");
+        if (change is "operation" or "version" or "entry" or "generation" or "addition")
+        {
+            var id = operation.Candidate;
+            if (change == "entry") id = id with { EntryId = Guid.NewGuid() };
+            if (change == "generation") id = id with { GenerationId = Guid.NewGuid() };
+            if (change == "addition") id = id with { AdditionId = Guid.NewGuid() };
+            operation = new(handle.Id, operation.Version + (change == "version" ? 1 : 0), id, default, default);
+        }
+        using var supplied = operation;
+        if (change == "finished") Assert.True(operation.TryComplete());
+        if (change == "callerCancelled") f.Caller.Cancel();
+        if (change == "sessionCancelled") Assert.True(f.Store.Cancel(f.Handle, f.Input.Baseline));
+        await f.ReadOnlyAsync(async () =>
+        {
+            var delivery = new TimelineFactGuidedCurrentSourceDelivery(f.Input, store, handle);
+            var before = JsonSerializer.Serialize(f.Store.GetProgress(f.Handle, f.Input.Baseline));
+            await using var db = f.Open();
+            var error = await Record.ExceptionAsync(() => delivery.PrepareReturnAsync(db,
+                change == "scope" ? f.Scope with { EntryId = Guid.NewGuid() } : f.Scope,
+                change == "actor" ? Guid.NewGuid() : f.Actor.Id, true, operation));
+            Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException, error?.ToString() ?? "Foreign authority accepted");
+            Assert.Empty(delivery.PreparedReturns);
+            Assert.Equal(before, JsonSerializer.Serialize(f.Store.GetProgress(f.Handle, f.Input.Baseline)));
+        });
+    }
+
+    [Theory]
+    [InlineData("source")]
+    [InlineData("generation")]
+    [InlineData("history")]
+    [InlineData("permission")]
+    [InlineData("writePermission")]
+    [InlineData("revision")]
+    [InlineData("answer")]
+    public async Task Persisted_drift_rejects_original_evidence_without_replacing_it(string change)
+    {
+        using var f = await Fixture.CreateAsync();
+        var original = JsonSerializer.Serialize(f.Input.Original);
+        await f.ChangeAsync(change);
+        await f.ReadOnlyAsync(async () =>
+        {
+            var delivery = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle);
+            var error = await Record.ExceptionAsync(() => f.PrepareAsync(delivery));
+            Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException, error?.ToString() ?? "Drift accepted");
+            Assert.Empty(delivery.PreparedReturns);
+            Assert.Equal(original, JsonSerializer.Serialize(f.Input.Original));
+            Assert.True(f.Operation.IsLive);
+        });
+    }
+
+    [Fact]
+    public async Task Dirty_scoped_context_is_rejected_without_persisting_or_recording()
+    {
+        using var f = await Fixture.CreateAsync();
+        await using var db = f.Open();
+        (await db.TimelineEntries.SingleAsync(x => x.Id == f.Entry.Id)).Title = "Unpersisted replacement";
+        await f.ReadOnlyAsync(async () =>
+        {
+            var delivery = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => delivery.PrepareReturnAsync(db, f.Scope, f.Actor.Id, false, f.Operation));
+            Assert.Empty(delivery.PreparedReturns);
+        });
+    }
+
+    [Fact]
+    public async Task Exact_serialized_boundary_fits_overflow_and_invalid_options_are_atomic()
+    {
+        using var f = await Fixture.CreateAsync();
+        await f.ReadOnlyAsync(async () =>
+        {
+            var probe = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle);
+            var size = (await f.PrepareAsync(probe)).SerializedBytes;
+            var exact = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle, new() { MaximumToolReplyBytes = size });
+            Assert.Equal(size, (await f.PrepareAsync(exact)).SerializedBytes);
+            var overflow = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle, new() { MaximumToolReplyBytes = size - 1 });
+            await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.PrepareAsync(overflow));
+            Assert.Empty(overflow.PreparedReturns);
+            using var cancelled = new CancellationTokenSource();
+            cancelled.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => f.PrepareAsync(exact, cancelled.Token));
+            Assert.Single(exact.PreparedReturns);
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle,
+                new() { MaximumToolReplyBytes = 128 * 1024 + 1 }));
+        });
+    }
+
+    [Theory]
+    [InlineData("request")]
+    [InlineData("caller")]
+    [InlineData("finished")]
+    [InlineData("replaced")]
+    [InlineData("session")]
+    public async Task Cancellation_or_operation_change_during_revalidation_cannot_record_success(string change)
+    {
+        using var f = await Fixture.CreateAsync();
+        await f.ReadOnlyAsync(async () =>
+        {
+            var delivery = new TimelineFactGuidedCurrentSourceDelivery(f.Input, f.Store, f.Handle);
+            await f.PrepareAsync(delivery);
+            using var request = new CancellationTokenSource();
+            using var release = new ManualResetEventSlim();
+            var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            f.OnMaterialized = () =>
+            {
+                entered.TrySetResult();
+                Assert.True(release.Wait(TimeSpan.FromSeconds(10)));
+            };
+            var pending = Task.Run(() => f.PrepareAsync(delivery, request.Token));
+            TimelineFactGuidedOperation? replacement = null;
+            Exception? error = null;
+            try
+            {
+                await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                if (change == "request") request.Cancel();
+                if (change == "caller") f.Caller.Cancel();
+                if (change is "finished" or "replaced") Assert.True(f.Operation.TryComplete());
+                if (change == "replaced") replacement = Assert.IsType<TimelineFactGuidedOperation>(
+                    f.Store.ReserveOperation(f.Handle, f.Input.Baseline, f.Operation.Version, f.Operation.Candidate));
+                if (change == "session") Assert.True(f.Store.Cancel(f.Handle, f.Input.Baseline));
+            }
+            finally
+            {
+                f.OnMaterialized = null;
+                release.Set();
+                error = await Record.ExceptionAsync(async () => await pending);
+                replacement?.Dispose();
+            }
+            Assert.True(error is OperationCanceledException or TimelineFactConflictException, error?.ToString() ?? "Changed operation accepted");
+            Assert.Single(delivery.PreparedReturns);
+        });
+    }
+
+    private sealed class Fixture : IDisposable
+    {
+        private readonly string database = Guid.NewGuid().ToString();
+        private readonly InMemoryDatabaseRoot root = new();
+        private readonly WriteGuard guard = new();
+        public User Actor { get; } = new() { Email = "owner@example.test", DisplayName = "Owner", PasswordHash = "synthetic" };
+        public Project Project { get; } = new() { Code = "P", Name = "Project" };
+        public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+        public TimelineEntry Entry { get; } = new() { EntryNumber = 2, Title = " Original title ", Content = "😀 Alice owns delivery.\nBob owns testing. " };
+        public TimelineFactGuidedSessionStore Store { get; } = new(8, TimeSpan.FromHours(1));
+        public CancellationTokenSource Caller { get; } = new();
+        public TimelineFactGuidedReviewInput Input { get; private set; } = null!;
+        public TimelineFactGuidedSessionHandle Handle { get; private set; } = null!;
+        public TimelineFactGuidedOperation Operation { get; private set; } = null!;
+        public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+        // EF treats materialization interceptors as singleton services. Share the interceptor,
+        // but isolate each async test's one-shot barrier instead of creating service providers.
+        private static readonly MaterializationHook hook = new();
+        public Action? OnMaterialized { set => hook.Once.Value = value; }
+        public ProjectTimelineDbContext Open() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
+            .UseInMemoryDatabase(database, root).AddInterceptors(guard, hook).Options);
+        private DbContext Raw()
+        {
+            using var db = Open();
+            return new(new DbContextOptionsBuilder().UseInMemoryDatabase(database, root).UseModel(db.Model).AddInterceptors(guard).Options);
+        }
+
+        public static async Task<Fixture> CreateAsync(string? kind = null)
+        {
+            var f = new Fixture();
+            f.Project.OwnerId = f.Actor.Id;
+            f.Timeline.ProjectId = f.Project.Id;
+            f.Entry.TimelineId = f.Timeline.Id;
+            f.Entry.AuthorId = f.Actor.Id;
+            var past = new TimelineEntry { TimelineId = f.Timeline.Id, AuthorId = f.Actor.Id, EntryNumber = 1, Title = "History", Content = "Past delivery." };
+            await using var db = f.Open();
+            db.AddRange(f.Actor, f.Project, f.Timeline, f.Entry, past);
+            await db.SaveChangesAsync();
+            var service = new TimelineFactService(db);
+            var scope = f.Scope with { EntryId = past.Id };
+            var proposal = await service.PrepareAsync(scope, f.Actor.Id, false, 0,
+                new([new("Past delivery.", "delivery", "Work", "Past delivery.")], [], []));
+            await service.AcceptAsync(scope, proposal.Id, f.Actor.Id, false);
+            var worker = new TimelineFactProcessing(f.Open, new Provider());
+            var first = await worker.RequestGenerationAsync(f.Scope, f.Actor.Id, false);
+            Assert.Equal("AwaitingClarification", await worker.ProcessAsync(first, "synthetic"));
+            await using var answering = f.Open();
+            var question = await answering.TimelineEntryClarifications.SingleAsync();
+            await new TimelineEntryClarificationService(answering).AnswerAsync(f.Scope, first, question.Id, f.Actor.Id, false, "  😀 Carol owns release. ");
+            var generation = await worker.RequestGenerationAsync(f.Scope, f.Actor.Id, false, true, first);
+            Assert.Equal("Completed", await worker.ProcessAsync(generation, "synthetic"));
+            await using var capture = f.Open();
+            f.Input = await TimelineFactGuidedReviewInput.CaptureAsync(capture, f.Scope, f.Actor.Id, false);
+            f.Handle = f.Store.Register(f.Input.Baseline);
+            long version = 0;
+            foreach (var id in f.Input.Baseline.CandidateIds)
+            {
+                f.Operation = f.Store.ReserveOperation(f.Handle, f.Input.Baseline, version, id, f.Caller.Token)!;
+                if (kind is null || f.Input.Select(id).Candidate.SourceKind == kind) break;
+                Assert.True(f.Store.PublishTrustedOutcome(f.Handle, f.Input.Baseline, f.Operation.Version, id, f.Operation, TimelineFactGuidedTrustedOutcome.Resolved));
+                f.Operation.Dispose();
+                version = f.Store.GetProgress(f.Handle, f.Input.Baseline)!.Version;
+            }
+            if (kind is not null)
+            {
+                var id = f.Operation.Candidate;
+                Assert.True(f.Store.PublishTrustedQuestions(f.Handle, f.Input.Baseline, f.Operation.Version, id, f.Operation, ["Current owner?"]));
+                f.Operation.Dispose();
+                var view = f.Store.GetQuestions(f.Handle, f.Input.Baseline)!;
+                var questionId = Assert.Single(view.UnansweredRound!.Questions).Id;
+                Assert.True(f.Store.SubmitAnswers(f.Handle, f.Input.Baseline, view.Version, id, [new(questionId, "GUIDED replacement must not leak")]));
+                f.Operation = f.Store.ReserveOperation(f.Handle, f.Input.Baseline, view.Version + 1, id, f.Caller.Token)!;
+            }
+            return f;
+        }
+
+        public async Task<TimelineFactGuidedCurrentSourceReturn> PrepareAsync(TimelineFactGuidedCurrentSourceDelivery delivery,
+            CancellationToken ct = default)
+        {
+            await using var db = Open();
+            return await delivery.PrepareReturnAsync(db, Scope, Actor.Id, false, Operation, ct);
+        }
+
+        public async Task ChangeAsync(string change)
+        {
+            await using var db = Raw();
+            switch (change)
+            {
+                case "source": (await db.Set<TimelineEntry>().SingleAsync(x => x.Id == Entry.Id)).Content += " changed"; break;
+                case "generation": (await db.Set<TimelineFactJob>().SingleAsync(x => x.Id == Input.Baseline.Identity.GenerationId)).ExtractionResultHash = "changed"; break;
+                case "history": (await db.Set<TimelineFact>().SingleAsync()).SourceQuote += " changed"; break;
+                case "permission": (await db.Set<User>().SingleAsync()).IsActive = false; break;
+                case "writePermission": (await db.Set<Project>().SingleAsync()).OwnerId = Guid.NewGuid(); break;
+                case "revision": (await db.Set<Timeline>().SingleAsync()).FactRevision++; break;
+                case "answer": (await db.Set<TimelineEntryClarification>().SingleAsync()).Answer = "Changed answer"; break;
+                default: throw new ArgumentOutOfRangeException(nameof(change));
+            }
+            await db.SaveChangesAsync();
+        }
+
+        private string Image()
+        {
+            using var db = Raw();
+            var set = typeof(DbContext).GetMethods().Single(x => x.Name == "Set" && x.IsGenericMethod && x.GetParameters().Length == 0);
+            return JsonSerializer.Serialize(db.Model.GetEntityTypes().OrderBy(x => x.Name).Select(type => new
+            {
+                type.Name,
+                Rows = ((IEnumerable)set.MakeGenericMethod(type.ClrType).Invoke(db, null)!).Cast<object>()
+                    .Select(row => JsonSerializer.Serialize(type.GetProperties().OrderBy(p => p.Name)
+                        .Select(p => new { p.Name, Value = db.Entry(row).Property(p.Name).CurrentValue }))).Order().ToArray()
+            }));
+        }
+
+        public async Task ReadOnlyAsync(Func<Task> action)
+        {
+            var before = Image();
+            guard.Armed = true;
+            try { await action(); }
+            finally
+            {
+                guard.Armed = false;
+                Assert.Equal(0, guard.Attempts);
+                Assert.Equal(before, Image());
+            }
+        }
+
+        public void Dispose()
+        {
+            Operation.Dispose();
+            Store.Dispose();
+            Caller.Dispose();
+        }
+    }
+
+    private sealed class MaterializationHook : IMaterializationInterceptor
+    {
+        public AsyncLocal<Action?> Once { get; } = new();
+        public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
+        {
+            var callback = Once.Value;
+            Once.Value = null;
+            callback?.Invoke();
+            return entity;
+        }
+    }
+
+    private sealed class WriteGuard : SaveChangesInterceptor
+    {
+        public bool Armed { get; set; }
+        public int Attempts { get; private set; }
+        private void Check()
+        {
+            if (!Armed) return;
+            Attempts++;
+            throw new InvalidOperationException("Source delivery attempted a write.");
+        }
+        public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+        {
+            Check();
+            return result;
+        }
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
+            InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            Check();
+            return ValueTask.FromResult(result);
+        }
+    }
+
+    private sealed class Provider : ITimelineFactProvider
+    {
+        public string ExtractionModel => "offline";
+        public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) => throw new NotSupportedException();
+        public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
+        public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
+        {
+            var spans = TimelineFactSourceEvidence.Create(source);
+            var answer = spans.FirstOrDefault(x => x.SourceKind == "Clarification");
+            if (answer is null) return Task.FromResult(new TimelineFactExtractionOutcome([], [new("owner", "Who owns release?")], []));
+            var body = spans.Single(x => x.Source == "Content");
+            return Task.FromResult(new TimelineFactExtractionOutcome(
+                [new("Alice owns delivery.", "owner", "Person", body.Text), new("Carol owns release.", "owner", "Person", answer.Text, answer.SourceKind)], [],
+                [new(0, body.Id, [body]), new(1, answer.Id, [answer])]));
+        }
+    }
+}

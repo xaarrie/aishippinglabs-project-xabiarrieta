@@ -6,6 +6,9 @@ export function createFactReviewClient(api) {
     regenerate: (id, expectedGenerationId, options = {}) => api(`${root(id)}/fact-generation`, {
       ...options, method: 'POST', body: JSON.stringify({ regenerate: true, expectedGenerationId })
     }),
+    discardUnsupported: (id, expectedGenerationId, options = {}) => api(`${root(id)}/fact-generation/discard-unsupported`, {
+      ...options, method: 'POST', body: JSON.stringify({ expectedGenerationId })
+    }),
     plan: (id, previousProposalId = null, answers = [], options = {}) => api(`${root(id)}/fact-proposals`, {
       ...options, method: 'POST', body: JSON.stringify({ previousProposalId, answers })
     }),
@@ -29,6 +32,20 @@ export function savedFactSource(state, entryId = null) {
 export function entryMatchesFactSource(entry, source) {
   return !!(entry && source && entry.id === source.entryId && entry.timelineId === source.timelineId
     && ['title', 'content', 'status'].every(key => entry[key] === source[key]));
+}
+// Persisted draft facts are separate from generated proposal evidence.
+export function currentPersistedDrafts(state, entryId) {
+  if (!entryId || !savedFactSource(state, entryId) || state.refreshRequired) return null;
+  const facts = Array.isArray(state.pendingFacts) ? state.pendingFacts : [];
+  return facts.filter(fact => fact && fact.entryId === entryId && ['Draft', 'Conflict'].includes(fact.status))
+    .map(fact => {
+      const isConflict = fact.status === 'Conflict';
+      const relatedFacts = isConflict && Array.isArray(fact.relatedFacts) ? fact.relatedFacts : [];
+      const relatedFactsState = !isConflict || !Array.isArray(fact.relatedFacts) || typeof fact.relatedFactsIncomplete !== 'boolean'
+        ? 'unavailable' : fact.relatedFactsIncomplete ? 'incomplete' : 'complete';
+      return { id: fact.id, claim: fact.claim, sourceQuote: fact.sourceQuote, sourceKind: fact.sourceKind, status: fact.status,
+        conflictReason: isConflict ? fact.conflictReason ?? null : null, relatedFacts, relatedFactsState };
+    });
 }
 export function factGenerationMatchesSource(state) {
   const source = savedFactSource(state), generated = currentFactGeneration(state);
@@ -58,6 +75,28 @@ export function currentExtractionFeedback(state) {
     || !Array.isArray(value.issues) || value.issues.length > 5
     || value.issues.some(issue => !['Numeric', 'Date', 'Actor', 'Negation', 'Unsupported'].includes(issue))) return null;
   return value;
+}
+// Validate display/count coherence only. The server owns evidence validation and authorization.
+// Older bounded summaries still render, but cannot authorize a subset continuation.
+export function currentCandidateContinuation(state) {
+  const feedback = currentExtractionFeedback(state), findings = feedback?.findings;
+  const codes = ['Numeric', 'Date', 'Actor', 'Negation', 'Unsupported'];
+  if (feedback?.disposition !== 'Rejected' || !Array.isArray(findings) || findings.length !== feedback.candidateCount) return null;
+  const indexes = new Set();
+  for (const finding of findings) {
+    if (!finding || !Number.isInteger(finding.candidateIndex) || finding.candidateIndex < 0
+      || finding.candidateIndex >= findings.length || indexes.has(finding.candidateIndex)
+      || typeof finding.claim !== 'string' || typeof finding.claimedSourceQuote !== 'string'
+      || typeof finding.fullySupported !== 'boolean' || !Array.isArray(finding.issues)
+      || finding.issues.some(issue => !codes.includes(issue)) || (finding.fullySupported && finding.issues.length > 0)
+      || !Array.isArray(finding.evidence) || finding.evidence.some(item => !item
+        || !['source', 'sourceKind', 'text'].every(key => typeof item[key] === 'string'))) return null;
+    indexes.add(finding.candidateIndex);
+  }
+  const kept = findings.filter(finding => finding.fullySupported);
+  const unsupported = findings.filter(finding => !finding.fullySupported)
+    .map(finding => ({ ...finding, issues: finding.issues.length ? finding.issues : ['Unsupported'] }));
+  return unsupported.length === feedback.unsupportedCount ? { feedback, kept, unsupported } : null;
 }
 export function canAcceptCurrentFactProposal(state, proposal) {
   return !!(state?.canEdit === true && ['Pending', 'Empty'].includes(state.lifecycleState)
@@ -89,6 +128,49 @@ export function createFactRequestFence() {
     begin() { current?.abort(); current = new AbortController(); return current; },
     isCurrent: request => current === request && !request.signal.aborted,
     cancel() { current?.abort(); current = null; }
+  };
+}
+// Coalesce invalidations, but never let a pre-write snapshot win after a write.
+// A hold fences results without aborting transport; only navigation cancels it.
+export function createFactRefreshQueue({ read, onValue, onError, onExplicit = () => {} }) {
+  const lifetime = new AbortController();
+  let reading = null, held = false, pending = false, explicit = false, version = 0;
+  const refresh = (manual = false) => {
+    if (lifetime.signal.aborted) return;
+    explicit ||= manual;
+    if (reading) return reading;
+    pending = true;
+    if (held) return;
+    reading = (async () => {
+      while (pending && !held && !lifetime.signal.aborted) {
+        pending = false;
+        const started = version;
+        try {
+          const value = await read(lifetime.signal);
+          if (lifetime.signal.aborted || held || started !== version) continue;
+          onValue(value);
+          if (explicit) onExplicit();
+          explicit = false;
+        } catch (error) {
+          if (!lifetime.signal.aborted && !held && started === version) {
+            explicit = false; onError(error);
+          }
+        }
+      }
+    })().finally(() => { reading = null; });
+    return reading;
+  };
+  return {
+    refresh,
+    hold(value) {
+      if (held === value || lifetime.signal.aborted) return;
+      held = value;
+      // An earlier manual read cannot acknowledge errors from this later write.
+      // Manual joiners in the new epoch still acknowledge its settled GET.
+      if (held) { version++; pending = true; explicit = false; }
+      else if (pending) return refresh();
+    },
+    cancel() { lifetime.abort(); pending = false; }
   };
 }
 export function canAcceptFactProposal(proposal) {

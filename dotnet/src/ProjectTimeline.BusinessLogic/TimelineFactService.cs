@@ -22,7 +22,7 @@ public sealed record TimelineFactDraft(IReadOnlyList<TimelineFactCandidate> Addi
 /// Use a scoped DbContext with no unsaved changes; dispose it after a failed write (especially concurrency failures).
 /// No ingestion, extraction, embedding calls, API wiring or automatic backfill are performed here.
 /// </summary>
-public sealed class TimelineFactService(ProjectTimelineDbContext db)
+public sealed partial class TimelineFactService(ProjectTimelineDbContext db)
 {
     public async Task<TimelineFactProposal> PrepareAsync(TimelineFactScope scope, Guid actorId, bool administrator,
         long expectedRevision, TimelineFactDraft draft, CancellationToken ct = default)
@@ -164,8 +164,8 @@ public sealed class TimelineFactService(ProjectTimelineDbContext db)
         return facts;
     }
 
-    // Worker owns the serializable transaction. Generated is a non-acceptible extraction draft;
-    // its primary key is the durable extraction job ID. No facts/embeddings exist before reconciliation.
+    // Worker owns the serializable transaction. Generated evidence and its Draft facts
+    // are persisted together; no embeddings exist before per-fact reconciliation.
     internal async Task CompleteExtractionAsync(TimelineFactJob job, TimelineFactDraft draft, CancellationToken ct)
         => await CompleteGeneratedAsync(job, draft, null, ct);
 
@@ -201,6 +201,9 @@ public sealed class TimelineFactService(ProjectTimelineDbContext db)
             SourceQuote = x.SourceQuote, SourceKind = x.SourceKind
         }).ToList();
         db.TimelineFactProposals.Add(proposal);
+        db.TimelineFacts.AddRange(proposal.Additions.Select(x => TimelineFactDraftCompletion.Create(proposal, x)));
+        if (proposal.Additions.Count == 0)
+            (await db.TimelineEntries.FindAsync([source.Id], ct))!.Status = "Accepted";
         if (support is not null)
         {
             var additions = proposal.Additions.ToArray();
@@ -254,8 +257,17 @@ public sealed class TimelineFactService(ProjectTimelineDbContext db)
     {
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { throw Conflict("Concurrent timeline change; regenerate the proposal."); }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && pg.SqlState is "40001" or "40P01")
+        catch (Exception ex) when (IsPostgresTransactionConflict(ex))
         { throw Conflict("Concurrent timeline change; regenerate the proposal."); }
+    }
+    private static bool IsPostgresTransactionConflict(Exception exception)
+    {
+        // Npgsql can wrap query/save failures in InvalidOperationException, with a further
+        // DbUpdateException for saves. Accept only that bounded shape and a typed known state.
+        if (exception is InvalidOperationException { InnerException: { } providerCause }) exception = providerCause;
+        if (exception is DbUpdateException { InnerException: { } updateCause }) exception = updateCause;
+        return exception is PostgresException
+            { SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected };
     }
     private static TimelineFactConflictException Conflict(string message) => new(message);
 }

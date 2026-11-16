@@ -74,7 +74,11 @@ public static class EvaluationRunner
     }
 
     public static async Task<RunManifest> RunAsync(ScenarioInput input, EvaluationScope scope, string output,
-        Func<IScenarioSession> createSession, CancellationToken ct = default)
+        Func<IScenarioSession> createSession, CancellationToken ct = default) =>
+        await RunAsync(input, scope, output, createSession, ct, null);
+
+    public static async Task<RunManifest> RunAsync(ScenarioInput input, EvaluationScope scope, string output,
+        Func<IScenarioSession> createSession, CancellationToken ct, Action<ScenarioOutcome>? outcomeSink)
     {
         ValidateOutput(input.Path, output);
         // Reserve BOTH paths before the first model call; CreateNew also protects against races.
@@ -143,6 +147,7 @@ public static class EvaluationRunner
                 else manifest.Failed++;
                 manifest.ObservedCostSessions.Add(row.Cost);
                 SaveManifest();
+                outcomeSink?.Invoke(row); // The exact durable final outcome; never create a second session.
                 if (stop) { interrupted = true; break; }
             }
             if (!interrupted && manifest.Persisted == manifest.ScenarioCount && manifest.Cancelled == 0 && !ct.IsCancellationRequested)

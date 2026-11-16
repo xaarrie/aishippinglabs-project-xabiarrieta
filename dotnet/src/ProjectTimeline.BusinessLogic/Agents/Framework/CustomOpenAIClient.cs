@@ -305,6 +305,8 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
         }
 
         private const string SearchAdmissionKey = "ProjectTimeline.Search.ResponseAdmission";
+        private const string SearchToolAdmissionKey = "ProjectTimeline.Search.ToolCallAdmission";
+        private sealed record SearchToolCallAdmission(Action<ChatResponse, Action<ChatResponse>?> Validate);
 
         // Per-stage opt-in only. No ambient/global validator or retained conversation state.
         internal static void RequireSearchResponseAdmission(ChatOptions options, Action<ChatResponse> validate)
@@ -313,11 +315,79 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             options.AdditionalProperties[SearchAdmissionKey] = validate;
         }
 
+        // One synchronized admission state per operation, below SDK function dispatch.
+        internal static void RequireSearchToolCallAdmission(ChatOptions options, int maxRawToolCalls)
+        {
+            if (maxRawToolCalls is < 1 or > 20) throw new ArgumentOutOfRangeException(nameof(maxRawToolCalls));
+            options.AdditionalProperties ??= new();
+            if (options.AdditionalProperties.ContainsKey(SearchToolAdmissionKey))
+                throw new InvalidOperationException("Search tool admission is already configured.");
+            if (options.AdditionalProperties.TryGetValue(SearchAdmissionKey, out var existing) && existing is not Action<ChatResponse>)
+                throw new InvalidOperationException("Invalid search admission configuration.");
+            var gate = new object();
+            var admittedIds = new HashSet<string>(StringComparer.Ordinal);
+            var rejected = false;
+            options.AdditionalProperties[SearchToolAdmissionKey] = new SearchToolCallAdmission((response, validate) =>
+            {
+                lock (gate)
+                {
+                    if (rejected) throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                    try
+                    {
+                        var toolTurn = response.FinishReason == Microsoft.Extensions.AI.ChatFinishReason.ToolCalls
+                            || response.Messages.Any(message => message.Contents.Any(content => content is FunctionCallContent));
+                        if (toolTurn)
+                        {
+                            if (response.FinishReason != Microsoft.Extensions.AI.ChatFinishReason.ToolCalls || response.Messages.Count != 1
+                                || response.Messages[0].Role != ChatRole.Assistant)
+                                throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                            var contents = response.Messages[0].Contents;
+                            if (contents.Count == 0 || contents.Count > maxRawToolCalls - admittedIds.Count)
+                                throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                            var pending = new HashSet<string>(StringComparer.Ordinal);
+                            foreach (var content in contents)
+                            {
+                                if (content is not FunctionCallContent call || call.Name != "search_accepted_facts"
+                                    || string.IsNullOrWhiteSpace(call.CallId))
+                                    throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                                // Retain bounded-size fingerprints, never provider-owned raw IDs.
+                                var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.Unicode.GetBytes(call.CallId)));
+                                if (admittedIds.Contains(id) || !pending.Add(id))
+                                    throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                            }
+                            admittedIds.UnionWith(pending); // Debit the entire batch before SDK argument binding.
+                        }
+                        validate?.Invoke(response);
+                    }
+                    catch
+                    {
+                        rejected = true;
+                        throw;
+                    }
+                }
+            });
+        }
+
         private sealed class SearchResponseAdmissionClient(IChatClient inner) : DelegatingChatClient(inner)
         {
             public override async Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions? options = null,
                 CancellationToken cancellationToken = default)
             {
+                if (options?.AdditionalProperties?.ContainsKey(SearchToolAdmissionKey) == true)
+                {
+                    if (options.AdditionalProperties[SearchToolAdmissionKey] is not SearchToolCallAdmission admission)
+                        throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                    options.AdditionalProperties.TryGetValue(SearchAdmissionKey, out var configured);
+                    if (configured is not null && configured is not Action<ChatResponse>)
+                        throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                    var leafOptions = options.Clone();
+                    leafOptions.AdditionalProperties!.Remove(SearchToolAdmissionKey);
+                    leafOptions.AdditionalProperties.Remove(SearchAdmissionKey);
+                    var leafResponse = await base.GetResponseAsync(messages, leafOptions, cancellationToken);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    admission.Validate(leafResponse, configured as Action<ChatResponse>);
+                    return leafResponse;
+                }
                 if (options?.AdditionalProperties?.TryGetValue(SearchAdmissionKey, out var value) != true
                     || value is not Action<ChatResponse> validate)
                     return await base.GetResponseAsync(messages, options, cancellationToken);

@@ -1,38 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { api } from './api.js';
-import { clarificationActions, createClarificationClient, createClarificationSession } from './entryClarifications.js';
+import React from 'react';
+import { clarificationActions } from './entryClarifications.js';
 
-const client = createClarificationClient(api);
-
-export default function EntryClarifications({ entryId, canWrite, blocked = false, refreshKey, onResume = () => {}, onSaved = () => {}, onRefresh = () => {}, onActiveChange = () => {} }) {
-  const [view, setView] = useState(null);
-  const callbacks = useRef({ onResume, onSaved, onRefresh, onActiveChange });
-  callbacks.current = { onResume, onSaved, onRefresh, onActiveChange };
-  const [session] = useState(() => createClarificationSession(client, {
-    onChange: setView, onResume: () => callbacks.current.onResume(), onSaved: () => callbacks.current.onSaved(),
-    onRefresh: () => callbacks.current.onRefresh()
-  }));
-  session.permissions(canWrite && !blocked);
-  useEffect(() => {
-    if (session.snapshot().entryId !== entryId) session.select(entryId);
-    session.refresh();
-    return () => session.dispose();
-  }, [entryId, session]);
-  const previousRefresh = useRef(refreshKey);
-  useEffect(() => {
-    if (previousRefresh.current !== refreshKey) {
-      previousRefresh.current = refreshKey;
-      session.refresh();
-    }
-    // Never cancel a human write when the independent fact view changes.
-  }, [refreshKey, session]);
-  const current = view?.entryId === entryId ? view : session.snapshot();
-  useEffect(() => {
-    callbacks.current.onActiveChange(current.busy);
-    return () => callbacks.current.onActiveChange(false);
-  }, [current.busy]);
+// Presentation only: the modal owns the single session, client, lock and drafts.
+export default function EntryClarifications({ view: current, session, canWrite, blocked = false, actions: suppliedActions }) {
   const state = current.state;
-  const actions = clarificationActions(current, canWrite && !blocked);
+  const actions = suppliedActions ?? clarificationActions(current, canWrite && !blocked);
   const renderRow = row => <li key={row.id} data-clarification-id={row.id}>
     <h4>{row.question}</h4>
     <small>{row.binding} · Origin generation: {row.generationId} · Asked: {row.createdAtUtc}</small>
@@ -50,11 +22,6 @@ export default function EntryClarifications({ entryId, canWrite, blocked = false
     <p>Questions about missing source information are separate from reconciliation questions. Answer in your own words. Saving an answer does not run a model or change the original saved source.</p>
     {!canWrite && <p role="status">Read-only clarification access.</p>}
     {blocked && <p role="status">Clarification writes are paused while source changes or another request is active. Drafts are retained.</p>}
-    {current.loading && <p role="status">Loading clarification evidence and server permissions...</p>}
-    {current.busy && <p role="status">Processing explicit clarification request...</p>}
-    {current.error && <p role="alert">{current.error}</p>}
-    {current.message && <p role="status">{current.message}</p>}
-    {current.conflict && <p role="status">Writes paused. Refresh clarification state, inspect the retained draft and server answers, then choose whether to save again.</p>}
     {state?.refreshRequired && <p role="alert">Source proof requires refresh. Answers and extraction are disabled.</p>}
     {state && <>
       <p role="status">Extraction: {state.lifecycleState} · Current generation: {state.generationId ?? 'None'}</p>
@@ -67,10 +34,6 @@ export default function EntryClarifications({ entryId, canWrite, blocked = false
       </section>
     </>}
     {retained.length > 0 && <section aria-label="Retained unsaved clarification drafts"><h4>Retained unsaved drafts (not evidence)</h4><p>These drafts were not confirmed saved for the current questions. Inspect before using them again.</p><ul>{retained.map(([id, answer]) => <li key={id}>{id}<blockquote className="entry-content">{answer}</blockquote></li>)}</ul></section>}
-    <div className="action-bar">
-      <button type="button" className="secondary" disabled={current.busy || current.loading} onClick={() => session.refresh(true)}>Refresh clarification state</button>
-      {canWrite && <button type="button" className="primary" disabled={!actions.resume} onClick={() => session.resume()}>Extract using answers (model run)</button>}
-    </div>
-    {canWrite && <p className="muted">Extract using answers explicitly runs the model and may incur billing. It requires server-confirmed readiness after all required answers are saved. Partial answers never start extraction. New candidates still require reconciliation and explicit acceptance.</p>}
+    <p className="muted">Partial answers can be saved without generating. Save and continue in this dialog resumes only after all required answers are persisted and the server confirms readiness. New candidates still require reconciliation and explicit acceptance.</p>
   </section>;
 }

@@ -2,6 +2,8 @@ using System.Net;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -11,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectTimeline.BusinessLogic;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.DataAccessLogic;
 using ProjectTimeline.UI.WebApi;
 
@@ -19,8 +22,8 @@ namespace ProjectTimeline.Tests;
 internal sealed class TimelineFactHttpHost : IAsyncDisposable
 {
     private readonly WebApplication app;
-    private readonly DbContextOptions<ProjectTimelineDbContext> options = new DbContextOptionsBuilder<ProjectTimelineDbContext>()
-        .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+    private readonly DbContextOptions<ProjectTimelineDbContext> options;
+    private readonly bool ownsDatabase;
     public ProjectTimelineDbContext Db { get; }
     public HttpClient Client { get; private set; } = null!;
     public User Actor { get; } = new() { Email = "http@example.test", DisplayName = "Author", PasswordHash = "HTTP_SECRET_SENTINEL" };
@@ -30,14 +33,24 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
     public FactReviewFakeAgent Agent { get; } = new();
     public bool FailFactory { get; set; }
     public int AgentConstructions { get; private set; }
+    public int ReconciliationClientConstructions { get; private set; }
+    public int ReconciliationCalls { get; private set; }
+    public string ReconciliationState { get; set; } = "Accepted";
+    public Guid? ReconciliationRelatedId { get; set; }
+    public bool FailReconciliation { get; set; }
+    private readonly HttpClient reconciliationTransport;
     public List<string> Logs { get; } = [];
     public string Facts => $"/api/entries/{Entry.Id}/facts";
     public string Plan => $"/api/entries/{Entry.Id}/fact-proposals";
     public string Backfill => $"/api/timelines/{Timeline.Id}/fact-backfill";
     public string Accept(Guid id) => $"{Plan}/{id}/accept";
 
-    private TimelineFactHttpHost()
+    private TimelineFactHttpHost(DbContextOptions<ProjectTimelineDbContext>? externalOptions, ITimelineFactProvider? provider)
     {
+        reconciliationTransport = new HttpClient(new ReconciliationHandler(this));
+        ownsDatabase = externalOptions is null;
+        options = externalOptions ?? new DbContextOptionsBuilder<ProjectTimelineDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         Db = new(options);
         // Empty configuration sources: no application settings, user secrets, JWT keys or Program.
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -52,8 +65,12 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
             AgentConstructions++;
             if (FailFactory) throw new InvalidOperationException("HTTP_SECRET_SENTINEL provider credential");
             return Agent;
+        }, sp.GetRequiredService<TimelineFactProcessing>(), () =>
+        {
+            ReconciliationClientConstructions++;
+            return new CustomOpenAIClient("offline-test", reconciliationTransport);
         }));
-        builder.Services.AddSingleton(new TimelineFactProcessing(() => new(options), new NeverProvider()));
+        builder.Services.AddSingleton(new TimelineFactProcessing(() => new(options), provider ?? new NeverProvider()));
         app = builder.Build();
         app.UseRouting();
         app.UseAuthentication();
@@ -62,17 +79,24 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
         app.MapTimelineFacts();
     }
 
-    public static async Task<TimelineFactHttpHost> CreateAsync()
+    // Supplied options always remain caller-owned: no creation, migration or database deletion here.
+    public static async Task<TimelineFactHttpHost> CreateAsync(DbContextOptions<ProjectTimelineDbContext>? externalOptions = null,
+        ITimelineFactProvider? provider = null)
     {
-        var h = new TimelineFactHttpHost();
-        h.Project.OwnerId = h.Actor.Id; h.Timeline.ProjectId = h.Project.Id;
-        h.Entry.TimelineId = h.Timeline.Id; h.Entry.AuthorId = h.Actor.Id;
-        h.Db.AddRange(h.Actor, h.Project, h.Timeline, h.Entry);
-        await h.Db.SaveChangesAsync();
-        await h.app.StartAsync();
-        h.Client = h.app.GetTestClient();
-        h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Actor.Id.ToString());
-        return h;
+        var h = new TimelineFactHttpHost(externalOptions, provider);
+        try
+        {
+            if (h.Db.Database.IsRelational()) h.Actor.IDUserRole = await h.Db.UserRoles.Select(x => x.Id).FirstAsync();
+            h.Project.OwnerId = h.Actor.Id; h.Timeline.ProjectId = h.Project.Id;
+            h.Entry.TimelineId = h.Timeline.Id; h.Entry.AuthorId = h.Actor.Id;
+            h.Db.AddRange(h.Actor, h.Project, h.Timeline, h.Entry);
+            await h.Db.SaveChangesAsync();
+            await h.app.StartAsync();
+            h.Client = h.app.GetTestClient();
+            h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Actor.Id.ToString());
+            return h;
+        }
+        catch { await h.DisposeAsync(); throw; }
     }
 
     public async Task<HttpResponseMessage> PostAsync(string url, string? json = null, bool unknownLength = false)
@@ -86,10 +110,40 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        Client.Dispose();
-        await app.DisposeAsync();
-        await Db.Database.EnsureDeletedAsync(); // Only this fixture's unique InMemory store.
-        await Db.DisposeAsync();
+        Client?.Dispose();
+        reconciliationTransport.Dispose();
+        try { await app.DisposeAsync(); }
+        finally
+        {
+            try
+            {
+                if (ownsDatabase) await Db.Database.EnsureDeletedAsync(); // Only the default unique InMemory store.
+            }
+            finally { await Db.DisposeAsync(); }
+        }
+    }
+
+    private sealed class ReconciliationHandler(TimelineFactHttpHost host) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            host.ReconciliationCalls++;
+            if (host.FailReconciliation)
+                return new(HttpStatusCode.TooManyRequests) { Content = new StringContent("HTTP_SECRET_SENTINEL provider failure") };
+            var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!;
+            var input = JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>())!;
+            var reply = new JsonObject
+            {
+                ["inputId"] = input["inputId"]!.DeepClone(),
+                ["candidateId"] = input["candidate"]!["id"]!.DeepClone(),
+                ["state"] = host.ReconciliationState,
+                ["reason"] = host.ReconciliationState == "Conflict" ? "Claims conflict." : null,
+                ["relatedIds"] = host.ReconciliationRelatedId is Guid id ? new JsonArray(id.ToString("D")) : new JsonArray()
+            };
+            var envelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
+                choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = reply.ToJsonString() } } } };
+            return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(envelope), Encoding.UTF8, "application/json") };
+        }
     }
 
     private sealed class UnknownLengthJson(string json) : HttpContent

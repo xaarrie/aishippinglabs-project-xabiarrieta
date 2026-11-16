@@ -1,0 +1,733 @@
+using System.Text.Json;
+using ProjectTimeline.BusinessLogic.Agents;
+using ProjectTimeline.BusinessLogic.Agents.AgentModels;
+using ProjectTimeline.DataAccessLogic;
+
+namespace ProjectTimeline.BusinessLogic;
+
+/// <summary>
+/// Original provenance only, NOT semantic approval, resolution, latest installed state or permission
+/// to write. Questions remain unpublished values. Empty additions establish no completion claim.
+/// Historical and virtual invalidations have separate bounded provenance-only paths.
+/// </summary>
+internal sealed class TimelineFactGuidedReviewAdmission
+{
+    public JsonElement Response { get; }
+    public JsonElement OriginalEvidence { get; }
+    public JsonElement RetainedEvidence { get; }
+    public Guid SessionId { get; }
+    public long OperationVersion { get; }
+    public TimelineFactGuidedCandidateId Candidate { get; }
+
+    private readonly TimelineFactGuidedEffectiveState predecessor;
+    private enum ProvenanceRoute { Original, Historical, Virtual, Mixed }
+    private readonly ProvenanceRoute route;
+
+    internal bool IsOriginalFor(TimelineFactGuidedEffectiveState previous)
+        => route == ProvenanceRoute.Original && ReferenceEquals(predecessor, previous);
+
+    internal bool IsHistoricalFor(TimelineFactGuidedEffectiveState previous)
+        => route == ProvenanceRoute.Historical && ReferenceEquals(predecessor, previous);
+
+    internal bool IsVirtualFor(TimelineFactGuidedEffectiveState previous)
+        => route == ProvenanceRoute.Virtual && ReferenceEquals(predecessor, previous);
+
+    // G2e6d2: the execution is frozen DATA, not a conversation or live capability.
+    private readonly TimelineFactGuidedExecution? mixedExecution;
+    internal bool IsMixedFor(TimelineFactGuidedEffectiveState previous)
+        => route == ProvenanceRoute.Mixed && ReferenceEquals(predecessor, previous);
+    internal bool IsMixedFor(TimelineFactGuidedEffectiveState previous, TimelineFactGuidedExecution execution)
+        => IsMixedFor(previous) && ReferenceEquals(mixedExecution, execution);
+    // End G2e6d2 mixed binding.
+
+    // The original predecessor's exact response prefix must survive, followed by this source at
+    // its original append position. Equal IDs, counts or a different structural branch do not bind it.
+    internal bool IsNativeSourceFor(TimelineFactGuidedEffectiveState previous, TimelineFactGuidedAnchor expectedAnchor,
+        TimelineFactGuidedResponse source)
+        => ReferenceEquals(predecessor.Anchor, expectedAnchor) && ReferenceEquals(previous.Anchor, expectedAnchor)
+            && ReferenceEquals(predecessor.Anchor.Baseline, previous.Anchor.Baseline)
+            && predecessor.Identity.AnchorId == expectedAnchor.Id && previous.Identity.AnchorId == expectedAnchor.Id
+            && SessionId == expectedAnchor.SessionId && expectedAnchor.Baseline.CandidateIds.Contains(Candidate)
+            && previous.Responses.Count > predecessor.Responses.Count
+            && ReferenceEquals(previous.Responses[predecessor.Responses.Count], source)
+            && predecessor.Responses.Select((response, index) => ReferenceEquals(response, previous.Responses[index])).All(x => x);
+
+    private TimelineFactGuidedReviewAdmission(JsonElement response, JsonElement original, JsonElement retained,
+        Guid sessionId, long version, TimelineFactGuidedCandidateId candidate,
+        TimelineFactGuidedEffectiveState predecessor, ProvenanceRoute route, TimelineFactGuidedExecution? mixedExecution = null)
+    {
+        Response = response;
+        OriginalEvidence = original;
+        RetainedEvidence = retained;
+        SessionId = sessionId;
+        OperationVersion = version;
+        Candidate = candidate;
+        this.predecessor = predecessor;
+        this.route = route;
+        this.mixedExecution = mixedExecution;
+    }
+
+    internal static async Task<TimelineFactGuidedReviewAdmission> AdmitOriginalAsync(
+        TimelineFactGuidedToolConversation conversation, TimelineFactGuidedExecution execution,
+        TimelineFactGuidedReviewInput input, TimelineFactGuidedSessionHandle handle,
+        TimelineFactGuidedOperation operation, TimelineFactGuidedEffectiveState predecessor,
+        TimelineFactGuidedCaller expectedTrustedCaller, TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedAnswerCatalogue catalogue, CancellationToken ct = default)
+    {
+        await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        var parsed = TimelineFactGuidedReviewContract.Parse(execution.UnadmittedResult.GetRawText());
+        if (parsed.Invalidations.Count != 0 || parsed.InvalidationAssessments.Count != 0) throw Unsupported();
+        var selection = input.Select(operation.Candidate);
+        ValidateAdditions(parsed, execution, input, handle, operation, store, catalogue, ct);
+
+        // Freeze VALUES before the last freshness gate. No parsed-list alias or runtime capability
+        // survives in the proof, and no serialization/enumeration is deferred until after that gate.
+        var response = execution.UnadmittedResult.Clone();
+        var original = JsonSerializer.SerializeToElement(new { input.Baseline.Identity, selection.Id,
+            selection.Candidate, selection.Passages, input.Original.Source, input.Original.Questions });
+        var retained = JsonSerializer.SerializeToElement(execution.RetainedEvidence);
+        var sessionId = handle.Id;
+        var version = operation.Version;
+        var candidate = operation.Candidate;
+        var proof = new TimelineFactGuidedReviewAdmission(response, original, retained, sessionId, version, candidate,
+            predecessor, ProvenanceRoute.Original);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        return proof;
+    }
+
+    // G2e6b: no virtual issuance or current-effect eligibility is conferred by this route.
+    internal static async Task<TimelineFactGuidedReviewAdmission> AdmitVirtualAsync(
+        TimelineFactGuidedToolConversation conversation, TimelineFactGuidedExecution execution,
+        TimelineFactGuidedReviewInput input, TimelineFactGuidedSessionHandle handle,
+        TimelineFactGuidedOperation operation, TimelineFactGuidedEffectiveState predecessor,
+        TimelineFactGuidedCaller expectedTrustedCaller, TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedAnswerCatalogue catalogue, CancellationToken ct = default)
+    {
+        await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        var parsed = TimelineFactGuidedReviewContract.Parse(execution.UnadmittedResult.GetRawText());
+        if (parsed.Invalidations.Count == 0 || parsed.InvalidationAssessments.Count == 0
+            || parsed.Invalidations.Any(x => x.Target.Namespace != "Virtual")
+            || parsed.InvalidationAssessments.Any(x => x.Target.Namespace != "Virtual"))
+            throw Unsupported();
+        ValidateAdditions(parsed, execution, input, handle, operation, store, catalogue, ct);
+        var originals = new List<object>();
+        // Parse paired EVERY original alternative before any selection, deduplication or remapping.
+        foreach (var assessment in parsed.InvalidationAssessments)
+        {
+            ct.ThrowIfCancellationRequested();
+            var target = assessment.Target;
+            var output = predecessor.Catalogue.SingleOrDefault(x => x.Id.SessionId == target.SessionId
+                && x.Id.Value == target.OutputId) ?? throw Invalid();
+            var owner = predecessor.Responses.SingleOrDefault(x => x.Id == output.ResponseId) ?? throw Invalid();
+            var source = owner.ResolveNativeSource(predecessor, predecessor.Anchor, output);
+            RequireVirtualOriginal(source.OriginalEvidence, source.Candidate, source.SessionId, operation.Candidate,
+                handle.Id, input.Original.Source, input.Original.Questions);
+            RequireVirtualTarget(assessment, output.Addition);
+            RequireVirtualTargetOrigins(assessment, source);
+            // ResolveNativeSource binds the entire ordered native origins to the private admission.
+            // That admission validated ALL original source/GUIDED literals at issuance. Never recapture
+            // them with this later requester's selection, operation or answer catalogue. Fresh current
+            // input reauthenticates the shared exact baseline, including persisted imported answers.
+            RequireVirtualCoverage(predecessor, output, execution.RetainedEvidence);
+            originals.Add(new { output.Id, output.ResponseId, output.LocalIndex, source.Candidate,
+                source.Response, source.OriginalEvidence, source.RetainedEvidence });
+        }
+        var selection = input.Select(operation.Candidate);
+        var response = execution.UnadmittedResult.Clone();
+        var original = JsonSerializer.SerializeToElement(new { input.Baseline.Identity, selection.Id,
+            selection.Candidate, selection.Passages, input.Original.Source, input.Original.Questions, Virtual = originals });
+        var retained = JsonSerializer.SerializeToElement(execution.RetainedEvidence);
+        var proof = new TimelineFactGuidedReviewAdmission(response, original, retained, handle.Id, operation.Version,
+            operation.Candidate, predecessor, ProvenanceRoute.Virtual);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        return proof;
+    }
+
+    // G2e6d2: mixed admission only; no response issuance or installed authority.
+    internal static async Task<TimelineFactGuidedReviewAdmission> AdmitMixedAsync(
+        TimelineFactGuidedToolConversation conversation, TimelineFactGuidedExecution execution,
+        TimelineFactGuidedReviewInput input, TimelineFactGuidedSessionHandle handle,
+        TimelineFactGuidedOperation operation, TimelineFactGuidedEffectiveState predecessor,
+        TimelineFactGuidedCaller expectedTrustedCaller, TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedAnswerCatalogue catalogue, Func<ProjectTimelineDbContext> freshContext,
+        CancellationToken ct = default)
+    {
+        await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        var parsed = TimelineFactGuidedReviewContract.Parse(execution.UnadmittedResult.GetRawText());
+        if (!parsed.Invalidations.Any(x => x.Target.Namespace == "Historical")
+            || !parsed.Invalidations.Any(x => x.Target.Namespace == "Virtual")
+            || parsed.Invalidations.Any(x => x.Target.Namespace is not ("Historical" or "Virtual"))
+            || parsed.InvalidationAssessments.Any(x => x.Target.Namespace is not ("Historical" or "Virtual"))) throw Unsupported();
+        ValidateAdditions(parsed, execution, input, handle, operation, store, catalogue, ct);
+        var delivery = new TimelineFactGuidedHistoricalSourceDelivery(input, store, handle, predecessor.Anchor, input.Original.Options);
+        var historical = new List<object>();
+        var virtuals = new List<object>();
+        // The parser paired ALL original causes. Keep every alternative in original assessment order;
+        // neither single-namespace admission nor a filtered/synthetic execution can own this response.
+        foreach (var assessment in parsed.InvalidationAssessments)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (assessment.Target.Namespace == "Historical")
+            {
+                var fact = input.Original.Facts.SingleOrDefault(x => x.Id == assessment.Target.FactId) ?? throw Invalid();
+                var expected = new List<TimelineFactGuidedHistoricalPassage>();
+                int? total = null;
+                do
+                {
+                    await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+                    RequireCatalogue(store, handle, input, operation, catalogue);
+                    TimelineFactGuidedHistoricalPayload page;
+                    await using (var db = freshContext())
+                        page = (await delivery.PrepareReturnAsync(db, expectedTrustedCaller.Scope, expectedTrustedCaller.ActorId,
+                            expectedTrustedCaller.Administrator, operation, catalogue, predecessor,
+                            new TimelineFactGuidedReference.Historical(new(fact.Id)), fact, expected.Count,
+                            input.Original.Options.MaximumExpansionPassages, ct)).Payload;
+                    await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+                    if (page.TotalPassages <= 0 || page.TotalPassages > input.Original.Options.MaximumCatalogueBytes
+                        || total is not null && total != page.TotalPassages || page.Passages.Count == 0
+                        || page.Passages.Count != Math.Min(input.Original.Options.MaximumExpansionPassages, page.TotalPassages - expected.Count)) throw Invalid();
+                    total = page.TotalPassages;
+                    expected.AddRange(page.Passages);
+                } while (expected.Count < total);
+                var passages = Array.AsReadOnly(expected.ToArray());
+                _ = RequireHistoricalTarget(assessment, input.Original.Facts);
+                RequireHistoricalOriginal(assessment, fact, passages, operation.Candidate, execution.RetainedEvidence,
+                    input.Original.Options.MaximumExpansionPassages);
+                // Compare EVERY original Historical origin after authenticated full coverage.
+                if (assessment.TargetOrigins.Count != 0)
+                    RequireHistoricalOriginData(assessment.Target, fact, operation.Candidate, passages,
+                        execution.RetainedEvidence, assessment.TargetOrigins);
+                historical.Add(new { Fact = fact, Passages = passages });
+            }
+            else
+            {
+                var target = assessment.Target;
+                var output = predecessor.Catalogue.SingleOrDefault(x => x.Id.SessionId == target.SessionId
+                    && x.Id.Value == target.OutputId) ?? throw Invalid();
+                var owner = predecessor.Responses.SingleOrDefault(x => x.Id == output.ResponseId) ?? throw Invalid();
+                var source = owner.ResolveNativeSource(predecessor, predecessor.Anchor, output);
+                RequireVirtualOriginal(source.OriginalEvidence, source.Candidate, source.SessionId, operation.Candidate,
+                    handle.Id, input.Original.Source, input.Original.Questions);
+                RequireVirtualCoverage(predecessor, output, execution.RetainedEvidence);
+                RequireVirtualTarget(assessment, output.Addition);
+                RequireVirtualTargetOrigins(assessment, source);
+                // Preserve originating GUIDED values; this requester's answers cannot recapture them.
+                virtuals.Add(new { output.Id, output.ResponseId, output.LocalIndex, source.Candidate,
+                    source.Response, source.OriginalEvidence, source.RetainedEvidence });
+            }
+        }
+        var selection = input.Select(operation.Candidate);
+        var response = execution.UnadmittedResult.Clone();
+        var original = JsonSerializer.SerializeToElement(new { input.Baseline.Identity, selection.Id,
+            selection.Candidate, selection.Passages, input.Original.Source, input.Original.Questions,
+            Historical = historical, Virtual = virtuals });
+        var retained = JsonSerializer.SerializeToElement(execution.RetainedEvidence);
+        var proof = new TimelineFactGuidedReviewAdmission(response, original, retained, handle.Id, operation.Version,
+            operation.Candidate, predecessor, ProvenanceRoute.Mixed, execution);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        await conversation.RequireIssuedMixedCompletionAsync(execution, input, handle, operation, predecessor,
+            expectedTrustedCaller, store, catalogue, proof, ct);
+        return proof;
+    }
+    // End G2e6d2 mixed admission.
+
+    // Pure comparisons of the genuinely resolved source's frozen originals, never a later recapture.
+    private static void RequireVirtualOriginal(JsonElement original, TimelineFactGuidedCandidateId sourceCandidate,
+        Guid sourceSessionId, TimelineFactGuidedCandidateId candidate, Guid sessionId,
+        TimelineExtractionSource source, IReadOnlyList<TimelineFactQuestion> questions)
+    {
+        if (sourceCandidate == candidate || sourceSessionId != sessionId
+            || !JsonElement.DeepEquals(original.GetProperty("Source"), JsonSerializer.SerializeToElement(source))
+            || !JsonElement.DeepEquals(original.GetProperty("Questions"), JsonSerializer.SerializeToElement(questions))) throw Invalid();
+    }
+
+    private static void RequireVirtualTarget(TimelineFactGuidedWireAssessment assessment, TimelineFactCandidate addition)
+    {
+        if (assessment.TargetClaim != addition.Claim || assessment.TargetQuote != addition.SourceQuote
+            || !assessment.SameScope || assessment.Relationship is not ("Contradiction" or "ExplicitSupersession")) throw Invalid();
+    }
+
+    // G2e6e1: values from the target owner's ORIGINAL private admission only. The later requester
+    // cannot substitute equal text, its selection, a new catalogue or its own retained source packet.
+    private static void RequireVirtualTargetOrigins(TimelineFactGuidedWireAssessment assessment,
+        TimelineFactGuidedReviewAdmission source)
+    {
+        if (assessment.TargetOrigins.Count == 0) return;
+        var original = source.OriginalEvidence;
+        var selection = new TimelineFactGuidedReviewSelection(original.GetProperty("Id").Deserialize<TimelineFactGuidedCandidateId>(),
+            original.GetProperty(nameof(Candidate)).Deserialize<TimelineFactCandidate>() ?? throw Invalid(),
+            original.GetProperty("Passages").Deserialize<TimelineFactReviewPassage[]>() ?? throw Invalid());
+        var fingerprint = original.GetProperty("Identity").GetProperty("SourceFingerprint").GetString();
+        var entry = original.GetProperty("Source").Deserialize<TimelineExtractionSource>() ?? throw Invalid();
+        var retained = source.RetainedEvidence.Deserialize<TimelineFactGuidedRetainedTool[]>() ?? throw Invalid();
+        if (selection.Id != source.Candidate) throw Invalid();
+        if (assessment.TargetOrigins.Any(x => x.Namespace != "GUIDED") && !retained.Where(x => x.Tool == "read_current_source")
+            .Select(x => x.Payload.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web) ?? throw Invalid())
+            .Any(x => x.Kind == "SelectedOriginalPassages" && x.CandidateId == selection.Id
+                && x.SourceFingerprint == fingerprint && x.Candidate == selection.Candidate
+                && x.Passages.SequenceEqual(selection.Passages))) throw Invalid();
+        foreach (var origin in assessment.TargetOrigins)
+        {
+            if (origin.Namespace == "GUIDED")
+            {
+                RequireVirtualGuidedOrigin(origin, source, retained);
+                continue;
+            }
+            if (origin.Namespace is not ("Current" or "Original" or "Imported")
+                || origin.Namespace == "Imported" && !selection.Passages.Any(x => x.Field == "Answer")) throw Unsupported();
+            var reference = origin.Source ?? throw Invalid();
+            if (reference.CandidateId != selection.Id || reference.SourceFingerprint != fingerprint) throw Invalid();
+            var passage = selection.Passages.SingleOrDefault(x => x.Id == reference.PassageId);
+            if (passage is null || passage.Field != reference.Field || passage.AnswerReference != reference.AnswerReference) throw Invalid();
+            string text;
+            if (origin.Namespace == "Imported")
+            {
+                // G2e6e2: exact opaque lookup in the ORIGINAL ordered questions. Never infer the
+                // input generation from the carrying candidate or accept the rendered question.
+                if (reference.Field != "Answer" || reference.AnswerReference is null) throw Invalid();
+                var questions = original.GetProperty("Questions").Deserialize<TimelineFactQuestion[]>() ?? throw Invalid();
+                var index = Enumerable.Range(0, questions.Length).SingleOrDefault(i =>
+                    $"current:{entry.Id:N}:{fingerprint}:question:{i}:generation:{questions[i].ExtractionGenerationId:N}:answer:{questions[i].ExtractionAnswerId:N}"
+                        == reference.AnswerReference, -1);
+                if (index < 0 || questions[index].ExtractionGenerationId is not { } generation || generation == Guid.Empty
+                    || questions[index].ExtractionAnswerId is not { } answer || answer == Guid.Empty
+                    || questions[index].Answer is not { } literal) throw Invalid();
+                text = literal;
+            }
+            else
+            {
+                if (reference.AnswerReference is not null) throw Invalid();
+                text = reference.Field switch
+                {
+                    "Title" => entry.Title,
+                    "Content" => entry.Content,
+                    _ => throw Invalid()
+                };
+            }
+            if (!Literal(text, passage.Start, passage.Length, passage.Text)
+                || !Literal(text, origin.Start, origin.Length, origin.Quote)) throw Invalid();
+            if (!Covers(passage.Start, passage.Length, origin.Start, origin.Length)) throw Unsupported();
+        }
+    }
+    // End G2e6e1 target origin validation.
+
+    // G2e6e3: the genuine source execution's retained FULL answer is the immutable original.
+    // RequestingCandidate identifies its CARRIER, not the answer's originating candidate. Neither
+    // role can be replaced by the later requester's catalogue or persisted extraction questions.
+    private static void RequireVirtualGuidedOrigin(TimelineFactGuidedWireOrigin origin,
+        TimelineFactGuidedReviewAdmission source, IReadOnlyList<TimelineFactGuidedRetainedTool> retained)
+    {
+        var reference = origin.Guided ?? throw Invalid();
+        var baseline = source.predecessor.Anchor.Baseline;
+        if (reference.Namespace != TimelineFactGuidedAnswerReference.GuidedNamespace
+            || reference.OwnerId == Guid.Empty || reference.OwnerId != baseline.Identity.OwnerId
+            || reference.SessionId == Guid.Empty || reference.SessionId != source.SessionId
+            || reference.Round <= 0 || reference.QuestionId == Guid.Empty || reference.AnswerId == Guid.Empty
+            || !baseline.CandidateIds.Contains(reference.Candidate)) throw Invalid();
+        TimelineFactGuidedAnswerPassage? full = null;
+        foreach (var tool in retained.Where(x => x.Tool == "read_guided_answers"))
+        {
+            var packet = tool.Payload.Deserialize<TimelineFactGuidedAnswerPayload>(JsonSerializerOptions.Web) ?? throw Invalid();
+            foreach (var passage in packet.Passages.Where(x => x.Reference == reference))
+            {
+                if (packet.Kind != "SelectedGUIDEDAnswerPassages" || packet.ReturnId == Guid.Empty
+                    || packet.RequestingCandidate != source.Candidate
+                    || passage.Start != 0 || passage.Text is null || passage.Question is null
+                    || passage.Length <= 0 || passage.Length != passage.Text.Length
+                    || full is not null && (passage.Question != full.Question || passage.Text != full.Text)) throw Invalid();
+                full = passage;
+            }
+        }
+        if (full is null || !Literal(full.Text, origin.Start, origin.Length, origin.Quote)
+            || !Covers(full.Start, full.Length, origin.Start, origin.Length)) throw Invalid();
+    }
+    // End G2e6e3 GUIDED target origin validation.
+
+    // Pure DATA validation only: never produces native completion/admission authority. A new delivery
+    // supplies a comparison projection, NOT evidence that its generated ReturnId was ever retained.
+    internal static void RequireVirtualCoverage(TimelineFactGuidedEffectiveState previous,
+        TimelineFactGuidedOutputProof target, IReadOnlyList<TimelineFactGuidedRetainedTool> retained)
+    {
+        var returnIds = new HashSet<Guid>();
+        var full = new Dictionary<TimelineFactGuidedOutputId, Guid>();
+        foreach (var tool in retained.Where(x => x.Tool == TimelineFactGuidedToolConversation.ToolName))
+        {
+            RequireProperties(tool.Arguments, "sessionId", "outputId");
+            RequireProperties(tool.Payload, "kind", "returnId", "outputId", "responseId", "batchId", "localIndex",
+                "previousSuccessfulReturnId", "proof");
+            var payload = tool.Payload.Deserialize<TimelineFactGuidedContextPayload>(JsonSerializerOptions.Web) ?? throw Invalid();
+            if (!tool.Arguments.TryGetProperty("sessionId", out var session) || !session.TryGetGuid(out var sessionId)
+                || !tool.Arguments.TryGetProperty("outputId", out var id) || !id.TryGetGuid(out var outputId)
+                || payload.OutputId != new TimelineFactGuidedOutputId(sessionId, outputId)
+                || payload.ReturnId == Guid.Empty || !returnIds.Add(payload.ReturnId)) throw Invalid();
+            var expected = new TimelineFactGuidedContextDelivery(previous.Anchor).PrepareReturn(previous,
+                new TimelineFactGuidedReference.Virtual(payload.OutputId)) as TimelineFactGuidedContextReturn.Prepared ?? throw Invalid();
+            if (payload.ResponseId != expected.Payload.ResponseId || payload.BatchId != expected.Payload.BatchId
+                || payload.LocalIndex != expected.Payload.LocalIndex
+                || !JsonElement.DeepEquals(tool.Payload.GetProperty("outputId"), JsonSerializer.SerializeToElement(expected.Payload.OutputId, JsonSerializerOptions.Web)))
+                throw Invalid();
+            if (payload.Kind == "RetainedVirtualModelProof")
+            {
+                if (payload.PreviousSuccessfulReturnId is not null || !full.TryAdd(payload.OutputId, payload.ReturnId)
+                    || !JsonElement.DeepEquals(tool.Payload.GetProperty("proof"), JsonSerializer.SerializeToElement(expected.Payload.Proof, JsonSerializerOptions.Web)))
+                    throw Invalid();
+            }
+            else if (payload.Kind != "PreviousSuccessfulVirtualProofReturn" || payload.Proof is not null
+                || !full.TryGetValue(payload.OutputId, out var original) || payload.PreviousSuccessfulReturnId != original)
+                throw Invalid();
+        }
+        if (!full.ContainsKey(target.Id)) throw Invalid();
+    }
+
+    private static void RequireProperties(JsonElement value, params string[] names)
+    {
+        if (value.ValueKind != JsonValueKind.Object) throw Invalid();
+        var properties = value.EnumerateObject().Select(x => x.Name).ToArray();
+        if (properties.Length != names.Length || properties.Distinct(StringComparer.Ordinal).Count() != names.Length
+            || names.Any(x => !value.TryGetProperty(x, out _))) throw Invalid();
+    }
+    // End G2e6b.
+
+    // Historical ORIGINAL provenance only. Empty TargetOrigins assert no position, not that the
+    // prior fact had no origins. Nothing here installs a deactivation or proves present eligibility.
+    internal static async Task<TimelineFactGuidedReviewAdmission> AdmitHistoricalAsync(
+        TimelineFactGuidedToolConversation conversation, TimelineFactGuidedExecution execution,
+        TimelineFactGuidedReviewInput input, TimelineFactGuidedSessionHandle handle,
+        TimelineFactGuidedOperation operation, TimelineFactGuidedEffectiveState predecessor,
+        TimelineFactGuidedCaller expectedTrustedCaller, TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedAnswerCatalogue catalogue, Func<ProjectTimelineDbContext> freshContext,
+        CancellationToken ct = default)
+    {
+        await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        var parsed = TimelineFactGuidedReviewContract.Parse(execution.UnadmittedResult.GetRawText());
+        ValidateAdditions(parsed, execution, input, handle, operation, store, catalogue, ct);
+        var delivery = new TimelineFactGuidedHistoricalSourceDelivery(input, store, handle, predecessor.Anchor, input.Original.Options);
+        var originals = new List<object>();
+        foreach (var assessment in parsed.InvalidationAssessments)
+        {
+            var fact = RequireHistoricalTarget(assessment, input.Original.Facts);
+            var expected = new List<TimelineFactGuidedHistoricalPassage>();
+            int? total = null;
+            do
+            {
+                await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+                RequireCatalogue(store, handle, input, operation, catalogue);
+                TimelineFactGuidedHistoricalPayload page;
+                await using (var db = freshContext())
+                    page = (await delivery.PrepareReturnAsync(db, expectedTrustedCaller.Scope, expectedTrustedCaller.ActorId,
+                        expectedTrustedCaller.Administrator, operation, catalogue, predecessor,
+                        new TimelineFactGuidedReference.Historical(new(fact.Id)), fact, expected.Count,
+                        input.Original.Options.MaximumExpansionPassages, ct)).Payload;
+                await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+                if (page.TotalPassages <= 0 || page.TotalPassages > input.Original.Options.MaximumCatalogueBytes
+                    || total is not null && total != page.TotalPassages || page.Passages.Count == 0
+                    || page.Passages.Count != Math.Min(input.Original.Options.MaximumExpansionPassages, page.TotalPassages - expected.Count)) throw Invalid();
+                total = page.TotalPassages;
+                expected.AddRange(page.Passages);
+            } while (expected.Count < total);
+            var passages = Array.AsReadOnly(expected.ToArray());
+            RequireHistoricalOriginal(assessment, fact, passages, operation.Candidate, execution.RetainedEvidence,
+                input.Original.Options.MaximumExpansionPassages);
+            // Compare every ORIGINAL origin only after issued ownership and complete retained coverage.
+            if (assessment.TargetOrigins.Count != 0)
+                RequireHistoricalOriginData(assessment.Target, fact, operation.Candidate, passages,
+                    execution.RetainedEvidence, assessment.TargetOrigins);
+            originals.Add(new { Fact = fact, Passages = passages });
+        }
+        var selection = input.Select(operation.Candidate);
+        var response = execution.UnadmittedResult.Clone();
+        var original = JsonSerializer.SerializeToElement(new { input.Baseline.Identity, selection.Id,
+            selection.Candidate, selection.Passages, input.Original.Source, input.Original.Questions, Historical = originals });
+        var retained = JsonSerializer.SerializeToElement(execution.RetainedEvidence);
+        var sessionId = handle.Id;
+        var version = operation.Version;
+        var candidate = operation.Candidate;
+        var proof = new TimelineFactGuidedReviewAdmission(response, original, retained, sessionId, version, candidate,
+            predecessor, ProvenanceRoute.Historical);
+        // Recheck the helper's accumulated ORIGINAL catalogues after materializing the values.
+        // Native ownership alone revalidates current input, not historical source/actual answers.
+        foreach (var assessment in parsed.InvalidationAssessments)
+        {
+            var fact = input.Original.Facts.Single(x => x.Id == assessment.Target.FactId);
+            await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+            RequireCatalogue(store, handle, input, operation, catalogue);
+            await using (var db = freshContext())
+                _ = await delivery.PrepareReturnAsync(db, expectedTrustedCaller.Scope, expectedTrustedCaller.ActorId,
+                    expectedTrustedCaller.Administrator, operation, catalogue, predecessor,
+                    new TimelineFactGuidedReference.Historical(new(fact.Id)), fact, 0, 1, ct);
+            await conversation.RequireIssuedCompletionAsync(execution, input, handle, operation, predecessor, expectedTrustedCaller, ct);
+        }
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        await conversation.RequireIssuedHistoricalCompletionAsync(execution, input, handle, operation, predecessor,
+            expectedTrustedCaller, proof, ct);
+        return proof;
+    }
+
+    // Pure target metadata comparison only; finding a fact here does NOT authenticate its source.
+    private static TimelineFactSearchHit RequireHistoricalTarget(TimelineFactGuidedWireAssessment assessment,
+        IReadOnlyList<TimelineFactSearchHit> facts)
+    {
+        var target = assessment.Target;
+        if (target.Namespace != "Historical" || assessment.TargetOrigins.Any(x => x.Namespace != "Historical")) throw Unsupported();
+        var fact = facts.SingleOrDefault(x => x.Id == target.FactId) ?? throw Invalid();
+        if (assessment.TargetOrigins.Count != 0 && fact.SourceKind is not ("Entry" or "Clarification")) throw Unsupported();
+        if (fact.SourceFingerprint != target.SourceFingerprint || fact.Claim != assessment.TargetClaim
+            || !assessment.SameScope || assessment.Relationship is not ("Contradiction" or "ExplicitSupersession")) throw Invalid();
+        return fact;
+    }
+
+    // Pure checks AFTER complete authenticated acquisition, not authority for unsourced DTO values.
+    private static void RequireHistoricalOriginal(TimelineFactGuidedWireAssessment assessment, TimelineFactSearchHit fact,
+        IReadOnlyList<TimelineFactGuidedHistoricalPassage> passages, TimelineFactGuidedCandidateId candidate,
+        IReadOnlyList<TimelineFactGuidedRetainedTool> retained, int maximumPage)
+    {
+        RequireHistoricalCoverage(fact, candidate, passages, retained, maximumPage);
+        // The authenticated helper's Answer passages are codec slices of actual original
+        // Question.Answer, NEVER rendered question-prefix text (AnswerOrigin has no answer).
+        var fieldMatches = fact.SourceKind switch
+        {
+            "Entry" => passages.Where(x => x.Field is "Title" or "Content" && x.AnswerReference is null && x.AnswerOrigin is null),
+            "Clarification" => passages.Where(x => x.Field == "Answer" && x.AnswerReference is not null && x.AnswerOrigin is not null),
+            _ => throw Invalid()
+        };
+        if (!fieldMatches.Any(x => x.Text.Contains(assessment.TargetQuote, StringComparison.Ordinal))) throw Invalid();
+    }
+
+    // The final transport-owned context validates BOTH current input and historical originals before
+    // closing. Reuse the authentic reader, including proposal/actual-answer provenance, not DTO metadata.
+    // This method retains no context or reader and never changes the published proof.
+    internal async Task RequireHistoricalSourcesAsync(ProjectTimelineDbContext db, TimelineFactGuidedReviewInput input,
+        TimelineFactGuidedSessionHandle handle, TimelineFactGuidedOperation operation,
+        TimelineFactGuidedEffectiveState previous, TimelineFactGuidedCaller trusted,
+        TimelineFactGuidedSessionStore store, TimelineFactGuidedAnswerCatalogue catalogue, CancellationToken ct)
+    {
+        if (!(IsHistoricalFor(previous) || IsMixedFor(previous)) || SessionId != handle.Id || OperationVersion != operation.Version
+            || Candidate != operation.Candidate) throw Invalid();
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        var delivery = new TimelineFactGuidedHistoricalSourceDelivery(input, store, handle, previous.Anchor, input.Original.Options);
+        foreach (var assessment in TimelineFactGuidedReviewContract.Parse(Response.GetRawText()).InvalidationAssessments
+            .Where(x => x.Target.Namespace == "Historical"))
+        {
+            var fact = input.Original.Facts.Single(x => x.Id == assessment.Target.FactId);
+            _ = await delivery.PrepareReturnAsync(db, trusted.Scope, trusted.ActorId, trusted.Administrator,
+                operation, catalogue, previous, new TimelineFactGuidedReference.Historical(new(fact.Id)), fact, 0, 1, ct);
+        }
+        RequireCatalogue(store, handle, input, operation, catalogue);
+        ct.ThrowIfCancellationRequested();
+    }
+
+    // Pure positional DATA check, not an admission capability. The factory alone gates native
+    // ownership and authorized fresh originals; catalogue counts/preparation flags prove nothing.
+    internal static void RequireHistoricalCoverage(TimelineFactSearchHit fact, TimelineFactGuidedCandidateId candidate,
+        IReadOnlyList<TimelineFactGuidedHistoricalPassage> expected, IReadOnlyList<TimelineFactGuidedRetainedTool> retained,
+        int maximumPage)
+    {
+        if (expected.Count == 0 || expected.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != expected.Count) throw Invalid();
+        var covered = new bool[expected.Count];
+        foreach (var tool in retained.Where(x => x.Tool == "read_historical_source"))
+        {
+            var payload = tool.Payload.Deserialize<TimelineFactGuidedHistoricalPayload>(JsonSerializerOptions.Web) ?? throw Invalid();
+            var id = tool.Arguments.GetProperty("factId").GetGuid();
+            if (id != fact.Id && payload.FactId.Value != fact.Id) continue;
+            var start = tool.Arguments.GetProperty("passageStart").GetInt32();
+            var count = tool.Arguments.GetProperty("passageCount").GetInt32();
+            if (id != fact.Id || payload.Kind != "OriginalHistoricalPassages" || payload.FactId.Value != fact.Id
+                || payload.SourceId != fact.EntryId || payload.SourceFingerprint != fact.SourceFingerprint
+                || payload.RequestingCandidate != candidate || payload.TotalPassages != expected.Count
+                || start < 0 || start >= expected.Count || count < 1 || count > maximumPage
+                || payload.Passages.Count != Math.Min(count, expected.Count - start)) throw Invalid();
+            for (var j = 0; j < payload.Passages.Count; j++)
+            {
+                if (payload.Passages[j] != expected[start + j]) throw Invalid();
+                covered[start + j] = true;
+            }
+        }
+        if (covered.Any(x => !x)) throw Invalid();
+    }
+
+    private static void ValidateAdditions(TimelineFactGuidedReviewResult parsed, TimelineFactGuidedExecution execution,
+        TimelineFactGuidedReviewInput input, TimelineFactGuidedSessionHandle handle, TimelineFactGuidedOperation operation,
+        TimelineFactGuidedSessionStore store, TimelineFactGuidedAnswerCatalogue catalogue, CancellationToken ct)
+    {
+        var selection = input.Select(operation.Candidate);
+        var current = execution.RetainedEvidence.Where(x => x.Tool == "read_current_source")
+            .Select(x => x.Payload.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web) ?? throw Invalid()).ToArray();
+        var guided = execution.RetainedEvidence.Where(x => x.Tool == "read_guided_answers")
+            .Select(x => x.Payload.Deserialize<TimelineFactGuidedAnswerPayload>(JsonSerializerOptions.Web) ?? throw Invalid()).ToArray();
+        foreach (var addition in parsed.Additions)
+        {
+            if (addition.Origins.Count == 0) throw Unsupported();
+            // Validate EVERY original, including duplicates, before selecting a supporting quote.
+            foreach (var origin in addition.Origins)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (origin.Namespace == "GUIDED")
+                    ValidateGuided(origin, guided, store, handle, input, operation, catalogue);
+                else ValidateSource(origin, current, input, selection);
+            }
+            if (!addition.Origins.Any(x => string.Equals(x.Quote, addition.SourceQuote, StringComparison.Ordinal))) throw Invalid();
+        }
+    }
+
+    private static void RequireCatalogue(TimelineFactGuidedSessionStore store, TimelineFactGuidedSessionHandle handle,
+        TimelineFactGuidedReviewInput input, TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue catalogue)
+    {
+        var issued = store.IssueAnswerCatalogue(handle, input.Baseline, operation.Version, operation.Candidate, operation);
+        if (issued is null || !ReferenceEquals(issued, catalogue) || !ReferenceEquals(catalogue.Baseline, input.Baseline)
+            || !ReferenceEquals(catalogue.Operation, operation) || catalogue.SessionId != handle.Id
+            || catalogue.Version != operation.Version || catalogue.RequestingCandidate != operation.Candidate) throw Invalid();
+    }
+
+    private static void ValidateSource(TimelineFactGuidedWireOrigin origin,
+        IReadOnlyList<TimelineFactGuidedCurrentSourcePayload> retained, TimelineFactGuidedReviewInput input,
+        TimelineFactGuidedReviewSelection selection)
+    {
+        var source = origin.Source ?? throw Invalid();
+        if (source.CandidateId != selection.Id || source.SourceFingerprint != input.Original.SourceFingerprint) throw Invalid();
+        var passage = selection.Passages.SingleOrDefault(x => x.Id == source.PassageId);
+        if (passage is null || passage.Field != source.Field || passage.AnswerReference != source.AnswerReference) throw Invalid();
+        string original;
+        if (origin.Namespace == "Imported")
+        {
+            // Imported extraction answers keep their ORIGINAL generation/question/actual answer.
+            // The carrying candidate's generation is not a substitute for this attribution.
+            if (source.Field != "Answer" || source.AnswerReference is null) throw Invalid();
+            var questions = input.Original.Questions;
+            var index = Enumerable.Range(0, questions.Count).SingleOrDefault(i =>
+                TimelineFactReviewCurrentSource.AnswerReference(input.Original, i) == source.AnswerReference, -1);
+            if (index < 0 || questions[index].ExtractionGenerationId is not { } generation || generation == Guid.Empty
+                || questions[index].ExtractionAnswerId is not { } answer || answer == Guid.Empty
+                || questions[index].Answer is not { } text) throw Invalid();
+            original = text;
+        }
+        else
+        {
+            // Current/Original refer to this retained source's own fields, not imported answers
+            // or historical identities inferred from the carrying extraction candidate.
+            if (origin.Namespace is not ("Current" or "Original") || source.AnswerReference is not null) throw Invalid();
+            original = source.Field switch
+            {
+                "Title" => input.Original.Source.Title,
+                "Content" => input.Original.Source.Content,
+                _ => throw Invalid()
+            };
+        }
+        if (!TimelineFactReviewCurrentSource.Catalogue(input.Original).Contains(passage)
+            || !Literal(original, passage.Start, passage.Length, passage.Text)
+            || !Literal(original, origin.Start, origin.Length, origin.Quote)) throw Invalid();
+        if (!Covers(passage.Start, passage.Length, origin.Start, origin.Length)) throw Unsupported();
+        // Availability, metadata and the selected quote alone are not actual native delivery.
+        if (!retained.Any(x => x.Kind == "SelectedOriginalPassages" && x.CandidateId == selection.Id
+            && x.SourceFingerprint == input.Original.SourceFingerprint && x.Candidate == selection.Candidate
+            && x.Passages.SequenceEqual(selection.Passages))) throw Invalid();
+    }
+
+    private static void ValidateGuided(TimelineFactGuidedWireOrigin origin,
+        IReadOnlyList<TimelineFactGuidedAnswerPayload> retained, TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedSessionHandle handle, TimelineFactGuidedReviewInput input,
+        TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue catalogue)
+    {
+        var reference = origin.Guided ?? throw Invalid();
+        if (store.ResolveAnswerEvidence(handle, input.Baseline, operation.Version, operation.Candidate, operation,
+            catalogue, reference, origin.Start, origin.Length, origin.Quote) is null) throw Invalid();
+        var entry = catalogue.Entries.Single(x => x.Reference == reference);
+        if (!retained.Any(x => x.Kind == "SelectedGUIDEDAnswerPassages" && x.RequestingCandidate == operation.Candidate
+            && x.Passages.Any(p => p.Reference == reference && p.Question == entry.Question
+                && Literal(entry.Text, p.Start, p.Length, p.Text) && Covers(p.Start, p.Length, origin.Start, origin.Length)))) throw Invalid();
+    }
+
+    // H2a: pure comparison of GIVEN data, not proof of issuer ownership or native admission.
+    internal static void RequireHistoricalOriginData(TimelineFactGuidedWireTarget target, TimelineFactSearchHit fact,
+        TimelineFactGuidedCandidateId requester, IReadOnlyList<TimelineFactGuidedHistoricalPassage> expected,
+        IReadOnlyList<TimelineFactGuidedRetainedTool> retained, IReadOnlyList<TimelineFactGuidedWireOrigin> origins)
+    {
+        if (target.Namespace != "Historical") throw Unsupported();
+        if (target.FactId != fact.Id || target.SourceFingerprint != fact.SourceFingerprint
+            || target.SessionId is not null || target.OutputId is not null || fact.Id == Guid.Empty
+            || fact.EntryId == Guid.Empty || string.IsNullOrEmpty(fact.SourceFingerprint)
+            || expected.Count == 0 || expected.Any(x => string.IsNullOrEmpty(x.Id))
+            || expected.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != expected.Count) throw Invalid();
+        // Complete positional coverage remains a separate prerequisite. Resolve each original in its
+        // referenced FULL page, not in a newly prepared return or a count/reference-only projection.
+        foreach (var origin in origins)
+        {
+            if (origin.Namespace != "Historical") throw Unsupported();
+            var reference = origin.HistoricalSource ?? throw Invalid();
+            if (origin.Source is not null || origin.Guided is not null || reference.ReturnId == Guid.Empty
+                || string.IsNullOrEmpty(reference.PassageId)) throw Invalid();
+            TimelineFactGuidedRetainedTool? first = null;
+            foreach (var tool in retained.Where(x => x.Tool == "read_historical_source"))
+            {
+                if (!tool.Payload.TryGetProperty("returnId", out var id) || !id.TryGetGuid(out var returnId)
+                    || returnId != reference.ReturnId) continue;
+                RequireProperties(tool.Arguments, "factId", "passageStart", "passageCount");
+                RequireProperties(tool.Payload, "kind", "returnId", "requestingCandidate", "factId", "sourceId",
+                    "sourceFingerprint", "scope", "totalPassages", "preparedPassages", "nextUnpreparedPassage", "passages");
+                var packet = tool.Payload.Deserialize<TimelineFactGuidedHistoricalPayload>(JsonSerializerOptions.Web) ?? throw Invalid();
+                if (!tool.Arguments.GetProperty("factId").TryGetGuid(out var argumentFact) || argumentFact != fact.Id
+                    || !tool.Arguments.GetProperty("passageStart").TryGetInt32(out var start)
+                    || !tool.Arguments.GetProperty("passageCount").TryGetInt32(out var count)
+                    || packet.Kind != "OriginalHistoricalPassages" || packet.RequestingCandidate != requester
+                    || packet.FactId.Value != fact.Id || packet.SourceId != fact.EntryId
+                    || packet.SourceFingerprint != fact.SourceFingerprint || packet.TotalPassages != expected.Count
+                    || start < 0 || start >= expected.Count || count <= 0 || packet.Passages is null
+                    || packet.Passages.Count != Math.Min(count, expected.Count - start)) throw Invalid();
+                for (var i = 0; i < packet.Passages.Count; i++)
+                    if (packet.Passages[i] != expected[start + i]) throw Invalid();
+                // Identical argument/payload VALUE repeats are consistent; call IDs are immaterial.
+                // Reusing a ReturnId with any conflicting root/page/metadata is ambiguous and fails.
+                if (first is not null && (!JsonElement.DeepEquals(first.Arguments, tool.Arguments)
+                    || !JsonElement.DeepEquals(first.Payload, tool.Payload))) throw Invalid();
+                first = tool;
+                var matches = packet.Passages.Where(x => string.Equals(x.Id, reference.PassageId, StringComparison.Ordinal)).ToArray();
+                if (matches.Length != 1) throw Invalid();
+                var passage = matches[0];
+                if (passage.Field == "Answer")
+                {
+                    var answer = passage.AnswerOrigin ?? throw Invalid();
+                    // The producer copies CreationReviewId independently of the answer namespace.
+                    // Complete record equality above binds question/index/IDs and the opaque reference.
+                    if (string.IsNullOrWhiteSpace(passage.AnswerReference) || answer.EntryId != fact.EntryId
+                        || answer.ReviewId != fact.CreationReviewId || answer.QuestionIndex < 0) throw Invalid();
+                    if (answer.Namespace switch
+                    {
+                        "Review" => answer.ExtractionGenerationId is not null || answer.ExtractionAnswerId is not null,
+                        "ImportedExtraction" => answer.ExtractionGenerationId is null || answer.ExtractionAnswerId is null,
+                        _ => true
+                    }) throw Invalid();
+                }
+                else if (passage.Field is not ("Title" or "Content") || passage.AnswerReference is not null
+                    || passage.AnswerOrigin is not null) throw Invalid();
+                if (passage.Text is null || passage.Start < 0 || passage.Length > int.MaxValue - passage.Start
+                    || !Literal(passage.Text, 0, passage.Length, passage.Text)) throw Invalid();
+                if (!Covers(passage.Start, passage.Length, origin.Start, origin.Length)
+                    || !Literal(passage.Text, origin.Start - passage.Start, origin.Length, origin.Quote)) throw Invalid();
+            }
+            if (first is null) throw Invalid();
+        }
+    }
+    // End H2a pure comparison.
+
+    private static bool Covers(int start, int length, int quoteStart, int quoteLength)
+        => quoteStart >= start && quoteStart - start <= length && quoteLength <= length - (quoteStart - start);
+
+    private static bool Literal(string text, int start, int length, string? quote)
+    {
+        if (start < 0 || length <= 0 || start > text.Length || length > text.Length - start
+            || quote is null || quote.Length != length) return false;
+        var end = checked(start + length);
+        return !SplitsSurrogate(text, start) && !SplitsSurrogate(text, end)
+            && string.CompareOrdinal(text, start, quote, 0, length) == 0;
+    }
+
+    private static bool SplitsSurrogate(string text, int boundary) => boundary > 0 && boundary < text.Length
+        && char.IsHighSurrogate(text[boundary - 1]) && char.IsLowSurrogate(text[boundary]);
+    private static TimelineFactConflictException Invalid() => new("Invalid original guided provenance or retained evidence.");
+    private static TimelineFactConflictException Unsupported() => new("Unsupported original provenance subset: no invalidations, assessments, empty origins or multi-passage intervals.");
+}

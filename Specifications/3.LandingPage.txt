@@ -1,0 +1,8 @@
+In the landing page we should have a left tool bar  with the different menus the user can Access.
+That menú bar can be shown and hided with the hamburger button. So the screen can be used in mobile.
+The User Profile should be on it's own page and be accesed from the toolbar
+The Users sceeen should be on it's own page and be accesed from the toolbar
+The Projects screen should be on it's own page and be accesed from the toolbar
+
+
+

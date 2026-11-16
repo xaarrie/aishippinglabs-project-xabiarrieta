@@ -5,7 +5,7 @@ using ProjectTimeline.BusinessLogic.Agents.AgentModels;
 
 namespace ProjectTimeline.BusinessLogic.Agents;
 
-// Copied only from the two safe projections actually sent to synthesis. No evidence text survives here.
+// IDs and bounded metadata come from safe emitted evidence; no evidence text survives here.
 internal sealed class TimelineFactCitationCatalog
 {
     internal FrozenSet<Guid> Facts { get; }
@@ -23,6 +23,17 @@ internal sealed class TimelineFactCitationCatalog
     }
 
     internal static TimelineFactCitationCatalog FromProjection(JsonElement matches, JsonElement sources) => new(matches, sources);
+
+    private TimelineFactCitationCatalog(IEnumerable<Guid> facts, IEnumerable<Guid> contexts, IEnumerable<Guid> omitted, bool truncated)
+    {
+        Facts = facts.ToFrozenSet();
+        Contexts = contexts.ToFrozenSet();
+        OmittedEntryIds = omitted.Distinct().Order().ToImmutableArray();
+        Truncated = truncated;
+    }
+
+    internal static TimelineFactCitationCatalog FromEmitted(IEnumerable<Guid> facts, IEnumerable<Guid> contexts,
+        IEnumerable<Guid> omitted, bool truncated) => new(facts, contexts, omitted, truncated);
 
     internal void Validate(JsonElement root, TimelineFactCitationCapture? capture)
     {

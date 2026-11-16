@@ -1,0 +1,11 @@
+When we enter a Project we Will see it's timeline as a conversation.
+We should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline 
+and a link to download the artifacts that generated that text if they are available.
+We could click on it to navigate to a full entry screen where we Will see:
+Full text of the entry
+The user that created that entry
+Links to download the artifacts(files) that created that entry
+An option to add a new file to the entry
+
+We Will see the same when creating the entry.
+Supported documents are: PDF, Word, Excel, .md files

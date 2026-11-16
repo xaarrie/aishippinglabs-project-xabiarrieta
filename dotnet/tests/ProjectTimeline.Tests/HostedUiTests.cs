@@ -80,16 +80,17 @@ public sealed class HostedUiTests
         Assert.Contains("/users/${x.id}/edit", source);
         Assert.Contains("/projects/new", source);
         Assert.Contains("/projects/${x.id}/edit", source);
-        Assert.Contains("href={`/projects/${x.id}/timelines`}", source);
-        Assert.Contains("const projectTimelines = path.match", source);
-        Assert.Contains("const timelineCreate = path.match", source);
-        Assert.Contains("const timelineEdit = path.match", source);
-        Assert.Contains("/projects/${projectId}/timelines/new", source);
-        Assert.Contains("/projects/${projectId}/timelines/${x.id}/edit", source);
+        Assert.DoesNotContain("function PrimaryTimelineSelect", source);
+        Assert.DoesNotContain("function TimelineCreate", source);
+        Assert.DoesNotContain("function Timelines(", source);
+        Assert.DoesNotContain("function TimelineEdit", source);
+        Assert.Contains("PrimaryTimelineId: record.primaryTimelineId", source);
+        Assert.Contains("const projectMatch = route.kind === \"project\"", source);
+        Assert.Contains("<ProjectTimelineSetup key={project.id} projectId={project.id}>", source);
         Assert.DoesNotContain("<Link className={active(\"/timelines\")", source);
         Assert.Contains("The timeline does not belong to this project.", source);
         Assert.Contains("timeline.data.projectId !== project.data.id", source);
-        Assert.Contains("value.projectId === projectId", source);
+        Assert.DoesNotContain("timelines.map(timeline =>", source);
          Assert.Contains("function DataTable", source);
          Assert.Contains("sorted.length ?", source);
          Assert.Contains("className=\"empty-state\"", source);
@@ -249,10 +250,13 @@ public sealed class HostedUiTests
         Assert.Contains("emptyAction", table);
         Assert.Contains("hasData={rows.length > 0}", table);
         var managed = source[source.IndexOf("function ManagedForm", StringComparison.Ordinal)..source.IndexOf("function Login", StringComparison.Ordinal)];
-        Assert.Contains("if (locked.current) return", managed);
+        Assert.Contains("submitDisabled = false", managed);
+        Assert.Contains("const locked = useRef(false)", managed);
+        Assert.Contains("if (locked.current || submitDisabled) return", managed);
         Assert.Contains("locked.current = true", managed);
         Assert.Contains("finally { locked.current = false; }", managed);
         Assert.Contains("disabled={state.pending}", managed);
+        Assert.Contains("type=\"submit\" disabled={state.pending || submitDisabled}", managed);
         Assert.Contains("aria-busy={state.pending}", managed);
         Assert.Contains("your entered values are retained", managed);
         Assert.Contains("Profile saved.", source);
@@ -284,20 +288,20 @@ public sealed class HostedUiTests
     }
 
     [Fact]
-    public void Workspace_composition_keeps_safe_content_explicit_requests_and_review_source_boundaries()
+    public void Workspace_composition_keeps_safe_content_explicit_requests_and_extraction_review_source_boundaries()
     {
         var root = FindRepositoryRoot(AppContext.BaseDirectory);
         var client = Path.Combine(root, "dotnet", "src", "ProjectTimeline.UI.WebApi", "ClientApp", "src");
         var source = File.ReadAllText(Path.Combine(client, "App.jsx"));
         var styles = File.ReadAllText(Path.Combine(client, "styles.css"));
-        var workspace = source[source.IndexOf("function TimelineEdit", StringComparison.Ordinal)..source.IndexOf("function NotFound", StringComparison.Ordinal)];
-        Assert.Contains("headingLevel={2} title=\"Project timelines\"", workspace);
+        var workspace = source[source.IndexOf("function useTimelineContext", StringComparison.Ordinal)..source.IndexOf("function NotFound", StringComparison.Ordinal)];
+        Assert.Contains("headingLevel={2} title=\"Project timeline\"", workspace);
         Assert.Contains("headingLevel={3}", workspace);
         Assert.Contains("headingLevel={4} title=\"Timeline entries\"", workspace);
         Assert.Contains("white-space: pre-wrap", styles);
         Assert.DoesNotContain("dangerouslySetInnerHTML", workspace);
         Assert.DoesNotContain("onBlur=", workspace);
-        Assert.Contains("ariaLabel=\"Create timeline\"", workspace);
+        Assert.DoesNotContain("ariaLabel=\"Create timeline\"", workspace);
         Assert.Contains("ariaLabel=\"Create timeline entry\"", workspace);
         Assert.Contains("aria-busy={action.pending}", workspace);
         Assert.Contains("if (saveLock.current || reviewActive || clarificationActive) return", workspace);
@@ -315,19 +319,45 @@ public sealed class HostedUiTests
         foreach (var prop in new[] { "key={id}", "entry={entry}", "canWrite={canWrite && !saving}", "dirty={reviewDirty}",
             "blocked={clarificationActive}", "onActiveChange={setReviewActive}", "onStateChange={setFactState}", "refreshKey={factRefreshKey}" })
             Assert.Contains(prop, editReview);
-        var editClarifications = Assert.Single(Regex.Matches(edit, @"<EntryClarifications\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
-        Assert.Contains("blocked={reviewDirty || saving || reviewActive}", editClarifications);
-        Assert.Contains("onSaved={() => setFactRefreshKey(value => value + 1)}", editClarifications);
-        Assert.Contains("saving || reviewActive || clarificationActive", edit);
+        var editExtraction = Assert.Single(Regex.Matches(edit, @"<EntryExtractionWizard\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
+        foreach (var prop in new[] { "key={`extraction-${id}`}", "entryId={id}", "facts={factState}", "canWrite={canWrite}",
+            "dirty={reviewDirty}", "blocked={saving || reviewActive}", "onActiveChange={setClarificationActive}",
+            "onFacts={value => { setFactState(value); setFactRefreshKey(key => key + 1); }}",
+            "onEditSource={() => document.getElementById('edit-entry-title')?.focus()}", "onContinue={() => reviewTarget.current?.focus()}" })
+            Assert.Contains(prop, editExtraction);
+        Assert.Contains("const reviewDirty = dirty || sourceChanged || !source || factState?.refreshRequired === true", edit);
+        Assert.Contains("if (saveLock.current || reviewActive || clarificationActive) return", edit);
+        Assert.Contains("if (!editable || saving || reviewActive || clarificationActive) return", edit);
+        Assert.Contains("<fieldset disabled={!editable || saving || reviewActive || clarificationActive}>", edit);
         var detail = workspace[workspace.IndexOf("function EntryDetail", StringComparison.Ordinal)..workspace.IndexOf("function EntryCreate", StringComparison.Ordinal)];
         var detailReview = Assert.Single(Regex.Matches(detail, @"<FactReview\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
         foreach (var prop in new[] { "key={id}", "entry={entry}", "canWrite={canWrite}", "onActiveChange={setReviewActive}", "onStateChange={setFacts}", "refreshKey={factRefreshKey}" })
             Assert.Contains(prop, detailReview);
         Assert.Contains("const [factRefreshKey, setFactRefreshKey] = useState(0)", detail);
-        Assert.Contains("import EntryClarifications from \"./EntryClarifications.jsx\";", source);
-        var clarifications = Assert.Single(Regex.Matches(detail, @"<EntryClarifications\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
+        Assert.Contains("import EntryExtractionWizard from \"./EntryExtractionWizard.jsx\";", source);
+        var detailExtraction = Assert.Single(Regex.Matches(detail, @"<EntryExtractionWizard\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
         Assert.Contains("blocked={clarificationActive}", detailReview);
-        foreach (var prop in new[] { "key={`clarifications-${id}`}", "entryId={id}", "canWrite={canWrite && !!source && facts?.canEdit === true && !facts?.refreshRequired}", "blocked={reviewActive}", "refreshKey={`${facts?.generationId ?? ''}:${facts?.lifecycleState ?? ''}:${clarificationRefreshKey}`}", "onResume={() => setFactRefreshKey(value => value + 1)}", "onActiveChange={setClarificationActive}" })
+        foreach (var prop in new[] { "key={`extraction-${id}`}", "entryId={id}", "facts={facts}", "canWrite={canWrite}",
+            "blocked={reviewActive}", "initialOpen={receipt?.id === id}", "onActiveChange={setClarificationActive}",
+            "editSourceHref={editable ? `/projects/${projectId}/timelines/${timelineId}/entries/${id}/edit` : undefined}",
+            "onFacts={value => { setFacts(value); setFactRefreshKey(key => key + 1); }}", "onContinue={() => reviewTarget.current?.focus()}" })
+            Assert.Contains(prop, detailExtraction);
+        // Clarification permissions moved into the wizard; review remains independently guarded in each view.
+        var extraction = File.ReadAllText(Path.Combine(client, "EntryExtractionWizard.jsx"));
+        var extractionClient = File.ReadAllText(Path.Combine(client, "entryExtractionWizard.js"));
+        Assert.Contains("import EntryClarifications from './EntryClarifications.jsx';", extraction);
+        Assert.Contains("const allowed = canWrite && !dirty && !blocked", extraction);
+        Assert.Contains("session.permissions(allowed, blocked, facts)", extraction);
+        // Snapshot changes invalidate the permission epoch and count-bound confirmation during render.
+        Assert.Contains("const evidence = observedFacts ? continuationKey(observedFacts) : null", extractionClient);
+        Assert.Matches(@"(?s)evidence !== parentEvidence\)\) \{\s*permissionVersion\+\+;.*?"
+            + @"view = \{ \.\.\.view, discardConfirmation: null \};", extractionClient);
+        Assert.Contains("const actions = extractionWizardActions(current, allowed)", extraction);
+        Assert.Contains("savedFactSource(view.facts, view.entryId) && !view.facts.refreshRequired", extractionClient);
+        Assert.Contains("view.state && !view.state.refreshRequired && view.state.generationId === view.facts.generationId", extractionClient);
+        Assert.Contains("clarificationActions(view, canWrite && bound(view) && view.facts.canEdit === true", extractionClient);
+        var clarifications = Assert.Single(Regex.Matches(extraction, @"<EntryClarifications\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
+        foreach (var prop in new[] { "view={current}", "session={session}", "canWrite={allowed}", "blocked={!actions.edit}", "actions={actions}" })
             Assert.Contains(prop, clarifications);
         Assert.DoesNotContain("onSave=", clarifications);
         Assert.DoesNotContain("source=", clarifications);

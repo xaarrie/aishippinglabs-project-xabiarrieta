@@ -1,0 +1,30 @@
+{
+  "reason": "Initial apply rejected its own stages as unexpected history before any canonical replacement.",
+  "inspectedState": "All four canonical files and backups equal original preflight bytes; no receipt/inventory; all history unchanged.",
+  "fix": "Exclude only explicitly registered create-new owned stages; continue rejecting unknown stages.",
+  "canonicalWritesDuringFailedAttempt": 0,
+  "originalBackupsReusedWithoutRewrite": true,
+  "archivedOwnedStages": [
+    {
+      "from": "Evaluations/JsonFiles/agent-judgments-20261114T111753Z/extraction.jsonl.fd23217ebdbf4bd6ae53243cdfaf8043.input-enrichment.tmp",
+      "to": "Evaluations/Backups/agent-judgments-20261114T111753Z-before-input/precommit-staging-archive/extraction.jsonl.fd23217ebdbf4bd6ae53243cdfaf8043.input-enrichment.tmp",
+      "sha256": "f175ec1cb28a7cfedf04d940495e12f8eaea555742b91c0feb703a88ed46052a"
+    },
+    {
+      "from": "Evaluations/JsonFiles/agent-judgments-20261114T111753Z/verification.jsonl.8e2d6c2325d94f499125f930fdcacc1c.input-enrichment.tmp",
+      "to": "Evaluations/Backups/agent-judgments-20261114T111753Z-before-input/precommit-staging-archive/verification.jsonl.8e2d6c2325d94f499125f930fdcacc1c.input-enrichment.tmp",
+      "sha256": "55bf31ce8767ce273814fa0b837526d653d88ffc3e52635bfd5bac5cd0d76735"
+    },
+    {
+      "from": "Evaluations/JsonFiles/agent-judgments-20261114T111753Z/pilot/extraction.jsonl.7f6ce6f3f399411a91b1a7a8ffcb4d1c.input-enrichment.tmp",
+      "to": "Evaluations/Backups/agent-judgments-20261114T111753Z-before-input/precommit-staging-archive/extraction.jsonl.7f6ce6f3f399411a91b1a7a8ffcb4d1c.input-enrichment.tmp",
+      "sha256": "a40b0a3a318dc7942efabaa04ebc5fc717d249147276a6fb2d08370b85519a88"
+    },
+    {
+      "from": "Evaluations/JsonFiles/agent-judgments-20261114T111753Z/pilot/verification.jsonl.6724dc13da8140e9a829b46e6d23bcb1.input-enrichment.tmp",
+      "to": "Evaluations/Backups/agent-judgments-20261114T111753Z-before-input/precommit-staging-archive/verification.jsonl.6724dc13da8140e9a829b46e6d23bcb1.input-enrichment.tmp",
+      "sha256": "ef1d5be844ba6a123cab53e8eac1fdd252835b39edac3e0cd4e163dc01c8d36b"
+    }
+  ],
+  "regressionEvidenceSha256": "ff30c3f1de990cea6cc4ffe97f1df31b188f3edfdf90ca776669fcc421466948"
+}

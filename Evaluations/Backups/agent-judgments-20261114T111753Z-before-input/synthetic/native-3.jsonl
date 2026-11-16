@@ -1,0 +1,1 @@
+﻿{ "Date":"20261114-12:00:00", "Number":1,"Question":"q","Category":"c","ScenarioType":"t","JudgeType":"Human","Rating":"Good","Correction":null,"Explanation":"Actual annotation \u00e9","Response":{"Input":"nested stays", "n":1.23456789012345678901234567890} ,"Input":"line1\nline2\r\n"}

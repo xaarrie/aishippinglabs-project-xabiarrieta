@@ -4,6 +4,7 @@ using Microsoft.Extensions.AI;
 using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents;
 using ProjectTimeline.BusinessLogic.Agents.AgentModels;
+using ProjectTimeline.BusinessLogic.Agents.Tools;
 using ProjectTimeline.DataAccessLogic;
 using Xunit;
 
@@ -46,12 +47,18 @@ public sealed class TimelineFactContextReconciliationTests
         {
             var envelope = JsonDocument.Parse(fake.Message!).RootElement;
             var seed = Assert.Single(envelope.GetProperty("seed_contexts").EnumerateArray());
-            Assert.Equal(content, seed.GetProperty("Content").GetString());
+            Assert.Equal(content, string.Concat(seed.GetProperty("Passages").EnumerateArray()
+                .Where(x => x.GetProperty("Field").GetString() == "Content").Select(x => x.GetProperty("Text").GetString())));
             var tool = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_fact_contexts"));
             var contexts = JsonSerializer.SerializeToElement(await tool.InvokeAsync(
                 new AIFunctionArguments { ["ids"] = new[] { fact.Id } }));
-            Assert.Equal(title, contexts[0].GetProperty("title").GetString());
-            Assert.Equal(content, contexts[0].GetProperty("content").GetString());
+            Assert.Equal(title, string.Concat(seed.GetProperty("Passages").EnumerateArray()
+                .Where(x => x.GetProperty("Field").GetString() == "Title").Select(x => x.GetProperty("Text").GetString())));
+            Assert.Equal("", contexts[0].GetProperty("title").GetString());
+            Assert.Equal("", contexts[0].GetProperty("content").GetString());
+            Assert.Equal("AlreadyDelivered", contexts[0].GetProperty("delivery").GetString());
+            Assert.Equal("Complete", contexts[0].GetProperty("scope").GetString());
+            Assert.Equal(seed.GetProperty("ContextId").GetString(), contexts[0].GetProperty("contextId").GetString());
         };
         await Planner(f, fake).PlanAsync();
     }
@@ -214,6 +221,95 @@ public sealed class TimelineFactContextReconciliationTests
             Assert.False(f.Db.ChangeTracker.HasChanges());
         }
         else await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Oversized_required_historical_scope_fails_before_model_even_if_expansion_planned(bool expand)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        f.Entry.Content = "Alice owns delivery. " + new string('x', 12000);
+        await f.Db.SaveChangesAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        await f.NewSourceAsync();
+        f.Entry.Content = "Bob now owns delivery instead of Alice.";
+        await f.Db.SaveChangesAsync();
+        var addition = new TimelineFactCandidate(f.Entry.Content, "bob", "Person", f.Entry.Content);
+        var fake = new FactReviewFakeAgent { Result = new() { Additions = [addition],
+            Invalidations = [new(fact.Id, "Explicit replacement", 0)],
+            InvalidationAssessments = [Assessment(fact, addition, "ExplicitSupersession")] } };
+        fake.Script = () => throw new Xunit.Sdk.XunitException($"No call may start, even if expansion planned={expand}.");
+        var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+        Assert.Contains("required complete context", error.Message);
+        Assert.Null(fake.Message);
+        Assert.True(fact.Valid);
+    }
+
+    [Fact]
+    public async Task Changed_delivered_history_cannot_publish_even_a_question_only_plan()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        await f.NewSourceAsync();
+        var fake = new FactReviewFakeAgent { Result = new() { Questions = [new("Which milestone?", null)] }, Script = async () =>
+        {
+            await using var raw = f.Unguarded();
+            (await raw.Set<TimelineEntry>().SingleAsync(x => x.Id == fact.EntryId)).Content += " changed";
+            await raw.SaveChangesAsync();
+        } };
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+    }
+
+    [Theory]
+    [InlineData("answer")]
+    [InlineData("question")]
+    [InlineData("entry")]
+    public async Task Historical_clarification_assessments_require_actual_answer_not_question_or_entry(string quoteKind)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var service = new TimelineFactService(f.Db);
+        var proposal = await service.PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision,
+            new([new("Carol owns delivery.", "owner", "Person", "Carol owns delivery.", "Clarification")], [],
+                [new("Who owns delivery?", "Carol owns delivery.")]));
+        await service.AcceptAsync(f.Scope, proposal.Id, f.Actor.Id, false);
+        var fact = await f.Db.TimelineFacts.SingleAsync();
+        await f.NewSourceAsync();
+        f.Entry.Content = "Bob replaces Carol as delivery owner.";
+        await f.Db.SaveChangesAsync();
+        var addition = new TimelineFactCandidate(f.Entry.Content, "owner", "Person", f.Entry.Content);
+        var assessment = Assessment(fact, addition, "ExplicitSupersession") with
+        {
+            HistoricalQuote = quoteKind switch { "question" => "Who owns delivery?", "entry" => "Alice owns delivery.", _ => fact.SourceQuote }
+        };
+        var fake = new FactReviewFakeAgent { Result = new() { Additions = [addition], Invalidations = [new(fact.Id, "Explicit replacement", 0)],
+            InvalidationAssessments = [assessment] } };
+        if (quoteKind == "answer") Assert.Single((await Planner(f, fake).PlanAsync()).Draft.Invalidations);
+        else await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+    }
+
+    [Theory]
+    [InlineData("fetch_facts")]
+    [InlineData("fetch_fact_contexts")]
+    [InlineData("search_facts_batch")]
+    public async Task A_swallowed_read_budget_failure_cannot_be_published_as_clarification(string toolName)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fake = new FactReviewFakeAgent { Result = new() { Questions = [new("Which historical scope applies?", null)] } };
+        fake.Script = async () =>
+        {
+            var fetch = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_facts"));
+            for (var i = 0; i < TimelineFactReviewTools.MaximumCalls - 1; i++)
+                await fetch.InvokeAsync(new AIFunctionArguments { ["ids"] = Array.Empty<Guid>() });
+            var tool = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == toolName));
+            var arguments = toolName == "search_facts_batch"
+                ? new AIFunctionArguments { ["queries"] = new[] { "uncached query" } }
+                : new AIFunctionArguments { ["ids"] = Array.Empty<Guid>() };
+            // SDK tool continuations can carry an error back to the model. A syntactically valid final
+            // question does not establish that the failed technical operation completed successfully.
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await tool.InvokeAsync(arguments));
+        };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Planner(f, fake).PlanAsync());
     }
 
     internal static TimelineFactInvalidationAssessment Assessment(TimelineFact fact, TimelineFactCandidate addition,

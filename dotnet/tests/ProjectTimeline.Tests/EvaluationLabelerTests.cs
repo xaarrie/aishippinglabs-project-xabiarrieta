@@ -4,17 +4,18 @@ using System.Text;
 using System.Text.Json;
 using ProjectTimeline.EvaluationLabeler;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace ProjectTimeline.Tests;
 
-public sealed class EvaluationLabelerTests
+public sealed class EvaluationLabelerTests(ITestOutputHelper output)
 {
     [Fact]
     public void OneClickBadCreatesDurableCsv()
     {
         var fixture = new LabelerFixture();
         using var store = new LabelStore(fixture.Load(), fixture.Labels);
-        var saved = store.Save(0, "Bad", "uncategorized", 0);
+        var saved = SaveWithDiagnostic(store, 0, "Bad", "uncategorized", 0);
         Assert.Equal(1, saved.Revision);
         Assert.True(File.Exists(fixture.Labels), "A confirmed one-click label must exist on disk.");
         Assert.Contains("uncategorized", File.ReadAllText(fixture.Labels));
@@ -28,7 +29,7 @@ public sealed class EvaluationLabelerTests
         f.WriteRows(LabelerFixture.Row(1, "Which record is correct?"));
         var data = f.Load();
         using var store = new LabelStore(data, f.Labels);
-        store.Save(0, "Good", "", 0);
+        SaveWithDiagnostic(store, 0, "Good", "", 0);
         // These deliberately delimiter-free values need no CSV unescaping beyond their quotes.
         var cells = File.ReadLines(f.Labels).ElementAt(1).Split(',').Select(cell => cell.Trim('"')).ToArray();
         Assert.Equal(data.Records[0].RunId, cells[2]);
@@ -46,9 +47,9 @@ public sealed class EvaluationLabelerTests
         var data = f.Load();
         using (var store = new LabelStore(data, f.Labels))
         {
-            store.Save(0, "Bad", "uncategorized", 0);
+            SaveWithDiagnostic(store, 0, "Bad", "uncategorized", 0);
             Assert.Equal(1, store.Snapshot.Resume(data));
-            store.Save(1, "Good", "", 0);
+            SaveWithDiagnostic(store, 1, "Good", "", 0);
             Assert.Equal(0, store.Snapshot.Resume(data));
         }
         var csv = File.ReadAllText(f.Labels);
@@ -60,9 +61,9 @@ public sealed class EvaluationLabelerTests
         Assert.Equal("Bad", resumed.Snapshot.Labels[0].Label);
         Assert.Equal("Good", resumed.Snapshot.Labels[1].Label);
         Assert.Equal(0, resumed.Snapshot.Resume(data));
-        resumed.Save(0, "Bad", "wrong-citation", 1);
+        SaveWithDiagnostic(resumed, 0, "Bad", "wrong-citation", 1);
         Assert.Equal(0, resumed.Snapshot.Pending);
-        resumed.Save(0, "Good", "", 2);
+        SaveWithDiagnostic(resumed, 0, "Good", "", 2);
         Assert.Equal("", resumed.Snapshot.Labels[0].FailureCategory);
         Assert.Equal(3, resumed.Snapshot.Labels[0].Revision);
     }
@@ -90,8 +91,8 @@ public sealed class EvaluationLabelerTests
         Annotation second;
         using (var store = new LabelStore(data, f.Labels))
         {
-            first = store.Save(0, "Bad", "wrong-citation", 0);
-            second = store.Save(1, "Good", "", 0);
+            first = SaveWithDiagnostic(MetadataSavePhase.First, () => store.Save(0, "Bad", "wrong-citation", 0), output.WriteLine);
+            second = SaveWithDiagnostic(MetadataSavePhase.Second, () => store.Save(1, "Good", "", 0), output.WriteLine);
         }
         Assert.Contains(AnnotationCsvRow(data, 0, encoded, encoded, encoded, first), File.ReadAllText(f.Labels));
         using (var resumed = new LabelStore(data, f.Labels))
@@ -109,7 +110,7 @@ public sealed class EvaluationLabelerTests
         {
             Assert.Equal(first, resumed.Snapshot.Labels[0]);
             Assert.Equal(second, resumed.Snapshot.Labels[1]);
-            resumed.Save(0, "Good", "", first.Revision);
+            SaveWithDiagnostic(MetadataSavePhase.Legacy, () => resumed.Save(0, "Good", "", first.Revision), output.WriteLine);
         }
         using var migrated = new LabelStore(data, f.Labels);
         Assert.Equal("", migrated.Snapshot.Labels[0].FailureCategory);
@@ -134,7 +135,7 @@ public sealed class EvaluationLabelerTests
             var f = new LabelerFixture();
             f.WriteRows(LabelerFixture.Row(1, value, run: value, scenario: value));
             var data = f.Load();
-            using (var store = new LabelStore(data, f.Labels)) store.Save(0, "Good", "", 0);
+            using (var store = new LabelStore(data, f.Labels)) SaveWithDiagnostic(store, 0, "Good", "", 0);
             var header = File.ReadLines(f.Labels).First() + "\r\n";
             string[] cells = ["1", data.Sha256, "'" + value, "'" + value, "1", "'" + value,
                 "Good", "", "1", "2026-11-02T00:00:00.0000000+00:00"];
@@ -145,6 +146,186 @@ public sealed class EvaluationLabelerTests
             Assert.Equal("csv-metadata", ex.Code);
             Assert.Equal(2, ex.Line);
             Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SaveDiagnosticRetainsOnlySafeClassificationAndOriginalFailure(bool permission)
+    {
+        const string privateContent = "synthetic-private-path/private.csv,private-content";
+        var f = new LabelerFixture();
+        var fail = false;
+        var lines = new List<string>();
+        using var store = new LabelStore(f.Load(), f.Labels, (source, target) =>
+        {
+            // Noise must not be mistaken for this synchronous Save's original failure.
+            void OtherThreadNoise()
+            {
+                var otherThread = new Thread(() =>
+                {
+                    try { throw new IOException(privateContent, unchecked((int)0x81234567)); }
+                    catch (IOException) { }
+                });
+                otherThread.Start();
+                otherThread.Join();
+            }
+            if (fail)
+            {
+                try
+                {
+                    if (permission) throw new UnauthorizedAccessException(privateContent);
+                    throw new IOException(privateContent, unchecked((int)0x80070020));
+                }
+                finally { OtherThreadNoise(); }
+            }
+            OtherThreadNoise();
+            // Even an observed, handled IO exception must not produce output on success.
+            try { throw new IOException(privateContent); }
+            catch (IOException) { }
+            File.Move(source, target, true);
+        });
+        SaveWithDiagnostic(MetadataSavePhase.First, () => store.Save(0, "Good", "", 0), lines.Add);
+        Assert.Empty(lines);
+        var before = store.Snapshot;
+        var bytes = File.ReadAllBytes(f.Labels);
+        fail = true;
+        LabelerException? original = null;
+        Annotation Save()
+        {
+            try { return store.Save(0, "Bad", "other", 1); }
+            catch (LabelerException ex) { original = ex; throw; }
+        }
+        var failure = Assert.Throws<LabelerException>(() => SaveWithDiagnostic(MetadataSavePhase.Second, Save, lines.Add));
+        Assert.Same(original, failure);
+        Assert.True(failure.StackTrace?.Contains("LabelStore.Save", StringComparison.Ordinal) == true,
+            "The original Save stack must survive diagnostic reporting.");
+        Assert.Equal("save-failed", failure.Code);
+        Assert.Equal(503, failure.Status);
+        Assert.Same(before, store.Snapshot);
+        Assert.True(bytes.SequenceEqual(File.ReadAllBytes(f.Labels)), "The target must remain unchanged.");
+        Assert.Empty(System.IO.Directory.GetFiles(f.Directory, "*.tmp"));
+        var expected = permission ? "metadata-second-save UnauthorizedAccessException 0x80070005 Unknown"
+            : "metadata-second-save IOException 0x80070020 Unknown";
+        Assert.True(lines.SequenceEqual([expected]), "Only the fixed phase and allowlisted classification may be logged.");
+        Assert.True(lines.All(line => !line.Contains("private", StringComparison.Ordinal)), "Private content must not be logged.");
+    }
+
+    [Fact]
+    public void SaveDiagnosticAllowListsRealBclMoveAndEndsWithEachSave()
+    {
+        var f = new LabelerFixture();
+        var missing = System.IO.Path.Combine(f.Directory, "synthetic-private-missing.csv");
+        var fail = false;
+        var lines = new List<string>();
+        using var store = new LabelStore(f.Load(), f.Labels, (source, target) =>
+            File.Move(fail ? missing : source, target, true));
+        SaveWithDiagnostic(MetadataSavePhase.General, () => store.Save(0, "Good", "", 0), lines.Add);
+        Assert.Empty(lines);
+        var before = store.Snapshot;
+        var bytes = File.ReadAllBytes(f.Labels);
+        fail = true;
+        LabelerException? original = null;
+        Annotation Save()
+        {
+            try { return store.Save(0, "Bad", "other", 1); }
+            catch (LabelerException ex) { original = ex; throw; }
+        }
+        var failure = Assert.Throws<LabelerException>(() => SaveWithDiagnostic(MetadataSavePhase.General, Save, lines.Add));
+        Assert.Same(original, failure);
+        Assert.True(failure.StackTrace?.Contains("LabelStore.Save", StringComparison.Ordinal) == true,
+            "The original Save stack must survive diagnostic reporting.");
+        Assert.Equal("save-failed", failure.Code);
+        Assert.Equal(503, failure.Status);
+        Assert.Same(before, store.Snapshot);
+        Assert.True(bytes.SequenceEqual(File.ReadAllBytes(f.Labels)), "The target must remain unchanged.");
+        Assert.Empty(System.IO.Directory.GetFiles(f.Directory, "*.tmp"));
+        const string expected = "labeler-save FileNotFoundException 0x80070002 File.Move";
+        Assert.True(lines.SequenceEqual([expected]), "Only the fixed phase and allowlisted classification may be logged.");
+        Assert.True(lines.All(line => !line.Contains("synthetic-private", StringComparison.Ordinal)),
+            "Private path, message and stack operands must not be logged.");
+        Assert.Throws<FileNotFoundException>(() => File.Move(missing, f.Labels, true));
+        Assert.True(lines.SequenceEqual([expected]), "An IO failure outside the Save interval must not add output.");
+        fail = false;
+        SaveWithDiagnostic(MetadataSavePhase.General, () => store.Save(0, "Bad", "other", 1), lines.Add);
+        Assert.True(lines.SequenceEqual([expected]), "A subsequent successful Save must not add output.");
+    }
+
+    private Annotation SaveWithDiagnostic(LabelStore store, int record, string label, string category, long expectedRevision)
+        => SaveWithDiagnostic(MetadataSavePhase.General, () => store.Save(record, label, category, expectedRevision), output.WriteLine);
+
+    private enum MetadataSavePhase { First, Second, Legacy, General }
+
+    private static Annotation SaveWithDiagnostic(MetadataSavePhase phase, Func<Annotation> save, Action<string> writeLine)
+    {
+        var thread = Thread.CurrentThread.ManagedThreadId;
+        var active = true;
+        var observing = false;
+        string? classification = null;
+        void Observe(object? sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs args)
+        {
+            if (!active || observing || Thread.CurrentThread.ManagedThreadId != thread) return;
+            // Freeze before LabelStore's finally: a cleanup exception must not replace the cause.
+            if (args.Exception is LabelerException) { active = false; return; }
+            if (args.Exception is not IOException and not UnauthorizedAccessException) return;
+            observing = true;
+            try
+            {
+                var type = args.Exception switch
+                {
+                    UnauthorizedAccessException => "UnauthorizedAccessException",
+                    FileNotFoundException => "FileNotFoundException",
+                    DirectoryNotFoundException => "DirectoryNotFoundException",
+                    DriveNotFoundException => "DriveNotFoundException",
+                    PathTooLongException => "PathTooLongException",
+                    EndOfStreamException => "EndOfStreamException",
+                    _ => "IOException"
+                };
+                var operation = "Unknown";
+                // Inspect method identities only; never format a stack or use exception text.
+                foreach (var frame in new StackTrace(args.Exception, false).GetFrames())
+                {
+                    var method = frame.GetMethod();
+                    var owner = method?.DeclaringType == typeof(File) ? "File"
+                        : method?.DeclaringType == typeof(FileStream) ? "FileStream"
+                        : method?.DeclaringType == typeof(StreamWriter) ? "StreamWriter" : null;
+                    var name = method?.Name switch
+                    {
+                        ".ctor" => "Open",
+                        "Move" or "Flush" or "Write" or "Open" or "Read" or "ReadAllBytes" or "Delete" => method.Name,
+                        _ => null
+                    };
+                    if (owner is null || name is null) continue;
+                    operation = owner + "." + name;
+                    break;
+                }
+                classification = $"{type} 0x{args.Exception.HResult:X8} {operation}";
+            }
+            catch { /* Observation must never affect Save, including recursive observer failures. */ }
+            finally { observing = false; }
+        }
+        AppDomain.CurrentDomain.FirstChanceException += Observe;
+        try { return save(); }
+        catch (LabelerException)
+        {
+            active = false;
+            var fixedPhase = phase switch
+            {
+                MetadataSavePhase.First => "metadata-first-save",
+                MetadataSavePhase.Second => "metadata-second-save",
+                MetadataSavePhase.Legacy => "metadata-legacy-save",
+                MetadataSavePhase.General => "labeler-save",
+                _ => "Unknown"
+            };
+            try { writeLine($"{fixedPhase} {classification ?? "Unknown 0x00000000 Unknown"}"); }
+            catch { /* A diagnostic sink failure must not replace the original exception. */ }
+            throw;
+        }
+        finally
+        {
+            active = false;
+            AppDomain.CurrentDomain.FirstChanceException -= Observe;
         }
     }
 
@@ -218,7 +399,7 @@ public sealed class EvaluationLabelerTests
     {
         var f = new LabelerFixture();
         using var store = new LabelStore(f.Load(), f.Labels);
-        Assert.Equal("invalid-label-category", Assert.Throws<LabelerException>(() => store.Save(0, label, category, 0)).Code);
+        Assert.Equal("invalid-label-category", Assert.Throws<LabelerException>(() => SaveWithDiagnostic(store, 0, label, category, 0)).Code);
         Assert.False(File.Exists(f.Labels));
         Assert.Empty(store.Snapshot.Labels);
     }
@@ -230,8 +411,8 @@ public sealed class EvaluationLabelerTests
         using var store = new LabelStore(f.Load(), f.Labels);
         long revision = 0;
         foreach (var category in LabelStore.Categories)
-            Assert.Equal(category, store.Save(0, "Bad", category, revision++).FailureCategory);
-        Assert.Equal("", store.Save(0, "Good", "", revision).FailureCategory);
+            Assert.Equal(category, SaveWithDiagnostic(store, 0, "Bad", category, revision++).FailureCategory);
+        Assert.Equal("", SaveWithDiagnostic(store, 0, "Good", "", revision).FailureCategory);
     }
 
     [Fact]
@@ -240,9 +421,9 @@ public sealed class EvaluationLabelerTests
         var f = new LabelerFixture();
         using var store = new LabelStore(f.Load(), f.Labels);
         var before = store.Snapshot;
-        store.Save(0, "Good", "", 0);
+        SaveWithDiagnostic(store, 0, "Good", "", 0);
         var bytes = File.ReadAllBytes(f.Labels);
-        var conflict = Assert.Throws<LabelerException>(() => store.Save(0, "Bad", "other", 0));
+        var conflict = Assert.Throws<LabelerException>(() => SaveWithDiagnostic(store, 0, "Bad", "other", 0));
         Assert.Equal(409, conflict.Status);
         Assert.Equal("revision-conflict", conflict.Code);
         Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
@@ -257,7 +438,7 @@ public sealed class EvaluationLabelerTests
         using var store = new LabelStore(f.Load(), f.Labels);
         async Task<string> Save(string label, string category) => await Task.Run(() =>
         {
-            try { return store.Save(0, label, category, 0).Label; }
+            try { return SaveWithDiagnostic(store, 0, label, category, 0).Label; }
             catch (LabelerException ex) { return ex.Code; }
         });
         var results = await Task.WhenAll(Save("Good", ""), Save("Bad", "other"));
@@ -275,13 +456,13 @@ public sealed class EvaluationLabelerTests
             if (fail) throw new IOException("Synthetic failure");
             File.Move(source, target, true);
         });
-        store.Save(0, "Good", "", 0);
+        SaveWithDiagnostic(store, 0, "Good", "", 0);
         var old = store.Snapshot;
         var bytes = File.ReadAllBytes(f.Labels);
         var unrelated = System.IO.Path.Combine(f.Directory, "not-ours.tmp");
         File.WriteAllText(unrelated, "Retain");
         fail = true;
-        Assert.Equal("save-failed", Assert.Throws<LabelerException>(() => store.Save(0, "Bad", "other", 1)).Code);
+        Assert.Equal("save-failed", Assert.Throws<LabelerException>(() => SaveWithDiagnostic(store, 0, "Bad", "other", 1)).Code);
         Assert.Same(old, store.Snapshot);
         Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
         Assert.Single(System.IO.Directory.GetFiles(f.Directory, "*.tmp"));
@@ -293,10 +474,10 @@ public sealed class EvaluationLabelerTests
     {
         var f = new LabelerFixture();
         using var store = new LabelStore(f.Load(), f.Labels);
-        store.Save(0, "Good", "", 0);
+        SaveWithDiagnostic(store, 0, "Good", "", 0);
         File.AppendAllText(f.Labels, "External edit");
         var bytes = File.ReadAllBytes(f.Labels);
-        Assert.Equal("external-change", Assert.Throws<LabelerException>(() => store.Save(1, "Good", "", 0)).Code);
+        Assert.Equal("external-change", Assert.Throws<LabelerException>(() => SaveWithDiagnostic(store, 1, "Good", "", 0)).Code);
         Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
         Assert.Single(store.Snapshot.Labels);
     }
@@ -307,7 +488,7 @@ public sealed class EvaluationLabelerTests
         var f = new LabelerFixture();
         using var store = new LabelStore(f.Load(), f.Labels);
         File.WriteAllText(f.Labels, "External annotations");
-        Assert.Equal("external-change", Assert.Throws<LabelerException>(() => store.Save(0, "Good", "", 0)).Code);
+        Assert.Equal("external-change", Assert.Throws<LabelerException>(() => SaveWithDiagnostic(store, 0, "Good", "", 0)).Code);
         Assert.Equal("External annotations", File.ReadAllText(f.Labels));
     }
 
@@ -345,7 +526,7 @@ public sealed class EvaluationLabelerTests
     public void ResumeValidatesWholeCsvWithoutChangingIt(string mutation, string code)
     {
         var f = new LabelerFixture();
-        using (var store = new LabelStore(f.Load(), f.Labels)) store.Save(0, "Good", "", 0);
+        using (var store = new LabelStore(f.Load(), f.Labels)) SaveWithDiagnostic(store, 0, "Good", "", 0);
         var csv = File.ReadAllText(f.Labels);
         csv = mutation switch
         {
@@ -372,7 +553,7 @@ public sealed class EvaluationLabelerTests
     public void SameQuestionFileWithDifferentResultBytesIsDifferentDataset()
     {
         var f = new LabelerFixture();
-        using (var store = new LabelStore(f.Load(), f.Labels)) store.Save(0, "Good", "", 0);
+        using (var store = new LabelStore(f.Load(), f.Labels)) SaveWithDiagnostic(store, 0, "Good", "", 0);
         f.WriteRows(LabelerFixture.Row(1, content: "Changed response"), LabelerFixture.Row(2));
         Assert.Equal("csv-dataset", Assert.Throws<LabelerException>(() => new LabelStore(f.Load(), f.Labels)).Code);
     }

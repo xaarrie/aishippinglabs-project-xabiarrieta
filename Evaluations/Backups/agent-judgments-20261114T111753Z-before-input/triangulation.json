@@ -1,0 +1,5 @@
+{
+  "precommitBindingDriftRejectedWithoutCanonicalWrite": true,
+  "rollbackRefusedUnrelatedCurrentChange": true,
+  "originalBackupUnchanged": true
+}

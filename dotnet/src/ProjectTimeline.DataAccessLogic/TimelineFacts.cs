@@ -30,13 +30,22 @@ public static class TimelineFactEvidence
     public static IQueryable<TimelineFact> Effective(ProjectTimelineDbContext db, Guid timelineId, int? through = null) =>
         from fact in db.TimelineFacts
         join entry in db.TimelineEntries on fact.EntryId equals entry.Id
-        where fact.Valid && entry.TimelineId == timelineId && (through == null || entry.EntryNumber <= through)
+        where fact.Valid && fact.Status == "Accepted" && entry.TimelineId == timelineId && (through == null || entry.EntryNumber <= through)
             && ((fact.ExtractionJobId != null && fact.CreationReviewId == null && fact.AdditionId == null && fact.CandidateKey != null
                 && db.TimelineFactJobs.Any(j => j.Id == fact.ExtractionJobId && j.Kind == "Extraction" && j.State == "Completed"
                     && j.EntryId == fact.EntryId && j.SourceFingerprint == fact.SourceFingerprint && j.ExtractionResultHash != null))
                 || (fact.ExtractionJobId == null && fact.CandidateKey == null && fact.AdditionId != null && db.TimelineFactProposals.Any(r =>
                     r.Id == fact.CreationReviewId && r.Status == "Accepted" && db.TimelineEntries.Any(e => e.Id == r.EntryId
-                        && e.TimelineId == timelineId && (through == null || e.EntryNumber <= through)))))
+                        && e.TimelineId == timelineId && (through == null || e.EntryNumber <= through))))
+                || (fact.ExtractionJobId == null && fact.CandidateKey == null && fact.AdditionId == fact.Id
+                    && db.TimelineFactProposals.Any(r => r.Id == fact.CreationReviewId && r.Status == "Generated"
+                        && r.EntryId == fact.EntryId && r.SourceFingerprint == fact.SourceFingerprint
+                        && r.ClarificationEvidence == fact.ClarificationEvidence
+                        && db.TimelineFactJobs.Any(j => j.Id == r.Id && j.EntryId == fact.EntryId && j.Kind == "Extraction"
+                            && j.FactId == null && j.State == "Completed" && j.SourceFingerprint == fact.SourceFingerprint && j.ExtractionResultHash != null)
+                        && db.TimelineFactAdditions.Any(a => a.Id == fact.AdditionId && a.ProposalId == r.Id
+                            && a.Claim == fact.Claim && a.EntityKey == fact.EntityKey && a.EntityType == fact.EntityType
+                            && a.SourceQuote == fact.SourceQuote && a.SourceKind == fact.SourceKind))))
         select fact;
 }
 
@@ -55,6 +64,10 @@ public sealed class TimelineFact : AuditedEntity
     public string SourceKind { get; set; } = "Entry";
     public string SourceFingerprint { get; set; } = "";
     public string ClarificationEvidence { get; set; } = "";
+    // Legacy acceptance promotes a validated new fact explicitly in the save guard.
+    public string Status { get; set; } = "Draft";
+    public Guid Version { get; set; } = Guid.NewGuid();
+    public string? ConflictReason { get; set; }
     public bool Valid { get; set; } = true;
     public DateTime? InvalidatedAtUtc { get; set; }
     public Guid? InvalidationReviewId { get; set; }
@@ -63,6 +76,12 @@ public sealed class TimelineFact : AuditedEntity
     public Vector? Embedding { get; set; }
     public string EmbeddingModel { get; set; } = "text-embedding-3-small";
     public DateTime? EmbeddedAtUtc { get; set; }
+}
+
+public sealed class TimelineFactRelation
+{
+    public Guid FactId { get; set; }
+    public Guid RelatedFactId { get; set; }
 }
 
 public sealed class TimelineFactProposal : AuditedEntity

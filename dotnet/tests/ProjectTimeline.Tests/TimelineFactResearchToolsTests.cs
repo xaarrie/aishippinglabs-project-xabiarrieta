@@ -18,6 +18,395 @@ public sealed class TimelineFactResearchToolsTests
         TimelineFactResearchOptions? options = null, CancellationToken ct = default) =>
         TimelineFactInformationTools.CreateAsync(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, options, ct);
 
+    // Reflection keeps these tests compilable before the standalone search mode exists.
+    private static AIFunction S1SearchFunction(TimelineFactInformationTools tools)
+    {
+        var property = typeof(TimelineFactInformationTools).GetProperty("SearchFunctions", BindingFlags.Instance | BindingFlags.Public);
+        Assert.True(property is not null, "TimelineFactInformationTools must expose public SearchFunctions.");
+        var functions = Assert.IsAssignableFrom<IEnumerable<AIFunction>>(property!.GetValue(tools));
+        var function = Assert.Single(functions);
+        Assert.Equal("search_accepted_facts", function.Name);
+        return function;
+    }
+
+    private static async Task<JsonElement> S1Invoke(AIFunction function, string query, int? limit = null)
+    {
+        var arguments = new AIFunctionArguments { ["query"] = query };
+        if (limit.HasValue) arguments["limit"] = limit.Value;
+        return Assert.IsType<JsonElement>(await function.InvokeAsync(arguments));
+    }
+
+    private static void S1AssertDenied(JsonElement result, Guid factId)
+    {
+        var text = result.GetRawText();
+        Assert.DoesNotContain(factId.ToString(), text, StringComparison.OrdinalIgnoreCase);
+        Assert.True(new[] { "limit", "budget", "exhaust", "denied", "maximum", "cap" }
+            .Any(word => text.Contains(word, StringComparison.OrdinalIgnoreCase)),
+            "A bounded denial must be distinguishable from an ordinary empty search result.");
+    }
+
+    [Fact]
+    public async Task S1_context_standalone_emits_separate_validated_source_context()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        Assert.DoesNotContain(function.JsonSchema.GetProperty("properties").EnumerateObject(),
+            property => property.Name.Contains("entry", StringComparison.OrdinalIgnoreCase));
+        var payload = await S1Invoke(function, "alice");
+        Assert.Equal(fact.Id, Assert.Single(payload.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
+        var wire = Assert.Single(payload.GetProperty("Contexts").EnumerateArray());
+        Assert.Empty(payload.GetProperty("OmittedEntryIds").EnumerateArray());
+        var ledger = await tools.ValidateLedgerAsync();
+        var context = Assert.Single(ledger.Contexts);
+        Assert.Equal(new[] { "EvidenceId", "EntryNumber", "AnchorFactIds", "Text", "Truncated", "EvidenceKind" }, wire.EnumerateObject().Select(x => x.Name));
+        Assert.Equal(context.EvidenceId, wire.GetProperty("EvidenceId").GetGuid());
+        Assert.NotEqual(fact.Id, context.EvidenceId);
+        Assert.Equal(f.Entry.Id, context.EntryId);
+        Assert.Equal(f.Entry.EntryNumber, wire.GetProperty("EntryNumber").GetInt32());
+        Assert.Equal(new[] { fact.Id }, wire.GetProperty("AnchorFactIds").EnumerateArray().Select(x => x.GetGuid()));
+        Assert.Equal(new[] { fact.Id }, context.AnchorFactIds);
+        Assert.Equal(context.Text, wire.GetProperty("Text").GetString());
+        Assert.Equal(f.Entry.Title + "\n" + f.Entry.Content, context.Text);
+        Assert.Equal(context.Truncated, wire.GetProperty("Truncated").GetBoolean());
+        Assert.Equal("SeparateSourceEntryContextNotFactProof", wire.GetProperty("EvidenceKind").GetString());
+        Assert.Equal(context.EvidenceKind, wire.GetProperty("EvidenceKind").GetString());
+        foreach (var field in new[] { "AuthorId", "SourceFingerprint", "CreationReviewId", "ExtractionJobId" })
+            Assert.DoesNotContain(field, payload.GetRawText());
+    }
+
+    [Fact]
+    public async Task S1_context_rediscovery_reuses_emitted_context_and_counts_both_payloads()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        var first = await S1Invoke(function, "alice");
+        var second = await S1Invoke(function, "delivery");
+        Assert.Equal(fact.Id, Assert.Single(first.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
+        Assert.Equal(fact.Id, Assert.Single(second.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
+        var a = Assert.Single(first.GetProperty("Contexts").EnumerateArray());
+        var b = Assert.Single(second.GetProperty("Contexts").EnumerateArray());
+        Assert.Equal(a.GetProperty("EvidenceId").GetGuid(), b.GetProperty("EvidenceId").GetGuid());
+        Assert.Equal(a.GetProperty("Text").GetString(), b.GetProperty("Text").GetString());
+        Assert.Equal(a.GetProperty("AnchorFactIds").EnumerateArray().Select(x => x.GetGuid()),
+            b.GetProperty("AnchorFactIds").EnumerateArray().Select(x => x.GetGuid()));
+        var ledger = await tools.ValidateLedgerAsync();
+        var context = Assert.Single(ledger.Contexts);
+        Assert.Equal(a.GetProperty("EvidenceId").GetGuid(), context.EvidenceId);
+        Assert.Equal(new[] { fact.Id }, context.AnchorFactIds);
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
+        Assert.Equal(first.GetRawText().Length + second.GetRawText().Length, ledger.EmittedEvidenceChars);
+    }
+
+    [Fact]
+    public async Task S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        f.Entry.Content += new string('x', 4000); await f.Db.SaveChangesAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var probe = await Tools(f);
+        var full = await S1Invoke(S1SearchFunction(probe), "alice");
+        Assert.Single(full.GetProperty("Contexts").EnumerateArray());
+        var omission = JsonSerializer.SerializeToElement(new
+        {
+            Status = "Partial", Results = full.GetProperty("Results"),
+            RemainingSearchQueries = full.GetProperty("RemainingSearchQueries"), Truncated = true,
+            Contexts = Array.Empty<object>(), OmittedEntryIds = new[] { fact.EntryId }
+        });
+        var budget = omission.GetRawText().Length;
+        using var tools = await Tools(f, new(maxTotalSerializedToolEvidenceChars: budget));
+        var payload = await S1Invoke(S1SearchFunction(tools), "alice");
+        Assert.Equal(fact.Id, Assert.Single(payload.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
+        Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
+        Assert.Equal(fact.EntryId, Assert.Single(payload.GetProperty("OmittedEntryIds").EnumerateArray()).GetGuid());
+        Assert.True(payload.GetProperty("Truncated").GetBoolean());
+        var ledger = await tools.ValidateLedgerAsync();
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id); Assert.Empty(ledger.Contexts);
+        Assert.Equal(payload.GetRawText().Length, ledger.EmittedEvidenceChars);
+        Assert.InRange(ledger.EmittedEvidenceChars, 1, budget);
+    }
+
+    [Fact]
+    public async Task S1_context_source_mutation_invalidates_emitted_context()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var payload = await S1Invoke(S1SearchFunction(tools), "alice");
+        var emittedId = Assert.Single(payload.GetProperty("Contexts").EnumerateArray()).GetProperty("EvidenceId").GetGuid();
+        Assert.Equal(emittedId, Assert.Single((await tools.ValidateLedgerAsync()).Contexts).EvidenceId);
+        await using (var raw = f.Unguarded())
+        {
+            (await raw.Set<TimelineEntry>().SingleAsync()).Content += " changed";
+            await raw.SaveChangesAsync();
+        }
+        var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
+        Assert.Contains(error.Code, new[] { "SourceContextUnavailable", "EvidenceChanged", "FactRevisionChanged" });
+    }
+
+    [Fact]
+    public async Task S1_context_evidence_and_terminal_control_share_exact_boundary()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var probe = await Tools(f, new(maxToolCalls: 1));
+        var probeFunction = S1SearchFunction(probe);
+        var success = await S1Invoke(probeFunction, "alice");
+        Assert.Single(success.GetProperty("Contexts").EnumerateArray());
+        var control = await S1Invoke(probeFunction, "alice");
+        Assert.Equal("ToolCallLimitExceeded", control.GetProperty("Status").GetString());
+        var successLength = success.GetRawText().Length;
+        var controlLength = control.GetRawText().Length;
+        foreach (var delta in new[] { -1, 0 })
+        {
+            using var tools = await Tools(f, new(maxToolCalls: 1,
+                maxTotalSerializedToolEvidenceChars: successLength + controlLength + delta));
+            var function = S1SearchFunction(tools);
+            var actual = await S1Invoke(function, "alice");
+            Assert.Equal(successLength, actual.GetRawText().Length);
+            var wire = Assert.Single(actual.GetProperty("Contexts").EnumerateArray());
+            var snapshot = await tools.ValidateLedgerAsync();
+            Assert.Equal(fact.Id, Assert.Single(snapshot.Facts).Id);
+            Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
+            Assert.Equal(actual.GetRawText().Length, snapshot.EmittedEvidenceChars);
+            if (delta == 0)
+            {
+                var denial = await S1Invoke(function, "alice");
+                Assert.Equal("ToolCallLimitExceeded", denial.GetProperty("Status").GetString());
+                Assert.Equal(controlLength, denial.GetRawText().Length);
+                Assert.Equal(successLength + controlLength, actual.GetRawText().Length + denial.GetRawText().Length);
+                Assert.Equal(snapshot.Contexts.ToArray(), (await tools.ValidateLedgerAsync()).Contexts.ToArray());
+            }
+            else
+            {
+                var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
+                Assert.Equal("EvidenceBudgetExhausted", error.Code);
+                Assert.Same(error, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
+                Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(20)]
+    public async Task S1_direct_search_attempts_respect_configured_and_four_call_caps(int configured)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f, new(maxToolCalls: configured));
+        var function = S1SearchFunction(tools);
+        Assert.Equal(new[] { "search_facts_batch", "fetch_source_entry" }, tools.Functions.Select(x => x.Name));
+        var allowed = Math.Min(4, configured);
+        for (var i = 0; i < allowed; i++)
+        {
+            var result = await S1Invoke(function, "alice", i == 0 ? null : 10);
+            Assert.Contains(fact.Id.ToString(), result.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        }
+        S1AssertDenied(await S1Invoke(function, "alice"), fact.Id);
+        var ledger = await tools.ValidateLedgerAsync();
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
+        Assert.Equal(fact.EntryId, Assert.Single(ledger.Contexts).EntryId);
+    }
+
+    [Fact]
+    public async Task S1_direct_malformed_binding_debits_an_attempt_before_binding()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        var error = await Record.ExceptionAsync(async () => await function.InvokeAsync(new AIFunctionArguments()));
+        Assert.NotNull(error);
+        for (var i = 0; i < 3; i++)
+        {
+            var result = await S1Invoke(function, "alice");
+            Assert.Contains(fact.Id.ToString(), result.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        }
+        S1AssertDenied(await S1Invoke(function, "alice"), fact.Id);
+        Assert.Equal(fact.Id, Assert.Single((await tools.ValidateLedgerAsync()).Facts).Id);
+    }
+
+    [Fact]
+    public async Task S1_direct_parallel_searches_are_serialized_and_admit_only_four()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        var gate = (SemaphoreSlim)typeof(TimelineFactInformationTools)
+            .GetField("gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tools)!;
+        await gate.WaitAsync();
+        Task<JsonElement>[] calls;
+        try
+        {
+            calls = Enumerable.Range(0, 5).Select(_ => S1Invoke(function, "alice")).ToArray();
+            Assert.All(calls, call => Assert.False(call.IsCompleted));
+        }
+        finally { gate.Release(); }
+        var results = await Task.WhenAll(calls);
+        var admitted = results.Where(x => x.GetRawText().Contains(fact.Id.ToString(), StringComparison.OrdinalIgnoreCase)).ToArray();
+        Assert.Equal(4, admitted.Length);
+        var denied = Assert.Single(results, x => !x.GetRawText().Contains(fact.Id.ToString(), StringComparison.OrdinalIgnoreCase));
+        S1AssertDenied(denied, fact.Id);
+        Assert.Equal(fact.Id, Assert.Single((await tools.ValidateLedgerAsync()).Facts).Id);
+    }
+
+    [Theory]
+    [InlineData("batch")]
+    [InlineData("fetch")]
+    public async Task S1_direct_search_mode_rejects_legacy_functions(string legacy)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        await S1Invoke(S1SearchFunction(tools), "alice");
+        var function = tools.Functions[legacy == "batch" ? 0 : 1];
+        var args = legacy == "batch"
+            ? new AIFunctionArguments { ["queries"] = new[] { "alice" } }
+            : new AIFunctionArguments { ["entryIds"] = new[] { fact.EntryId } };
+        Assert.NotNull(await Record.ExceptionAsync(async () => await function.InvokeAsync(args)));
+    }
+
+    [Fact]
+    public async Task S1_direct_search_mode_cannot_follow_legacy_batch()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        await tools.Functions[0].InvokeAsync(new AIFunctionArguments { ["queries"] = new[] { "alice" } });
+        Assert.NotNull(await Record.ExceptionAsync(async () => await S1Invoke(function, "alice")));
+    }
+
+    [Fact]
+    public async Task S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f, new(maxToolCalls: 1));
+        var function = S1SearchFunction(tools);
+        var result = await S1Invoke(function, "alice");
+        var before = await tools.ValidateLedgerAsync();
+        Assert.Equal(fact.Id, Assert.Single(before.Facts).Id);
+        Assert.Equal(result.GetRawText().Length, before.EmittedEvidenceChars);
+        Assert.Equal(1, before.ToolCalls);
+
+        var denial = await S1Invoke(function, "alice");
+        Assert.Equal("ToolCallLimitExceeded", denial.GetProperty("Status").GetString());
+        S1AssertDenied(denial, fact.Id);
+        var after = await tools.ValidateLedgerAsync();
+        Assert.Equal(before.Facts.ToArray(), after.Facts.ToArray());
+        Assert.Equal(before.EmittedEvidenceChars, after.EmittedEvidenceChars);
+        Assert.Equal(before.SearchQueries, after.SearchQueries);
+        Assert.Equal(2, after.ToolCalls); // One admitted search plus one control invocation.
+
+        var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
+        Assert.Equal("ToolCallLimitExceeded", fatal.Code);
+        Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
+        Assert.Equal(1, before.ToolCalls);
+        Assert.Equal(fact.Id, Assert.Single(before.Facts).Id);
+        Assert.Equal(result.GetRawText().Length, before.EmittedEvidenceChars);
+    }
+
+    [Fact]
+    public async Task S1_control_that_cannot_fit_is_fatal_even_with_no_facts()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        using var tools = await Tools(f, new(maxTotalSerializedToolEvidenceChars: 1));
+        var function = S1SearchFunction(tools);
+        var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
+        Assert.Equal("EvidenceBudgetExhausted", fatal.Code);
+        Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
+    }
+
+    [Fact]
+    public async Task S1_control_shares_total_budget_at_exact_and_one_below_boundaries()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var probe = await Tools(f, new(maxToolCalls: 1));
+        var probeFunction = S1SearchFunction(probe);
+        var success = await S1Invoke(probeFunction, "alice");
+        var denial = await S1Invoke(probeFunction, "alice");
+        Assert.Equal("ToolCallLimitExceeded", denial.GetProperty("Status").GetString());
+        var successLength = success.GetRawText().Length;
+        var denialLength = denial.GetRawText().Length;
+        Assert.Contains(fact.Id.ToString(), success.GetRawText(), StringComparison.OrdinalIgnoreCase);
+
+        using var below = await Tools(f, new(maxToolCalls: 1,
+            maxTotalSerializedToolEvidenceChars: successLength + denialLength - 1));
+        var belowFunction = S1SearchFunction(below);
+        var belowSuccess = await S1Invoke(belowFunction, "alice");
+        Assert.Equal(successLength, belowSuccess.GetRawText().Length);
+        Assert.Contains(fact.Id.ToString(), belowSuccess.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        var snapshot = await below.ValidateLedgerAsync();
+        Assert.Equal(successLength, snapshot.EmittedEvidenceChars);
+        var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(belowFunction, "alice"));
+        Assert.Equal("EvidenceBudgetExhausted", fatal.Code);
+        Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => below.ValidateLedgerAsync()));
+        Assert.Equal(fact.Id, Assert.Single(snapshot.Facts).Id);
+
+        using var exact = await Tools(f, new(maxToolCalls: 1,
+            maxTotalSerializedToolEvidenceChars: successLength + denialLength));
+        var exactFunction = S1SearchFunction(exact);
+        var exactSuccess = await S1Invoke(exactFunction, "alice");
+        Assert.Equal(successLength, exactSuccess.GetRawText().Length);
+        Assert.Contains(fact.Id.ToString(), exactSuccess.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(denial.GetRawText(), (await S1Invoke(exactFunction, "alice")).GetRawText());
+        var ledger = await exact.ValidateLedgerAsync();
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
+        Assert.Equal(successLength, ledger.EmittedEvidenceChars); // Control output is not evidence.
+        Assert.Equal(2, ledger.ToolCalls);
+    }
+
+    [Fact]
+    public async Task S1_control_is_terminal_across_budget_and_call_limit_reasons()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var denialLength = JsonSerializer.SerializeToElement(new { Status = "EvidenceBudgetExhausted" }).GetRawText().Length;
+        var emptyEnvelopeLength = JsonSerializer.SerializeToElement(new
+        {
+            Status = "Available", Results = Array.Empty<object>(), RemainingSearchQueries = (int?)null, Truncated = false
+        }).GetRawText().Length;
+        Assert.True(denialLength < emptyEnvelopeLength);
+        using var tools = await Tools(f, new(maxToolCalls: 1, maxTotalSerializedToolEvidenceChars: denialLength));
+        var function = S1SearchFunction(tools);
+        var denial = await S1Invoke(function, "alice");
+        Assert.Equal("EvidenceBudgetExhausted", denial.GetProperty("Status").GetString());
+        Assert.Equal(denialLength, denial.GetRawText().Length);
+        var snapshot = await tools.ValidateLedgerAsync();
+        Assert.Empty(snapshot.Facts); // Empty evidence is not proof of absence.
+        Assert.Empty(snapshot.Contexts);
+        Assert.Equal(0, snapshot.EmittedEvidenceChars);
+        Assert.Equal(1, snapshot.ToolCalls);
+        var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
+        Assert.Equal("ToolCallLimitExceeded", fatal.Code);
+        Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
+        Assert.Equal(1, snapshot.ToolCalls);
+        Assert.Empty(snapshot.Facts);
+    }
+
+    [Fact]
+    public async Task S1_control_malformed_binding_alone_selects_standalone_mode()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        Assert.NotNull(await Record.ExceptionAsync(async () => await function.InvokeAsync(new AIFunctionArguments())));
+        var ledger = await tools.ValidateLedgerAsync();
+        Assert.Empty(ledger.Facts); // No successful search and no claim of absence.
+        Assert.Empty(ledger.Contexts);
+        Assert.Equal(0, ledger.EmittedEvidenceChars);
+        Assert.Equal(0, ledger.SearchQueries);
+        Assert.Equal(1, ledger.ToolCalls);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -290,13 +679,27 @@ public sealed class TimelineFactResearchToolsTests
             (options.MaxModelCalls, options.MaxToolCalls, options.MaxDistinctFacts, options.MaxHitsPerSearch,
                 options.MaxSourceContexts, options.MaxCharsPerContext, options.MaxTotalSourceContextChars,
                 options.MaxTotalSerializedToolEvidenceChars, options.MaxOutputTokens));
-        Assert.Null(options.MaxSearchQueries);
+        Assert.Equal(4, options.MaxSearchQueries);
+        Assert.Equal(2, new TimelineFactResearchOptions(maxToolCalls: 2).MaxSearchQueries);
         Assert.Equal(TimeSpan.FromSeconds(60), options.Deadline);
         Assert.All(typeof(TimelineFactResearchOptions).GetProperties(), p => Assert.Null(p.SetMethod));
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactResearchOptions(maxToolCalls: 21));
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactResearchOptions(maxDistinctFacts: 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactResearchOptions(maxTotalSerializedToolEvidenceChars: 32001));
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactResearchOptions(deadline: TimeSpan.FromSeconds(61)));
+    }
+
+    [Fact]
+    public async Task Legacy_batch_keeps_more_than_four_search_expressions()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f, new(maxToolCalls: 2));
+        var queries = new[] { "alice", "delivery", "owns", "alice owns", "alice delivery" };
+        var payload = await tools.search_facts_batch(queries);
+        Assert.Equal(queries, payload.GetProperty("Results").EnumerateArray().Select(x => x.GetProperty("Query").GetString()));
+        await tools.fetch_source_entry([fact.EntryId]);
+        Assert.Equal(queries.Length, (await tools.ValidateLedgerAsync()).SearchQueries);
     }
 
     [Theory]

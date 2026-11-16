@@ -6,6 +6,7 @@ using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents;
 using ProjectTimeline.DataAccessLogic;
 using ProjectTimeline.FactsInitializer;
+using ProjectTimeline.UI.WebApi;
 using Xunit;
 
 namespace ProjectTimeline.Tests;
@@ -83,6 +84,42 @@ public sealed class TimelineFactClarificationReviewTests
             Additions = [new("Alice owns delivery.", "alice", "Person", quote, "Clarification")] } };
         public Task<TimelineFactReviewPlan> Plan(ProjectTimelineDbContext db, FactReviewFakeAgent fake) =>
             new TimelineFactReviewPlanner(db, Scope, Actor.Id, false, new TimelineFactOptimizationAgent(fake)).PlanAsync();
+    }
+
+    [Fact]
+    public async Task Actual_review_answers_survive_unresolved_native_replan_with_distinct_unanswered_followups()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var targets = await ConflictReviewHttp.SeedAsync(f, compact: true);
+        using var handler = new ConflictReviewHttp(targets) { Compact = true, QuestionsOnly = true };
+        handler.UnresolvedTargets.Add(targets[0].Id);
+        using var http = new HttpClient(handler);
+        var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));
+        var first = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
+        Assert.Single(first.Questions); Assert.Equal(0, handler.AdjudicationCalls);
+        handler.QuestionsOnly = false; handler.NextOperation();
+        const string actual = "  Unsure.  ";
+        var supplied = first.Questions.Select((_, i) => new TimelineFactAnswer(i, actual)).ToArray();
+        var next = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(first.ProposalId, supplied));
+        Assert.False(next.Ready);
+        Assert.Equal(first.Questions.Count, next.Questions.Count(x => x.Answer == actual));
+        foreach (var q in first.Questions)
+            Assert.Contains(next.Questions, x => x == q with { Answer = actual });
+        var pending = next.Questions.Where(x => x.Answer is null).ToArray();
+        Assert.NotEmpty(pending);
+        Assert.All(pending, x => Assert.DoesNotContain(first.Questions, old => old.Question == x.Question));
+        Assert.Equal(next.Questions.Count, next.Questions.Select(x => x.Question).Distinct().Count());
+        Assert.All(next.Questions, x => { Assert.Null(x.ExtractionGenerationId); Assert.Null(x.ExtractionAnswerId); });
+        var stored = await f.Db.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == next.ProposalId);
+        Assert.Equal(next.Questions, JsonSerializer.Deserialize<TimelineFactQuestion[]>(stored.QuestionsJson));
+        Assert.Equal(first.Questions.Count, JsonSerializer.Deserialize<TimelineFactQuestion[]>(stored.ClarificationEvidence)!.Length);
+        Assert.Equal("Superseded", (await f.Db.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == first.ProposalId)).Status);
+        var revision = await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync();
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.AcceptAsync(f.Entry.Id, next.ProposalId!.Value, f.Actor.Id, false));
+        Assert.Equal(revision, await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync());
+        Assert.True((await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Valid);
+        Assert.Equal("Pending", stored.Status);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
     [Theory]
@@ -223,11 +260,12 @@ public sealed class TimelineFactClarificationReviewTests
             (await raw.Set<TimelineEntryClarification>().SingleAsync()).Answer = "Replaced";
             await raw.SaveChangesAsync();
         }
-        await using var db = f.Db(); var fake = f.Fake();
+        await using var db = f.Db(); var fake = f.Fake(f.AnswerText);
+        TimelineFactConflictException error;
         if (stage == "model")
         {
             fake.Script = Tamper;
-            await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Plan(db, fake));
+            error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Plan(db, fake));
         }
         else
         {
@@ -236,15 +274,17 @@ public sealed class TimelineFactClarificationReviewTests
             if (stage == "prepare")
             {
                 await Tamper();
-                await Assert.ThrowsAsync<TimelineFactConflictException>(() => service.PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft));
+                error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => service.PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft));
             }
             else
             {
                 var pending = await service.PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft);
                 await Tamper();
-                await Assert.ThrowsAsync<TimelineFactConflictException>(() => service.AcceptAsync(f.Scope, pending.Id, f.Actor.Id, false));
+                error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => service.AcceptAsync(f.Scope, pending.Id, f.Actor.Id, false));
             }
         }
+        Assert.NotNull(fake.Message);
+        Assert.Equal("Actual answer provenance changed.", error.Message);
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
@@ -285,15 +325,15 @@ public sealed class TimelineFactClarificationReviewTests
         f.AskAgain = false;
         Assert.Equal("Completed", await f.Worker.ProcessAsync(f.JobId, "test"));
         await using var db = f.Db();
-        var first = await f.Plan(db, f.Fake());
+        var first = await f.Plan(db, f.Fake(f.AnswerText));
         Assert.Equal(2, first.Draft.Questions.Count);
         Assert.Equal(2, first.Draft.Questions.Select(x => x.ExtractionAnswerId).Distinct().Count());
         Assert.Single(first.Draft.Questions.Select(x => x.Question).Distinct());
         var pending = await new TimelineFactService(db).PrepareAsync(f.Scope, f.Actor.Id, false, first.ExpectedRevision, first.Draft);
-        var next = await new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(f.Fake())).PlanAsync(pending.Id);
+        var next = await new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(f.Fake(f.AnswerText))).PlanAsync(pending.Id);
         Assert.Equal(first.Draft.Questions, next.Draft.Questions);
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id, false,
-            new TimelineFactOptimizationAgent(f.Fake())).PlanAsync(pending.Id, [new(0, "Replaced actual answer")]));
+            new TimelineFactOptimizationAgent(f.Fake(f.AnswerText))).PlanAsync(pending.Id, [new(0, "Replaced actual answer")]));
     }
 
     [Theory]
@@ -306,7 +346,7 @@ public sealed class TimelineFactClarificationReviewTests
     {
         var f = new Fixture(); await f.Initialize(); await f.Generate();
         await using var db = f.Db();
-        var plan = await f.Plan(db, f.Fake());
+        var plan = await f.Plan(db, f.Fake(f.AnswerText));
         var draft = plan.Draft;
         var scope = f.Scope;
         if (change == "scope") scope = scope with { EntryId = Guid.NewGuid() };
@@ -371,7 +411,14 @@ public sealed class TimelineFactClarificationReviewTests
         await f.Generate();
         await using var db = f.Db();
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(db).AcceptAsync(f.Scope, f.JobId, f.Actor.Id, false));
-        var fake = f.Fake();
+        var fake = f.Fake(f.AnswerText);
+        fake.Script = () =>
+        {
+            var input = JsonDocument.Parse(fake.Message!).RootElement;
+            var supplied = Assert.Single(TimelineFactReviewBatchTests.ReadClarifications(input));
+            Assert.Equal(new TimelineFactQuestion("Who owns delivery?", f.AnswerText, f.JobId, f.AnswerId), supplied);
+            return Task.CompletedTask;
+        };
         var plan = await f.Plan(db, fake);
         var question = Assert.Single(plan.Draft.Questions);
         Assert.Equal("Alice owns delivery.", question.Answer);

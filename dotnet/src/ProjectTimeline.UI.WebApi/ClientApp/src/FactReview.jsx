@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
-import { canAcceptFactProposal, canAcceptCurrentFactProposal, createFactReviewClient, createFactRequestFence, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, savedFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
+import { canAcceptFactProposal, canAcceptCurrentFactProposal, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
 
 const client = createFactReviewClient(api);
 const lifecycleText = {
   NotGenerated: 'Not generated. Save or explicitly generate pending candidates.',
-  Loading: 'Generation in progress. Candidates are not active facts.',
-  Retry: 'Generation is waiting for retry/backoff. Check processing details or explicitly regenerate.',
-  AwaitingClarification: 'Extraction is waiting for entry clarification answers. Save answers in Entry extraction clarifications, then explicitly extract using answers.',
+  Loading: 'Generation in progress. Candidates are not active facts. No automatic refresh; use Refresh fact state to check saved progress.',
+  Retry: 'Generation is waiting for retry/backoff. No automatic refresh; use Refresh fact state and inspect before explicitly retrying.',
+  AwaitingClarification: 'Extraction is waiting for entry clarification answers. Open extraction to save answers and explicitly continue.',
   NeedsCorrection: 'Semantic verification rejected this generation. No automatic correction or retry will run. Explicitly regenerate to use feedback, or edit the source first.',
   Failed: 'Generation failed. The saved entry is retained; explicitly regenerate to try again.',
   Empty: 'Generation completed with no candidates. Nothing has been activated. Reconcile explicitly even for empty evidence.',
@@ -18,12 +18,13 @@ const lifecycleText = {
 export default function FactReview({ entry, canWrite, dirty = false, blocked = false, onActiveChange = () => {}, onStateChange = () => {}, onRefreshClarifications = () => {}, refreshKey = 0 }) {
   const [state, setState] = useState(null);
   const [proposal, setProposal] = useState(null);
-  const [answers, setAnswers] = useState({});
+  // Local snapshots keep their original proposal/question identity, never an index alone.
+  const [drafts, setDrafts] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
-  const selected = useRef(null);
-  const lock = useRef(false);
+  const lock = useRef(false), reads = useRef(null), externallyBlocked = useRef(blocked);
+  externallyBlocked.current = blocked;
   const [fence] = useState(createFactRequestFence);
   const callbacks = useRef({ onActiveChange, onStateChange, onRefreshClarifications });
   callbacks.current = { onActiveChange, onStateChange, onRefreshClarifications };
@@ -32,71 +33,74 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
     const value = savedFactSource(response, entry.id) ? response : { ...response, source: null, refreshRequired: true };
     setState(value); callbacks.current.onStateChange(value);
     const next = currentFactReconciliation(value);
-    if (selected.current !== next?.proposalId) setAnswers({});
-    selected.current = next?.proposalId ?? null; setProposal(next);
+    setProposal(next);
   };
-  const refresh = async (explicit = false) => {
-    if (lock.current) return;
-    const request = fence.begin();
-    try {
-      const value = await client.read(entry.id, { signal: request.signal });
-      if (fence.isCurrent(request)) {
-        applyState(value);
-        if (explicit) { setError(''); setConflict(false); callbacks.current.onRefreshClarifications(); }
-      }
-    } catch (e) { if (fence.isCurrent(request)) { setError(factReviewError(e)); setConflict(true); } }
-  };
+  const refresh = (explicit = false) => reads.current?.refresh(explicit);
   useEffect(() => {
-    lock.current = false; setBusy(false);
-    refresh();
-    // Reads only. Reloads, dirty-form changes and remounts never incur generation.
-    const timer = setInterval(() => refresh(), 8000);
-    return () => { fence.cancel(); clearInterval(timer); callbacks.current.onActiveChange(false); };
-  }, [entry.id, dirty]);
+    lock.current = false; setBusy(false); setState(null); setProposal(null); setDrafts([]);
+    setError(''); setConflict(false);
+    const queue = createFactRefreshQueue({
+      read: signal => client.read(entry.id, { signal }), onValue: applyState,
+      onExplicit: () => { setError(''); setConflict(false); callbacks.current.onRefreshClarifications(); },
+      onError: e => { setError(factReviewError(e)); setConflict(true); }
+    });
+    reads.current = queue;
+    queue.hold(externallyBlocked.current); queue.refresh();
+    // Dirty drafts change action guards, not request lifetime or write ownership.
+    return () => { queue.cancel(); fence.cancel(); callbacks.current.onActiveChange(false); };
+  }, [entry.id]);
 
+  useEffect(() => { reads.current?.hold(blocked || lock.current); }, [blocked]);
   useEffect(() => {
     if (refreshKey) refresh();
     // Optional read-only invalidation; do not remount or reset proposal drafts.
   }, [refreshKey]);
 
+  const activeDrafts = drafts.filter(draft => draft.proposalId === proposal?.proposalId
+    && draft.generationId === state?.generationId && draft.sourceFingerprint === state?.source?.fingerprint
+    && draft.question === proposal?.questions[draft.questionIndex]?.question
+    && proposal.questions[draft.questionIndex].answer == null);
+  const answers = Object.fromEntries(activeDrafts.map(draft => [draft.questionIndex, draft.answer]));
+  const retainedDrafts = drafts.filter(draft => !activeDrafts.includes(draft));
   const actions = factReviewActions(state, { canWrite, dirty, busy, blocked, conflict });
   const run = async action => {
-    if (lock.current || !canWrite || dirty || blocked) return;
+    if (!['reconcile', 'answers', 'accept'].includes(action) || lock.current || !canWrite || dirty || blocked) return;
     if (action === 'accept' ? !actions.reconcile || !canAcceptCurrentFactProposal(state, proposal)
       : action === 'answers' ? !actions.reconcile || proposal?.state !== 'Pending'
       : !actions[action]) return;
-    const request = fence.begin(), signal = request.signal;
-    lock.current = true; setBusy(true); callbacks.current.onActiveChange(true); setError('');
+    const request = fence.begin(), signal = request.signal, queue = reads.current;
+    lock.current = true; queue.hold(true); setBusy(true); callbacks.current.onActiveChange(true); setError('');
     try {
-      if (action === 'generate' || action === 'regenerate') {
-        const value = action === 'regenerate'
-          ? await client.regenerate(entry.id, state.generationId, { signal })
-          : await client.generate(entry.id, { signal });
-        if (fence.isCurrent(request)) { applyState(value); setAnswers({}); setConflict(false); }
-      } else {
-        let result;
-        if (action === 'accept') result = await client.accept(entry.id, proposal.proposalId, { signal });
-        else {
-          const indexedAnswers = Object.entries(answers).filter(([, value]) => value.trim()).map(([index, answer]) => ({ questionIndex: Number(index), answer }));
-          result = await client.plan(entry.id, action === 'answers' ? proposal.proposalId : null, action === 'answers' ? indexedAnswers : [], { signal });
-        }
-        if (!fence.isCurrent(request)) return;
-        selected.current = result.proposalId; setProposal(result); setAnswers({}); setConflict(false);
-        // Acceptance must lock the editor even if the following refresh fails.
-        if (action === 'accept') applyState({ ...state, lifecycleState: 'Reconciled', canEdit: false, canGenerate: false, canRegenerate: false, proposals: [result] });
-        const value = await client.read(entry.id, { signal });
-        if (fence.isCurrent(request)) applyState(value);
+      let result;
+      if (action === 'accept') result = await client.accept(entry.id, proposal.proposalId, { signal });
+      else {
+        const indexedAnswers = Object.entries(answers).filter(([, value]) => value.trim()).map(([index, answer]) => ({ questionIndex: Number(index), answer }));
+        result = await client.plan(entry.id, action === 'answers' ? proposal.proposalId : null, action === 'answers' ? indexedAnswers : [], { signal });
       }
+      if (!fence.isCurrent(request)) return;
+      setProposal(result); setConflict(false);
+      // Only a confirmed answer submission consumes its sent snapshots. A new
+      // plan (including uncertain success) must retain text it never submitted.
+      if (action === 'answers') setDrafts(current => current.filter(draft => !activeDrafts.includes(draft) || !draft.answer.trim()));
+      // Acceptance must lock the editor even if the following refresh fails.
+      if (action === 'accept') applyState({ ...state, lifecycleState: 'Reconciled', canEdit: false, canGenerate: false, canRegenerate: false, proposals: [result] });
     } catch (e) {
-      if (fence.isCurrent(request)) { setError(factReviewError(e)); if (e.status === 409) setConflict(true); }
+      if (fence.isCurrent(request)) { setError(factReviewError(e)); setConflict(true); }
     } finally {
       if (fence.isCurrent(request)) {
-        lock.current = false; setBusy(false); callbacks.current.onActiveChange(false);
-        callbacks.current.onRefreshClarifications(); // GET-only, including uncertain write outcomes.
+        // Recover successful AND uncertain writes once with GET, never replay.
+        queue.hold(false); await queue.refresh();
+        if (fence.isCurrent(request)) {
+          lock.current = false; setBusy(false); callbacks.current.onActiveChange(false);
+          queue.hold(externallyBlocked.current);
+          callbacks.current.onRefreshClarifications();
+        }
       }
     }
   };
   const source = savedFactSource(state, entry.id);
+  const persistedDrafts = !dirty && !busy && !blocked && !conflict && entryMatchesFactSource(entry, source)
+    ? currentPersistedDrafts(state, entry.id) : null;
   const generated = factGenerationMatchesSource(state) ? currentFactGeneration(state) : null;
   const previewMatchesSource = source && !state.refreshRequired && proposal?.sourceFingerprint === source.fingerprint;
   const feedback = currentExtractionFeedback(state);
@@ -114,16 +118,29 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
     {feedback && <section aria-label="Current extraction feedback"><h4>Verification feedback (not evidence)</h4>
       <p>{feedback.unsupportedCount} of {feedback.candidateCount} candidates were unsupported or flagged. Questions: {feedback.questionCount}.</p>
       <p>Findings: {feedback.issues.join(', ') || 'No issue flags'}. Model scores are not acceptance thresholds.</p>
-      <p>{feedback.disposition === 'Rejected' ? 'Choose Regenerate pending facts to explicitly run extraction with predecessor feedback. Nothing runs automatically.' : 'Save genuine missing-information answers below, then explicitly extract using answers.'}</p>
+      <p>{feedback.disposition === 'Rejected' ? 'Open extraction to explicitly regenerate with predecessor feedback. Nothing runs automatically.' : 'Open extraction to save genuine missing-information answers, then explicitly continue.'}</p>
     </section>}
     <div className="action-bar">
-      <button type="button" className="secondary" disabled={!actions.generate} onClick={() => run('generate')}>Generate pending facts</button>
-      <button type="button" className="secondary" disabled={!actions.regenerate} onClick={() => run('regenerate')}>Regenerate pending facts</button>
       <button type="button" className="secondary" disabled={!actions.reconcile} onClick={() => run('reconcile')}>Reconcile current generation</button>
       <button type="button" className="secondary" disabled={busy} onClick={() => refresh(true)}>Refresh fact state</button>
     </div>
     <p className="muted">Generation and reconciliation may incur model billing. Regeneration supersedes the current draft; it never activates facts.</p>
     {error && <p role="alert" className="request-feedback request-error">{error}</p>}
+    {persistedDrafts?.length > 0 && <section aria-label="Persisted draft facts">
+      <h4>Persisted draft facts (not proposal evidence)</h4>
+      <ul>{persistedDrafts.map(fact => <li key={fact.id}>
+        <strong>{fact.status}: {fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Source: {fact.sourceKind}</small>
+        {fact.status === 'Conflict' && <div>
+          {fact.conflictReason && <p>Conflict reason: {fact.conflictReason}</p>}
+          {fact.relatedFactsState === 'incomplete' && <p role="status">Related facts are incomplete; this list is not exhaustive.</p>}
+          {fact.relatedFactsState === 'unavailable' && <p role="status">Related facts or their completeness are unavailable.</p>}
+          {fact.relatedFactsState === 'complete' && fact.relatedFacts.length === 0 && <p>No related facts supplied.</p>}
+          {fact.relatedFacts.length > 0 && <ul aria-label="Related facts">{fact.relatedFacts.map(related => <li key={related.id}>
+            Entry {related.entryNumber} ({related.entryId}), fact {related.id}: {related.claim}
+          </li>)}</ul>}
+        </div>}
+      </li>)}</ul>
+    </section>}
     {state && <>
       <section aria-label="Current generated candidates"><h4>{state.lifecycleState === 'Reconciled' ? 'Generated evidence (read-only history)' : 'Current generated candidates (pending, not active)'}</h4>
         {generated ? <><small>Generation: {state.generationId}</small><ul>{generated.additions.map((fact, i) => <li key={i}><strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>{!generated.additions.length && <p>No candidates in this completed generation.</p>}</> : <p>Current generated evidence is not available in this view. Refresh to confirm processing; history and active facts are not candidates.</p>}
@@ -145,12 +162,27 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
       <h4>Facts to INVALIDATE</h4><ul>{proposal.invalidations.map(fact => <li key={fact.factId}>
         <strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><p>Reason: {fact.reason}</p><p>{proposalInvalidationText(fact)}</p>
       </li>)}</ul>
-      {proposal.questions.map((question, i) => <label key={`${proposal.proposalId}-${i}`}>{question.question}<textarea maxLength={4000} disabled={!actions.reconcile || proposal.state !== 'Pending' || question.answer != null} value={question.answer ?? answers[i] ?? ''} onChange={event => setAnswers({ ...answers, [i]: event.target.value })} /></label>)}
+      {proposal.questions.map((question, i) => <label key={`${proposal.proposalId}-${i}`}>{question.question}<textarea maxLength={4000} disabled={!actions.reconcile || proposal.state !== 'Pending' || question.answer != null} value={question.answer ?? answers[i] ?? ''} onChange={event => {
+        const answer = event.target.value;
+        setDrafts(current => [...current.filter(draft => !(draft.proposalId === proposal.proposalId
+          && draft.generationId === state.generationId && draft.sourceFingerprint === source.fingerprint
+          && draft.questionIndex === i && draft.question === question.question)),
+          { proposalId: proposal.proposalId, generationId: state.generationId, sourceFingerprint: source.fingerprint,
+            questionIndex: i, question: question.question, answer }].filter(draft => draft.answer.length > 0));
+      }} /></label>)}
       <div className="action-bar">
         {proposal.state === 'Pending' && proposal.questions.length > 0 && <button type="button" disabled={!actions.reconcile || !Object.values(answers).some(x => x.trim())} onClick={() => run('answers')}>Submit answers for next proposal</button>}
         <button type="button" className="primary" disabled={busy || blocked || !canWrite || dirty || conflict || !canAcceptFactProposal(proposal) || !canAcceptCurrentFactProposal(state, proposal)} onClick={() => run('accept')}>Accept fact proposal</button>
       </div>
       {proposal.state === 'Accepted' && <p role="status">Facts accepted by the server. Original entry and title are unchanged. Corrections require a new entry.</p>}
+    </section>}
+    {retainedDrafts.length > 0 && <section aria-label="Retained reconciliation drafts">
+      <h4>Retained reconciliation drafts (not evidence)</h4>
+      <p>Read-only local snapshots, not confirmed as submitted answers. Review the original context before explicitly copying text into a current question. Nothing is reused automatically. Reloading or navigating away loses these unsaved drafts.</p>
+      <ul>{retainedDrafts.map((draft, i) => <li key={i}>
+        <h5>{draft.question}</h5><pre className="entry-content">{draft.answer}</pre>
+        <small>Original proposal: {draft.proposalId} · Question: {draft.questionIndex + 1} · Generation: {draft.generationId} · Source identity: {draft.sourceFingerprint}</small>
+      </li>)}</ul>
     </section>}
   </section>;
 }

@@ -1,0 +1,17 @@
+{
+  "judgeSupported": true,
+  "reason": "Completed published partial target, matching CSV identity, one report row per scenario, 29 captured Human rows; ValidateForJudge accepts Answer subset with technical gaps. Not authentication/network/quota/systemic.",
+  "gaps": [
+    {
+      "Number": 301,
+      "status": "TechnicalFailure",
+      "failure": {
+        "Code": "InvalidResponse",
+        "DiagnosticCode": "InvalidEvidence"
+      },
+      "captureStage": "CallbackAdmitted",
+      "callbackCount": 1,
+      "diagnosticJsonPresent": true
+    }
+  ]
+}

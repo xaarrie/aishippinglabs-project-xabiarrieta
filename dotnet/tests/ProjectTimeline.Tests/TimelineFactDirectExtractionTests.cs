@@ -51,7 +51,7 @@ public sealed class TimelineFactDirectExtractionTests
             // Pre-cleanup rows remain effective and immutable. This is historical data, not a new write path.
             await using var raw = Raw();
             var job = await raw.Set<TimelineFactJob>().SingleAsync();
-            var fact = new TimelineFact { EntryId = Entry.Id, ExtractionJobId = job.Id, Claim = "Alice owns delivery",
+            var fact = new TimelineFact { EntryId = Entry.Id, ExtractionJobId = job.Id, Status = "Accepted", Claim = "Alice owns delivery",
                 EntityKey = "alice", EntityType = "Person", SourceQuote = Entry.Content, SourceFingerprint = job.SourceFingerprint };
             fact.CandidateKey = TimelineFactEvidence.CandidateKey(fact);
             job.State = "Completed"; job.ExtractionResultHash = TimelineFactEvidence.ResultHash([fact]);
@@ -71,10 +71,13 @@ public sealed class TimelineFactDirectExtractionTests
         await using var before = f.Db(); var revision = (await before.Timelines.SingleAsync()).FactRevision;
         Assert.Equal("Completed", await f.Run());
         await using var db = f.Db();
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var fact = await db.TimelineFacts.SingleAsync();
         var proposal = await db.TimelineFactProposals.SingleAsync();
         Assert.Equal(f.Job.Id, proposal.Id); Assert.Equal("Generated", proposal.Status);
         var addition = await db.TimelineFactAdditions.SingleAsync();
+        Assert.Equal("Draft", fact.Status); Assert.Equal(addition.Id, fact.Id); Assert.Equal(addition.Id, fact.AdditionId);
+        Assert.Equal(proposal.Id, fact.CreationReviewId); Assert.Equal(addition.Claim, fact.Claim);
+        Assert.Equal(addition.SourceQuote, fact.SourceQuote); Assert.Equal(proposal.SourceFingerprint, fact.SourceFingerprint);
         var job = await db.TimelineFactJobs.SingleAsync();
         Assert.Equal(TimelineFactEvidence.ResultHash([TimelineFactEvidence.CandidateEvidence(addition)]), job.ExtractionResultHash);
         Assert.Equal(revision, job.ExtractionRevision);

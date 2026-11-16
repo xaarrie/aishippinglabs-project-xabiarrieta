@@ -7,6 +7,16 @@ using System.Text.Json.Nodes;
 
 namespace ProjectTimeline.BusinessLogic.Agents;
 
+// Wire-only outcome. Strict branch validation runs before typed deserialization.
+internal sealed class TimelineFactSearchOutcome
+{
+    public required string Decision { get; init; }
+    public required string? Content { get; init; }
+    public required List<Guid> CitedFactIds { get; init; }
+    public required List<Guid> CitedContextEvidenceIds { get; init; }
+    public required string? RefusalReason { get; init; }
+}
+
 // Shared bounded structured-run contracts. Domain agents consume only admitted typed results.
 internal static class TimelineFactStructuredResponse
 {
@@ -119,6 +129,118 @@ internal static class TimelineFactStructuredResponse
             if (content.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(content.GetString())
                 || content.GetString()!.Length > 12000) throw new JsonException();
         }, outputTokens);
+    }
+
+    // The leaf validates the actual final envelope; the outer wrapper sees an SDK aggregate.
+    internal static StructuredAgentRunOptions SearchLoopOptions(int outputTokens, int rawToolLimit,
+        Func<TimelineFactCitationCatalog> catalog, TimelineFactCitationCapture? capture)
+    {
+        var schema = JsonSerializer.Deserialize<JsonElement>("""
+            {"type":"object","additionalProperties":false,"required":["decision","content","citedFactIds","citedContextEvidenceIds","refusalReason"],"properties":{
+              "decision":{"type":"string","enum":["Answer","Refuse"]},
+              "content":{"anyOf":[{"type":"string"},{"type":"null"}]},
+              "citedFactIds":{"type":"array","items":{"type":"string","format":"uuid"}},
+              "citedContextEvidenceIds":{"type":"array","items":{"type":"string","format":"uuid"}},
+              "refusalReason":{"anyOf":[{"type":"string","enum":["OutOfScope","UnsafeRequest"]},{"type":"null"}]}}}
+            """);
+        void ValidateFinal(JsonElement root)
+        {
+            var isRefusal = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("decision", out var branch)
+                && branch.ValueKind == JsonValueKind.String && branch.GetString() == "Refuse";
+            if (!isRefusal) catalog().Validate(root, capture);
+            ExactFields(root, "decision", "content", "citedFactIds", "citedContextEvidenceIds", "refusalReason");
+            var decision = root.GetProperty("decision");
+            var content = root.GetProperty("content");
+            var reason = root.GetProperty("refusalReason");
+            var facts = root.GetProperty("citedFactIds");
+            var contexts = root.GetProperty("citedContextEvidenceIds");
+            if (decision.ValueKind != JsonValueKind.String || facts.ValueKind != JsonValueKind.Array
+                || contexts.ValueKind != JsonValueKind.Array) throw new JsonException();
+            if (decision.GetString() == "Refuse")
+            {
+                if (content.ValueKind != JsonValueKind.Null || facts.GetArrayLength() != 0 || contexts.GetArrayLength() != 0
+                    || reason.ValueKind != JsonValueKind.String || reason.GetString() is not ("OutOfScope" or "UnsafeRequest"))
+                    throw new JsonException();
+                return;
+            }
+            if (decision.GetString() != "Answer" || reason.ValueKind != JsonValueKind.Null
+                || content.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(content.GetString())
+                || content.GetString()!.Length > 12000) throw new JsonException();
+            foreach (var array in new[] { facts, contexts })
+            {
+                var ids = array.EnumerateArray().Select(x => x.GetGuid()).ToArray();
+                if (ids.Distinct().Count() != ids.Length) throw new JsonException();
+            }
+        }
+        var chat = CustomOpenAIClient.StrictJsonSchemaOptions(schema, "timeline_search_outcome");
+        chat.MaxOutputTokens = outputTokens;
+        var leaf = new StructuredAgentRunOptions
+        {
+            ChatOptions = chat,
+            SerializerOptions = new JsonSerializerOptions(Json),
+            InvalidResult = () => new TimelineFactProviderException("InvalidResponse", "ResponseSchema"),
+            ValidateResponse = response =>
+            {
+                ValidateEnvelope(response);
+                try
+                {
+                    using var document = JsonDocument.Parse(response.Text, new JsonDocumentOptions { MaxDepth = 16 });
+                    ValidateFinal(document.RootElement);
+                }
+                catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
+                { throw new TimelineFactProviderException("InvalidResponse", "ResponseSchema"); }
+            }
+        };
+        CustomOpenAIClient.RequireSearchToolCallAdmission(leaf.ChatOptions, rawToolLimit);
+        string? admittedFinal = null;
+        CustomOpenAIClient.RequireSearchResponseAdmission(leaf.ChatOptions, response =>
+        {
+            if (response.FinishReason == Microsoft.Extensions.AI.ChatFinishReason.ToolCalls) return;
+            if (response.Messages.Count != 1 || response.Messages[0].Role != ChatRole.Assistant
+                || response.Messages[0].Contents.Count != 1 || response.Messages[0].Contents[0] is not TextContent)
+                throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+            leaf.ValidateResponse(response);
+            admittedFinal = response.Text;
+        });
+        return new StructuredAgentRunOptions
+        {
+            ChatOptions = leaf.ChatOptions,
+            SerializerOptions = leaf.SerializerOptions,
+            InvalidResult = leaf.InvalidResult,
+            ValidateResponse = response =>
+            {
+                if (admittedFinal is null || response.Messages.Count == 0)
+                    throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                var final = response.Messages[^1];
+                if (final.Role != ChatRole.Assistant || final.Contents.Count != 1 || final.Contents[0] is not TextContent
+                    || final.Text != admittedFinal || response.Text != admittedFinal)
+                    throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                var pending = new HashSet<string>(StringComparer.Ordinal);
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var message in response.Messages.Take(response.Messages.Count - 1))
+                {
+                    if (message.Contents.Count == 0)
+                        throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                    foreach (var content in message.Contents)
+                    {
+                        if (message.Role == ChatRole.Assistant && content is FunctionCallContent call
+                            && call.Name == "search_accepted_facts" && !string.IsNullOrWhiteSpace(call.CallId)
+                            && seen.Add(call.CallId) && pending.Add(call.CallId)) continue;
+                        if (message.Role == ChatRole.Tool && content is FunctionResultContent result
+                            && !string.IsNullOrWhiteSpace(result.CallId) && pending.Remove(result.CallId)) continue;
+                        throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                    }
+                }
+                if (pending.Count != 0) throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                try
+                {
+                    using var document = JsonDocument.Parse(admittedFinal, new JsonDocumentOptions { MaxDepth = 16 });
+                    ValidateFinal(document.RootElement);
+                }
+                catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
+                { throw new TimelineFactProviderException("InvalidResponse", "ResponseSchema"); }
+            }
+        };
     }
 
     private static void ExactFields(JsonElement root, params string[] names)

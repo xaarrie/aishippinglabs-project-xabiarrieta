@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ProjectTimeline.Evaluation;
 using Npgsql;
 
 namespace ProjectTimeline.SearchFactsEvaluator;
@@ -10,25 +11,39 @@ public static class Program
         using var cancellation = new CancellationTokenSource();
         ConsoleCancelEventHandler handler = (_, e) => { e.Cancel = true; cancellation.Cancel(); };
         Console.CancelKeyPress += handler;
-        try { return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, ct: cancellation.Token); }
+        try { return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, ct: cancellation.Token,
+            loadSettings: () => EvaluationDirectorySettings.Load(AppContext.BaseDirectory, "ProjectTimeline.SearchFactsEvaluator.appsettings.json")); }
         finally { Console.CancelKeyPress -= handler; }
     }
 
     public static async Task<int> ExecuteAsync(string[] args, Func<string, string?> environment, TextWriter output,
-        Func<string, string?, IEvaluationBackend>? backendFactory = null, CancellationToken ct = default)
+        Func<string, string?, IEvaluationBackend>? backendFactory = null, CancellationToken ct = default,
+        Func<EvaluationDirectorySettings>? loadSettings = null)
     {
         if (args is ["--help"]) { await output.WriteLineAsync(EvaluatorCommand.Usage); return 0; }
         EvaluatorCommand command;
         ScenarioInput? input = null;
+        SearchComparisonExporter? comparison = null;
         string connection;
         string? key = null;
         try
         {
-            command = EvaluatorCommand.Parse(args);
+            command = EvaluatorCommand.Parse(args, loadSettings?.Invoke());
             if (!command.ListScopes)
             {
-                input = ScenarioInput.Parse(await File.ReadAllBytesAsync(command.Input!, ct), command.Input!);
-                EvaluationRunner.ValidateOutput(input.Path, command.Output!);
+                var bytes = await File.ReadAllBytesAsync(command.Input!, ct);
+                if (command.ComparisonOutput is { } comparisonPath)
+                {
+                    var parsedInput = SearchComparisonExporter.ParseInput(bytes, command.Input!);
+                    input = parsedInput.Input;
+                    EvaluationRunner.ValidateOutput(input.Path, command.Output!);
+                    comparison = await SearchComparisonExporter.PrepareAsync(comparisonPath, input, parsedInput.Definitions, command.Output!, ct);
+                }
+                else
+                {
+                    input = ScenarioInput.Parse(bytes, command.Input!);
+                    EvaluationRunner.ValidateOutput(input.Path, command.Output!);
+                }
             }
             connection = environment("ConnectionStrings__ProjectTimeline") ?? "";
             var parsed = new NpgsqlConnectionStringBuilder(connection);
@@ -62,8 +77,25 @@ public static class Program
                     ScenarioCount = input.Scenarios.Count, Scope = scope, Model = "gpt-4o-mini", Mode = "Preflight" }, EvaluationRunner.Json));
                 return 0;
             }
-            var manifest = await EvaluationRunner.RunAsync(input!, scope, command.Output!, () => backend.CreateSession(command), ct);
+            var manifest = await EvaluationRunner.RunAsync(input!, scope, command.Output!, () => backend.CreateSession(command),
+                ct, comparison is null ? null : comparison.Capture);
             await output.WriteLineAsync($"{manifest.Status}: persisted={manifest.Persisted}, returned={manifest.Returned}, failed={manifest.Failed}, cancelled={manifest.Cancelled}, unstarted={manifest.Unstarted}.");
+            // Separate commit boundary: legacy JSONL/manifest are already durable and closed.
+            if (comparison is not null)
+            {
+                try { await comparison.PublishAsync(manifest, ct); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (ProjectTimeline.Evaluation.EvaluationConcurrencyException)
+                {
+                    await output.WriteLineAsync("Comparison export failed: VersionConflict. Legacy artifacts are preserved; no automatic retry.");
+                    return 2;
+                }
+                catch (Exception)
+                {
+                    await output.WriteLineAsync("Comparison export failed: PublicationFailure. Legacy artifacts are preserved.");
+                    return 2;
+                }
+            }
             return ct.IsCancellationRequested ? 130 : manifest.Status == "Completed" && manifest.Failed == 0 ? 0 : 2;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return 130; }

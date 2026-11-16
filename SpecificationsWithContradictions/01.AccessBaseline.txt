@@ -1,0 +1,7 @@
+Project Harbor Lantern access specification
+
+This specification applies to the Harbor Lantern project, its Main timeline, and its active participants throughout the pilot on 15 March 2030.
+
+Mira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira cannot create an entry on the Main timeline during the pilot, even when the project owner is present.
+
+The project owner maintains the participant list and records role assignments. The participant list is visible to project administrators.

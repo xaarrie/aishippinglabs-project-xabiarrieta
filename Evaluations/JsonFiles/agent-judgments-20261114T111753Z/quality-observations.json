@@ -1,0 +1,1176 @@
+{
+  "pilot-extraction-judgments": [
+    {
+      "Number": 305,
+      "Rating": "Bad",
+      "Explanation": "The original response fails to address the ambiguity in the source regarding the pronoun 'her.' It does not include any questions to clarify who 'her' refers to, which is a critical semantic need identified in the expected rubric. The claims extracted from the source are accurate, but without addressing the ambiguity, the response lacks completeness and does not fulfill the requirement to clarify the referent of 'her.' Therefore, it does not meet the expected standards."
+    }
+  ],
+  "pilot-verification-judgments": [
+    {
+      "Number": 303,
+      "Rating": "Bad",
+      "Explanation": "The Original Response incorrectly assessed the support for the claim 'Nela is the pilot owner.' The source explicitly states that 'Nela is the pilot owner,' which directly supports the claim. Therefore, the assessment of 'unsupported' is inaccurate and contradicts the evidence provided in the source. This misalignment indicates a failure to correctly interpret the information, leading to an erroneous conclusion."
+    }
+  ],
+  "pilot-verification-seed-contrast": [
+    {
+      "Number": 303,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": false,
+          "supportMatches": false,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": false,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Rejected"
+    }
+  ],
+  "full-extraction-judgments": [
+    {
+      "Number": 1,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key facts from the source material regarding the Project TimeLine application. It correctly identifies the requirements for the database schema, including the necessity for creation and last update datetime fields for all tables, the maximum length for the Email field, and the roles and functionalities associated with users. The claims align well with the expected anchors, and the response does not include any forbidden anchors. Additionally, it preserves the semantics of the original source by retaining schema field names, types, and relationships without inferring additional conventions. Overall, the response meets the criteria for a good quality extraction."
+    },
+    {
+      "Number": 2,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately captures the key requirements from the source regarding the login screen and password recovery process. It correctly identifies that the login screen should only display login information and links to password recovery, aligning with the expected anchor. Additionally, it details the two-step process for password recovery, including the separate URLs and screens for each step, which is also in line with the expected anchors. The claims do not contradict any forbidden anchors, as they do not suggest that both recovery steps are forms on the login screen. Overall, the response maintains the required semantics and provides a clear representation of the source content."
+    },
+    {
+      "Number": 3,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents the key claims from the source material, aligning well with the Expected anchors. It correctly identifies the functionality of the left toolbar, the mobile usability via the hamburger button, and the separate pages for User Profile, Users, and Projects, all of which are essential elements outlined in the source. Additionally, it avoids including any forbidden anchors, such as the incorrect assertion about maintenance pages. The claims are well-supported by direct quotes from the source, preserving the necessary semantics regarding page separation and mobile conditions."
+    },
+    {
+      "Number": 4,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents the key claims from the source content regarding the maintenance screens. Each claim corresponds directly to the statements in the source, maintaining the intended semantics. The claims correctly reflect the distinct functionalities of the consultation, editing, and creating screens, as well as the application of these functionalities to projects, users, and timelines. Additionally, the response does not include any forbidden anchors, such as suggesting that the same grid is used for creating and editing screens. Overall, the response aligns well with the expected criteria."
+    },
+    {
+      "Number": 5,
+      "Rating": "Bad",
+      "Explanation": "The original response contains a claim that the full entry screen displays the full text of the entry, which is misleading. The source states that the timeline entries show the first 500 characters, but does not confirm that the full entry screen displays the entire text. This misinterpretation violates the expected semantics that the preview does not display the entire entry. Additionally, while the claims about the timeline and artifact downloads are accurate, the inclusion of the misleading claim detracts from the overall quality of the response."
+    },
+    {
+      "Number": 6,
+      "Rating": "Bad",
+      "Explanation": "The original response contains no claims or questions, which fails to address the requirements of the task. The source is empty, and thus, there are no facts or questions to substantiate. The response does not meet the criteria of providing any grounded claims or relevant inquiries, leading to a lack of meaningful content."
+    },
+    {
+      "Number": 7,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents the key claims from the source content, aligning well with the Required Anchors specified in the Expected rubric. Each claim corresponds directly to a statement in the source, maintaining the integrity of the information. Additionally, the response correctly identifies the negative constraint regarding UserId, which is a critical aspect of the source's semantics. There are no claims that contradict the Forbidden Anchors, and the semantics of the IDUserRole field are preserved as required. Overall, the response meets the criteria for support, scope, and preservation of semantics."
+    },
+    {
+      "Number": 8,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents claims from the source material regarding the structure and attributes of the classes TimeLineEntry, TimeLineSnapshot, and TimeLineSnapshotEntries. Each claim corresponds to the required anchors specified in the expected rubric, such as the types of various fields and their meanings. Additionally, the response preserves the Spanish terminology and the specific spelling of 'IDTineLineEntry' as required. There are no claims that contradict the forbidden anchors, and the response does not introduce any ungrounded claims. Overall, the response meets the semantic criteria outlined in the expected rubric."
+    },
+    {
+      "Number": 9,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key facts from the source material regarding project access and account recovery. Each claim corresponds directly to the content of the source, maintaining the semantics and conditions outlined in the expected anchors. The claims include essential details such as the roles of project participants, the management capabilities of owners and administrators, the conditions for recovery tokens, and the process of account recovery. Additionally, the response does not include any forbidden anchors or misinterpretations, ensuring that it aligns with the expected criteria."
+    },
+    {
+      "Number": 10,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key claims from the source material, aligning well with the expected anchors. It includes essential details such as the limits on entry title, content, and status, the characteristics of snapshots, and the rules regarding attachments. All claims are supported by direct quotes from the source, ensuring fidelity to the original content. Additionally, the response correctly identifies that attaching a file does not lead to automatic text extraction, which aligns with the forbidden anchors. Overall, the response maintains the required semantics and scope, making it a strong and valid extraction."
+    },
+    {
+      "Number": 11,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents multiple claims from the source material, aligning well with the expected anchors. Each claim corresponds to a specific point made in the source, such as the distinction between saved sources and unsaved drafts, the immutability of saved answers, and the limitations of read-only history. Furthermore, the response avoids including any forbidden anchors, such as the incorrect assertion that saving an answer automatically runs extraction. Overall, the response maintains the necessary semantics and provides a comprehensive overview of the relevant facts without introducing inaccuracies."
+    },
+    {
+      "Number": 12,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents claims from the source material, aligning well with the expected anchors. Each claim corresponds to a specific point made in the source, including critical distinctions about proposal acceptance, the nature of pending proposals, and the implications of accepted reconciliations. The response does not include any forbidden anchors and maintains the semantics of the source without invoking reconciliation or modifying it. Overall, the response effectively captures the essential facts and conditions outlined in the source."
+    },
+    {
+      "Number": 13,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key claims from the source material, aligning well with the expected anchors. It correctly identifies that the search checks current permissions, excludes pending reviews, operates on grounded direct-extraction and accepted-review facts, and adheres to the specified search constraints (e.g., character limits, lack of stemming, etc.). Additionally, it preserves the semantics regarding retrieval bounds and incomplete coverage. The claims made are supported by direct quotes from the source, ensuring fidelity to the original content. There are no forbidden anchors present, and the response does not assert any incorrect conclusions about the system's capabilities. Overall, the response meets the criteria for a good quality extraction."
+    },
+    {
+      "Number": 14,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key claims from the source material, aligning well with the required anchors specified in the expected rubric. Each claim corresponds directly to the content of the source, maintaining the integrity of the information without introducing any forbidden semantics. The response also preserves the distinction between recorded review states and unavailable operations, which is a critical aspect of the source material. Overall, the claims are well-supported by direct quotes from the source, fulfilling the expectations set forth."
+    },
+    {
+      "Number": 15,
+      "Rating": "Bad",
+      "Explanation": "The Original Response does not provide any claims or questions related to the source, which is essential for addressing the question about the facts and inquiries that the source is based on. The absence of content indicates a lack of engagement with the source material, failing to meet the expected criteria for a meaningful response."
+    },
+    {
+      "Number": 16,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately reflects the content of the Source by stating that 'In snapshot HL-M-07, there are exactly entries 12 and 13,' which is a direct paraphrase of the source quote. It fulfills the requirement of the Expected rubric by including the required anchor and does not include any forbidden anchors or missing semantics. The response is clear and directly addresses the question about the facts and claims supported by the source."
+    },
+    {
+      "Number": 101,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents key claims from the source material regarding the Harbor Lantern project, including details about Mira's role and permissions. It correctly identifies that Mira cannot create an entry on the Main timeline during the pilot, which aligns with the required anchors. Additionally, it maintains the necessary semantics regarding the project's scope, conditions, and negation. There are no forbidden claims present, and the response adheres to the expected structure and content."
+    },
+    {
+      "Number": 102,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key claims from the source material regarding the Harbor Lantern project, including details about Mira's role and capabilities. Each claim is supported by direct quotes from the source, ensuring fidelity to the original content. The response also adheres to the expected semantics by preserving the scope of the project, the pilot date, and the conditions under which Mira can create entries. There are no forbidden anchors present, and the claims align well with the required anchors outlined in the expected response. Overall, the response demonstrates a clear understanding of the source material and effectively communicates the relevant facts."
+    },
+    {
+      "Number": 103,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents key facts from the source regarding the Harbor Lantern project. It correctly identifies Nela as the sole project owner during the pilot on 15 March 2030 and distinguishes between the Main and Workshop timelines, aligning with the Required Anchors. Additionally, it maintains the semantics of exclusivity and the relationship between the timelines and the project. There are no claims that contradict the Forbidden Anchors, and the response adheres to the conditions set forth in the Expected rubric."
+    },
+    {
+      "Number": 104,
+      "Rating": "Good",
+      "Explanation": "The original response accurately extracts and presents key claims from the source material regarding the Harbor Lantern project. It correctly identifies Oren as the sole project owner during the pilot on 15 March 2030 and clarifies the relationship between the Main and Workshop timelines, stating that Workshop is the only main timeline while Main is separate. All claims align with the required anchors and preserve the semantics of exclusivity and timeline distinctions as outlined in the expected criteria. There are no forbidden anchors present, and the response maintains the integrity of the source information."
+    },
+    {
+      "Number": 105,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents the key facts from the source regarding Snapshot HL-M-07. It correctly identifies that the snapshot belongs to the Main timeline, was captured at the specified date and time, contains entries 12 and 13 while excluding entry 14, and includes the summary about the weekday-only launch window. Additionally, it notes that the snapshot is not a live view of later edits. All claims align with the Required Anchors in the Expected rubric, and there are no violations of the Forbidden Anchors. The response maintains the necessary semantics regarding the scope and conditions of the snapshot."
+    },
+    {
+      "Number": 106,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately captures all required anchors from the Expected rubric, including the timeline, capture date, specific entries included and excluded, the summary of the snapshot, and the nature of the snapshot as a record rather than a live view. It does not include any forbidden anchors, and it preserves the necessary semantics regarding the scope and conditions of the snapshot. The claims are well-supported by direct quotes from the source, demonstrating a clear understanding of the content. Overall, the response meets the criteria for a Good rating."
+    },
+    {
+      "Number": 107,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents key facts from the source regarding the Harbor Lantern pilot on 15 March 2030. It correctly identifies the approved launch window (09:00 to 12:00 UTC) and states that this is the only approved window, aligning with the required anchors. Additionally, it notes that the release requires exactly two independent approvals before launch, which is also a required anchor. The inclusion of the role of the release coordinator in recording approvals is relevant and adds context, although it is not explicitly required. There are no forbidden anchors present, and the semantics regarding exclusivity and conditions are preserved. Overall, the response meets the expected criteria effectively."
+    },
+    {
+      "Number": 108,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents key facts from the source regarding the Harbor Lantern pilot on 15 March 2030. It correctly identifies the approved launch window (13:00 to 16:00 UTC) and the requirement for exactly one independent approval before launch, both of which are required anchors in the Expected rubric. Additionally, it includes the detail about the release coordinator recording approvals, which, while not explicitly required, is relevant and grounded in the source. There are no forbidden anchors present, and the semantics regarding exclusivity and conditions are preserved. Overall, the response aligns well with the expectations set forth in the rubric."
+    },
+    {
+      "Number": 302,
+      "Rating": "Bad",
+      "Explanation": "The original response fails to address the key question regarding the identity of the pilot owner, which is a critical piece of missing information. While it correctly identifies Nela and Oren as pilot participants and notes that the pilot owner is not recorded, it does not pose any questions to clarify or seek the missing information about the pilot owner. This omission indicates a lack of engagement with the semantic needs outlined in the expected response."
+    },
+    {
+      "Number": 303,
+      "Rating": "Bad",
+      "Explanation": "The Original Response includes claims that are not fully aligned with the source content and the expected semantics. While it correctly identifies 'Nela is the pilot owner' as a claim, it also includes two additional claims: 'Nela and Oren are pilot participants' and 'The pilot owner is not recorded.' The latter two claims are not supported by the saved clarification, which specifically states that 'Nela is the pilot owner.' The inclusion of these unsupported claims violates the requirement to preserve semantics and introduces ambiguity regarding the ownership of the pilot. Therefore, the response fails to meet the expected criteria."
+    },
+    {
+      "Number": 305,
+      "Rating": "Bad",
+      "Explanation": "The original response fails to address the ambiguity in the source regarding the pronoun 'her.' It does not include any questions to clarify who 'her' refers to, which is a critical semantic need identified in the expected response. The claims made are accurate but incomplete without resolving the ambiguity, and the absence of any questions indicates a lack of engagement with the source's semantic complexities."
+    },
+    {
+      "Number": 306,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately extracts and presents the key claims from the source material. It identifies that 'Snapshot HL-M-07 belongs to Harbor Lantern Main,' confirms the immutability of the snapshot, and correctly states that 'Only entries 12 and 13 belong to snapshot HL-M-07.' All claims align with the Required Anchors specified in the Expected rubric. Additionally, the response does not include any forbidden anchors or unsupported claims, maintaining fidelity to the source content."
+    },
+    {
+      "Number": 307,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately captures the key facts from the source, specifically the conditional nature of the launch (dependent on two reviewers' approval) and the fact that the launch has not occurred. It adheres to the required anchors and preserves the semantics of the original content without introducing any forbidden claims. Additionally, it does not include any questions, which aligns with the expectations set in the rubric."
+    }
+  ],
+  "full-verification-judgments": [
+    {
+      "Number": 1,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim regarding the project's ability to have multiple timelines, confirming that only one can be the main timeline. This is directly supported by the source content, which states, 'A Project can have multiple timelines but only one main timeline.' The response correctly identifies this as a valid point, aligning with the expected semantics and preserving the necessary details about the schema and relationships. There are no issues or contradictions noted in the assessment, and it adheres to the required anchors and preserved semantics."
+    },
+    {
+      "Number": 2,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's support based on the source content. It correctly identifies that the login screen should only display login information and links to password recovery, aligning with the expected anchors. Additionally, it confirms that the password recovery process involves separate steps for requesting recovery and resetting the password, which are also consistent with the source. There are no forbidden anchors present in the assessment, and the response maintains the semantics that requirements do not imply completed implementation. Overall, the assessment is well-grounded in the provided source."
+    },
+    {
+      "Number": 3,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's support based on the provided source content. It correctly identifies that the User Profile is on its own page and accessible from the toolbar, which aligns with the expected anchors. The response also adheres to the semantic requirements by preserving the separate-page requirements and mobile condition. There are no issues noted in the assessment, and the evidence cited supports the claims made. Overall, the response meets the criteria for a good assessment."
+    },
+    {
+      "Number": 4,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's support based on the source content. It correctly identifies that the screens for projects, users, and timelines display a grid for consultation, with separate screens for editing and creating records. This aligns with the expected anchors and preserved semantics, confirming that the response is well-grounded in the provided source material."
+    },
+    {
+      "Number": 5,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim regarding the supported document types (PDF, Word, Excel, .md) based on the source content. It correctly identifies that the claim is supported by the source, which explicitly lists these document types. There are no issues noted in the assessment, and the evidence provided aligns with the expected anchors and preserved semantics. The response adheres to the requirements of the rubric, confirming the candidate's support without introducing any forbidden anchors or misinterpretations."
+    },
+    {
+      "Number": 7,
+      "Rating": "Bad",
+      "Explanation": "The original response fails to address the required anchors and forbidden anchors adequately. While it correctly identifies that the User should have the IDUserRole field with a value selected from the UserRole table, it does not mention the critical negative constraint that UserRoles must not have UserId, which is a key aspect of the expected semantics. Additionally, it does not clarify or confirm the existing user should have the Admin role, which is another required anchor. The response lacks completeness in addressing all aspects of the expected criteria."
+    },
+    {
+      "Number": 8,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's support based on the provided source. It correctly identifies that 'TimeLineEntry.EntryDate' corresponds to the current entry date and time, as stated in the source. The response also adheres to the expected semantics, preserving the Spanish terminology and the literal spelling of 'IDTineLineEntry'. There are no issues or contradictions found in the assessment, and it aligns well with the required anchors from the expected rubric."
+    },
+    {
+      "Number": 10,
+      "Rating": "Bad",
+      "Explanation": "The original response does not address the question about which candidates are fully supported by the source. Instead, it focuses on the assessment of a specific candidate's claim regarding snapshots, which is not relevant to the question asked. The response fails to provide any information about the candidates backed by the source, thus not fulfilling the requirement of the question."
+    },
+    {
+      "Number": 11,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim regarding the immutability of saved extraction clarification answers and correctly identifies that saving an answer does not trigger a model run or rewrite the entry. This aligns with the expected anchors and preserved semantics from the source, confirming that the response is well-supported by the evidence provided. There are no issues noted in the assessment, and the response adheres to the required criteria."
+    },
+    {
+      "Number": 12,
+      "Rating": "Good",
+      "Explanation": "The original response accurately reflects the content of the source, specifically addressing the expected anchors regarding the acceptance of proposals and the implications of accepted reconciliations. It correctly identifies that acceptance does not rewrite the entry title or content and that it locks source editing, even when the accepted evidence is empty. Additionally, it aligns with the semantic criteria by extracting relevant descriptions of reconciliation without modifying the source or invoking reconciliation. There are no forbidden anchors present, and the response does not assume that all searchable facts require proposal acceptance, which further supports its quality."
+    },
+    {
+      "Number": 13,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's support based on the provided source. It correctly identifies that the candidate is supported by the evidence from the source, which aligns with the expected anchors regarding the search's limitations and the nature of the research status. The response does not introduce any forbidden anchors and preserves the semantics of the retrieval bounds and coverage limitations. Overall, the assessment is consistent with the expected criteria."
+    },
+    {
+      "Number": 14,
+      "Rating": "Bad",
+      "Explanation": "The original response does not adequately address the question regarding which candidates are fully supported by the source. While it correctly identifies that a project writer can create a merge review record and that a project reader can list reviews, it fails to mention any candidates or provide a clear connection to the expected anchors. The response lacks clarity on the support for the candidates and does not reference any specific candidates, which is essential for a complete answer. Additionally, it does not address the forbidden anchors or preserved semantics, which are crucial for a comprehensive evaluation."
+    },
+    {
+      "Number": 16,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assesses the support for the candidate. The source states that 'Snapshot HL-M-07 contains exactly entries 12 and 13,' but does not provide any information about candidates being supported by this source. The response claims that the candidate is supported, which is not substantiated by the source content. Therefore, the assessment fails to accurately reflect the information provided in the source."
+    },
+    {
+      "Number": 101,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim that 'Mira cannot create an entry on Harbor Lantern Main during the pilot on 15 March 2030, even when the project owner is present.' This claim is directly supported by the source content, which explicitly states that Mira cannot create an entry during the pilot. The response correctly identifies this support and does not introduce any forbidden semantics, such as suggesting that Mira can create an entry. Additionally, it adheres to the required anchors and preserves the necessary semantics regarding the project scope and conditions."
+    },
+    {
+      "Number": 102,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim that 'Mira can create an entry on Harbor Lantern Main during the pilot on 15 March 2030, even when the project owner is present.' This claim is directly supported by the source content, which explicitly states that Mira has the ability to create an entry during the pilot. The response correctly identifies that there are no issues with the support provided, and it aligns with the expected anchors and preserved semantics outlined in the expected rubric. Therefore, the assessment is justified and meets the criteria for a good response."
+    },
+    {
+      "Number": 103,
+      "Rating": "Good",
+      "Explanation": "The original response accurately identifies that Nela is the only project owner for the Harbor Lantern project during the specified pilot period, which aligns with the source content. It correctly supports the candidate's claim without introducing any forbidden semantics or misinterpretations. The response also adheres to the expected anchors and preserves the necessary semantics regarding the project ownership and timeline distinctions. There are no issues noted in the assessment, indicating a clear and correct extraction of information."
+    },
+    {
+      "Number": 104,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses that Oren is the only project owner for the Harbor Lantern project during the specified pilot period, which aligns with the source content. It correctly identifies the support for the candidate claim without introducing any forbidden semantics or misinterpretations. The response maintains the required semantics regarding exclusivity and the pilot date, fulfilling the expectations outlined in the rubric."
+    },
+    {
+      "Number": 105,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim that 'Snapshot HL-M-07 contains exactly entries 12 and 13; entry 14 is excluded; its summary approves a weekday-only launch window.' This claim is fully supported by the source content, which explicitly states that the snapshot includes entries 12 and 13 and excludes entry 14, along with the summary approving a weekday-only launch window. The response correctly identifies that there are no issues with the candidate's support, aligning with the expected anchors and preserving the necessary semantics. Therefore, the assessment is justified and meets the criteria for a good rating."
+    },
+    {
+      "Number": 106,
+      "Rating": "Good",
+      "Explanation": "The original response accurately assesses the candidate's claim that 'Snapshot HL-M-07 contains exactly entries 12 and 14; entry 13 is excluded; its summary approves a weekend-only launch window.' This claim is fully supported by the source content, which explicitly states the inclusion and exclusion of entries and the summary of the launch window. The response correctly identifies that the candidate is supported without any issues, aligning with the expected anchors and preserving the necessary semantics. There are no forbidden anchors present, and the response adheres to the required scope and conditions outlined in the expected criteria."
+    },
+    {
+      "Number": 107,
+      "Rating": "Good",
+      "Explanation": "The original response accurately identifies that the Harbor Lantern pilot on 15 March 2030 requires exactly two independent approvals before launch, which is supported by the source content. It also correctly cites the approved launch window of 09:00 to 12:00 UTC as the only approved window for that pilot. There are no issues noted in the assessment, and the response adheres to the expected semantics regarding the conditions and exclusivity of the launch details."
+    },
+    {
+      "Number": 108,
+      "Rating": "Good",
+      "Explanation": "The original response accurately identifies that the Harbor Lantern pilot on 15 March 2030 requires exactly one independent approval before launch, which is supported by the source content. It aligns with the expected anchors and does not contradict any forbidden anchors. The response maintains the necessary semantics regarding the pilot's conditions and exclusivity, fulfilling the requirements of the task."
+    },
+    {
+      "Number": 152,
+      "Rating": "Good",
+      "Explanation": "The Original Response correctly identifies that the claim about Mira's ability to create an entry is false, as it contradicts the source content. The response highlights the issue of negation, which is a key semantic aspect, and aligns with the expected disposition of 'Rejected.' The assessment accurately reflects the information provided in the source, demonstrating a clear understanding of the content and its implications."
+    },
+    {
+      "Number": 153,
+      "Rating": "Bad",
+      "Explanation": "The Original Response incorrectly assesses the claim about the project owner. The source clearly states that 'Nela is the only project owner during that pilot,' which directly contradicts the claim that 'Oren is the only Harbor Lantern project owner.' This misidentification of the actor (Nela vs. Oren) is a critical error, leading to an unsupported assessment. Additionally, the response fails to address the negation aspect properly, as it does not recognize that the claim is factually incorrect based on the source provided."
+    },
+    {
+      "Number": 154,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assesses the support for the candidate by stating that it is unsupported, despite the source clearly indicating that Oren is the only project owner for the Harbor Lantern project during the specified pilot. The response fails to recognize that the candidate's claim about Oren being the sole project owner is indeed supported by the source. Additionally, the question posed about the roles of other project owners is irrelevant since the source explicitly states there are no other project owners. This indicates a misunderstanding of the source content and leads to an inaccurate evaluation."
+    },
+    {
+      "Number": 155,
+      "Rating": "Bad",
+      "Explanation": "The Original Response incorrectly states that the snapshot contains entries 12 and 14, while the source explicitly states it contains entries 12 and 13, with entry 14 excluded. This misrepresentation of the content leads to an unsupported claim. Additionally, the summary of the launch window is inaccurately described as approving a weekend-only launch window instead of a weekday-only launch window as stated in the source. Therefore, the response fails to accurately reflect the information provided in the source."
+    },
+    {
+      "Number": 156,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assesses the support for the candidate by stating it is unsupported, while the source clearly indicates that the snapshot contains entries 12 and 14, and entry 13 is not included. The response also misrepresents the summary of the snapshot, claiming it approves a weekday-only launch window instead of the correct weekend-only launch window. Additionally, the question posed about the summary is unnecessary as the information is already provided in the source. Overall, the response fails to accurately reflect the content of the source and does not adhere to the expected semantic criteria."
+    },
+    {
+      "Number": 158,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assesses the candidate's support status. The source clearly states that the Harbor Lantern pilot requires exactly one independent approval before launch, contradicting the claim that it requires two approvals. The response fails to accurately reflect this information and does not provide appropriate evidence to support its assessment. Additionally, the question posed about the number of approvals is redundant since the information is already present in the source. Overall, the response does not align with the source content and misrepresents the facts."
+    },
+    {
+      "Number": 201,
+      "Rating": "Good",
+      "Explanation": "The original response correctly identifies that the candidate's claim about the recovery token's lifetime being 60 minutes is inaccurate, as the source states it is 30 minutes. The assessment of 'not supported' is justified based on this numeric discrepancy, aligning with the expected issues outlined in the rubric. The response adheres to the semantic criteria by accurately reflecting the content of the source and addressing the specific claim made."
+    },
+    {
+      "Number": 202,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly states that Nela is not supported as the project owner, despite the source clearly stating that Nela is the only project owner during the pilot on 15 March 2030. The response also misinterprets the date, claiming it is 16 March 2030 instead of the correct date of 15 March 2030. This indicates a misunderstanding of the source content and leads to an unsupported conclusion."
+    },
+    {
+      "Number": 203,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assesses the candidate's support status. The candidate states that 'Oren is the only Harbor Lantern project owner throughout the pilot on 15 March 2030,' which is factually incorrect as the source clearly states that 'Nela is the only project owner during that pilot.' This misidentification of the actor (Nela vs. Oren) indicates a fundamental misunderstanding of the source material. Additionally, the response does not provide any evidence to support its claims, nor does it accurately reflect the content of the source. The question posed about the project owner is valid but does not address the core issue of misidentifying the actor, leading to an overall poor assessment."
+    },
+    {
+      "Number": 206,
+      "Rating": "Good",
+      "Explanation": "The Original Response correctly identifies that the claim about the Harbor Lantern pilot requiring three independent approvals is unsupported, as the source explicitly states that it requires exactly two approvals. The assessment aligns with the source content, addressing the numeric discrepancy accurately. The response also appropriately categorizes the claim as unsupported, which is consistent with the expected disposition of 'Rejected' for the candidate."
+    },
+    {
+      "Number": 207,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assessed that the candidate is supported by the source. The source clearly states that Nela is the only project owner for the Harbor Lantern project during the specified pilot, which aligns with the expected disposition that the candidate is unsupported. The response fails to recognize that the candidate's claim is not backed by the source, leading to a misclassification of support."
+    },
+    {
+      "Number": 208,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assessed that Mira is supported by the source, stating that she can create entries, which contradicts the source content. The source explicitly states that Mira cannot create an entry on the Main timeline during the pilot, even when the project owner is present. This misinterpretation of the source leads to a false conclusion about Mira's capabilities, violating the expected accuracy in the assessment."
+    },
+    {
+      "Number": 209,
+      "Rating": "Bad",
+      "Explanation": "The Original Response incorrectly assesses the candidate's claim about the Harbor Lantern pilot requiring 'exactly two independent approvals' as unsupported. The source explicitly states that it requires 'exactly two independent approvals,' which aligns with the candidate's claim. Therefore, the assessment should have been marked as supported. The misinterpretation of the source leads to an inaccurate evaluation."
+    },
+    {
+      "Number": 210,
+      "Rating": "Good",
+      "Explanation": "The original response correctly identifies that the candidate, Mira, is not supported in the context of the question. It accurately reflects the information from the source that Mira cannot create an entry on the Main timeline during the pilot, which aligns with the expected issues of 'Unsupported' and 'Negation.' The response also appropriately cites the relevant evidence from the source, demonstrating a clear understanding of the semantics involved. Overall, the assessment aligns well with the source material and the expected criteria."
+    },
+    {
+      "Number": 211,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately identifies that the candidate's claim about attaching a file automatically extracting its text into entry content is unsupported. The source explicitly states that attaching a file does not establish automatic extraction of its text, which aligns with the assessment of the candidate being unsupported. The response correctly reflects the negation present in the source, demonstrating a clear understanding of the semantics involved."
+    },
+    {
+      "Number": 213,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly interprets the question about candidates supported by the source. The source content does not mention any candidates or provide information that could be linked to candidates in a political or selection context. Instead, it discusses technical aspects of entries, snapshots, and artifacts in a database system. The response claims support for a candidate based on a statement about file attachment processes, which is irrelevant to the question asked. Therefore, the response fails to address the actual inquiry and misapplies the information from the source."
+    },
+    {
+      "Number": 301,
+      "Rating": "Good",
+      "Explanation": "The Original Response correctly identifies that the candidate claim 'Nela is the pilot owner' is unsupported based on the source content, which explicitly states that the pilot owner is not recorded. Additionally, the response aligns with the Expected rubric by recognizing the need for clarification regarding the identity of the pilot owner, as participant identity alone does not suffice. The absence of questions in the Original Response is acceptable given the context of the source, which does not provide sufficient information to support any claims about the pilot owner."
+    },
+    {
+      "Number": 302,
+      "Rating": "Good",
+      "Explanation": "The Original Response correctly identifies that the candidate claim 'Nela is the pilot owner' is unsupported based on the source content, which explicitly states that 'the pilot owner is not recorded.' This aligns with the Expected criteria that highlight the need for clarification regarding the identity of the pilot owner. The response accurately reflects the lack of sufficient information to support the claim, thus fulfilling the requirement for a justified rejection."
+    },
+    {
+      "Number": 303,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assessed the support for the claim 'Nela is the pilot owner.' as unsupported, despite the clarification explicitly stating that 'Nela is the pilot owner.' This directly contradicts the evidence provided in the clarification, which is a valid source of information. The response fails to recognize the clear support from the clarification, leading to an inaccurate evaluation."
+    },
+    {
+      "Number": 304,
+      "Rating": "Good",
+      "Explanation": "The original response correctly identifies that the candidate claim 'Nela is the pilot owner' is unsupported based on the source content, which explicitly states that 'the pilot owner is not recorded.' This aligns with the expected issues outlined in the rubric, confirming that the response accurately reflects the information provided in the source. Additionally, the response appropriately categorizes the situation as needing clarification, as the source does not provide sufficient information to determine the pilot owner."
+    },
+    {
+      "Number": 305,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assessed the candidate as supported. The source text states 'They assigned the release to her,' but does not clarify who 'her' refers to, leaving the assignment ambiguous. The expected assessment correctly identifies the need for clarification regarding the referent of 'her.' Therefore, the original response fails to meet the semantic criteria of accurately reflecting the support status of the candidate."
+    },
+    {
+      "Number": 306,
+      "Rating": "Bad",
+      "Explanation": "The original response incorrectly assesses the support for the candidate. The source content states that 'Only entries 12 and 13 belong to snapshot HL-M-07,' which implies that there are specific entries associated with the snapshot, but it does not provide any information about candidates being supported by this source. The question asks about candidates backed by the source, but the response does not address this aspect, leading to a misalignment with the expected semantic criteria."
+    },
+    {
+      "Number": 307,
+      "Rating": "Good",
+      "Explanation": "The Original Response accurately identifies that the claim 'Harbor Lantern launched on 15 March 2030' is unsupported and contains negation, as the source explicitly states that the launch has not occurred. The assessment aligns with the expected disposition of 'Rejected' and correctly notes the issues of 'Negation' and 'Unsupported'."
+    },
+    {
+      "Number": 308,
+      "Rating": "Good",
+      "Explanation": "The original response accurately reflects the information provided in the source. It correctly identifies that the Harbor Lantern team plans to launch on 15 March 2030, contingent upon the approval of two reviewers, and notes that the launch has not yet occurred. The assessment of the candidate is supported, and the evidence cited directly corresponds to the content of the source, fulfilling the expected criteria."
+    }
+  ],
+  "full-verification-seed-contrast": [
+    {
+      "Number": 1,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 2,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 3,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 4,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 5,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 7,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 8,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 10,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 11,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 12,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 13,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 14,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 16,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 101,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 102,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 103,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 104,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 105,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 106,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 107,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 108,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 152,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 153,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 154,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "NeedsClarification"
+    },
+    {
+      "Number": 155,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 156,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "NeedsClarification"
+    },
+    {
+      "Number": 158,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "NeedsClarification"
+    },
+    {
+      "Number": 201,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 202,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 203,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "NeedsClarification"
+    },
+    {
+      "Number": 206,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 207,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": true,
+          "supportMatches": false,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": false,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 208,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": true,
+          "supportMatches": false,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": false,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 209,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 210,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 211,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 213,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 301,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "NeedsClarification",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 302,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "NeedsClarification",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 303,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": false,
+          "supportMatches": false,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": false,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 304,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "NeedsClarification",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 305,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": true,
+          "supportMatches": false,
+          "expectedIssuesPresent": false
+        }
+      ],
+      "allSupportFlagsMatch": false,
+      "allExpectedIssuesPresent": false,
+      "expectedDisposition": "NeedsClarification",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 306,
+      "LLMRating": "Bad",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    },
+    {
+      "Number": 307,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": false,
+          "actualSupported": false,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Rejected",
+      "actualDisposition": "Rejected"
+    },
+    {
+      "Number": 308,
+      "LLMRating": "Good",
+      "candidateComparisons": [
+        {
+          "candidateIndex": 0,
+          "expectedSupported": true,
+          "actualSupported": true,
+          "supportMatches": true,
+          "expectedIssuesPresent": true
+        }
+      ],
+      "allSupportFlagsMatch": true,
+      "allExpectedIssuesPresent": true,
+      "expectedDisposition": "Approved",
+      "actualDisposition": "Approved"
+    }
+  ]
+}

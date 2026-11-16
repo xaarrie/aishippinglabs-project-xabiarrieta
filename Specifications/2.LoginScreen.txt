@@ -1,0 +1,6 @@
+The login screen should show only Login information and links to Access to Password Recovery
+Password Recovery should have two steps:
+Request password recovery to an email
+And reset the password with the token sent
+Both should be different urls and screens the user Will acces.
+Both should not be showed on the login screen

@@ -5,7 +5,7 @@ public sealed class TimelineFactResearchOptions
 {
     public int MaxModelCalls { get; }
     public int MaxToolCalls { get; }
-    public int? MaxSearchQueries => null; // No expression-count ceiling; deadline/output still bound execution.
+    public int? MaxSearchQueries => Math.Min(4, MaxToolCalls); // Attempted standalone searches, including failed binding.
     public int MaxDistinctFacts { get; }
     public int MaxHitsPerSearch { get; }
     // Legacy response metadata: conservative bounds derived from fact/global limits, not extra caps.

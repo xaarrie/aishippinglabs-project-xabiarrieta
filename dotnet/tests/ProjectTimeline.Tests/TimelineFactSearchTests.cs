@@ -90,7 +90,7 @@ public sealed class TimelineFactSearchTests
         await using (var raw = f.Unguarded())
         {
             for (var i = 0; i < 60; i++) raw.Add(new TimelineFact { EntryId = f.Entry.Id,
-                CreationReviewId = fact.CreationReviewId, AdditionId = Guid.NewGuid(), Claim = "Alice " + i,
+                CreationReviewId = fact.CreationReviewId, AdditionId = Guid.NewGuid(), Status = "Accepted", Claim = "Alice " + i,
                 EntityKey = "alice", SourceQuote = fact.SourceQuote, SourceFingerprint = fact.SourceFingerprint });
             await raw.SaveChangesAsync();
         }
@@ -119,6 +119,78 @@ public sealed class TimelineFactSearchTests
             f.Scope with { TimelineId = Guid.NewGuid() }, f.Actor.Id, false).SearchAsync(""));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new TimelineFactSearch(f.Db,
             f.Scope, Guid.NewGuid(), false).SearchAsync(""));
+    }
+
+    [Fact]
+    public async Task Generated_accepted_fact_requires_matching_completed_extraction_and_addition()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fingerprint = TimelineFactEvidence.Fingerprint(f.Entry);
+        var job = new TimelineFactJob { EntryId = f.Entry.Id, Kind = "Extraction", State = "Completed",
+            SourceFingerprint = fingerprint, ExtractionResultHash = "result" };
+        var proposal = new TimelineFactProposal { Id = job.Id, EntryId = f.Entry.Id, Status = "Generated", SourceFingerprint = fingerprint };
+        var addition = new TimelineFactAddition { ProposalId = job.Id, Claim = "Alice owns delivery.", EntityKey = "alice",
+            EntityType = "Person", SourceQuote = "Alice owns delivery.", SourceKind = "Entry" };
+        var fact = TimelineFactDraftCompletion.Create(proposal, addition);
+        fact.Status = "Accepted";
+        await using (var raw = f.Unguarded())
+        {
+            raw.AddRange(job, proposal, addition, fact);
+            await raw.SaveChangesAsync();
+        }
+        Assert.True(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
+        await using (var raw = f.Unguarded())
+        {
+            (await raw.Set<TimelineFactJob>().SingleAsync(x => x.Id == job.Id)).State = "Running";
+            await raw.SaveChangesAsync();
+        }
+        Assert.False(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
+    }
+
+    [Theory]
+    [InlineData("jobMissing")]
+    [InlineData("proposalMissing")]
+    [InlineData("additionMissing")]
+    [InlineData("jobFact")]
+    [InlineData("jobSource")]
+    [InlineData("jobResult")]
+    [InlineData("proposalSource")]
+    [InlineData("proposalEntry")]
+    [InlineData("additionClaim")]
+    [InlineData("additionProposal")]
+    [InlineData("draft")]
+    [InlineData("conflict")]
+    [InlineData("invalid")]
+    public async Task Generated_eligibility_rejects_forged_provenance(string attack)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fingerprint = TimelineFactEvidence.Fingerprint(f.Entry);
+        var job = new TimelineFactJob { EntryId = f.Entry.Id, Kind = "Extraction", State = "Completed",
+            SourceFingerprint = fingerprint, ExtractionResultHash = "result" };
+        var proposal = new TimelineFactProposal { Id = job.Id, EntryId = f.Entry.Id, Status = "Generated", SourceFingerprint = fingerprint };
+        var addition = new TimelineFactAddition { ProposalId = job.Id, Claim = "Alice owns delivery.", EntityKey = "alice",
+            EntityType = "Person", SourceQuote = "Alice owns delivery.", SourceKind = "Entry" };
+        var fact = TimelineFactDraftCompletion.Create(proposal, addition);
+        fact.Status = "Accepted";
+        if (attack == "jobFact") job.FactId = Guid.NewGuid();
+        if (attack == "jobSource") job.SourceFingerprint = "wrong";
+        if (attack == "jobResult") job.ExtractionResultHash = null;
+        if (attack == "proposalSource") proposal.SourceFingerprint = "wrong";
+        if (attack == "proposalEntry") proposal.EntryId = Guid.NewGuid();
+        if (attack == "additionClaim") addition.Claim = "forged";
+        if (attack == "additionProposal") addition.ProposalId = Guid.NewGuid();
+        if (attack == "draft") fact.Status = "Draft";
+        if (attack == "conflict") fact.Status = "Conflict";
+        if (attack == "invalid") fact.Valid = false;
+        await using (var raw = f.Unguarded())
+        {
+            raw.Add(fact);
+            if (attack != "jobMissing") raw.Add(job);
+            if (attack != "proposalMissing") raw.Add(proposal);
+            if (attack != "additionMissing") raw.Add(addition);
+            await raw.SaveChangesAsync();
+        }
+        Assert.False(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
     }
 
     [Fact]

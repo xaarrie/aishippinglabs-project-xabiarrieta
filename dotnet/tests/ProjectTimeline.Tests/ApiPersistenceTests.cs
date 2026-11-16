@@ -149,6 +149,30 @@ public sealed class ApiPersistenceTests
     }
 
     [Fact]
+    public async Task Project_creation_persists_a_primary_timeline_with_roles_and_owner()
+    {
+        var options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new ProjectTimelineDbContext(options);
+        var owner = new User { DisplayName = "Owner", Email = "owner@example.test" };
+        db.Users.Add(owner);
+        await db.SaveChangesAsync();
+
+        var project = await new ProjectService(db).CreateAsync(owner.Id, " new ", "New project", null, default);
+        db.ChangeTracker.Clear();
+        var persisted = await db.Projects.Include(x => x.PrimaryTimeline).SingleAsync();
+        Assert.Equal(project.Id, persisted.Id);
+        Assert.NotNull(persisted.PrimaryTimelineId);
+        Assert.Equal(persisted.PrimaryTimelineId, project.PrimaryTimelineId);
+        var timeline = Assert.Single(await db.Timelines.ToListAsync());
+        Assert.Equal(timeline.Id, persisted.PrimaryTimelineId);
+        Assert.Equal(project.Id, timeline.ProjectId);
+        Assert.False(string.IsNullOrWhiteSpace(timeline.Code));
+        Assert.False(string.IsNullOrWhiteSpace(timeline.Name));
+        Assert.Equal(3, await db.ProjectRoles.CountAsync());
+        Assert.Equal(owner.Id, (await db.ProjectParticipants.SingleAsync()).UserId);
+    }
+
+    [Fact]
     public void Primary_timeline_migration_is_forward_only_and_uses_set_null_fk()
     {
         var migration = new ProjectPrimaryTimeline();

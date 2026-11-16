@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj" />
+    <None Update="appsettings.json" TargetPath="ProjectTimeline.FactsEvaluator.appsettings.json"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -228,21 +228,23 @@ public sealed class EvaluationLabelerHttpTests
         foreach (var arg in new[] { typeof(LabelerApp).Assembly.Location, "--input", f.Input, "--labels", f.Labels, "--port", port.ToString() })
             start.ArgumentList.Add(arg);
         start.Environment["ASPNETCORE_URLS"] = "http://192.0.2.1:1"; // Must be ignored, not bound.
-        using var process = Process.Start(start)!;
+        using var processExited = new CancellationTokenSource();
+        using var process = new Process { StartInfo = start, EnableRaisingEvents = true };
+        process.Exited += (_, _) => processExited.Cancel();
+        Assert.True(process.Start());
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
         try
         {
             using var client = new HttpClient(new HttpClientHandler { UseProxy = false })
                 { BaseAddress = new Uri($"http://localhost:{port}"), Timeout = TimeSpan.FromSeconds(2) };
-            HttpResponseMessage? page = null;
-            for (var attempt = 0; attempt < 200 && page is null; attempt++)
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            HttpResponseMessage page;
+            try { page = await WaitForReadinessAsync(client, deadline.Token, processExited.Token); }
+            catch (InvalidOperationException error) when (processExited.IsCancellationRequested)
             {
-                if (process.HasExited) throw new InvalidOperationException("Labeler exited: " + await stderr);
-                try { page = await client.GetAsync("/"); }
-                catch (HttpRequestException) { await Task.Delay(100); }
+                throw new InvalidOperationException("Labeler exited: " + await stderr, error);
             }
-            Assert.NotNull(page);
             using (page)
             {
                 Assert.Equal(HttpStatusCode.OK, page.StatusCode);
@@ -296,6 +298,244 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Contains("Reload before editing", await response.Content.ReadAsStringAsync());
         Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
+    }
+
+    [Fact]
+    public async Task ReadinessRetriesOwnRequestTimeoutBeforeReady()
+    {
+        using var probe = new ReadinessProbe((attempt, _) => attempt == 1
+            ? Task.FromException<HttpResponseMessage>(new TaskCanceledException("Request timed out.", new TimeoutException()))
+            : Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        using var response = await WaitForReadinessAsync(client, CancellationToken.None,
+            retryDelay: _ => { pauses++; return Task.CompletedTask; });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, probe.Attempts);
+        Assert.Equal(1, pauses);
+    }
+
+    [Fact]
+    public async Task ReadinessRetriesConnectionRefusalBeforeReady()
+    {
+        using var probe = new ReadinessProbe((attempt, _) => attempt == 1
+            ? Task.FromException<HttpResponseMessage>(new HttpRequestException(HttpRequestError.ConnectionError,
+                "Connection refused.", new SocketException((int)SocketError.ConnectionRefused)))
+            : Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        using var response = await WaitForReadinessAsync(client, CancellationToken.None,
+            retryDelay: _ => { pauses++; return Task.CompletedTask; });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, probe.Attempts);
+        Assert.Equal(1, pauses);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ReadinessPropagatesDeadlineOrExternalCancellationWithoutFurtherAttempts(bool external, bool beforeProbe)
+    {
+        using var deadline = new CancellationTokenSource();
+        using var cancellation = new CancellationTokenSource();
+        var stop = external ? cancellation : deadline;
+        if (beforeProbe) stop.Cancel();
+        using var probe = new ReadinessProbe((_, _) => Task.FromException<HttpResponseMessage>(
+            new TaskCanceledException("Request timed out.", new TimeoutException())));
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => WaitForReadinessAsync(client, deadline.Token,
+            cancellationToken: cancellation.Token, retryDelay: token =>
+            {
+                if (++pauses == 3) stop.Cancel();
+                token.ThrowIfCancellationRequested();
+                return Task.CompletedTask;
+            }));
+        Assert.True(stop.IsCancellationRequested);
+        Assert.Equal(beforeProbe ? 0 : 3, probe.Attempts);
+        Assert.Equal(beforeProbe ? 0 : 3, pauses);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadinessDoesNotRetryTimeoutWhenDeadlineOrExternalCancellationFiresDuringProbe(bool external)
+    {
+        using var deadline = new CancellationTokenSource();
+        using var cancellation = new CancellationTokenSource();
+        using var probe = new ReadinessProbe((_, token) =>
+        {
+            (external ? cancellation : deadline).Cancel();
+            Assert.True(token.IsCancellationRequested);
+            return Task.FromException<HttpResponseMessage>(new TaskCanceledException("Request timed out.", new TimeoutException()));
+        });
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => WaitForReadinessAsync(client, deadline.Token,
+            cancellationToken: cancellation.Token, retryDelay: _ => { pauses++; return Task.CompletedTask; }));
+        Assert.Equal(1, probe.Attempts);
+        Assert.Equal(0, pauses);
+    }
+
+    [Theory]
+    [InlineData("before-probe")]
+    [InlineData("during-probe")]
+    [InlineData("after-response")]
+    [InlineData("retry-delay")]
+    public async Task ReadinessFailsOnProcessExitWithoutSendingOrAcceptingAnotherProbe(string when)
+    {
+        using var exited = new CancellationTokenSource();
+        if (when == "before-probe") exited.Cancel();
+        using var content = new DisposalTrackingContent();
+        using var ready = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        using var probe = new ReadinessProbe((_, token) =>
+        {
+            if (when == "during-probe")
+            {
+                exited.Cancel();
+                return Task.FromCanceled<HttpResponseMessage>(token);
+            }
+            if (when == "after-response")
+            {
+                exited.Cancel();
+                return Task.FromResult(ready);
+            }
+            return Task.FromException<HttpResponseMessage>(new TaskCanceledException("Request timed out.", new TimeoutException()));
+        });
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => WaitForReadinessAsync(client,
+            CancellationToken.None, exited.Token, retryDelay: token =>
+            {
+                pauses++;
+                exited.Cancel();
+                token.ThrowIfCancellationRequested();
+                return Task.CompletedTask;
+            }));
+        Assert.Contains("Labeler exited", error.Message);
+        Assert.Equal(when == "before-probe" ? 0 : 1, probe.Attempts);
+        Assert.Equal(when == "retry-delay" ? 1 : 0, pauses);
+        if (when == "after-response") Assert.True(content.Disposed);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadinessDoesNotReclassifyOverallCancellationAsProcessExit(bool external)
+    {
+        using var deadline = new CancellationTokenSource();
+        using var cancellation = new CancellationTokenSource();
+        using var exited = new CancellationTokenSource();
+        using var probe = new ReadinessProbe((_, token) =>
+        {
+            exited.Cancel();
+            (external ? cancellation : deadline).Cancel();
+            return Task.FromCanceled<HttpResponseMessage>(token);
+        });
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => WaitForReadinessAsync(client,
+            deadline.Token, exited.Token, cancellation.Token));
+        Assert.Equal(1, probe.Attempts);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadinessDoesNotRetryUnrelatedCancellationOrConnectionErrors(bool canceled)
+    {
+        Exception failure = canceled ? new TaskCanceledException("Not an HTTP request timeout.")
+            : new HttpRequestException(HttpRequestError.ConnectionError, "Connection reset.",
+                new SocketException((int)SocketError.ConnectionReset));
+        using var probe = new ReadinessProbe((_, _) => Task.FromException<HttpResponseMessage>(failure));
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        var error = await Record.ExceptionAsync(() => WaitForReadinessAsync(client, CancellationToken.None,
+            retryDelay: _ => { pauses++; return Task.CompletedTask; }));
+        Assert.Same(failure, error);
+        Assert.Equal(1, probe.Attempts);
+        Assert.Equal(0, pauses);
+    }
+
+    [Fact]
+    public async Task ReadinessDoesNotRetryHttpErrorsAndDisposesFailedResponse()
+    {
+        using var content = new DisposalTrackingContent();
+        using var unavailable = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = content };
+        using var probe = new ReadinessProbe((_, _) => Task.FromResult(unavailable));
+        using var client = new HttpClient(probe) { BaseAddress = new Uri("http://localhost") };
+        var pauses = 0;
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => WaitForReadinessAsync(client,
+            CancellationToken.None, retryDelay: _ => { pauses++; return Task.CompletedTask; }));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, error.StatusCode);
+        Assert.True(content.Disposed);
+        Assert.Equal(1, probe.Attempts);
+        Assert.Equal(0, pauses);
+    }
+
+    private static async Task<HttpResponseMessage> WaitForReadinessAsync(HttpClient client,
+        CancellationToken deadline, CancellationToken processExited = default,
+        CancellationToken cancellationToken = default, Func<CancellationToken, Task>? retryDelay = null)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(deadline, processExited, cancellationToken);
+        try
+        {
+            for (var attempt = 0; attempt < 200; attempt++)
+            {
+                stop.Token.ThrowIfCancellationRequested();
+                try
+                {
+                    var response = await client.GetAsync("/", stop.Token);
+                    try
+                    {
+                        stop.Token.ThrowIfCancellationRequested();
+                        response.EnsureSuccessStatusCode();
+                        return response;
+                    }
+                    catch
+                    {
+                        response.Dispose();
+                        throw;
+                    }
+                }
+                catch (HttpRequestException error) when (!stop.IsCancellationRequested
+                    && error.HttpRequestError == HttpRequestError.ConnectionError
+                    && error.InnerException is SocketException { SocketErrorCode: SocketError.ConnectionRefused })
+                {
+                    // Only local startup refusal is retryable, not HTTP errors or other transport failures.
+                }
+                catch (TaskCanceledException error) when (!stop.IsCancellationRequested && error.InnerException is TimeoutException)
+                {
+                    // HttpClient's own per-attempt timeout must not consume or replace the total deadline.
+                }
+                stop.Token.ThrowIfCancellationRequested();
+                await (retryDelay?.Invoke(stop.Token) ?? Task.Delay(100, stop.Token));
+            }
+            throw new TimeoutException("Labeler did not become ready.");
+        }
+        catch (OperationCanceledException) when (processExited.IsCancellationRequested
+            && !deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            throw new InvalidOperationException("Labeler exited before HTTP readiness.");
+        }
+    }
+
+    private sealed class ReadinessProbe(Func<int, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        public int Attempts { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => send(++Attempts, cancellationToken);
+    }
+
+    private sealed class DisposalTrackingContent() : StringContent("Ready")
+    {
+        public bool Disposed { get; private set; }
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            base.Dispose(disposing);
+        }
     }
 
     private static string TextInPre(string html, string id)

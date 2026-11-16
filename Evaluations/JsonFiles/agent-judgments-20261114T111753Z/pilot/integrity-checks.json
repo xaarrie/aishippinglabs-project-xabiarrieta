@@ -1,0 +1,22 @@
+{
+  "extraction": {
+    "subsetOnly": true,
+    "Number": 305,
+    "providerCaptureCount": 1,
+    "Human": 1,
+    "LLM": 1,
+    "rating": "Bad",
+    "explanation": "The original response fails to address the ambiguity in the source regarding the pronoun 'her.' It does not include any questions to clarify who 'her' refers to, which is a critical semantic need identified in the expected rubric. The claims extracted from the source are accurate, but without addressing the ambiguity, the response lacks completeness and does not fulfill the requirement to clarify the referent of 'her.' Therefore, it does not meet the expected standards.",
+    "checksPassed": true
+  },
+  "verification": {
+    "subsetOnly": true,
+    "Number": 303,
+    "providerCaptureCount": 1,
+    "Human": 1,
+    "LLM": 1,
+    "rating": "Bad",
+    "explanation": "The Original Response incorrectly assessed the support for the claim 'Nela is the pilot owner.' The source explicitly states that 'Nela is the pilot owner,' which directly supports the claim. Therefore, the assessment of 'unsupported' is inaccurate and contradicts the evidence provided in the source. This misalignment indicates a failure to correctly interpret the information, leading to an erroneous conclusion.",
+    "checksPassed": true
+  }
+}

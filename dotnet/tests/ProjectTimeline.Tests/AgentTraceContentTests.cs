@@ -105,7 +105,9 @@ public sealed class AgentTraceContentTests
         var program = File.ReadAllText(Path.Combine(sourceRoot, "Program.cs"));
         Assert.Contains("telemetryOptions: sp.GetRequiredService<ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions>()", program);
         var hosting = File.ReadAllText(Path.Combine(sourceRoot, "TimelineFactHosting.cs"));
-        Assert.Contains("new LocalCustomHarnessAgent(new CustomOpenAIClient(isolateHarnessFacilities: true,", hosting);
+        Assert.Contains("new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient(\n" +
+            "                Environment.GetEnvironmentVariable(\"OPENAI_API_KEY\") ?? \"\",\n" +
+            "                telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>()))", hosting.ReplaceLineEndings("\n"));
         Assert.Equal(2, hosting.Split("telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>()").Length - 1);
         Assert.Contains("app.MapTimelineFactInformation();", program);
     }

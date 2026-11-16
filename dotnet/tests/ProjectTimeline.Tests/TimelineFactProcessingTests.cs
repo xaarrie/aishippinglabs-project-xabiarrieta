@@ -51,13 +51,22 @@ public sealed class TimelineFactProcessingTests
             Entry = await new TimelineService(Db).AddEntryAsync(Timeline.Id, Actor.Id, "Title", "Alice owns delivery.", default);
             return await Db.TimelineFactJobs.Select(x => x.Id).SingleAsync();
         }
-        public async Task<TimelineFactProposal> AcceptGeneratedAsync()
+        public async Task<TimelineFactProposal> AcceptLegacyAsync()
         {
             await using var db = NewContext();
             var service = new TimelineFactService(db);
             var proposal = await service.PrepareAsync(Scope, Actor.Id, false,
                 await db.Timelines.Select(x => x.FactRevision).SingleAsync(), new(Provider.Claims, [], []));
             return await service.AcceptAsync(Scope, proposal.Id, Actor.Id, false);
+        }
+        public async Task AssertGeneratedDraftAsync()
+        {
+            var addition = await Db.TimelineFactAdditions.AsNoTracking().SingleAsync();
+            var fact = await Db.TimelineFacts.AsNoTracking().SingleAsync();
+            Assert.Equal("Draft", fact.Status); Assert.Equal(addition.Id, fact.Id); Assert.Equal(addition.Id, fact.AdditionId);
+            Assert.Equal(addition.ProposalId, fact.CreationReviewId); Assert.Equal(addition.Claim, fact.Claim);
+            Assert.Equal(addition.SourceQuote, fact.SourceQuote);
+            Assert.Empty(await new TimelineFactService(Db).EffectiveAsync(Scope, Actor.Id, false));
         }
         public ValueTask DisposeAsync() => Db.DisposeAsync();
     }
@@ -75,8 +84,15 @@ public sealed class TimelineFactProcessingTests
         for (var i = 0; i < 3; i++) Assert.Equal("Completed", await f.Worker.ProcessAsync(id, "restarted"));
         Assert.Equal(1, f.Provider.Extractions);
         Assert.Single(await f.Db.TimelineFactProposals.ToListAsync());
-        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
-        await f.AcceptGeneratedAsync();
+        await f.AssertGeneratedDraftAsync();
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.AcceptLegacyAsync());
+    }
+
+    [Fact]
+    public async Task Legacy_unconverted_proposal_acceptance_can_still_enqueue_and_process_embedding()
+    {
+        await using var f = new Fixture(); await f.InitializeAsync();
+        await f.AcceptLegacyAsync();
         await using var acceptance = f.NewContext();
         var embedId = await acceptance.TimelineFactJobs.Where(x => x.Kind == "Embedding").Select(x => x.Id).SingleAsync();
         Assert.Equal("Completed", await f.Worker.ProcessAsync(embedId, "embedder"));
@@ -98,8 +114,7 @@ public sealed class TimelineFactProcessingTests
         Assert.Empty(await f.Db.TimelineFactProposals.ToListAsync());
         f.Clock.Value = f.Clock.Value.AddHours(1); f.Provider.Error = null;
         Assert.Equal("Completed", await f.Worker.ProcessAsync(id, "worker"));
-        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
-        Assert.Single(await f.Db.TimelineFactAdditions.ToListAsync());
+        await f.AssertGeneratedDraftAsync();
     }
 
     [Fact]
@@ -109,10 +124,10 @@ public sealed class TimelineFactProcessingTests
         f.Provider.DuringExtraction = () => f.Clock.Value = f.Clock.Value.AddMinutes(4);
         Assert.Equal("LostLease", await f.Worker.ProcessAsync(id, "old"));
         Assert.Empty(await f.Db.TimelineFactProposals.ToListAsync());
+        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
         f.Provider.DuringExtraction = null;
         Assert.Equal("Completed", await f.Worker.ProcessAsync(id, "new"));
-        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
-        Assert.Single(await f.Db.TimelineFactAdditions.ToListAsync());
+        await f.AssertGeneratedDraftAsync();
     }
 
     [Fact]
@@ -128,10 +143,10 @@ public sealed class TimelineFactProcessingTests
         };
         Assert.Equal("LostLease", await f.Worker.ProcessAsync(id, "original-owner"));
         Assert.Empty(await f.Db.TimelineFactProposals.ToListAsync());
+        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
         f.Provider.DuringExtraction = null; f.Clock.Value = f.Clock.Value.AddMinutes(4);
         Assert.Equal("Completed", await f.Worker.ProcessAsync(id, "recovery"));
-        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
-        Assert.Single(await f.Db.TimelineFactAdditions.ToListAsync());
+        await f.AssertGeneratedDraftAsync();
     }
 
     [Fact]
@@ -153,9 +168,8 @@ public sealed class TimelineFactProcessingTests
     [Fact]
     public async Task Invalidation_before_embedding_skips_provider_and_keeps_accepted_provenance()
     {
-        await using var f = new Fixture(); var id = await f.InitializeAsync();
-        await f.Worker.ProcessAsync(id, "worker");
-        var accepted = await f.AcceptGeneratedAsync();
+        await using var f = new Fixture(); await f.InitializeAsync();
+        var accepted = await f.AcceptLegacyAsync();
         await using var db = f.NewContext();
         var fact = await db.TimelineFacts.SingleAsync();
         var embedId = await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").Select(x => x.Id).SingleAsync();
@@ -240,9 +254,8 @@ public sealed class TimelineFactProcessingTests
     [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)]
     public async Task Invalid_embedding_retains_retry_state(int variant)
     {
-        await using var f = new Fixture(); var id = await f.InitializeAsync();
-        await f.Worker.ProcessAsync(id, "worker");
-        await f.AcceptGeneratedAsync();
+        await using var f = new Fixture(); await f.InitializeAsync();
+        await f.AcceptLegacyAsync();
         await using var db = f.NewContext();
         var embedId = await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").Select(x => x.Id).SingleAsync();
         f.Provider.Vector = variant switch

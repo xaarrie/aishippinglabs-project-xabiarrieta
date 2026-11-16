@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj" />
+    <EmbeddedResource Include="Assets\*" />
+    <Content Update="appsettings.json" TargetPath="ProjectTimeline.EvaluationWeb.appsettings.json"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

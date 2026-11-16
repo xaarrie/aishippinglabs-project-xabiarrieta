@@ -15,6 +15,40 @@ test('generation sends an explicit empty body or generation CAS and preserves ca
   for (const [, options] of calls) { assert.equal(options.signal, signal); assert.equal(options.method, 'POST'); }
 });
 
+test('discard sends only the displayed generation CAS and preserves transport cancellation', async () => {
+  const calls = [], signal = new AbortController().signal;
+  const client = createFactReviewClient(async (...args) => calls.push(args));
+  await client.discardUnsupported('entry /1', '22222222-2222-2222-2222-222222222222', { signal });
+  assert.equal(calls[0][0], '/api/entries/entry%20%2F1/fact-generation/discard-unsupported');
+  assert.equal(calls[0][1].method, 'POST');
+  assert.equal(calls[0][1].signal, signal);
+  assert.deepEqual(JSON.parse(calls[0][1].body), { expectedGenerationId: '22222222-2222-2222-2222-222222222222' });
+});
+
+test('candidate partition uses coherent current findings, not optional entity or coordinate metadata', () => {
+  const finding = (candidateIndex, fullySupported) => ({ candidateIndex, fullySupported, claim: 'Claim',
+    claimedSourceQuote: 'Assertion', entityKey: '', entityType: '', issues: [],
+    evidence: [{ source: 'entry.content', sourceKind: 'Entry', text: 'Canonical source' }] });
+  const extractionFeedback = { generationId: 'g', disposition: 'Rejected', candidateCount: 2, unsupportedCount: 1,
+    questionCount: 0, issues: [], findings: [finding(0, true), finding(1, false)] };
+  const state = { source: { entryId: 'e', timelineId: 't', title: '', content: '', status: 'Draft', fingerprint: 'a'.repeat(64) },
+    generationId: 'g', lifecycleState: 'NeedsCorrection', extractionFeedback };
+  const summary = review.currentCandidateContinuation(state);
+  assert.equal(summary.kept.length, 1); assert.equal(summary.unsupported.length, 1);
+  assert.deepEqual(summary.unsupported[0].issues, ['Unsupported'], 'false with no issue uses display fallback');
+  assert.deepEqual(extractionFeedback.findings[1].issues, [], 'do not mutate immutable feedback');
+  for (const feedback of [
+    { ...extractionFeedback, findings: undefined }, { ...extractionFeedback, findings: [] },
+    { ...extractionFeedback, candidateCount: 3 }, { ...extractionFeedback, unsupportedCount: 2 },
+    { ...extractionFeedback, generationId: 'old' },
+    { ...extractionFeedback, findings: [finding(0, true), finding(0, false)] },
+    { ...extractionFeedback, findings: [finding(0, true), { ...finding(1, false), issues: ['invented'] }] },
+    { ...extractionFeedback, findings: [{ ...finding(0, true), issues: ['Numeric'] }, finding(1, false)] }
+  ]) assert.equal(review.currentCandidateContinuation({ ...state, extractionFeedback: feedback }), null);
+  assert.equal(review.currentExtractionFeedback({ ...state, extractionFeedback: { ...extractionFeedback, findings: undefined } }).candidateCount, 2,
+    'legacy feedback retains the old display fallback');
+});
+
 test('only the current Generated proposal supplies candidates, never history or effective facts', () => {
   const current = { proposalId: 'g2', state: 'Generated', additions: [] };
   const state = { generationId: 'g2', proposals: [{ proposalId: 'reconcile', state: 'Pending', additions: ['not candidates'] }, { proposalId: 'g1', state: 'Superseded', additions: ['old'] }, current], facts: ['effective'], candidates: ['wrong root'] };
@@ -169,6 +203,85 @@ test('request fence rejects stale reads after edits, newer requests, and unmount
   const next = fence.begin(); assert.equal(fence.isCurrent(next), true);
 });
 
+const deferred = () => { let resolve; const promise = new Promise(done => resolve = done); return { promise, resolve }; };
+
+test('refresh joiners share a slow GET and preserve explicit conflict-clear intent', async () => {
+  const response = deferred(), values = [], signals = []; let cleared = 0;
+  const queue = review.createFactRefreshQueue({
+    read: async signal => { signals.push(signal); return response.promise; },
+    onValue: value => values.push(value), onExplicit: () => cleared++, onError: assert.fail
+  });
+  const first = queue.refresh();
+  const manual = queue.refresh(true); const automatic = queue.refresh();
+  assert.equal(signals.length, 1); assert.equal(signals[0].aborted, false);
+  response.resolve('settled'); await Promise.all([first, manual, automatic]);
+  assert.deepEqual(values, ['settled']); assert.equal(cleared, 1);
+});
+
+test('write holds fence old reads without abort and queue exactly one post-write recovery', async () => {
+  const old = deferred(), fresh = deferred(), values = [], signals = []; let cleared = 0;
+  const queue = review.createFactRefreshQueue({
+    read: signal => { signals.push(signal); return signals.length === 1 ? old.promise : fresh.promise; },
+    onValue: value => values.push(value), onExplicit: () => cleared++, onError: assert.fail
+  });
+  const pending = queue.refresh(); queue.hold(true);
+  const manual = queue.refresh(true); queue.refresh();
+  queue.hold(false);
+  assert.equal(signals.length, 1); assert.equal(signals[0].aborted, false);
+  old.resolve('pre-write'); await Promise.resolve(); await Promise.resolve();
+  assert.deepEqual(values, []); assert.equal(signals.length, 2);
+  fresh.resolve('post-write'); await Promise.all([pending, manual]);
+  assert.deepEqual(values, ['post-write']); assert.equal(cleared, 1);
+});
+
+test('a manual refresh before a write cannot acknowledge that later write failure', async () => {
+  const old = deferred(), values = []; let reads = 0, error = '', conflict = false, cleared = 0;
+  const queue = review.createFactRefreshQueue({ read: () => ++reads === 1 ? old.promise : 'recovered',
+    onValue: value => values.push(value), onExplicit: () => { error = ''; conflict = false; cleared++; }, onError: assert.fail });
+  const pending = queue.refresh(true);
+  queue.hold(true); // A later explicit plan or accept starts.
+  error = 'The later write failed'; conflict = true;
+  queue.hold(false); old.resolve('pre-write'); await pending;
+  assert.deepEqual(values, ['recovered']); assert.equal(reads, 2);
+  assert.equal(error, 'The later write failed', 'a GET-only recovery is not fresh user acknowledgment');
+  assert.equal(conflict, true); assert.equal(cleared, 0);
+  await queue.refresh(true);
+  assert.equal(error, ''); assert.equal(conflict, false); assert.equal(cleared, 1);
+});
+
+test('a read settling during a write stays fenced until one fresh read after release', async () => {
+  const old = deferred(), values = []; let reads = 0, cleared = 0;
+  const queue = review.createFactRefreshQueue({ read: () => ++reads === 1 ? old.promise : 'fresh',
+    onValue: value => values.push(value), onExplicit: () => cleared++, onError: assert.fail });
+  const pending = queue.refresh(); queue.hold(true); queue.refresh(true);
+  old.resolve('old'); await pending;
+  assert.deepEqual(values, []); assert.equal(reads, 1); assert.equal(cleared, 0);
+  await queue.hold(false);
+  assert.deepEqual(values, ['fresh']); assert.equal(reads, 2); assert.equal(cleared, 1);
+});
+
+test('a failed refresh never retries automatically or clears conflict for an explicit joiner', async () => {
+  const failure = deferred(), errors = []; let reads = 0, cleared = 0;
+  const queue = review.createFactRefreshQueue({ read: async () => { reads++; await failure.promise; throw new Error('offline'); },
+    onValue: assert.fail, onExplicit: () => cleared++, onError: error => errors.push(error.message) });
+  const first = queue.refresh(); queue.refresh(true); failure.resolve(); await first;
+  assert.deepEqual(errors, ['offline']); assert.equal(reads, 1); assert.equal(cleared, 0);
+});
+
+test('navigation cancels a refresh and fences abort-ignorant late responses', async () => {
+  const response = deferred(), values = []; let signal;
+  const queue = review.createFactRefreshQueue({ read: token => { signal = token; return response.promise; },
+    onValue: value => values.push(value), onError: assert.fail });
+  const pending = queue.refresh(); queue.cancel();
+  assert.equal(signal.aborted, true); response.resolve('old entry'); await pending;
+  await queue.refresh(); assert.deepEqual(values, []);
+});
+
+test('fact review effects have no polling or dirty-driven request/lock resets', () => {
+  const component = readFileSync(new URL('./FactReview.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(component, /setInterval|clearInterval|\[entry\.id, dirty\]/);
+});
+
 test('fact review uses stored proposal IDs and indexed answers, never PUT', async () => {
   const calls = [];
   const client = createFactReviewClient(async (url, options = {}) => { calls.push([url, options]); return {}; });
@@ -222,6 +335,55 @@ test('component renders cause projections as plain text without changing accepta
   assert.match(component, /proposalInvalidationText\(fact\)/);
   assert.doesNotMatch(component, /dangerouslySetInnerHTML/);
   assert.match(component, /!canWrite \|\| dirty \|\| conflict \|\| !canAcceptFactProposal/);
+});
+
+test('persisted draft presentation separates conflict details from generated proposal evidence', () => {
+  assert.equal(typeof review.currentPersistedDrafts, 'function');
+  const source = { entryId: 'e', timelineId: 't', title: 'Saved', content: 'Source', status: 'Draft', fingerprint: 'a'.repeat(64) };
+  const related = { id: 'r', entryId: 'other', entryNumber: 42, claim: '<img src=x onerror=alert(1)>' };
+  const draft = { id: 'd', entryId: 'e', claim: 'Draft', sourceQuote: 'Quote', sourceKind: 'Entry', status: 'Draft', conflictReason: 'must not display' };
+  const conflict = { id: 'c', entryId: 'e', claim: '<script>claim</script>', sourceQuote: 'Quote', sourceKind: 'Entry', status: 'Conflict',
+    conflictReason: '<b>untrusted reason</b>', relatedFacts: [related], relatedFactsIncomplete: false };
+  const state = { source, refreshRequired: false, pendingFacts: [draft, conflict], proposals: [{ additions: [{ claim: 'proposal only' }] }] };
+  assert.deepEqual(review.currentPersistedDrafts(state, 'e'), [
+    { id: 'd', claim: 'Draft', sourceQuote: 'Quote', sourceKind: 'Entry', status: 'Draft', conflictReason: null, relatedFacts: [], relatedFactsState: 'unavailable' },
+    { id: 'c', claim: '<script>claim</script>', sourceQuote: 'Quote', sourceKind: 'Entry', status: 'Conflict', conflictReason: '<b>untrusted reason</b>', relatedFacts: [related], relatedFactsState: 'complete' }
+  ]);
+  assert.equal(state.pendingFacts[0].conflictReason, 'must not display', 'projection must not mutate the server response');
+});
+
+test('persisted draft presentation fails closed on stale or mismatched saved source', () => {
+  assert.equal(typeof review.currentPersistedDrafts, 'function');
+  const source = { entryId: 'e', timelineId: 't', title: '', content: '', status: 'Draft', fingerprint: 'a'.repeat(64) };
+  const state = { source, pendingFacts: [{ id: 'd', entryId: 'e', status: 'Draft', claim: 'saved', sourceQuote: '', sourceKind: 'Entry' }] };
+  assert.equal(review.currentPersistedDrafts(state, 'e').length, 1);
+  for (const [value, entryId] of [[null, 'e'], [{ ...state, refreshRequired: true }, 'e'], [state, 'other'],
+    [{ ...state, source: null }, 'e'], [{ ...state, source: { ...source, fingerprint: 'bad' } }, 'e']]) {
+    assert.equal(review.currentPersistedDrafts(value, entryId), null);
+  }
+  assert.deepEqual(review.currentPersistedDrafts({ ...state, pendingFacts: [{ ...state.pendingFacts[0], entryId: 'other' }] }, 'e'), []);
+});
+
+test('conflict related facts distinguish complete, incomplete and unavailable without inventing evidence', () => {
+  assert.equal(typeof review.currentPersistedDrafts, 'function');
+  const source = { entryId: 'e', timelineId: 't', title: '', content: '', status: 'Draft', fingerprint: 'a'.repeat(64) };
+  const conflict = { id: 'c', entryId: 'e', status: 'Conflict', claim: 'Claim', sourceQuote: '', sourceKind: 'Entry' };
+  const related = { id: 'r', entryId: 'other', entryNumber: 1, claim: 'Related' };
+  const project = extra => review.currentPersistedDrafts({ source, pendingFacts: [{ ...conflict, ...extra }] }, 'e')[0];
+  for (const extra of [{}, { relatedFacts: null, relatedFactsIncomplete: null }, { relatedFacts: [], relatedFactsIncomplete: null },
+    { relatedFactsIncomplete: false }]) {
+    assert.equal(project(extra).relatedFactsState, 'unavailable');
+    assert.equal(project(extra).conflictReason, null);
+  }
+  assert.deepEqual(project({ relatedFacts: [], relatedFactsIncomplete: false }).relatedFacts, []);
+  assert.equal(project({ relatedFacts: [], relatedFactsIncomplete: false }).relatedFactsState, 'complete');
+  for (const facts of [[], [related]]) {
+    const value = project({ relatedFacts: facts, relatedFactsIncomplete: true });
+    assert.equal(value.relatedFactsState, 'incomplete'); assert.deepEqual(value.relatedFacts, facts);
+  }
+  assert.equal(project({ relatedFacts: [related], relatedFactsIncomplete: null }).relatedFactsState, 'unavailable');
+  assert.deepEqual(review.currentPersistedDrafts({ source }, 'e'), [], 'old APIs may omit pendingFacts');
+  assert.deepEqual(review.currentPersistedDrafts({ source, pendingFacts: [{ ...conflict, status: 'Accepted' }] }, 'e'), []);
 });
 
 test('main entry screen uses fact review, not legacy review-to-PUT application', () => {

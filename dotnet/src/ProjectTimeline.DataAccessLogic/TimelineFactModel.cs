@@ -12,6 +12,16 @@ public static class TimelineFactModel
         foreach (var name in new[] { "Title", "Content", "TimelineId", "EntryNumber", "AuthorId", "Status", "CreatedAtUtc" })
             b.Entity<TimelineEntry>().Property(name).IsConcurrencyToken();
         var fact = b.Entity<TimelineFact>();
+        fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_Status",
+            "\"Status\" IN ('Draft', 'Accepted', 'Conflict', 'Invalidated') AND ((\"Status\" = 'Invalidated') = NOT \"Valid\")"));
+        fact.Property(x => x.Status).IsRequired().HasMaxLength(30).IsConcurrencyToken();
+        fact.Property(x => x.Version).IsConcurrencyToken();
+        fact.Property(x => x.ConflictReason).HasMaxLength(4000);
+        var relation = b.Entity<TimelineFactRelation>();
+        relation.ToTable("TimelineFactRelations");
+        relation.HasKey(x => new { x.FactId, x.RelatedFactId });
+        relation.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
+        relation.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.RelatedFactId).OnDelete(DeleteBehavior.Restrict);
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_Origin",
             "(\"ExtractionJobId\" IS NULL AND \"CandidateKey\" IS NULL AND \"CreationReviewId\" IS NOT NULL AND \"AdditionId\" IS NOT NULL) OR (\"ExtractionJobId\" IS NOT NULL AND \"CandidateKey\" IS NOT NULL AND \"CreationReviewId\" IS NULL AND \"AdditionId\" IS NULL AND \"SourceKind\" = 'Entry' AND \"ClarificationEvidence\" = '')"));
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_InvalidationCause",

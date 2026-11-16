@@ -9,6 +9,7 @@ using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.BusinessLogic.Agents.Models;
 using ProjectTimeline.BusinessLogic.Agents.Tools;
 using ProjectTimeline.DataAccessLogic;
+using ProjectTimeline.UI.WebApi;
 using Xunit;
 
 namespace ProjectTimeline.Tests;
@@ -34,16 +35,16 @@ public sealed class TimelineFactReviewPlannerTests
         var result = await new TimelineFactReviewPlanner(f.Db, new(f.Project.Id, f.Timeline.Id, entry.Id), f.Actor.Id, false,
             new TimelineFactOptimizationAgent(fake)).PlanAsync();
         var json = JsonDocument.Parse(fake.Message!).RootElement;
-        Assert.Equal(entry.Content, json.GetProperty("original_entry").GetProperty("Content").GetString());
-        Assert.Equal(entry.Title, json.GetProperty("original_entry").GetProperty("Title").GetString());
+        Assert.Equal(entry.Content, CurrentText(json, "Content"));
+        Assert.Equal(entry.Title, CurrentText(json, "Title"));
         Assert.Contains(json.GetProperty("seed_facts").EnumerateArray(), x => x.GetProperty("Id").GetGuid() == accepted.Id);
         Assert.DoesNotContain(json.GetProperty("seed_facts").EnumerateArray(), x => x.GetProperty("CreationReviewId").GetGuid() == pending.Id);
-        Assert.Equal("alice", Assert.Single(json.GetProperty("pending_extraction_candidates").EnumerateArray()).GetProperty("EntityKey").GetString());
+        Assert.Equal("alice", Assert.Single(json.GetProperty("pending_extraction_candidates").EnumerateArray()).GetProperty("Candidate").GetProperty("EntityKey").GetString());
         Assert.Equal(revision, result.ExpectedRevision);
         Assert.Equal(TimelineFactEvidence.Fingerprint(entry), result.SourceFingerprint);
         Assert.Equal(count, await f.Db.TimelineFactProposals.CountAsync());
         Assert.False(f.Db.ChangeTracker.HasChanges());
-        Assert.Equal(new[] { "fetch_fact_contexts", "fetch_facts", "search_facts_batch" }, fake.Tools.Select(x => x.Name).Order().ToArray());
+        Assert.Equal(new[] { "expand_current_source", "fetch_fact_contexts", "fetch_facts", "search_facts_batch" }, fake.Tools.Select(x => x.Name).Order().ToArray());
         Assert.Equal(typeof(TimelineFactReviewResult), fake.ResponseType);
     }
 
@@ -77,7 +78,7 @@ public sealed class TimelineFactReviewPlannerTests
         var json = JsonDocument.Parse(fake.Message!).RootElement;
         Assert.Equal(answer, json.GetProperty("user_answers")[0].GetProperty("Answer").GetString());
         Assert.Equal(previous.Id, json.GetProperty("previous_proposal").GetProperty("Id").GetGuid());
-        Assert.Equal(f.Entry.Content, json.GetProperty("original_entry").GetProperty("Content").GetString());
+        Assert.Equal(f.Entry.Content, CurrentText(json, "Content"));
         Assert.Equal(previous.Id, plan.PreviousProposalId);
         Assert.Equal("Pending", previous.Status);
         var prepared = await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft);
@@ -207,6 +208,7 @@ public sealed class TimelineFactReviewPlannerTests
             var fetch = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_facts"));
             Assert.NotSame(previousFetch, fetch);
             previousFetch = fetch;
+            Assert.Contains($"with {TimelineFactReviewTools.MaximumCalls - 1} remaining at model start", fake.Instructions);
             var search = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "search_facts_batch"));
             // The actual maximum batch consumes twenty counted reads, not one SDK invocation.
             await search.InvokeAsync(new AIFunctionArguments
@@ -226,7 +228,10 @@ public sealed class TimelineFactReviewPlannerTests
                 }
                 else await fetch.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() });
             }
-            await Assert.ThrowsAsync<InvalidOperationException>(async () => await fetch.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
+            if (!independent && ending is "success" or "tool")
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await fetch.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
+            // Success/tool paths cross the exact cap; catching it cannot authorize publication. Provider/cancel
+            // paths exercise their own failure without an earlier sticky error. Fresh attempts use exactly 59 reads.
             if (backendFailure is not null) throw backendFailure;
             if (!independent && ending == "provider") throw new InvalidDataException("offline model failure");
             if (!independent && ending == "cancel") cancel.Cancel();
@@ -236,9 +241,10 @@ public sealed class TimelineFactReviewPlannerTests
         if (ending == "provider") Assert.IsType<InvalidDataException>(error);
         else if (ending == "tool") Assert.IsType<UnauthorizedAccessException>(error);
         else if (ending == "cancel") Assert.IsAssignableFrom<OperationCanceledException>(error);
-        else Assert.Null(error);
+        else Assert.IsType<InvalidOperationException>(error);
         independent = true;
-        await planner.PlanAsync();
+        var successful = await planner.PlanAsync();
+        Assert.EndsWith("NoChangesProposed", successful.Status);
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
@@ -263,6 +269,69 @@ public sealed class TimelineFactReviewPlannerTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    [Theory]
+    [InlineData("source")]
+    [InlineData("revision")]
+    [InlineData("permission")]
+    [InlineData("generation-revision")]
+    [InlineData("previous-answer")]
+    [InlineData("candidate-id")]
+    [InlineData("generation-status")]
+    [InlineData("historical-source")]
+    [InlineData("provider")]
+    [InlineData("second-component")]
+    [InlineData("json")]
+    [InlineData("cancel")]
+    [InlineData("deadline")]
+    [InlineData("reserve")]
+    public async Task Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(string change)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: change == "second-component", compact: change == "previous-answer");
+        var previous = change == "previous-answer" ? await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false,
+            await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync(), new([], [], [new("Confirm?", "Actual answer")])) : null;
+        var proposalCount = await f.Db.TimelineFactProposals.CountAsync();
+        var factsBefore = JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().ToArrayAsync());
+        using var cancel = new CancellationTokenSource();
+        using var handler = new ConflictReviewHttp(targets) { Fault = change, Compact = change == "previous-answer" };
+        using var http = new HttpClient(handler);
+        handler.DuringAdjudication = async () =>
+        {
+            if (change == "second-component" && handler.AdjudicationCalls == 2) throw new HttpRequestException("synthetic later component failure");
+            if (change == "cancel") cancel.Cancel();
+            if (change == "reserve")
+                for (var i = handler.Budget!.ProviderCallCount; i <= 32; i++) TimelineFactReviewAdjudicationTests.Call(handler.Budget, "Reserve", cancel.Token);
+            await using var raw = f.Unguarded();
+            if (change == "source") (await raw.Set<TimelineEntry>().SingleAsync(x => x.Id == f.Entry.Id)).Content += " changed";
+            if (change == "revision") (await raw.Set<Timeline>().SingleAsync()).FactRevision++;
+            if (change == "permission") (await raw.Set<User>().SingleAsync()).IsActive = false;
+            if (change == "generation-revision") (await raw.Set<TimelineFactJob>().SingleAsync(x => x.Kind == "Extraction")).ExtractionRevision++;
+            if (change == "previous-answer") (await raw.Set<TimelineFactProposal>().SingleAsync(x => x.Id == previous!.Id)).QuestionsJson = "[]";
+            if (change == "candidate-id")
+            {
+                var row = await raw.Set<TimelineFactAddition>().FirstAsync(x => x.ProposalId != targets[0].CreationReviewId);
+                raw.Add(new TimelineFactAddition { ProposalId = row.ProposalId, Claim = row.Claim, EntityKey = row.EntityKey,
+                    EntityType = row.EntityType, SourceKind = row.SourceKind, SourceQuote = row.SourceQuote });
+                row.ProposalId = Guid.NewGuid(); // Same result hash/count, different durable candidate ID.
+            }
+            if (change == "generation-status") (await raw.Set<TimelineFactProposal>().SingleAsync(x => x.Status == "Generated")).Status = "Superseded";
+            if (change == "historical-source") (await raw.Set<TimelineEntry>().SingleAsync(x => x.Id == targets[0].EntryId)).Content += " changed";
+            await raw.SaveChangesAsync();
+        };
+        var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));
+        var error = await Record.ExceptionAsync(() => api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(previous?.Id, []), cancel.Token));
+        Assert.NotNull(error);
+        if (change is "cancel" or "deadline" or "reserve") Assert.IsAssignableFrom<OperationCanceledException>(error);
+        else if (change == "permission") Assert.IsType<UnauthorizedAccessException>(error);
+        else if (change is "provider" or "second-component") Assert.IsType<TimelineFactProviderException>(error);
+        else Assert.IsType<TimelineFactConflictException>(error);
+        Assert.Equal(change == "second-component" ? 2 : 1, handler.AdjudicationCalls); // No retry or fabricated ambiguity after an attempted failure.
+        Assert.Equal(proposalCount, await f.Db.TimelineFactProposals.CountAsync());
+        Assert.Equal(previous is null ? 0 : 1, await f.Db.TimelineFactProposals.CountAsync(x => x.Status == "Pending"));
+        Assert.Equal(factsBefore, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().ToArrayAsync()));
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+
     [Fact]
     public async Task Concurrent_revision_change_stops_planning_without_saving_a_proposal()
     {
@@ -284,11 +353,12 @@ public sealed class TimelineFactReviewPlannerTests
         await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id);
         var fake = new FactReviewFakeAgent { Result = new() { Additions = [
             new("New literal fact", "bob", "Person", "Bob owns testing."),
-            new("Alice owns delivery.", "alice", "Person", "Paraphrased evidence")],
+            new("Alice owns delivery.", "alice", "Person", f.Entry.Content)],
             Questions = [new("Which milestone?", null)] } };
         var plan = await Planner(f, fake).PlanAsync();
         Assert.Equal(fake.Result.Additions[0], plan.Draft.Additions[0]);
         Assert.Equal(new("Alice owns delivery.", "alice", "Person", "Alice owns delivery."), plan.Draft.Additions[1]);
+        Assert.Equal(f.Entry.Content, fake.Result.Additions[1].SourceQuote); // Original response remains untouched.
         Assert.Equal("Which milestone?", Assert.Single(plan.Draft.Questions).Question);
         Assert.Equal("Generated", (await f.Db.TimelineFactProposals.SingleAsync()).Status);
         Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
@@ -405,11 +475,20 @@ public sealed class TimelineFactReviewPlannerTests
         }
         var fake = new FactReviewFakeAgent { Result = new() { Additions = [new("Alice owns delivery.", "alice", "Person", "Paraphrase")] } };
         var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
-        Assert.Equal("Addition quote is not in source or actual user answers.", error.Message);
-        Assert.NotNull(fake.Message);
+        if (change == "unsupported")
+        {
+            Assert.Equal("Candidate has no literal current-source passage binding.", error.Message);
+            Assert.Null(fake.Message); // Unsupported frozen evidence fails before any call.
+        }
+        else
+        {
+            Assert.Equal("Addition quote is not in source or actual user answers.", error.Message);
+            Assert.NotNull(fake.Message);
+        }
     }
 
     [Theory]
+    [InlineData(2, false)]
     [InlineData(200, false)]
     [InlineData(200, true)]
     [InlineData(202, false)]
@@ -429,14 +508,21 @@ public sealed class TimelineFactReviewPlannerTests
             await raw.SaveChangesAsync();
         }
         var fake = new FactReviewFakeAgent { Result = new() { Additions = [new("Alice owns delivery.", "alice", "Person", "Paraphrase")] } };
-        if (count <= 200 && !partialHash)
+        if (count < 200 && !partialHash)
+        {
+            fake.Result.Additions[0] = fake.Result.Additions[0] with { SourceQuote = "Alice owns delivery." };
             Assert.Equal("Alice owns delivery.", Assert.Single((await Planner(f, fake).PlanAsync()).Draft.Additions).SourceQuote);
+        }
         else
         {
             await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
             Assert.Null(fake.Message);
         }
     }
+
+    private static string CurrentText(JsonElement envelope, string field) => string.Concat(envelope.GetProperty("current_source")
+        .GetProperty("passages").EnumerateArray().Where(x => x.GetProperty("Field").GetString() == field)
+        .OrderBy(x => x.GetProperty("Start").GetInt32()).Select(x => x.GetProperty("Text").GetString()));
 
     [Fact]
     public async Task Missing_extraction_is_explicit_not_a_claim_of_no_conflicts()
@@ -456,10 +542,11 @@ internal sealed class FactReviewFakeAgent : ICustomAgent
     public string? Message { get; private set; }
     public string Instructions { get; private set; } = "";
     public Type? ResponseType { get; private set; }
+    public int InitCalls { get; private set; }
     public Func<Task>? Script { get; set; }
     public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
     public void Init(string agentName, string model, string instructions, List<AITool> tools)
-    { Tools = tools; Instructions = instructions; }
+    { Tools = tools; Instructions = instructions; InitCalls++; }
     public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
     public async Task<AgentResponse<T>> RunAsync<T>(string message) where T : class
     {

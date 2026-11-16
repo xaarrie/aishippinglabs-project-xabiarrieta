@@ -51,7 +51,8 @@ public sealed class TimelineFactGenerationTests
     [Fact]
     public async Task Read_envelope_binds_authorized_saved_source_and_generated_proposal_after_another_session_edits()
     {
-        await using var f = new Fixture(); await f.Initialize(); await f.Run();
+        await using var f = new Fixture(); await f.Initialize();
+        await using (var legacy = f.Db()) await PendingGenerationProvider.GenerateAsync(legacy, f.Entry, f.Actor.Id, f.Project.Id);
         await using var reader = f.Db();
         var staleEntry = await reader.TimelineEntries.SingleAsync();
         await using (var edit = f.Db())
@@ -98,7 +99,8 @@ public sealed class TimelineFactGenerationTests
     [InlineData(true)]
     public async Task Source_change_during_read_explicitly_requires_refresh_instead_of_claiming_atomic_evidence(bool restore)
     {
-        await using var f = new Fixture(); await f.Initialize(); await f.Run();
+        await using var f = new Fixture(); await f.Initialize();
+        await using (var legacy = f.Db()) await PendingGenerationProvider.GenerateAsync(legacy, f.Entry, f.Actor.Id, f.Project.Id);
         var race = new ReadRace(() =>
         {
             using var edit = f.Db();
@@ -120,7 +122,8 @@ public sealed class TimelineFactGenerationTests
     [Fact]
     public async Task Cross_project_move_during_read_cannot_expose_destination_source_text()
     {
-        await using var f = new Fixture(); await f.Initialize(); await f.Run();
+        await using var f = new Fixture(); await f.Initialize();
+        await using (var legacy = f.Db()) await PendingGenerationProvider.GenerateAsync(legacy, f.Entry, f.Actor.Id, f.Project.Id);
         Guid destinationId;
         await using (var setup = f.Db())
         {
@@ -158,14 +161,11 @@ public sealed class TimelineFactGenerationTests
         var empty = await api.GenerateAsync(f.Entry.Id, f.Actor.Id, false, new());
         Assert.Equal("Empty", empty.LifecycleState);
         Assert.Empty(Assert.Single(empty.Proposals).Additions);
-        var review = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
-        Assert.Contains("\"pending_extraction_candidates\":[]", fake.Message);
-        Assert.True(review.Ready); Assert.Empty(review.Additions); Assert.Empty(review.Invalidations);
-        Assert.NotEqual(empty.GenerationId, review.ProposalId);
-        Assert.Equal("Accepted", (await api.AcceptAsync(f.Entry.Id, review.ProposalId!.Value, f.Actor.Id, false)).State);
-        var accepted = await api.ReadAsync(f.Entry.Id, f.Actor.Id, false);
-        Assert.Equal("Reconciled", accepted.LifecycleState); Assert.False(accepted.CanEdit);
-        Assert.Empty(accepted.Facts);
+        Assert.Equal("Accepted", (await db.TimelineEntries.SingleAsync()).Status);
+        Assert.False(empty.CanEdit); Assert.False(empty.CanGenerate); Assert.False(empty.CanRegenerate);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, [])));
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.AcceptAsync(f.Entry.Id, empty.GenerationId!.Value, f.Actor.Id, false));
+        Assert.Empty(empty.Facts);
         (await db.TimelineEntries.SingleAsync()).Content = "Forbidden source edit";
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
@@ -176,20 +176,21 @@ public sealed class TimelineFactGenerationTests
         await using var f = new Fixture(); await f.Initialize();
         Assert.Equal("Completed", await f.Run());
         await using var db = f.Db();
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var fact = await db.TimelineFacts.SingleAsync();
+        Assert.Equal("Draft", fact.Status);
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
         var draft = await db.TimelineFactProposals.SingleAsync();
         Assert.Equal(f.JobId, draft.Id);
         Assert.Equal("Generated", draft.Status);
-        Assert.Single(await db.TimelineFactAdditions.ToListAsync());
+        var addition = await db.TimelineFactAdditions.SingleAsync();
+        Assert.Equal(addition.Id, fact.Id); Assert.Equal(addition.Id, fact.AdditionId); Assert.Equal(draft.Id, fact.CreationReviewId);
+        Assert.Equal(addition.Claim, fact.Claim); Assert.Equal(addition.SourceQuote, fact.SourceQuote);
         Assert.Empty(await new TimelineFactSearch(db, f.Scope, f.Actor.Id, false).SearchAsync("Alice"));
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(db).AcceptAsync(f.Scope, draft.Id, f.Actor.Id, false));
         var revision = await db.Timelines.Select(x => x.FactRevision).SingleAsync();
-        var review = await new TimelineFactService(db).PrepareAsync(f.Scope, f.Actor.Id, false, revision, new(f.Candidates, [], []));
-        await new TimelineFactService(db).AcceptAsync(f.Scope, review.Id, f.Actor.Id, false);
-        await new TimelineFactService(db).AcceptAsync(f.Scope, review.Id, f.Actor.Id, false);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(db).PrepareAsync(f.Scope, f.Actor.Id, false, revision, new(f.Candidates, [], [])));
         Assert.Single(await db.TimelineFacts.ToListAsync());
-        Assert.Single(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
+        Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
         (await db.TimelineEntries.SingleAsync()).Content = "Corrected";
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
@@ -197,7 +198,8 @@ public sealed class TimelineFactGenerationTests
     [Fact]
     public async Task Pending_source_edits_revoke_old_proposals_even_when_source_is_restored()
     {
-        await using var f = new Fixture(); await f.Initialize(); await f.Run();
+        await using var f = new Fixture(); await f.Initialize();
+        await using (var legacy = f.Db()) await PendingGenerationProvider.GenerateAsync(legacy, f.Entry, f.Actor.Id, f.Project.Id);
         Guid proposalId;
         await using (var db = f.Db())
         {
@@ -245,22 +247,13 @@ public sealed class TimelineFactGenerationTests
         var api = new TimelineFactApplication(db, () => agent, worker);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => api.GenerateAsync(f.Entry.Id, Guid.NewGuid(), true, new()));
         var first = await api.GenerateAsync(f.Entry.Id, f.Actor.Id, false, new());
-        Assert.Equal("Pending", first.LifecycleState); Assert.True(first.CanEdit); Assert.True(first.CanRegenerate);
+        Assert.Equal("Pending", first.LifecycleState); Assert.False(first.CanEdit); Assert.False(first.CanRegenerate);
+        Assert.False(first.CanGenerate); Assert.False(first.RefreshRequired);
         Assert.False(Assert.Single(first.Proposals).Ready);
-        var oldReview = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
-        var next = await api.GenerateAsync(f.Entry.Id, f.Actor.Id, false, new(true, first.GenerationId));
-        Assert.NotEqual(first.GenerationId, next.GenerationId);
-        Assert.Equal("Superseded", next.Proposals.Single(x => x.ProposalId == first.GenerationId).State);
-        Assert.Equal("Superseded", next.Proposals.Single(x => x.ProposalId == oldReview.ProposalId).State);
-        Assert.Single(next.Proposals, x => x.State == "Generated");
+        var fact = Assert.Single(first.PendingFacts!);
+        Assert.Equal("Draft", fact.Status); Assert.Empty(first.Facts);
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.GenerateAsync(f.Entry.Id, f.Actor.Id, false, new(true, first.GenerationId)));
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.AcceptAsync(f.Entry.Id, oldReview.ProposalId!.Value, f.Actor.Id, false));
-        var review = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
-        await api.AcceptAsync(f.Entry.Id, review.ProposalId!.Value, f.Actor.Id, false);
-        var accepted = await api.ReadAsync(f.Entry.Id, f.Actor.Id, false);
-        Assert.Equal("Reconciled", accepted.LifecycleState);
-        Assert.False(accepted.CanEdit); Assert.False(accepted.CanRegenerate); Assert.False(accepted.CanGenerate);
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.GenerateAsync(f.Entry.Id, f.Actor.Id, false, new(true, next.GenerationId)));
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.AcceptAsync(f.Entry.Id, first.GenerationId!.Value, f.Actor.Id, false));
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, [])));
     }
 
@@ -300,7 +293,8 @@ public sealed class TimelineFactGenerationTests
         await using var db = f.Db();
         Assert.Equal(replacement, (await db.TimelineFactProposals.SingleAsync()).Id);
         Assert.Single(await db.TimelineFactJobs.Where(x => x.State != "Superseded").ToListAsync());
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var fact = await db.TimelineFacts.SingleAsync();
+        Assert.Equal("Draft", fact.Status); Assert.Equal((await db.TimelineFactAdditions.SingleAsync()).Id, fact.Id);
     }
 
     [Fact]
@@ -322,28 +316,43 @@ public sealed class TimelineFactGenerationTests
         Assert.Equal("Completed", await f.Run());
         await using var db = f.Db();
         Assert.Equal("Generated", (await db.TimelineFactProposals.SingleAsync()).Status);
-        var review = await new TimelineFactService(db).PrepareAsync(f.Scope, f.Actor.Id, false,
-            await db.Timelines.Select(x => x.FactRevision).SingleAsync(), new([], [], []));
-        await new TimelineFactService(db).AcceptAsync(f.Scope, review.Id, f.Actor.Id, false);
+        Assert.Equal("Accepted", (await db.TimelineEntries.SingleAsync()).Status);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(db).PrepareAsync(f.Scope, f.Actor.Id, false,
+            f.Timeline.FactRevision, new([], [], [])));
         Assert.Empty(await db.TimelineFacts.ToListAsync());
         (await db.TimelineEntries.SingleAsync()).Title = "Changed";
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 }
 
-// Deterministic persisted generation for review/API tests; runs the real lease and completion guards.
+// Explicit pre-migration generated evidence: review compatibility tests must not turn new Drafts into Accepted facts.
 internal sealed class PendingGenerationProvider : ITimelineFactProvider
 {
     public string ExtractionModel => "offline";
     public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([new("Alice owns delivery.", "alice", "Person", "Alice owns delivery.")]);
     public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => Task.FromResult(Enumerable.Repeat(0.1f, 1536).ToArray());
-    public static async Task GenerateAsync(ProjectTimelineDbContext db, TimelineEntry entry, Guid actor, Guid project)
+    public static async Task GenerateAsync(ProjectTimelineDbContext db, TimelineEntry entry, Guid actor, Guid project,
+        TimelineFactCandidate? legacyCandidate = null)
     {
         var options = (DbContextOptions<ProjectTimelineDbContext>)db.GetService<IDbContextOptions>();
         var worker = new TimelineFactProcessing(() => new(options), new PendingGenerationProvider());
         var id = await worker.RequestGenerationAsync(new(project, entry.TimelineId, entry.Id), actor, false);
-        Assert.Equal("Completed", await worker.ProcessAsync(id, "fixture"));
+        var builder = new DbContextOptionsBuilder();
+        foreach (var extension in options.Extensions)
+            ((IDbContextOptionsBuilderInfrastructure)builder).AddOrUpdateExtension(extension);
+        builder.UseModel(db.Model);
+        await using var raw = new DbContext(builder.Options);
+        var job = await raw.Set<TimelineFactJob>().SingleAsync(x => x.Id == id);
+        var timeline = await raw.Set<Timeline>().SingleAsync(x => x.Id == entry.TimelineId);
+        var candidate = legacyCandidate ?? new TimelineFactCandidate("Alice owns delivery.", "alice", "Person", "Alice owns delivery.");
+        var addition = new TimelineFactAddition { ProposalId = id, Claim = candidate.Claim, EntityKey = candidate.EntityKey,
+            EntityType = candidate.EntityType, SourceQuote = candidate.SourceQuote, SourceKind = candidate.SourceKind };
+        job.State = "Completed"; job.Model = "offline"; job.ExtractionRevision = timeline.FactRevision;
+        job.ExtractionResultHash = TimelineFactEvidence.ResultHash([TimelineFactEvidence.CandidateEvidence(addition)]);
+        raw.Add(new TimelineFactProposal { Id = id, EntryId = entry.Id, Status = "Generated",
+            SourceFingerprint = job.SourceFingerprint, ExpectedRevision = ++timeline.FactRevision, Additions = [addition] });
+        await raw.SaveChangesAsync();
         await db.Entry(await db.Timelines.SingleAsync(x => x.Id == entry.TimelineId)).ReloadAsync();
     }
 }

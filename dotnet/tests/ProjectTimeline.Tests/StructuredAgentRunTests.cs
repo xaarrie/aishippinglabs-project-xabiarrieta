@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI.Chat;
@@ -9,6 +10,8 @@ using ProjectTimeline.BusinessLogic.Agents;
 using ProjectTimeline.BusinessLogic.Agents.AgentModels;
 using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.BusinessLogic.Agents.Models;
+using ProjectTimeline.BusinessLogic.Agents.Tools;
+using ProjectTimeline.DataAccessLogic;
 using Xunit;
 using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
@@ -258,12 +261,17 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(1, fake.Calls);
     }
 
-    private static string ModelReaderWriterJson(OpenAI.Chat.ChatResponseFormat format) =>
-        System.ClientModel.Primitives.ModelReaderWriter.Write(format).ToString();
-
     private const string EmptyReview = """
         {"additions":[],"invalidations":[],"questions":[],"invalidationAssessments":[]}
         """;
+
+    private static Task<TimelineFactReviewResult> RunReview(TimelineFactOptimizationAgent agent, object envelope,
+        TimelineFactReviewTools tools, CancellationToken ct) => (Task<TimelineFactReviewResult>)typeof(TimelineFactOptimizationAgent)
+        .GetMethod("RunAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+        .Invoke(agent, [envelope, tools, ct])!;
+
+    private static JsonElement ReviewSchema => (JsonElement)typeof(TimelineFactOptimizationAgent)
+        .GetField("ReviewSchema", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
 
     // This handler is the only HTTP transport: no request can reach a network service.
     private static string Completion(string text = EmptyReview, string finish = "stop", string? refusal = null) =>
@@ -273,6 +281,13 @@ public sealed class StructuredAgentRunTests
             choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } } },
             usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 }
         });
+
+    private static string ToolTurn => """
+        {"id":"offline","model":"gpt-4o-mini","created":0,"choices":[{"index":0,"finish_reason":"tool_calls",
+          "message":{"role":"assistant","content":null,"tool_calls":[{"id":"call1","type":"function",
+          "function":{"name":"fetch_facts","arguments":"{\"ids\":[]}"}}]}}],
+          "usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10}}
+        """;
 
     private sealed class CaptureHandler(Func<int, string>? reply = null) : HttpMessageHandler
     {
@@ -284,6 +299,74 @@ public sealed class StructuredAgentRunTests
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
             Requests.Add(body.RootElement.Clone());
             return new(HttpStatusCode.OK) { Content = new StringContent(reply?.Invoke(Requests.Count) ?? Completion(), Encoding.UTF8, "application/json") };
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Installed_adapter_native_hook_preserves_strict_full_schema_on_actual_Harness_HTTP(bool constrained)
+    {
+        var schema = constrained ? JsonSerializer.Deserialize<JsonElement>("""
+            {"type":"object","additionalProperties":false,"required":["values"],"properties":{
+              "values":{"type":"array","minItems":1,"maxItems":5,"items":{
+                "type":"string","minLength":2,"maxLength":40,"pattern":"^[a-z]+$"}}}}
+            """) : ReviewSchema;
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        ICustomAgent agent = new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http));
+        agent.Init("offline", "gpt-4o-mini", "Return structured JSON.", []);
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60))
+        { InputBudget = new(128000, 2048) });
+        var callerDocument = JsonDocument.Parse(schema.GetRawText());
+        var exactOptions = CustomOpenAIClient.StrictJsonSchemaOptions(callerDocument.RootElement, "timeline_fact_review", "Offline strict mapping proof.");
+        callerDocument.Dispose();
+        await agent.RunAsync<TimelineFactReviewResult>("offline", new StructuredAgentRunOptions
+        {
+            ChatOptions = exactOptions,
+            SerializerOptions = new(JsonSerializerDefaults.Web), ValidateResponse = _ => { },
+            InvalidResult = () => new InvalidDataException("Invalid offline result.")
+        }, default);
+        var format = Assert.Single(handler.Requests).GetProperty("response_format");
+        Assert.Equal("json_schema", format.GetProperty("type").GetString());
+        var contract = format.GetProperty("json_schema");
+        Assert.True(contract.GetProperty("strict").GetBoolean());
+        Assert.Equal("timeline_fact_review", contract.GetProperty("name").GetString());
+        Assert.Equal("Offline strict mapping proof.", contract.GetProperty("description").GetString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(schema.GetRawText()), JsonNode.Parse(contract.GetProperty("schema").GetRawText())),
+            $"The installed adapter must retain every original schema constraint. Expected: {schema.GetRawText()} Actual: {contract.GetProperty("schema").GetRawText()}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Native_review_accepts_real_conservative_input_admission_before_actual_HTTP(bool continuation)
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler(call => continuation && call == 1 ? ToolTurn : Completion());
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(
+            CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var counter = new RealCounter();
+        var tools = new TimelineFactReviewTools(fixture.Search);
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(counter);
+        var result = await RunReview(agent, new { }, tools, operation.Token);
+        Assert.Empty(result.Additions);
+        var calls = continuation ? 2 : 1;
+        Assert.Equal(calls, handler.Requests.Count);
+        Assert.All(handler.Requests, request => AssertExactFormat(request, ReviewSchema));
+        Assert.Equal(calls, counter.Costs.Count);
+        for (var i = 0; i < calls; i++)
+            Assert.True(counter.Costs[i] >= Encoding.UTF8.GetByteCount(handler.Requests[i].GetRawText()));
+        Assert.Equal(calls, operation.ProviderCallCount);
+        Assert.Equal(calls, cost.GetSnapshot().Totals.CallCount);
+        Assert.Equal(10 * calls, cost.GetSnapshot().Totals.TotalTokenCount);
+        if (continuation)
+        {
+            Assert.True(counter.Costs[1] > counter.Costs[0]);
+            Assert.Equal(59, tools.RemainingReads);
+            Assert.Contains(handler.Requests[1].GetProperty("messages").EnumerateArray(), message => message.GetProperty("role").GetString() == "tool");
         }
     }
 
@@ -355,6 +438,825 @@ public sealed class StructuredAgentRunTests
         Assert.Single(counter.Costs);
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
+
+    [Fact]
+    public async Task Strict_owned_search_declaration_matches_counted_graph_and_offline_native_wire()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await TimelineFactInformationTools.CreateAsync(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false);
+        var registered = Assert.Single(tools.SearchFunctions);
+        var expectedSchema = JsonNode.Parse("""
+            {"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer","default":10}},
+             "required":["query"],"additionalProperties":false}
+            """);
+        Assert.True(JsonNode.DeepEquals(expectedSchema, JsonNode.Parse(registered.JsonSchema.GetRawText())));
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var leaf = Tracked(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http));
+        var options = CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review");
+        options.Tools = [registered];
+        var counter = new RealCounter();
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(counter);
+        await leaf.GetResponseAsync([new(ChatRole.User, "offline")], options, operation.Token);
+        var counted = Assert.IsAssignableFrom<AIFunctionDeclaration>(Assert.Single(counter.Options!.Tools!));
+        Assert.NotSame(registered, counted);
+        Assert.Equal(registered.Name, counted.Name); Assert.Equal(registered.Description, counted.Description);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(registered.JsonSchema.GetRawText()), JsonNode.Parse(counted.JsonSchema.GetRawText())));
+        Assert.Equal(registered.ReturnJsonSchema?.GetRawText(), counted.ReturnJsonSchema?.GetRawText());
+        var request = Assert.Single(handler.Requests);
+        var function = Assert.Single(request.GetProperty("tools").EnumerateArray()).GetProperty("function");
+        Assert.Equal(counted.Name, function.GetProperty("name").GetString());
+        Assert.Equal(counted.Description, function.GetProperty("description").GetString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(counted.JsonSchema.GetRawText()), JsonNode.Parse(function.GetProperty("parameters").GetRawText())),
+            $"Counted schema: {counted.JsonSchema.GetRawText()}\nWire schema: {function.GetProperty("parameters").GetRawText()}");
+        AssertExactFormat(request, ReviewSchema);
+        Assert.Single(counter.Costs); Assert.Equal(1, operation.ProviderCallCount);
+        Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    private sealed class HostileProjectionTool : AIFunctionDeclaration
+    {
+        public int GetterCalls;
+        public override string Name { get { GetterCalls++; throw new InvalidOperationException("Hostile getter."); } }
+    }
+
+    private sealed class UnregisteredSearchWrapper(AIFunction inner) : DelegatingAIFunction(inner)
+    {
+        public int Invocations, GetterCalls;
+        public override string Name { get { GetterCalls++; throw new InvalidOperationException("Unregistered getter."); } }
+        protected override ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments, CancellationToken cancellationToken)
+        { Invocations++; throw new InvalidOperationException("Unregistered invocation."); }
+    }
+
+    [Theory]
+    [InlineData("unregistered")]
+    [InlineData("substituted")]
+    [InlineData("extra")]
+    public async Task Strict_owned_search_rejects_unregistered_substituted_and_extra_tools_without_getters(string kind)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        using var tools = await TimelineFactInformationTools.CreateAsync(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false);
+        var registered = Assert.Single(tools.SearchFunctions);
+        var hostile = new HostileProjectionTool();
+        var wrapper = new UnregisteredSearchWrapper(registered);
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var leaf = Tracked(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http));
+        var options = CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review");
+        options.Tools = kind switch { "unregistered" => [hostile], "substituted" => [wrapper], _ => [registered, hostile] };
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(new AgentRequestTokenCounter());
+        var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => leaf.GetResponseAsync([new(ChatRole.User, "offline")], options, operation.Token));
+        Assert.Null(error.InnerException); Assert.Equal(0, hostile.GetterCalls);
+        Assert.Equal(0, wrapper.GetterCalls); Assert.Equal(0, wrapper.Invocations);
+        Assert.Empty(handler.Requests); Assert.Equal(0, operation.ProviderCallCount); Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Strict_owned_search_preserves_input_limit_and_external_cancellation(bool cancel)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        using var tools = await TimelineFactInformationTools.CreateAsync(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false);
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        using var cancellation = new CancellationTokenSource();
+        var leaf = Tracked(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http));
+        var options = CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review");
+        options.Tools = [Assert.Single(tools.SearchFunctions)];
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(new RealCounter(cancel ? cancellation.Cancel : null), 32768, cancellation.Token);
+        var error = await Record.ExceptionAsync(() => leaf.GetResponseAsync(
+            [new(ChatRole.User, cancel ? "offline" : new string('x', 30000))], options, operation.Token));
+        if (cancel) Assert.IsType<AgentExecutionBudgetException>(error);
+        else Assert.IsType<AgentInputBudgetException>(error);
+        Assert.Empty(handler.Requests); Assert.Equal(0, operation.ProviderCallCount); Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    private static AgentExecutionBudget ReviewBudget(IAgentRequestTokenCounter counter, int window = 128000, CancellationToken ct = default) =>
+        AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60))
+        { InputBudget = new(window, 2048) { Counter = counter } }, ct);
+
+    private static void AssertExactFormat(JsonElement request, JsonElement schema)
+    {
+        var format = request.GetProperty("response_format");
+        Assert.Equal("json_schema", format.GetProperty("type").GetString());
+        var contract = format.GetProperty("json_schema");
+        Assert.True(contract.GetProperty("strict").GetBoolean());
+        Assert.Equal("timeline_fact_review", contract.GetProperty("name").GetString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(schema.GetRawText()), JsonNode.Parse(contract.GetProperty("schema").GetRawText())));
+    }
+
+    [Fact]
+    public async Task Native_review_default_window_rejects_the_static_request_before_HTTP_or_usage()
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var counter = new RealCounter();
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(counter, 32768);
+        var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => RunReview(agent, new { }, new TimelineFactReviewTools(fixture.Search), operation.Token));
+        Assert.Equal(AgentInputBudgetReason.InputLimit, error.Reason);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, operation.ProviderCallCount);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+        // Measured empty-envelope static cost for this installed SDK, not exact provider tokens.
+        Assert.Equal(81696, Assert.Single(counter.Costs));
+        Assert.True(counter.Costs[0] + 4096 + 2048 > 32768);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Native_review_overflow_or_post_count_external_cancel_adds_no_HTTP_or_usage(bool cancel)
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        using var cancellation = new CancellationTokenSource();
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var counter = new RealCounter(cancel ? cancellation.Cancel : null);
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(counter, ct: cancellation.Token);
+        var run = RunReview(agent, new { data = cancel ? "" : new string('x', 30000) }, new TimelineFactReviewTools(fixture.Search), operation.Token);
+        if (cancel)
+            Assert.Equal(AgentExecutionBudgetReason.RequestCanceled, (await Assert.ThrowsAsync<AgentExecutionBudgetException>(() => run)).Reason);
+        else
+            Assert.Equal(AgentInputBudgetReason.InputLimit, (await Assert.ThrowsAsync<AgentInputBudgetException>(() => run)).Reason);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, operation.ProviderCallCount);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    [Fact]
+    public async Task Native_review_tool_continuation_is_recounted_and_rejected_without_a_second_send_or_charge()
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        var counter = new RealCounter();
+        using (var controlHandler = new CaptureHandler())
+        using (var controlHttp = new HttpClient(controlHandler))
+        using (var controlBudget = ReviewBudget(counter))
+        {
+            var control = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", controlHttp)));
+            await RunReview(control, new { }, new TimelineFactReviewTools(fixture.Search), controlBudget.Token);
+        }
+        var exactWindow = checked((int)Assert.Single(counter.Costs) + 4096 + 2048);
+        counter = new RealCounter();
+        using var handler = new CaptureHandler(_ => ToolTurn);
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(counter, exactWindow);
+        var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => RunReview(agent, new { }, new TimelineFactReviewTools(fixture.Search), operation.Token));
+        Assert.Equal(AgentInputBudgetReason.InputLimit, error.Reason);
+        Assert.Equal(2, counter.Costs.Count);
+        Assert.True(counter.Costs[1] > counter.Costs[0]);
+        Assert.Single(handler.Requests);
+        Assert.Equal(1, operation.ProviderCallCount);
+        Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
+        Assert.Equal(10, cost.GetSnapshot().Totals.TotalTokenCount);
+    }
+
+    [Theory]
+    [InlineData("malformed")]
+    [InlineData("duplicate")]
+    [InlineData("unknown")]
+    [InlineData("root")]
+    [InlineData("depth")]
+    [InlineData("refusal")]
+    [InlineData("truncated")]
+    [InlineData("filtered")]
+    [InlineData("oversized")]
+    public async Task Native_review_retains_structured_response_admission(string kind)
+    {
+        var text = kind switch
+        {
+            "malformed" => "not JSON",
+            "duplicate" => EmptyReview.Replace("\"questions\":[]", "\"questions\":[{\"question\":\"Q\",\"question\":\"Q\",\"answer\":null}]"),
+            "unknown" => EmptyReview.Replace("\"questions\":[]", "\"questions\":[{\"question\":\"Q\",\"answer\":null,\"unknown\":true}]"),
+            "root" => EmptyReview.Replace("\"additions\":[]", "\"unknown\":[]"),
+            "depth" => EmptyReview.Replace("\"additions\":[]", "\"additions\":" + new string('[', 17) + "0" + new string(']', 17)),
+            "oversized" => new string('x', 524289),
+            _ => EmptyReview
+        };
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler(_ => Completion(text, kind == "truncated" ? "length" : kind == "filtered" ? "content_filter" : "stop",
+            kind == "refusal" ? "offline refusal" : null));
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        using var operation = ReviewBudget(new AgentRequestTokenCounter());
+        var error = await Record.ExceptionAsync(() => RunReview(agent, new { }, new TimelineFactReviewTools(fixture.Search), operation.Token));
+        Assert.NotNull(error);
+        Assert.True(error is ProjectTimeline.DataAccessLogic.TimelineFactConflictException or TimelineFactProviderException or JsonException);
+        Assert.Single(handler.Requests);
+    }
+
+    public static IEnumerable<object[]> StrictRejections =>
+        from tracked in new[] { false, true }
+        from kind in new[] { "raw", "raw-without-descriptor", "conflict", "unknown", "forged", "object", "hidden", "deep", "copy-limit", "disposed-tool", "unknown-tool", "schema-limit", "schema-depth", "schema-name", "schema-description", "schema-disposed", "invalid-role", "invalid-number", "null-stop" }
+        select new object[] { tracked, kind };
+
+    private sealed class OpaqueResult
+    {
+        public string Value => throw new Xunit.Sdk.XunitException("Opaque getter invoked");
+    }
+    private sealed class OpaqueTool : AIFunctionDeclaration
+    {
+        public override string Name => throw new Xunit.Sdk.XunitException("Opaque tool getter invoked");
+    }
+
+    [Theory]
+    [MemberData(nameof(StrictRejections))]
+    public async Task Strict_invalid_shapes_never_reach_HTTP_accounting_or_caller_factories(bool alreadyTracked, string kind)
+    {
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var client = CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http);
+        var leaf = Tracked(alreadyTracked ? new CustomOpenAIClient(new UsageTrackingChatClient(client.GetChatClient("gpt-4o-mini")), true) : client);
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(new AgentRequestTokenCounter());
+        var factories = 0;
+        var error = await Assert.ThrowsAsync<AgentInputBudgetException>(async () =>
+        {
+            var schema = ReviewSchema;
+            var name = "timeline_fact_review";
+            string? description = null;
+            if (kind == "schema-limit") schema = JsonSerializer.SerializeToElement(new { type = "object", description = new string('x', 140000) });
+            if (kind == "schema-depth") schema = JsonSerializer.Deserialize<JsonElement>("{\"x\":" + new string('[', 33) + "0" + new string(']', 33) + "}");
+            if (kind == "schema-name") name = "invalid private name";
+            if (kind == "schema-description") description = new string('x', 4097);
+            if (kind == "schema-disposed") { var doc = JsonDocument.Parse("{}"); schema = doc.RootElement; doc.Dispose(); }
+            var options = CustomOpenAIClient.StrictJsonSchemaOptions(schema, name, description);
+            ChatMessage message = new(ChatRole.User, "private prompt");
+            switch (kind)
+            {
+                case "raw-without-descriptor": options = new(); goto case "raw";
+                case "raw": options.RawRepresentationFactory = _ => { factories++; throw new Exception("private factory"); }; break;
+                case "conflict": options.ResponseFormat = Microsoft.Extensions.AI.ChatResponseFormat.Json; break;
+                case "unknown": options.AdditionalProperties!["unknown"] = "private option"; break;
+                case "forged": options.AdditionalProperties!["ProjectTimeline.Response.StrictJsonSchema"] = true; break;
+                case "object": message = new(ChatRole.Tool, [new FunctionResultContent("call1", new OpaqueResult())]); break;
+                case "hidden": message.RawRepresentation = new object(); break;
+                case "deep":
+                    object? value = "private";
+                    for (var i = 0; i < 34; i++) value = new object?[] { value };
+                    message = new(ChatRole.Tool, [new FunctionResultContent("call1", value)]); break;
+                case "copy-limit": message = new(ChatRole.User, new string('x', 1024 * 1024)); break;
+                case "disposed-tool":
+                    var doc = JsonDocument.Parse("{}");
+                    options.Tools = [AIFunctionFactory.CreateDeclaration("lookup", "", doc.RootElement)];
+                    doc.Dispose(); break;
+                case "unknown-tool": options.Tools = [new OpaqueTool()]; break;
+                case "invalid-role": message.Role = new ChatRole("private role"); break;
+                case "invalid-number": options.Temperature = float.NaN; break;
+                case "null-stop": options.StopSequences = [null!]; break;
+            }
+            await leaf.GetResponseAsync([message], options, operation.Token);
+        });
+        Assert.Null(error.InnerException);
+        Assert.DoesNotContain("private", error.ToString());
+        Assert.Equal(0, factories);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, operation.ProviderCallCount);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Strict_schema_overflow_and_external_cancel_reject_before_tracking_in_both_branches(bool alreadyTracked)
+    {
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var client = CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http);
+        var leaf = Tracked(alreadyTracked ? new CustomOpenAIClient(new UsageTrackingChatClient(client.GetChatClient("gpt-4o-mini")), true) : client);
+        var options = CustomOpenAIClient.StrictJsonSchemaOptions(JsonSerializer.SerializeToElement(new { type = "object", description = new string('s', 20000) }), "large_schema");
+        using var cost = AgentCostSession.Start();
+        using (var operation = ReviewBudget(new AgentRequestTokenCounter(), 32768))
+        {
+            var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => leaf.GetResponseAsync([], options, operation.Token));
+            Assert.Equal(AgentInputBudgetReason.InputLimit, error.Reason);
+            Assert.Equal(0, operation.ProviderCallCount);
+        }
+        using var cancellation = new CancellationTokenSource();
+        options = CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review");
+        using (var operation = ReviewBudget(new RealCounter(cancellation.Cancel), ct: cancellation.Token))
+        {
+            await Assert.ThrowsAsync<AgentExecutionBudgetException>(() => leaf.GetResponseAsync([], options, operation.Token));
+            Assert.Equal(0, operation.ProviderCallCount);
+        }
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Strict_snapshot_owns_native_roundtrip_completion_tool_call_and_attribution(bool alreadyTracked)
+    {
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var client = CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http);
+        var leaf = Tracked(alreadyTracked ? new CustomOpenAIClient(new UsageTrackingChatClient(client.GetChatClient("gpt-4o-mini")), true) : client);
+        var raw = System.ClientModel.Primitives.ModelReaderWriter.Read<ChatCompletion>(BinaryData.FromString(ToolTurn))!;
+        var argumentBytes = Encoding.UTF8.GetBytes("{\"query\":\"kept\"}");
+        var nativeCall = ChatToolCall.CreateFunctionToolCall("call1", "fetch_facts", BinaryData.FromBytes(argumentBytes));
+        var arguments = new Dictionary<string, object?> { ["query"] = "kept" };
+        var attribution = new AgentRequestMessageSourceAttribution(default, "kept source");
+        ChatMessage message = new(ChatRole.Assistant, [new FunctionCallContent("call1", "fetch_facts", arguments) { RawRepresentation = nativeCall }])
+        {
+            RawRepresentation = raw, AdditionalProperties = new() { [AgentRequestMessageSourceAttribution.AdditionalPropertiesKey] = attribution }
+        };
+        var counter = new RealCounter(() =>
+        {
+            raw.Content.Add(ChatMessageContentPart.CreateTextPart("mutated completion"));
+            Encoding.UTF8.GetBytes("{\"query\":\"edit\"}").CopyTo(argumentBytes, 0);
+            arguments["query"] = "mutated arguments";
+            message.AdditionalProperties!.Clear();
+        });
+        using var operation = ReviewBudget(counter);
+        await leaf.GetResponseAsync([message], CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review"), operation.Token);
+        var owned = Assert.Single(counter.Messages!);
+        Assert.NotSame(message, owned);
+        Assert.NotSame(raw, owned.RawRepresentation);
+        Assert.Equal(attribution, owned.AdditionalProperties![AgentRequestMessageSourceAttribution.AdditionalPropertiesKey]);
+        Assert.NotSame(nativeCall, Assert.IsType<FunctionCallContent>(Assert.Single(owned.Contents)).RawRepresentation);
+        var request = Assert.Single(handler.Requests);
+        Assert.DoesNotContain("mutated", request.GetRawText());
+        Assert.DoesNotContain("edit", request.GetRawText());
+        AssertExactFormat(request, ReviewSchema);
+    }
+
+    [Fact]
+    public async Task External_cancel_after_real_SDK_tool_turn_stops_before_second_HTTP_and_usage()
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler(_ => ToolTurn);
+        using var http = new HttpClient(handler);
+        using var cancellation = new CancellationTokenSource();
+        RealCounter? counter = null;
+        counter = new RealCounter(() => { if (counter!.Costs.Count == 2) cancellation.Cancel(); });
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var tools = new TimelineFactReviewTools(fixture.Search);
+        using var cost = AgentCostSession.Start();
+        using var operation = ReviewBudget(counter, ct: cancellation.Token);
+        var error = await Assert.ThrowsAsync<AgentExecutionBudgetException>(() => RunReview(agent, new { }, tools, operation.Token));
+        Assert.Equal(AgentExecutionBudgetReason.RequestCanceled, error.Reason);
+        Assert.Equal(2, counter.Costs.Count);
+        Assert.Equal(59, tools.RemainingReads);
+        Assert.Single(handler.Requests);
+        Assert.Equal(1, operation.ProviderCallCount);
+        Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    private sealed class NativeEmissionProbe : IChatClient
+    {
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            var first = Assert.IsType<ChatCompletionOptions>(options!.RawRepresentationFactory!(new NativeEmissionProbe()));
+            var second = Assert.IsType<ChatCompletionOptions>(options.RawRepresentationFactory!(null!));
+            Assert.NotSame(first, second);
+            Assert.NotSame(first.ResponseFormat, second.ResponseFormat);
+            using var native = JsonDocument.Parse(System.ClientModel.Primitives.ModelReaderWriter.Write(first).ToMemory());
+            Assert.Equal("response_format", Assert.Single(native.RootElement.EnumerateObject()).Name);
+            Assert.Null(options.ResponseFormat);
+            Assert.Null(options.AdditionalProperties);
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, EmptyReview)));
+        }
+        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+        public void Dispose() { }
+    }
+
+    [Fact]
+    public async Task Framework_emitter_is_pure_fresh_native_format_only_after_real_counting()
+    {
+        var counter = new RealCounter();
+        using var operation = ReviewBudget(counter);
+        await Tracked(new CustomOpenAIClient(new NativeEmissionProbe(), true)).GetResponseAsync(
+            [new(ChatRole.User, "offline")], CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review"), operation.Token);
+        Assert.Single(counter.Costs);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Strict_validation_precedes_usage_even_without_input_opt_in(bool alreadyTracked)
+    {
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var client = CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http);
+        var leaf = Tracked(alreadyTracked ? new CustomOpenAIClient(new UsageTrackingChatClient(client.GetChatClient("gpt-4o-mini")), true) : client);
+        using var cost = AgentCostSession.Start();
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)));
+        var factories = 0;
+        foreach (var raw in new[] { false, true })
+        {
+            var options = CustomOpenAIClient.StrictJsonSchemaOptions(ReviewSchema, "timeline_fact_review");
+            if (raw) options.RawRepresentationFactory = _ => { factories++; throw new Exception("private factory"); };
+            else options.AdditionalProperties!["unknown"] = new OpaqueResult();
+            await Assert.ThrowsAsync<AgentInputBudgetException>(() => leaf.GetResponseAsync([new(ChatRole.User, "offline")], options, operation.Token));
+        }
+        Assert.Equal(0, factories);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, operation.ProviderCallCount);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    [Fact]
+    public async Task Native_review_exact_format_works_without_activating_planner_input_admission()
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)));
+        Assert.Null(operation.Options.InputBudget);
+        var result = await RunReview(agent, new { }, new TimelineFactReviewTools(fixture.Search), operation.Token);
+        Assert.Empty(result.Additions);
+        AssertExactFormat(Assert.Single(handler.Requests), ReviewSchema);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Prepared_review_measurement_has_zero_reservations_usage_and_sends_and_matches_actual_leaf(bool continuation)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler(call => continuation && call == 1 ? ToolTurn : Completion());
+        using var http = new HttpClient(handler);
+        var tools = new TimelineFactReviewTools(f.Search);
+        var type = typeof(TimelineFactReviewPlanner).Assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewRequestCounter")!;
+        var counter = (IAgentRequestTokenCounter)Activator.CreateInstance(type, nonPublic: true)!;
+        using var cost = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } });
+        var request = typeof(TimelineFactOptimizationAgent).GetMethod("Prepare", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(null, [new { literal = "Unicode evidence: café 雪 😀" }, tools]);
+        var measured = await (Task<long>)typeof(TimelineFactOptimizationAgent).GetMethod("MeasureAsync", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(null, [request, counter, budget.Token])!;
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, budget.ProviderCallCount);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+        Assert.True(measured + 4096 + 2048 + 12288 <= 128000, $"Measured initial cost {measured}");
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        await (Task<TimelineFactReviewResult>)typeof(TimelineFactOptimizationAgent).GetMethod("RunPreparedAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(agent, [request, budget.Token])!;
+        var last = (long)type.GetProperty("LastInputCost", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(counter)!;
+        if (continuation) Assert.True(last > measured);
+        else Assert.Equal(measured, last);
+        Assert.Equal(continuation ? 2 : 1, handler.Requests.Count);
+        Assert.Equal(handler.Requests.Count, budget.ProviderCallCount);
+        Assert.Equal(handler.Requests.Count, cost.GetSnapshot().Totals.CallCount);
+        Assert.All(handler.Requests, x => AssertExactFormat(x, ReviewSchema));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Compact_batch_projection_is_the_exact_measured_native_payload_including_QA_and_context_references(bool continuation)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        await f.AcceptAsync("Alice owns delivery.", "alice");
+        await f.NewSourceAsync();
+        await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id);
+        var previous = await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision,
+            new([], [], [new("Which release?", null), new("Which owner?", "Alice.")]));
+        const string answer = "May. 雪 😀";
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search, previous.Id, [new(0, answer)]);
+        var assembly = typeof(TimelineFactReviewPlanner).Assembly;
+        var counterType = assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewRequestCounter")!;
+        var counter = (IAgentRequestTokenCounter)Activator.CreateInstance(counterType, nonPublic: true)!;
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        using var usage = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } });
+        var search = f.Search.Freeze(snapshot);
+        var evidence = new TimelineFactReviewEvidence(search, f.Db);
+        var batchType = assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner")!;
+        var batchPlanner = Activator.CreateInstance(batchType, [snapshot, search, evidence, counter]);
+        var planning = (Task)batchType.GetMethod("PlanAsync", flags)!.Invoke(batchPlanner, [budget.Token])!;
+        await planning;
+        var batches = (System.Collections.IEnumerable)planning.GetType().GetProperty("Result")!.GetValue(planning)!;
+        var batch = Assert.Single(batches.Cast<object>());
+        var batchProperties = batch.GetType();
+        var request = batchProperties.GetProperty("Request")!.GetValue(batch)!;
+        var payload = (string)request.GetType().GetProperty("Payload")!.GetValue(request)!;
+        var measured = (long)batchProperties.GetProperty("InputCost")!.GetValue(batch)!;
+        var tools = (TimelineFactReviewTools)batchProperties.GetProperty("Conversation")!.GetValue(batch)!;
+        await (Task)typeof(TimelineFactReviewTools).GetMethod("ActivateSeedsAsync", flags)!.Invoke(tools, [])!;
+        counterType.GetProperty("Conversation", flags)!.SetValue(counter, tools);
+        using var handler = new CaptureHandler(call =>
+        {
+            if (call == 1) Assert.Equal(measured, (long)counterType.GetProperty("LastInputCost", flags)!.GetValue(counter)!);
+            return continuation && call == 1 ? ToolTurn : Completion();
+        });
+        using var http = new HttpClient(handler);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, budget.ProviderCallCount);
+        Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
+        Assert.True(measured + 4096 + 2048 + 12288 <= 128000);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        await (Task<TimelineFactReviewResult>)typeof(TimelineFactOptimizationAgent).GetMethod("RunPreparedAsync", flags)!
+            .Invoke(agent, [request, budget.Token])!;
+        Assert.Equal(continuation ? 2 : 1, handler.Requests.Count);
+        Assert.Equal(handler.Requests.Count, budget.ProviderCallCount);
+        Assert.Equal(handler.Requests.Count, usage.GetSnapshot().Totals.CallCount);
+        foreach (var wire in handler.Requests)
+        {
+            var user = Assert.Single(wire.GetProperty("messages").EnumerateArray(), x => x.GetProperty("role").GetString() == "user");
+            Assert.Equal(payload, user.GetProperty("content").GetString());
+            var envelope = JsonDocument.Parse(user.GetProperty("content").GetString()!).RootElement;
+            Assert.Equal(snapshot.Questions, TimelineFactReviewBatchTests.ReadClarifications(envelope));
+            TimelineFactReviewBatchTests.AssertPreviousQuestionReferences(envelope, 2);
+            var context = Assert.Single(envelope.GetProperty("seed_contexts").EnumerateArray());
+            Assert.Equal("Complete", context.GetProperty("Scope").GetString());
+            Assert.Equal(0, context.GetProperty("FactIndex").GetInt32());
+            var passages = TimelineFactReviewBatchTests.SeedPassages(envelope);
+            Assert.Equal(Enumerable.Range(0, passages.Length), context.GetProperty("PassageIndices").EnumerateArray().Select(x => x.GetInt32()));
+            AssertExactFormat(wire, ReviewSchema);
+        }
+    }
+
+    [Fact]
+    public async Task Prepared_review_shares_exactly_thirty_two_underlying_requests_including_tool_continuations()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        using var handler = new CaptureHandler(call => call % 2 == 1 ? ToolTurn : Completion());
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var tools = new TimelineFactReviewTools(f.Search);
+        var type = typeof(TimelineFactReviewPlanner).Assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewRequestCounter")!;
+        var counter = (IAgentRequestTokenCounter)Activator.CreateInstance(type, nonPublic: true)!;
+        using var cost = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } });
+        for (var i = 0; i < 16; i++)
+        {
+            await RunReview(agent, new { batch_id = i }, tools, budget.Token);
+            Assert.Equal((i + 1) * 2, budget.ProviderCallCount);
+        }
+        var error = await Assert.ThrowsAsync<AgentExecutionBudgetException>(() => RunReview(agent, new { batch_id = 16 }, tools, budget.Token));
+        Assert.Equal(AgentExecutionBudgetReason.ProviderCallLimit, error.Reason);
+        Assert.Equal(32, handler.Requests.Count);
+        Assert.Equal(32, budget.ProviderCallCount);
+        Assert.Equal(32, cost.GetSnapshot().Totals.CallCount);
+        Assert.Equal(TimeSpan.FromMinutes(5), budget.Options.Timeout);
+        Assert.All(handler.Requests, request => Assert.Equal(4096, request.GetProperty("max_completion_tokens").GetInt32()));
+    }
+
+    [Fact]
+    public async Task Native_planner_preflights_all_batches_without_usage_and_executes_fresh_Harness_histories()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+            "shared-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
+        f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync();
+        await TimelineFactReviewBatchTests.GenerateAsync(f, candidates);
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        using var cost = AgentCostSession.Start();
+        var planner = new TimelineFactReviewPlanner(f.Db, f.Scope, f.Actor.Id, false,
+            new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http))));
+        await planner.PlanAsync();
+        Assert.True(handler.Requests.Count > 1);
+        Assert.Equal(handler.Requests.Count, cost.GetSnapshot().Totals.CallCount); // Preflight is never charged.
+        var assigned = new List<Guid>();
+        foreach (var request in handler.Requests)
+        {
+            Assert.DoesNotContain(request.GetProperty("messages").EnumerateArray(), x => x.GetProperty("role").GetString() == "assistant");
+            var message = request.GetProperty("messages").EnumerateArray().Last(x => x.GetProperty("role").GetString() == "user");
+            var envelope = JsonDocument.Parse(message.GetProperty("content").GetString()!).RootElement;
+            assigned.AddRange(envelope.GetProperty("pending_extraction_candidates").EnumerateArray().Select(x => x.GetProperty("Id").GetGuid()));
+            AssertExactFormat(request, ReviewSchema);
+        }
+        Assert.Equal(candidates.Length, assigned.Count);
+        Assert.Equal(assigned.Count, assigned.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Native_later_batch_JSON_or_cancel_failure_is_not_repacked_or_published(bool cancel)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+            "shared-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
+        f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync(); await TimelineFactReviewBatchTests.GenerateAsync(f, candidates);
+        using var cancellation = new CancellationTokenSource();
+        using var handler = new CaptureHandler(call =>
+        {
+            if (call == 2 && cancel) cancellation.Cancel();
+            return Completion(call == 2 && !cancel ? "not JSON" : EmptyReview);
+        });
+        using var http = new HttpClient(handler);
+        using var cost = AgentCostSession.Start();
+        var planner = new TimelineFactReviewPlanner(f.Db, f.Scope, f.Actor.Id, false,
+            new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http))));
+        var error = await Record.ExceptionAsync(() => planner.PlanAsync(ct: cancellation.Token));
+        Assert.NotNull(error);
+        if (cancel) Assert.IsAssignableFrom<OperationCanceledException>(error);
+        else Assert.IsAssignableFrom<JsonException>(error);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(2, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    [Fact]
+    public async Task Measurement_without_its_rejecting_operation_counter_fails_before_reservation_and_usage()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var type = typeof(TimelineFactReviewPlanner).Assembly.GetType("ProjectTimeline.BusinessLogic.TimelineFactReviewRequestCounter")!;
+        var counter = Activator.CreateInstance(type, nonPublic: true)!;
+        var request = typeof(TimelineFactOptimizationAgent).GetMethod("Prepare", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(null, [new { }, new TimelineFactReviewTools(f.Search)]);
+        using var cost = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5)));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await (Task<long>)typeof(TimelineFactOptimizationAgent)
+            .GetMethod("MeasureAsync", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(null, [request, counter, budget.Token])!);
+        Assert.Equal(0, budget.ProviderCallCount);
+        Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
+    }
+
+    private static object PrepareAdjudication(object envelope)
+    {
+        var method = typeof(TimelineFactOptimizationAgent).GetMethod("PrepareAdjudication", TimelineFactReviewAdjudicationTests.Static);
+        Assert.NotNull(method);
+        return method.Invoke(null, [envelope, TimelineFactReviewAdjudicationTests.Contract()])!;
+    }
+    private static Task<long> MeasureAdjudication(object request, object counter, CancellationToken ct)
+    {
+        var method = typeof(TimelineFactOptimizationAgent).GetMethod("MeasureAdjudicationAsync", TimelineFactReviewAdjudicationTests.Static);
+        Assert.NotNull(method);
+        return (Task<long>)method.Invoke(null, [request, counter, ct])!;
+    }
+    private static Task RunAdjudication(TimelineFactOptimizationAgent agent, object request, CancellationToken ct)
+    {
+        var method = typeof(TimelineFactOptimizationAgent).GetMethod("RunPreparedAdjudicationAsync", TimelineFactReviewAdjudicationTests.Instance);
+        Assert.NotNull(method);
+        return (Task)method.Invoke(agent, [request, ct])!;
+    }
+    private static IAgentRequestTokenCounter SelectionCounter() => (IAgentRequestTokenCounter)Activator.CreateInstance(
+        TimelineFactReviewAdjudicationTests.Internal("TimelineFactReviewRequestCounter"), nonPublic: true)!;
+
+    [Fact]
+    public async Task Prepared_adjudication_is_typed_no_tools_strict_and_uses_native_zero_send_measurement_recipe()
+    {
+        var request = PrepareAdjudication(new { literal = "original evidence: café 雪 😀" });
+        var payload = JsonDocument.Parse((string)request.GetType().GetProperty("Payload")!.GetValue(request)!).RootElement;
+        var expected = Assert.Single(payload.GetProperty("expected_selection").EnumerateArray());
+        Assert.Equal("c1", expected.GetProperty("Id").GetString());
+        Assert.Equal(new[] { "a1", "a2" }, expected.GetProperty("AlternativeIds").EnumerateArray().Select(x => x.GetString()));
+        Assert.Equal(new[] { "i1" }, expected.GetProperty("IntentIds").EnumerateArray().Select(x => x.GetString()));
+        var counter = SelectionCounter();
+        using var usage = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } });
+        using var handler = new CaptureHandler(_ => Completion(TimelineFactReviewAdjudicationTests.Valid));
+        using var http = new HttpClient(handler);
+        var measured = await MeasureAdjudication(request, counter, budget.Token);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, budget.ProviderCallCount);
+        Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
+        Assert.True(measured + 4096 + 2048 + 12288 <= 128000);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        await RunAdjudication(agent, request, budget.Token);
+        var wire = Assert.Single(handler.Requests);
+        var last = (long)counter.GetType().GetProperty("LastInputCost", TimelineFactReviewAdjudicationTests.Instance)!.GetValue(counter)!;
+        Assert.Equal(measured, last);
+        Assert.Equal(1, budget.ProviderCallCount);
+        Assert.Equal(1, usage.GetSnapshot().Totals.CallCount);
+        Assert.Equal("gpt-4o-mini", wire.GetProperty("model").GetString());
+        Assert.Equal(4096, wire.GetProperty("max_completion_tokens").GetInt32());
+        Assert.False(wire.TryGetProperty("tools", out var tools) && tools.GetArrayLength() != 0);
+        var properties = request.GetType();
+        Assert.Equal(properties.GetProperty("Payload")!.GetValue(request), Assert.Single(wire.GetProperty("messages").EnumerateArray(),
+            x => x.GetProperty("role").GetString() == "user").GetProperty("content").GetString());
+        var format = wire.GetProperty("response_format").GetProperty("json_schema");
+        Assert.True(format.GetProperty("strict").GetBoolean());
+        Assert.Equal("timeline_fact_selection", format.GetProperty("name").GetString());
+        var schema = (JsonElement)TimelineFactReviewAdjudicationTests.Internal("TimelineFactReviewSelectionContract")
+            .GetProperty("Schema", TimelineFactReviewAdjudicationTests.Static)!.GetValue(null)!;
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(schema.GetRawText()), JsonNode.Parse(format.GetProperty("schema").GetRawText())));
+        var component = schema.GetProperty("properties").GetProperty("components");
+        Assert.Equal(50, component.GetProperty("maxItems").GetInt32());
+        Assert.Equal(200, component.GetProperty("items").GetProperty("properties").GetProperty("alternatives").GetProperty("maxItems").GetInt32());
+        Assert.False(component.GetProperty("items").GetProperty("additionalProperties").GetBoolean());
+        var spy = new TypedAgent(TimelineFactReviewAdjudicationTests.Valid);
+        await RunAdjudication(new TimelineFactOptimizationAgent(spy), request, budget.Token);
+        Assert.Equal("TimelineFactReviewSelectionResponse", spy.ResultType!.Name);
+        Assert.NotNull(spy.Options);
+        Assert.True(spy.Token.CanBeCanceled);
+    }
+
+    [Theory]
+    [InlineData("json")]
+    [InlineData("omitted")]
+    [InlineData("duplicate")]
+    [InlineData("length")]
+    [InlineData("refusal")]
+    [InlineData("tool")]
+    public async Task Adjudication_native_guard_rejects_technical_output_without_tools_or_second_attempt(string mutation)
+    {
+        var text = mutation switch {
+            "json" => "PRIVATE not JSON", "omitted" => "{\"components\":[]}",
+            "duplicate" => TimelineFactReviewAdjudicationTests.Valid.Replace("\"a2\"", "\"a1\""),
+            _ => TimelineFactReviewAdjudicationTests.Valid };
+        using var handler = new CaptureHandler(_ => mutation == "tool" ? ToolTurn : Completion(text,
+            mutation == "length" ? "length" : "stop", mutation == "refusal" ? "PRIVATE refusal" : null));
+        using var http = new HttpClient(handler);
+        var counter = SelectionCounter();
+        using var usage = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } });
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => RunAdjudication(agent, PrepareAdjudication(new { }), budget.Token));
+        Assert.DoesNotContain("PRIVATE", error.ToString());
+        Assert.Single(handler.Requests);
+        Assert.Equal(1, budget.ProviderCallCount);
+        Assert.Equal(1, usage.GetSnapshot().Totals.CallCount);
+    }
+
+    [Theory]
+    [InlineData("mismatch")]
+    [InlineData("cancel")]
+    [InlineData("overflow")]
+    public async Task Adjudication_rejected_preflight_or_execution_has_no_reservations_HTTP_or_usage(string kind)
+    {
+        var request = PrepareAdjudication(new { text = kind == "overflow" ? new string('x', 30000) : "" });
+        var counter = SelectionCounter();
+        using var cancellation = new CancellationTokenSource();
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        using var usage = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } }, cancellation.Token);
+        if (kind == "cancel") cancellation.Cancel();
+        if (kind == "mismatch")
+            await Assert.ThrowsAsync<InvalidOperationException>(() => MeasureAdjudication(request, SelectionCounter(), budget.Token));
+        else
+        {
+            var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+            var error = await Record.ExceptionAsync(() => RunAdjudication(agent, request, budget.Token));
+            Assert.True(error is OperationCanceledException or AgentExecutionBudgetException or AgentInputBudgetException);
+        }
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, budget.ProviderCallCount);
+        Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
+    }
+
+    [Fact]
+    public async Task Adjudication_shares_remaining_operation_calls_with_common_review_without_reset_or_extra_charge()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var counter = SelectionCounter();
+        using var usage = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } });
+        using var handler = new CaptureHandler(call => Completion(call == 32 ? TimelineFactReviewAdjudicationTests.Valid : EmptyReview));
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var tools = new TimelineFactReviewTools(f.Search);
+        for (var i = 0; i < 31; i++) await RunReview(agent, new { }, tools, budget.Token);
+        var request = PrepareAdjudication(new { });
+        await MeasureAdjudication(request, counter, budget.Token);
+        Assert.Equal(31, budget.ProviderCallCount);
+        await RunAdjudication(agent, request, budget.Token);
+        var error = await Assert.ThrowsAsync<AgentExecutionBudgetException>(() => RunAdjudication(agent, request, budget.Token));
+        Assert.Equal(AgentExecutionBudgetReason.ProviderCallLimit, error.Reason);
+        Assert.Equal(32, handler.Requests.Count);
+        Assert.Equal(32, usage.GetSnapshot().Totals.CallCount);
+        Assert.All(handler.Requests.Take(31), x => Assert.Equal(handler.Requests[0].GetRawText(), x.GetRawText()));
+    }
+
+    [Fact]
+    public async Task Adjudication_post_count_cancellation_never_reserves_sends_or_charges()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var counter = new RealCounter(cancellation.Cancel);
+        using var usage = AgentCostSession.Start();
+        using var budget = AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5))
+            { InputBudget = new(128000, 2048) { Counter = counter } }, cancellation.Token);
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler);
+        var agent = new TimelineFactOptimizationAgent(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http)));
+        var error = await Assert.ThrowsAsync<AgentExecutionBudgetException>(() => RunAdjudication(agent, PrepareAdjudication(new { }), budget.Token));
+        Assert.Equal(AgentExecutionBudgetReason.RequestCanceled, error.Reason);
+        Assert.Single(counter.Costs);
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, budget.ProviderCallCount);
+        Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
+    }
+
+    private static string ModelReaderWriterJson(OpenAI.Chat.ChatResponseFormat format) =>
+        System.ClientModel.Primitives.ModelReaderWriter.Write(format).ToString();
 
     [Theory]
     [InlineData(false)]

@@ -114,5 +114,22 @@ public sealed class TimelineService(ProjectTimelineDbContext db)
 public sealed class ProjectService(ProjectTimelineDbContext db)
 {
     public static bool CanRemoveParticipant(Project project, ProjectParticipant participant) => participant.UserId != project.OwnerId;
-    public async Task<Project> CreateAsync(Guid ownerId, string code, string name, string? description, CancellationToken ct) { var owner = await db.Users.SingleOrDefaultAsync(x => x.Id == ownerId && x.IsActive, ct) ?? throw new KeyNotFoundException("Owner not found."); var p = new Project { OwnerId = ownerId, Owner = owner, Code = code.Trim().ToUpperInvariant(), Name = name.Trim(), Description = description?.Trim() }; p.Participants.Add(new ProjectParticipant { UserId = ownerId, User = owner, ProjectRoleName = "Creator" }); foreach (var role in new[] { "Creator", "Reviewer", "Contributor" }) p.Roles.Add(new ProjectRole { Name = role }); db.Projects.Add(p); await db.SaveChangesAsync(ct); return p; }
+    public async Task<Project> CreateAsync(Guid ownerId, string code, string name, string? description, CancellationToken ct)
+    {
+        var owner = await db.Users.SingleOrDefaultAsync(x => x.Id == ownerId && x.IsActive, ct)
+            ?? throw new KeyNotFoundException("Owner not found.");
+        await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
+        var project = new Project { OwnerId = ownerId, Owner = owner, Code = code.Trim().ToUpperInvariant(), Name = name.Trim(), Description = description?.Trim() };
+        project.Participants.Add(new ProjectParticipant { UserId = ownerId, User = owner, ProjectRoleName = "Creator" });
+        foreach (var role in new[] { "Creator", "Reviewer", "Contributor" }) project.Roles.Add(new ProjectRole { Name = role });
+        var timeline = ProjectTimelineProvisioning.AddDefaultTimeline(project);
+        db.Projects.Add(project);
+        // Break the existing circular project/primary-timeline FK dependency inside one transaction.
+        await db.SaveChangesAsync(ct);
+        project.PrimaryTimelineId = timeline.Id;
+        project.PrimaryTimeline = timeline;
+        await db.SaveChangesAsync(ct);
+        if (tx is not null) await tx.CommitAsync(ct);
+        return project;
+    }
 }

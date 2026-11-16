@@ -1,0 +1,17 @@
+Timeline fact search and research
+
+The timeline workspace has a search for information in the current timeline. Access is checked against the active user's current project permissions.
+The search operates on latest valid grounded direct-extraction or accepted-review facts, not arbitrary entry body text. Pending reviews are excluded. The current UI labels the control 'Search accepted facts', although the backend also includes effective direct extraction.
+Matching is bounded lexical full-text search: PostgreSQL simple whole lexemes from up to the first 12 distinct searchable terms, at least two characters each. It has no stemming, typo tolerance, synonyms or accent folding. Matches are ranked, with deterministic chronology and identifier tie-breaks.
+The endpoint rejects invalid questions and reports a maximum question length of 300 characters. It reports conflicts if fact evidence changes during the operation.
+
+The result view can show an agent summary and cited facts, distinguishing entry source from clarification source. Coverage shows entry count, incomplete extractions, pending reviews, effective fact count, retrieved facts, truncation and warnings.
+Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.
+Incomplete: this is not exhaustive contradiction detection or general document RAG. Missing extraction, excluded pending reviews and bounded retrieval can all limit the answer.
+
+Source references
+- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs
+- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactFullTextSearch.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/TimelineSearchResults.jsx
+- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/App.jsx

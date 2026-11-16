@@ -55,6 +55,12 @@ public sealed class TimelineFactApiTests
         Assert.Equal("Pending", generated.LifecycleState); // Rejects the old browser's EntryContent/missing-entity fixtures.
         var persisted = Assert.Single(generated.Proposals.Single(x => x.State == "Generated").Additions);
         Assert.Equal(candidate, persisted);
+        var generatedDraft = Assert.Single(generated.PendingFacts!);
+        Assert.Equal("Draft", generatedDraft.Status); Assert.Equal(candidate.Claim, generatedDraft.Claim);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, [])));
+        // Exercise unchanged legacy review semantics on a genuinely unconverted historical generation.
+        await f.NewSourceAsync();
+        await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id, candidate);
         await f.Db.Entry(f.Timeline).ReloadAsync();
         var first = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
         Assert.False(first.Ready);
@@ -75,6 +81,73 @@ public sealed class TimelineFactApiTests
         Assert.Equal(ready.ProposalId, replacement.CreationReviewId);
     }
 
+    [Theory]
+    [InlineData("resolved")]
+    [InlineData("unresolved")]
+    [InlineData("mixed")]
+    public async Task Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(string outcome)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: outcome == "mixed");
+        using var handler = new ConflictReviewHttp(targets);
+        if (outcome != "resolved") handler.UnresolvedTargets.Add(targets.Single(x => x.EntityKey == "legacy").Id);
+        using var http = new HttpClient(handler);
+        var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));
+        var factsBefore = JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync());
+        var count = await f.Db.TimelineFactProposals.CountAsync();
+        var revision = await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync();
+        var review = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
+        Assert.True(handler.InitialCalls > 1);
+        Assert.Equal(outcome == "mixed" ? 2 : 1, handler.AdjudicationCalls);
+        Assert.Equal(handler.InitialCalls + handler.AdjudicationCalls, handler.Budget!.ProviderCallCount);
+        Assert.Equal(count + 1, await f.Db.TimelineFactProposals.CountAsync());
+        Assert.Single(await f.Db.TimelineFactProposals.Where(x => x.Status == "Pending").ToArrayAsync());
+        Assert.Equal(factsBefore, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()));
+        Assert.Equal("Pending", review.State);
+        Assert.Equal(outcome == "resolved", review.Ready);
+        Assert.Contains(review.Additions, x => x.EntityKey == "free");
+        Assert.Equal(handler.KeptClaims.Order(), review.Additions.Where(x => x.EntityKey != "free").Select(x => x.Claim).Order());
+        foreach (var intent in review.Invalidations)
+        {
+            var cause = review.Additions[intent.InvalidatingAdditionIndex!.Value];
+            Assert.Equal(cause.Claim, intent.InvalidatingClaim);
+            Assert.Equal(150, cause.SourceQuote.Length);
+            var stored = await f.Db.TimelineFactAdditions.AsNoTracking().SingleAsync(x => x.Id == intent.InvalidatingAdditionId);
+            Assert.Equal(cause.SourceQuote, stored.SourceQuote); Assert.Equal("Entry", stored.SourceKind);
+        }
+        if (outcome == "resolved")
+        {
+            Assert.Empty(review.Questions); Assert.Single(review.Invalidations);
+            await api.AcceptAsync(f.Entry.Id, review.ProposalId!.Value, f.Actor.Id, false);
+            await f.Db.Entry(targets[0]).ReloadAsync();
+            Assert.False(targets[0].Valid);
+            Assert.Equal(Assert.Single(review.Invalidations).InvalidatingAdditionId, targets[0].InvalidatedByFactId);
+            Assert.All(await f.Db.TimelineFacts.Where(x => x.EntryId == f.Entry.Id).ToArrayAsync(), x => {
+                Assert.Equal(review.ProposalId, x.CreationReviewId); Assert.Equal("Entry", x.SourceKind); });
+        }
+        else
+        {
+            Assert.EndsWith("NeedsClarification", review.Status);
+            Assert.Equal(outcome == "mixed" ? 1 : 0, review.Invalidations.Count);
+            var data = handler.Adjudications.Select(x => x.GetProperty("evidence"))
+                .Single(x => x.GetProperty("allowed_target_ids").EnumerateArray().Any(id => handler.UnresolvedTargets.Contains(id.GetGuid())));
+            Assert.Equal(data.GetProperty("alternatives").GetArrayLength() + data.GetProperty("intents").GetArrayLength(), review.Questions.Count);
+            Assert.All(review.Questions, q => Assert.Null(q.Answer));
+            foreach (var alternative in data.GetProperty("alternatives").EnumerateArray())
+                Assert.Contains(review.Questions, q => q.Question.Contains(alternative.GetProperty("Addition").GetProperty("Claim").GetString()!, StringComparison.Ordinal));
+            foreach (var intent in data.GetProperty("intents").EnumerateArray())
+                Assert.Contains(review.Questions, q => q.Question.Contains(intent.GetProperty("Invalidation").GetProperty("Reason").GetString()!, StringComparison.Ordinal));
+            var revisionBeforeAccept = await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync();
+            await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.AcceptAsync(f.Entry.Id, review.ProposalId!.Value, f.Actor.Id, false));
+            Assert.Equal(revisionBeforeAccept, await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync());
+            Assert.Equal(count + 1, await f.Db.TimelineFactProposals.CountAsync());
+            Assert.Equal("Pending", (await f.Db.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == review.ProposalId)).Status);
+            Assert.Equal(factsBefore, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()));
+            Assert.Equal(revision + 1, revisionBeforeAccept); // Exactly the ordinary single Prepare, not per-component writes.
+            Assert.False(f.Db.ChangeTracker.HasChanges()); // Acceptance guard ran before staging any active writes.
+        }
+    }
+
     [Fact]
     public async Task Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds()
     {
@@ -83,15 +156,45 @@ public sealed class TimelineFactApiTests
         var fake = new FactReviewFakeAgent();
         var api = new TimelineFactApplication(f.Db, () => fake);
         TimelineFactProposalDto? previous = null;
+        var inputs = new List<long>();
+        var expectedCount = 0;
+        var answerBodyCount = 0;
+        fake.Script = () =>
+        {
+            var envelope = JsonDocument.Parse(fake.Message!).RootElement;
+            var questions = TimelineFactReviewBatchTests.ReadClarifications(envelope);
+            Assert.Equal(expectedCount, questions.Length);
+            Assert.Equal(Enumerable.Range(0, expectedCount).Select(i => new TimelineFactQuestion($"Confirm round {i}?", "Confirmed.")), questions);
+            if (expectedCount > 0)
+            {
+                TimelineFactReviewBatchTests.AssertPreviousQuestionReferences(envelope, expectedCount);
+                answerBodyCount = TimelineFactReviewBatchTests.CountString(envelope, "Confirmed.");
+            }
+            inputs.Add(TimelineFactReviewBatchTests.AssertCapacity());
+            return Task.CompletedTask;
+        };
         for (var round = 0; round < 54; round++)
         {
+            expectedCount = round;
             fake.Result = new() { Questions = [new($"Confirm round {round}?", null)] };
-            previous = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(previous?.ProposalId,
-                previous is null ? [] : [new(previous.Questions.Count - 1, "Confirmed.")]));
+            try
+            {
+                previous = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(previous?.ProposalId,
+                    previous is null ? [] : [new(previous.Questions.Count - 1, "Confirmed.")]));
+            }
+            catch (TimelineFactConflictException error)
+            {
+                throw new Xunit.Sdk.XunitException($"Round {round}, preceding measured input {inputs.LastOrDefault()}: {error.Message}");
+            }
+            Assert.Equal(round == 0 ? 0 : 1, answerBodyCount);
         }
         fake.Result = new() { Additions = [new("Alice owns delivery.", "alice", "Person", "Alice owns delivery.")] };
+        expectedCount = 54;
         var ready = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false,
             new(previous!.ProposalId, [new(previous.Questions.Count - 1, "Confirmed.")]));
+        Assert.Equal(1, answerBodyCount);
+        Assert.Equal(55, inputs.Count);
+        Assert.Equal(106536, inputs.Max()); // Installed recipe's measured peak after all 55 projections round-trip.
         Assert.True(ready.Ready);
         Assert.Equal(54, ready.Questions.Count);
         Assert.Equal(54, await f.Db.TimelineFactProposals.CountAsync(x => x.Status == "Superseded"));
@@ -173,6 +276,75 @@ public sealed class TimelineFactApiTests
     }
 
     [Fact]
+    public async Task Conflict_visibility_excludes_ineligible_links_and_caps_each_conflict()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        static Guid Id(int value) => Guid.Parse($"00000000-0000-0000-0000-{value:D12}");
+        var prior = new TimelineEntry { TimelineId = f.Timeline.Id, AuthorId = f.Actor.Id, EntryNumber = 1, Title = "Prior", Content = "Prior" };
+        var later = new TimelineEntry { TimelineId = f.Timeline.Id, AuthorId = f.Actor.Id, EntryNumber = 3, Title = "Later", Content = "Later" };
+        var otherProject = new Project { OwnerId = f.Actor.Id, Code = "O", Name = "Other" };
+        var otherTimeline = new Timeline { ProjectId = f.Project.Id, Code = "T2", Name = "Other timeline" };
+        var foreignTimeline = new Timeline { ProjectId = otherProject.Id, Code = "FT", Name = "Foreign timeline" };
+        var otherEntry = new TimelineEntry { TimelineId = otherTimeline.Id, AuthorId = f.Actor.Id, EntryNumber = 1, Title = "Other", Content = "Other" };
+        var foreignEntry = new TimelineEntry { TimelineId = foreignTimeline.Id, AuthorId = f.Actor.Id, EntryNumber = 1, Title = "Foreign", Content = "Foreign" };
+        var review = new TimelineFactProposal { EntryId = prior.Id, Status = "Accepted" };
+        TimelineFact Related(int id, Guid entry, string claim, string status = "Accepted") => new()
+        {
+            Id = Id(id), EntryId = entry, Claim = claim, Status = status,
+            CreationReviewId = review.Id, AdditionId = Guid.NewGuid()
+        };
+        var eligible = Enumerable.Range(10, 51).Select(i => Related(i, prior.Id, $"allowed-{i}")).ToArray();
+        var forbidden = new[] { Related(1, later.Id, "hidden-later"), Related(2, otherEntry.Id, "hidden-timeline"),
+            Related(3, foreignEntry.Id, "hidden-project"), Related(4, prior.Id, "hidden-ineffective", "Draft") };
+        var missing = Id(5);
+        var conflicts = new[] { new TimelineFact { EntryId = f.Entry.Id, Claim = "conflict-one", Status = "Conflict", ConflictReason = "Reason one" },
+            new TimelineFact { EntryId = f.Entry.Id, Claim = "conflict-two", Status = "Conflict", ConflictReason = "Reason two" } };
+        await using (var raw = f.Unguarded())
+        {
+            raw.AddRange(otherProject, otherTimeline, foreignTimeline, prior, later, otherEntry, foreignEntry, review);
+            raw.AddRange(eligible); raw.AddRange(forbidden); raw.AddRange(conflicts);
+            raw.AddRange(forbidden.Select(x => new TimelineFactRelation { FactId = conflicts[0].Id, RelatedFactId = x.Id }));
+            raw.Add(new TimelineFactRelation { FactId = conflicts[0].Id, RelatedFactId = missing });
+            raw.Add(new TimelineFactRelation { FactId = conflicts[0].Id, RelatedFactId = eligible[0].Id });
+            raw.AddRange(eligible.Select(x => new TimelineFactRelation { FactId = conflicts[1].Id, RelatedFactId = x.Id }));
+            await raw.SaveChangesAsync();
+        }
+        var api = new TimelineFactApplication(f.Db, () => throw new InvalidOperationException("Read constructed agent"));
+        var json = JsonSerializer.Serialize(await api.ReadAsync(f.Entry.Id, f.Actor.Id, false), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        using var document = JsonDocument.Parse(json);
+        var rows = document.RootElement.GetProperty("pendingFacts").EnumerateArray().ToArray();
+        var filtered = rows.Single(x => x.GetProperty("id").GetGuid() == conflicts[0].Id);
+        Assert.True(filtered.GetProperty("relatedFactsIncomplete").GetBoolean());
+        Assert.Equal(eligible[0].Id, Assert.Single(filtered.GetProperty("relatedFacts").EnumerateArray()).GetProperty("id").GetGuid());
+        foreach (var fact in forbidden)
+        {
+            Assert.DoesNotContain(fact.Id.ToString(), json, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(fact.Claim, json, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain(missing.ToString(), json, StringComparison.OrdinalIgnoreCase);
+        var capped = rows.Single(x => x.GetProperty("id").GetGuid() == conflicts[1].Id);
+        Assert.True(capped.GetProperty("relatedFactsIncomplete").GetBoolean());
+        Assert.Equal(eligible.OrderBy(x => x.Id).Take(50).Select(x => x.Id),
+            capped.GetProperty("relatedFacts").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()));
+        await using (var raw = f.Unguarded())
+        {
+            raw.Add(new TimelineFactJob { EntryId = f.Entry.Id, Kind = "Extraction", State = "Pending", SourceFingerprint = "stale" });
+            await raw.SaveChangesAsync();
+        }
+        var staleJson = JsonSerializer.Serialize(await api.ReadAsync(f.Entry.Id, f.Actor.Id, false), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        using var stale = JsonDocument.Parse(staleJson);
+        Assert.True(stale.RootElement.GetProperty("refreshRequired").GetBoolean());
+        foreach (var row in stale.RootElement.GetProperty("pendingFacts").EnumerateArray())
+        {
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("conflictReason").ValueKind);
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("relatedFacts").ValueKind);
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("relatedFactsIncomplete").ValueKind);
+        }
+        Assert.DoesNotContain(eligible[0].Id.ToString(), staleJson, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(eligible[0].Claim, staleJson, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Invalidations_return_existing_claim_quote_and_reason()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
@@ -188,6 +360,8 @@ public sealed class TimelineFactApiTests
             Invalidations = [new(fact.Id, "Responsibility changed", 1)],
             InvalidationAssessments = [TimelineFactContextReconciliationTests.Assessment(fact,
                 new(correctionClaim, "bob", "Person", correctionClaim), "ExplicitSupersession", 1)] } };
+        var inputs = new List<long>();
+        fake.Script = () => { inputs.Add(TimelineFactReviewBatchTests.AssertCapacity()); return Task.CompletedTask; };
         var service = new TimelineFactApplication(f.Db, () => fake);
         var result = await service.PlanAsync(correction.Id, f.Actor.Id, false, new(null, []));
         var invalidation = Assert.Single(result.Invalidations);
@@ -231,6 +405,8 @@ public sealed class TimelineFactApiTests
         Assert.Equal(additionId.GetGuid(), historical.GetProperty("invalidatedByFactId").GetGuid());
         Assert.Equal(correctionClaim, laterState.Facts.Single(x => x.Id == additionId.GetGuid()).Claim);
         Assert.False(laterState.Facts.Single(x => x.Id == additionId.GetGuid()).Valid);
+        Assert.Equal(2, inputs.Count);
+        Assert.Equal(109488, inputs.Max()); // Installed recipe's measured peak includes the shared multi-fact correction scope.
     }
 
     [Fact]

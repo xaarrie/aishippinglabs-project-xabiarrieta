@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
+using ProjectTimeline.BusinessLogic.Agents.Tools;
 
 namespace ProjectTimeline.BusinessLogic.Agents.Framework;
 
@@ -218,7 +219,13 @@ public sealed class AgentRequestTokenCounter : IAgentRequestTokenCounter
                 {
                     Charge();
                     // Never evaluate user-defined virtual getters or invocation callbacks here.
-                    if (tool.GetType() != FactoryFunction && tool.GetType() != FactoryDeclaration) throw Unsupported();
+                    if (tool.GetType() != FactoryFunction && tool.GetType() != FactoryDeclaration)
+                    {
+                        if (!TimelineFactInformationTools.TryGetOwnedDeclaration(tool, out var bound)) throw Unsupported();
+                        owned.Tools!.Add(AIFunctionFactory.CreateDeclaration(Text(bound.Name)!, Text(bound.Description),
+                            Json(bound.Schema), bound.ReturnSchema is { } resultSchema ? Json(resultSchema) : null));
+                        continue;
+                    }
                     if (tool.AdditionalProperties is { Count: > 0 } || tool is not AIFunctionDeclaration function) throw Unsupported();
                     owned.Tools!.Add(AIFunctionFactory.CreateDeclaration(Text(function.Name)!, Text(function.Description),
                         Json(function.JsonSchema), function.ReturnJsonSchema is { } returns ? Json(returns) : null));

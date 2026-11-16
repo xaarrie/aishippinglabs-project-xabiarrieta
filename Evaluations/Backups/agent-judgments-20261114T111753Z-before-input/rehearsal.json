@@ -1,0 +1,10 @@
+{
+  "nativeCases": 10,
+  "rawFieldsBOMCRLFNestedInputPreserved": true,
+  "wrongHashMissingNumberConflictDuplicateRejected": true,
+  "matchingInputIdempotent": true,
+  "injectedFailureRolledBack": true,
+  "normalAtomicApply": true,
+  "dotnetFileShareNoneContenderExit": 0,
+  "lockBytesPreserved": true
+}

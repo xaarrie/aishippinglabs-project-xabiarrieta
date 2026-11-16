@@ -1,0 +1,7 @@
+The screen maintenance should work this way:
+When you enter them a grid with existing data should be shown.
+From the grid you can delete a record or navigate to one to update it
+Also you can push a button to créate a new record.
+Both editing and creating screens are different from the consult screen where the grid is shown.
+
+This applies to projects, users, and timelines screens

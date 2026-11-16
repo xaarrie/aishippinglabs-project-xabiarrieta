@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -245,6 +246,12 @@ public sealed class TimelineFactReviewToolsTests
         var tools = new TimelineFactReviewTools(f.Search, db: f.Db);
         if (change == "foreign")
             await Assert.ThrowsAsync<KeyNotFoundException>(() => tools.fetch_fact_contexts([fact.Id]));
+        else if (change == "stale")
+        {
+            var unavailable = Assert.Single(await tools.fetch_fact_contexts([fact.Id]));
+            Assert.Equal("Unavailable", unavailable.Scope);
+            Assert.Empty(unavailable.Content);
+        }
         else Assert.Empty(await tools.fetch_fact_contexts([fact.Id]));
     }
 
@@ -270,6 +277,161 @@ public sealed class TimelineFactReviewToolsTests
         cts.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => tools.fetch_fact_contexts([fact.Id]));
         Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task Repeated_context_reads_reference_instead_of_repeating_document_bodies()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        var tools = new TimelineFactReviewTools(f.Search, db: f.Db);
+        Assert.Equal(f.Entry.Content, Assert.Single(await tools.fetch_fact_contexts([fact.Id])).Content);
+        var repeated = Assert.Single(await tools.fetch_fact_contexts([fact.Id]));
+        Assert.Empty(repeated.Content);
+        Assert.Empty(repeated.Title);
+    }
+
+    [Fact]
+    public async Task Large_unicode_context_reply_is_explicitly_bounded()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        f.Entry.Content += new string('\u754c', 100000);
+        await f.Db.SaveChangesAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        var tools = new TimelineFactReviewTools(f.Search, db: f.Db);
+        var result = await tools.fetch_fact_contexts([fact.Id]);
+        Assert.True(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result).Length <= 128 * 1024);
+    }
+
+    [Fact]
+    public async Task Adjudication_current_proof_uses_original_offsets_not_canonical_or_equal_text_origins()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        const string quote = "literal modeled quote";
+        f.Entry.Title = quote;
+        f.Entry.Content = new string('x', 250) + quote + new string('z', 800) + quote;
+        await f.Db.SaveChangesAsync();
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
+        var catalogue = CurrentCatalogue(snapshot);
+        var first = catalogue.First(x => x.Field == "Content");
+        var origin = $"{first.Id}:250:{quote.Length}";
+        var modeled = new TimelineFactCandidate("claim", "key", "Requirement", quote);
+        var canonical = new TimelineFactReviewCandidate(Guid.NewGuid(), modeled with { SourceQuote = f.Entry.Content.Substring(240, 60) });
+        var unrelated = new TimelineFactReviewCandidate(Guid.NewGuid(), modeled with { SourceQuote = "zzzz", Claim = "UNRELATED" });
+        var operation = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db);
+        var tools = operation.CreateConversation();
+        var evidence = PrepareAdjudicationCurrent(tools, snapshot, modeled, [origin], [canonical, unrelated]);
+        var spans = evidence.GetProperty("passages").Deserialize<TimelineFactReviewPassage[]>()!;
+        Assert.Equal(2, spans.Length); // Literal quote crosses the 256 UTF-16 boundary; no title or later equal occurrence.
+        Assert.All(spans, x => Assert.Equal("Content", x.Field));
+        Assert.All(spans, x => Assert.Equal(f.Entry.Content.Substring(x.Start, x.Length), x.Text));
+        Assert.Contains(quote, string.Concat(spans.Select(x => x.Text)));
+        Assert.Equal(new[] { origin }, Origins(tools, modeled));
+        var input = Assert.Single(evidence.GetProperty("scope_related_inputs").EnumerateArray());
+        Assert.Equal(canonical.Id, input.GetProperty("input").GetProperty("Id").GetGuid());
+        Assert.Equal("LiteralEvidenceOverlapOnly", input.GetProperty("relationship").GetString());
+        Assert.DoesNotContain("UNRELATED", evidence.GetRawText());
+        Assert.Equal(quote, evidence.GetProperty("originals")[0].GetProperty("Addition").GetProperty("SourceQuote").GetString());
+        Assert.Equal(catalogue, CurrentCatalogue(snapshot));
+        Assert.Equal(60, operation.RemainingReads);
+    }
+
+    [Fact]
+    public async Task Adjudication_delivers_only_selected_answer_identities_and_preserves_all_recorded_origins()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var proposal = await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision,
+            new([], [], [new("first identity?", "same answer"), new("second identity?", "same answer"), new("unrelated?", "PRIVATE omitted answer")]));
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search, proposal.Id);
+        var answers = CurrentCatalogue(snapshot).Where(x => x.Field == "Answer").ToArray();
+        var original = new TimelineFactCandidate("claim", "key", "Requirement", "same answer", "Clarification");
+        var operation = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db);
+        var first = operation.CreateConversation();
+        var recorded = $"{answers[1].Id}:0:11";
+        var evidence = PrepareAdjudicationCurrent(first, snapshot, original, [recorded], []);
+        Assert.Equal(new[] { recorded }, Origins(first, original));
+        Assert.Equal(answers[1], Assert.Single(evidence.GetProperty("passages").Deserialize<TimelineFactReviewPassage[]>()!));
+        var qa = Assert.Single(evidence.GetProperty("clarification_evidence").EnumerateArray());
+        Assert.Equal(1, qa.GetProperty("index").GetInt32());
+        Assert.Equal("second identity?", qa.GetProperty("question").GetProperty("Question").GetString());
+        Assert.DoesNotContain("PRIVATE", evidence.GetRawText());
+        var both = operation.CreateConversation();
+        var allOrigins = answers.Take(2).Select(x => $"{x.Id}:0:11").ToArray();
+        var delivered = PrepareAdjudicationCurrent(both, snapshot, original, allOrigins, []);
+        Assert.Equal(allOrigins.Order(StringComparer.Ordinal), Origins(both, original));
+        Assert.Equal(2, delivered.GetProperty("clarification_evidence").GetArrayLength());
+        Assert.Equal(new[] { recorded }, Origins(first, original));
+        Assert.Empty(Origins(operation.CreateConversation(), original));
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("unknown")]
+    [InlineData("offset")]
+    [InlineData("length")]
+    [InlineData("kind")]
+    [InlineData("unlinked")]
+    public async Task Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(string mutation)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
+        var passage = CurrentCatalogue(snapshot).First(x => x.Field == "Content");
+        var original = new TimelineFactCandidate("claim", "key", "Requirement", f.Entry.Content);
+        var origins = mutation == "missing" ? Array.Empty<string>() : new[] {
+            mutation == "unknown" ? "current:unknown:0:1" : $"{passage.Id}:{(mutation == "offset" ? 1 : 0)}:{(mutation == "length" ? 1 : f.Entry.Content.Length)}" };
+        if (mutation == "kind") original = original with { SourceKind = "Clarification" };
+        var inputs = mutation == "unlinked" ? new[] { new TimelineFactReviewCandidate(Guid.NewGuid(), original with { SourceQuote = "unsupported" }) } : [];
+        var tools = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db).CreateConversation();
+        Assert.Throws<TimelineFactConflictException>(() => PrepareAdjudicationCurrent(tools, snapshot, original, origins, inputs));
+        Assert.Empty(Origins(tools, original));
+    }
+
+    [Fact]
+    public async Task Adjudication_fresh_conversation_supplies_own_complete_seed_scope_and_shared_read_failure()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var historical = await f.AcceptAsync("Alice owns delivery.", "alice");
+        await f.NewSourceAsync();
+        var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
+        var operation = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db);
+        var prior = operation.CreateConversation();
+        await prior.fetch_fact_contexts([historical.Id]);
+        var tools = operation.CreateConversation();
+        var original = new TimelineFactCandidate("claim", "key", "Requirement", f.Entry.Content);
+        var passage = CurrentCatalogue(snapshot).First(x => x.Field == "Content");
+        PrepareAdjudicationCurrent(tools, snapshot, original, [$"{passage.Id}:0:{f.Entry.Content.Length}"], []);
+        var seeds = await f.Search.Freeze(snapshot).FetchAsync([historical.Id]);
+        var prepared = await (Task<IReadOnlyList<TimelineFactSourceContext>>)TimelineFactReviewAdjudicationTests.Call(tools, "PrepareSeedContextsAsync", seeds);
+        var context = Assert.Single(prepared);
+        Assert.Equal("Complete", context.Scope);
+        Assert.Equal("Delivered", context.Delivery);
+        Assert.All(context.Passages!, x => Assert.NotNull(x.Text));
+        Assert.Contains("Alice owns delivery.", string.Concat(context.Passages!.Select(x => x.Text)));
+        Assert.Equal(59, operation.RemainingReads);
+        Assert.Equal(58, tools.RemainingReads); // Pending own activation, not inherited delivery/read proof.
+        await (Task)TimelineFactReviewAdjudicationTests.Call(tools, "ActivateSeedsAsync");
+        Assert.Equal(58, operation.RemainingReads);
+        for (var i = 0; i < 58; i++) await prior.fetch_facts([]);
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_facts([]));
+        Assert.Same(failure, Record.Exception(operation.CreateConversation().ThrowIfFailed));
+        Assert.Same(failure, Record.Exception(prior.ThrowIfFailed));
+    }
+
+    internal static TimelineFactReviewPassage[] CurrentCatalogue(TimelineFactReviewSnapshot snapshot) =>
+        ((IReadOnlyList<TimelineFactReviewPassage>)TimelineFactReviewAdjudicationTests.Internal("TimelineFactReviewCurrentSource")
+            .GetMethod("Catalogue", TimelineFactReviewAdjudicationTests.Static)!.Invoke(null, [snapshot])!).ToArray();
+
+    internal static string[] Origins(TimelineFactReviewTools tools, TimelineFactCandidate candidate) =>
+        ((IReadOnlyList<string>)TimelineFactReviewAdjudicationTests.Call(tools, "CurrentOrigins", candidate)).ToArray();
+
+    internal static System.Text.Json.JsonElement PrepareAdjudicationCurrent(TimelineFactReviewTools tools,
+        TimelineFactReviewSnapshot snapshot, TimelineFactCandidate addition, string[] origins, TimelineFactReviewCandidate[] inputs)
+    {
+        var type = TimelineFactReviewAdjudicationTests.Internal("TimelineFactReviewOriginalAddition");
+        var originals = Array.CreateInstance(type, 1);
+        originals.SetValue(Activator.CreateInstance(type, [0, 0, 0, addition, origins, inputs]), 0);
+        return System.Text.Json.JsonSerializer.SerializeToElement(TimelineFactReviewAdjudicationTests.Call(tools,
+            "PrepareAdjudicationCurrentSource", snapshot, originals));
     }
 
     private sealed class BlockingQuery : IQueryExpressionInterceptor, IDisposable
