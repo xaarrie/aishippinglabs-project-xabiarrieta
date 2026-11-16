@@ -1,0 +1,32 @@
+using System.Net;
+using Xunit;
+namespace ProjectTimeline.Tests;
+public sealed partial class IndependentIsolatedFactProbes
+{
+    // S2,S5: no successful search, cap includes invalid attempts, IDs need actual returns, no rejected writes.
+    [Theory]
+    [InlineData(false, "no-search")] [InlineData(true, "no-search")]
+    [InlineData(false, "fifth")] [InlineData(true, "fifth")]
+    [InlineData(false, "invalid-fifth")] [InlineData(true, "invalid-fifth")]
+    [InlineData(false, "binding")] [InlineData(true, "binding")]
+    [InlineData(false, "foreign")] [InlineData(true, "foreign")]
+    [InlineData(false, "duplicate")] [InlineData(true, "duplicate")]
+    [InlineData(true, "quote")] [InlineData(true, "identity")]
+    [InlineData(true, "empty")] [InlineData(true, "oversized")]
+    public async Task Rejected_public_operation_has_exact_error_and_identical_durable_hash(bool clarify, string attack)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync(); var fact = await Seed(f); var options = Options(f); var wire = new Wire();
+        await using var host = new Host(options, f.Actor.Id, wire); if (clarify) await MakeConflict(host, fact);
+        wire.Attack = attack; wire.Searches = attack == "no-search" ? 0 : attack.Contains("fifth") ? 5 : 1;
+        if (attack == "invalid-fifth") wire.Queries = ["", "Alice", "Alice", "Alice", "Alice"];
+        if (attack == "foreign") wire.Target = Guid.NewGuid();
+        var before = await Hash(options); var calls = wire.Requests.Count;
+        using var response = await host.Post(fact, clarify ? attack == "empty" ? "" : attack == "oversized" ? new string('x', 4001) : "Current request only." : null);
+        var badInput = attack is "empty" or "oversized";
+        Assert.Equal(badInput ? HttpStatusCode.BadRequest : HttpStatusCode.BadGateway, response.StatusCode);
+        Assert.Equal(badInput ? "{\"error\":\"Invalid or oversized fact review request.\"}" : ProviderError, await response.Content.ReadAsStringAsync());
+        Assert.Equal(before, await Hash(options));
+        if (badInput) Assert.Equal(calls, wire.Requests.Count);
+        if (attack.Contains("fifth")) { Assert.Equal(calls + (clarify ? 6 : 5), wire.Requests.Count); Assert.Equal(4, wire.Requests[^1]["messages"]!.AsArray().Count(x => x!["role"]!.GetValue<string>() == "tool")); }
+    }
+}
