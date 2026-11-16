@@ -339,7 +339,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             {
                 case "source": (await db.Set<TimelineEntry>().SingleAsync(x => x.Id == Entry.Id)).Content += " changed"; break;
                 case "generation": (await db.Set<TimelineFactJob>().SingleAsync(x => x.Id == Input.Baseline.Identity.GenerationId)).ExtractionResultHash = "changed"; break;
-                case "history": (await db.Set<TimelineFact>().SingleAsync()).SourceQuote += " changed"; break;
+                case "history": (await db.Set<TimelineFact>().SingleAsync(x => x.Id == Assert.Single(Input.Original.Facts).Id)).SourceQuote += " changed"; break;
                 case "permission": (await db.Set<User>().SingleAsync()).IsActive = false; break;
                 case "writePermission": (await db.Set<Project>().SingleAsync()).OwnerId = Guid.NewGuid(); break;
                 case "revision": (await db.Set<Timeline>().SingleAsync()).FactRevision++; break;

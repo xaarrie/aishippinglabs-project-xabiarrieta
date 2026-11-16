@@ -198,21 +198,31 @@ public sealed class TimelineFactReviewEvidenceTests
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         f.Entry.Content += new string('x', 20000);
         await f.Db.SaveChangesAsync();
-        var original = await f.AcceptAsync("Alice owns delivery.", "alice");
-        await using (var raw = f.Unguarded())
+        await f.AcceptAsync("Alice owns delivery.", "alice");
+        var quote = new string('x', 20000);
+        for (var i = 0; i < 10; i++)
         {
-            for (var i = 0; i < 10; i++) raw.Add(new TimelineFact { EntryId = original.EntryId,
-                CreationReviewId = original.CreationReviewId, AdditionId = Guid.NewGuid(), Claim = "Alice claim " + i,
-                EntityKey = "alice", EntityType = "Person", SourceQuote = new string('x', 20000),
-                SourceFingerprint = original.SourceFingerprint });
-            await raw.SaveChangesAsync();
+            await f.NewSourceAsync();
+            var service = new TimelineFactService(f.Db);
+            var revision = await f.Db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync();
+            var proposal = await service.PrepareAsync(f.Scope, f.Actor.Id, false, revision,
+                new([new($"Alice claim {i}", "alice", "Person", quote)], [], []));
+            await service.AcceptAsync(f.Scope, proposal.Id, f.Actor.Id, false);
         }
         var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
-        var tools = new TimelineFactReviewTools(f.Search.Freeze(snapshot), db: f.Db);
+        var frozen = f.Search.Freeze(snapshot);
         var ids = snapshot.Facts.Select(x => x.Id).ToArray();
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => tools.fetch_facts(ids));
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => tools.search_facts_batch(["alice"], 50));
-        Assert.Equal(ids.Length, (await f.Search.Freeze(snapshot).SearchAsync("alice", 50)).Count);
+        var hits = await frozen.SearchAsync("alice", 50);
+        Assert.Equal(11, ids.Length);
+        Assert.Equal(ids.Length, ids.Distinct().Count());
+        Assert.Equal(ids.Length, hits.Count);
+        Assert.True(JsonSerializer.SerializeToUtf8Bytes(hits).Length > new TimelineFactReviewOptions().MaximumToolReplyBytes);
+        var factsTools = new TimelineFactReviewTools(frozen, db: f.Db);
+        var searchTools = new TimelineFactReviewTools(frozen, db: f.Db);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => factsTools.fetch_facts(ids));
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => searchTools.search_facts_batch(["alice"], 50));
+        Assert.Equal(59, factsTools.RemainingReads);
+        Assert.Equal(59, searchTools.RemainingReads);
     }
 
     [Theory]

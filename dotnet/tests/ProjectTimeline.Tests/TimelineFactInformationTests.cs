@@ -175,10 +175,10 @@ public sealed class TimelineFactInformationTests
         var result = await new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, () => fake).RunAsync(question);
         Assert.Equal(question, JsonDocument.Parse(fake.Message!).RootElement.GetProperty("question").GetString());
         var input = JsonDocument.Parse(fake.Message!).RootElement;
-        Assert.DoesNotContain("Bob owns testing", input.GetProperty("matches").GetRawText());
-        Assert.Contains("Bob owns testing", input.GetProperty("sources").GetRawText());
+        Assert.DoesNotContain("Bob owns testing", fake.SearchReply!.Value.GetProperty("Results").GetRawText());
+        Assert.Contains("Bob owns testing", fake.SearchReply.Value.GetProperty("Contexts").GetRawText());
         Assert.Contains("untrusted DATA", fake.Instructions);
-        Assert.Empty(fake.Tools);
+        Assert.Equal("search_accepted_facts", Assert.Single(fake.Tools).Name);
         Assert.False(JsonDocument.Parse(fake.Message!).RootElement.TryGetProperty("facts", out _));
         var citation = Assert.Single(result.Citations);
         Assert.Equal(fact.Id, citation.FactId); Assert.Equal(f.Entry.Id, citation.EntryId);
@@ -477,7 +477,7 @@ public sealed class TimelineFactInformationTests
             var job = TimelineFactProcessing.NewExtractionJob(f.Entry);
             fact = new TimelineFact { EntryId = f.Entry.Id, ExtractionJobId = job.Id,
                 Claim = "Alice owns delivery.", EntityKey = "alice", EntityType = "Person",
-                SourceQuote = "Alice owns delivery.", SourceFingerprint = job.SourceFingerprint };
+                SourceQuote = "Alice owns delivery.", SourceFingerprint = job.SourceFingerprint, Status = "Accepted" };
             fact.CandidateKey = TimelineFactEvidence.CandidateKey(fact);
             job.State = "Completed"; job.ExtractionResultHash = TimelineFactEvidence.ResultHash([fact]);
             await using var historical = f.Unguarded();
@@ -586,6 +586,7 @@ internal sealed class InformationFakeAgent : ICustomAgent
     public TimelineFactInformationResult Result { get; set; } = new();
     public string? Json { get; set; }
     public string? Message { get; private set; }
+    public JsonElement? SearchReply { get; private set; }
     public string Instructions { get; private set; } = "";
     public List<AITool> Tools { get; private set; } = [];
     public Func<Task>? Script { get; set; }
@@ -607,18 +608,16 @@ internal sealed class InformationFakeAgent : ICustomAgent
     {
         Message = message;
         ct.ThrowIfCancellationRequested();
-        Assert.Empty(Tools);
-        // This deliberately lazy fake retains final BuildResponse predicate/causal tests.
-        // Actual structured admission is exercised through the offline SDK transport tests.
-        if (typeof(T) == typeof(TimelineFactInformationPlan))
-        {
-            var query = JsonDocument.Parse(message).RootElement.GetProperty("question").GetString();
-            return new AgentResponse<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, JsonSerializer.Serialize(new
-            { Decision = "Search", Queries = new[] { query }, RefusalReason = (string?)null }))), JsonSerializerOptions.Default);
-        }
+        // Invoke the actual read-only tool so the final synthesis tests have a genuine emitted ledger.
+        var search = Assert.IsAssignableFrom<AIFunction>(Assert.Single(Tools));
+        Assert.Equal("search_accepted_facts", search.Name);
+        var query = JsonDocument.Parse(message).RootElement.GetProperty("question").GetString();
+        SearchReply = (JsonElement)(await search.InvokeAsync(new AIFunctionArguments { ["query"] = query }, ct))!;
         if (EmitEvent) handlers?.Invoke(this, new FunctionCallEventArgs { Function = new FunctionCall { ID = "fake", Name = "fake", Executed = true } });
         if (Script is not null) await Script();
         ct.ThrowIfCancellationRequested();
-        return new AgentResponse<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, Json ?? JsonSerializer.Serialize(Result))), JsonSerializerOptions.Default);
+        var json = Json ?? JsonSerializer.Serialize(new { Decision = "Answer", Result.Content, Result.CitedFactIds,
+            Result.CitedContextEvidenceIds, RefusalReason = (string?)null });
+        return new AgentResponse<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, json)), JsonSerializerOptions.Default);
     }
 }

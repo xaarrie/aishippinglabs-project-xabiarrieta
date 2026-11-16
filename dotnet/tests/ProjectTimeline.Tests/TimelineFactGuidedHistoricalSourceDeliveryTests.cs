@@ -52,10 +52,11 @@ public sealed class TimelineFactGuidedHistoricalSourceDeliveryTests
                 var origin = Assert.IsType<TimelineFactGuidedHistoricalAnswerOrigin>(passage.AnswerOrigin);
                 Assert.Equal(imported ? "ImportedExtraction" : "Review", origin.Namespace);
                 Assert.Equal(f.HistoricalQuestion, origin.Question);
-                Assert.Equal(f.Fact.CreationReviewId, origin.ReviewId);
+                Assert.Equal(imported ? null : f.Fact.CreationReviewId, origin.ReviewId);
                 Assert.Equal(f.HistoricalQuestions[0].ExtractionAnswerId, origin.ExtractionAnswerId);
                 Assert.Equal(f.HistoricalQuestions[0].ExtractionGenerationId, origin.ExtractionGenerationId);
-                Assert.Contains($":review:{f.Fact.CreationReviewId:N}:question:0:", passage.AnswerReference!);
+                Assert.Contains(imported ? $":generation:{f.Fact.CreationReviewId:N}:question:0:"
+                    : $":review:{f.Fact.CreationReviewId:N}:question:0:", passage.AnswerReference!);
             }
             Assert.Equal(f.Operation.Candidate, last.Payload.RequestingCandidate);
             Assert.Equal(f.Fact.Id, last.Payload.FactId.Value);
@@ -385,11 +386,21 @@ public sealed class TimelineFactGuidedHistoricalSourceDeliveryTests
             else
             {
                 await using var accepting = f.Open();
-                var revision = await accepting.Timelines.Select(x => x.FactRevision).SingleAsync();
-                var service = new TimelineFactService(accepting);
-                var proposal = await service.PrepareAsync(pastScope, f.Actor.Id, false, revision,
-                    new([new("Historical work", "work", "Work", f.Past.Content[..100])], [], f.HistoricalQuestions));
-                await service.AcceptAsync(pastScope, proposal.Id, f.Actor.Id, false);
+                var revision = await accepting.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+                if (imported)
+                {
+                    var draft = await accepting.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Past.Id && x.Status == "Draft");
+                    await accepting.StageFactReconciliationAsync(draft.Id, f.Actor.Id, false, draft.Version, revision,
+                        draft.SourceFingerprint, ReconciliationVerdict.Accepted());
+                    await accepting.SaveChangesAsync();
+                }
+                else
+                {
+                    var service = new TimelineFactService(accepting);
+                    var proposal = await service.PrepareAsync(pastScope, f.Actor.Id, false, revision,
+                        new([new("Historical work", "work", "Work", f.Past.Content[..100])], [], f.HistoricalQuestions));
+                    await service.AcceptAsync(pastScope, proposal.Id, f.Actor.Id, false);
+                }
             }
             await f.GenerateAsync(f.Scope, "CURRENT answer must not leak");
             await using var capture = f.Open();
@@ -413,7 +424,7 @@ public sealed class TimelineFactGuidedHistoricalSourceDeliveryTests
             var addition = generated ? await raw.Set<TimelineFactAddition>().SingleAsync(x => x.ProposalId == job.Id) : null;
             var fact = new TimelineFact { EntryId = Past.Id, ExtractionJobId = job.Id,
                 Claim = addition?.Claim ?? "Historical work", EntityKey = "work", EntityType = "Work",
-                SourceQuote = addition?.SourceQuote ?? Past.Content[..100], SourceFingerprint = job.SourceFingerprint };
+                SourceQuote = addition?.SourceQuote ?? Past.Content[..100], SourceFingerprint = job.SourceFingerprint, Status = "Accepted" };
             switch (evidence)
             {
                 case "factAnswers": fact.ClarificationEvidence = JsonSerializer.Serialize(new[] {
@@ -457,7 +468,7 @@ public sealed class TimelineFactGuidedHistoricalSourceDeliveryTests
             switch (change)
             {
                 case "historicalSource": (await db.Set<TimelineEntry>().SingleAsync(x => x.Id == Past.Id)).Content += "changed"; break;
-                case "fact": (await db.Set<TimelineFact>().SingleAsync()).Claim += "changed"; break;
+                case "fact": (await db.Set<TimelineFact>().SingleAsync(x => x.Id == Fact.Id)).Claim += "changed"; break;
                 case "reviewAnswer": (await db.Set<TimelineFactProposal>().SingleAsync(x => x.Id == Fact.CreationReviewId)).ClarificationEvidence = "[]"; break;
                 case "reviewQuestion": (await db.Set<TimelineFactProposal>().SingleAsync(x => x.Id == Fact.CreationReviewId)).QuestionsJson = "[]"; break;
                 case "missingReview": (await db.Set<TimelineFactProposal>().SingleAsync(x => x.Id == Fact.CreationReviewId)).Status = "Superseded"; break;

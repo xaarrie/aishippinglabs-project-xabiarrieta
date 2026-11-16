@@ -64,6 +64,9 @@ public static class TimelineFactEndpoints
         app.MapPost("/api/entries/{entryId:guid}/fact-reconciliation/{factId:guid}", (Guid entryId, Guid factId,
             HttpRequest request, ClaimsPrincipal user, TimelineFactApplication service, CancellationToken ct) =>
             AcceptIdOnlyAsync(request, () => RespondAsync(user, (actor, admin) => service.ReconcileFactAsync(entryId, factId, actor, admin, ct)), ct)).RequireAuthorization();
+        app.MapPost("/api/entries/{entryId:guid}/fact-reconciliation/{factId:guid}/clarify", (Guid entryId, Guid factId,
+            TimelineFactClarificationRequest request, ClaimsPrincipal user, TimelineFactApplication service, CancellationToken ct) =>
+            RespondAsync(user, (actor, admin) => service.ClarifyFactAsync(entryId, factId, actor, admin, request, ct))).RequireAuthorization();
         app.MapPost("/api/entries/{entryId:guid}/fact-proposals/{proposalId:guid}/accept", (Guid entryId, Guid proposalId, HttpRequest request, ClaimsPrincipal user, TimelineFactApplication service, CancellationToken ct) =>
             AcceptIdOnlyAsync(request, () => RespondAsync(user, (actor, admin) => service.AcceptAsync(entryId, proposalId, actor, admin, ct)), ct)).RequireAuthorization();
         app.MapPost("/api/timelines/{timelineId:guid}/fact-backfill", (Guid timelineId, TimelineFactBackfillRequest request, ClaimsPrincipal user,

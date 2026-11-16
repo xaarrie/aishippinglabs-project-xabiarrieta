@@ -203,6 +203,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
         public TimelineEntry Entry { get; } = new() { EntryNumber = 2, Title = " Original title ", Content = "Alice owns delivery.\nBob owns testing. " };
         public Guid Generation { get; private set; }
+        public Guid HistoricalFactId { get; private set; }
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
         public ProjectTimelineDbContext Open() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(database, root).AddInterceptors(guard).Options);
@@ -229,6 +230,7 @@ public sealed class TimelineFactGuidedReviewInputTests
             var proposal = await service.PrepareAsync(scope, f.Actor.Id, false, 0,
                 new([new("Past delivery.", "delivery", "Work", "Past delivery.")], [], []));
             await service.AcceptAsync(scope, proposal.Id, f.Actor.Id, false);
+            f.HistoricalFactId = await db.TimelineFacts.Where(x => x.CreationReviewId == proposal.Id && x.EntryId == past.Id && x.Status == "Accepted").Select(x => x.Id).SingleAsync();
             var worker = new TimelineFactProcessing(f.Open, new Provider(mode == "answers"));
             f.Generation = await worker.RequestGenerationAsync(f.Scope, f.Actor.Id, false);
             var state = await worker.ProcessAsync(f.Generation, "synthetic");
@@ -291,8 +293,8 @@ public sealed class TimelineFactGuidedReviewInputTests
                     db.Add(new ProjectParticipant { ProjectId = Project.Id, UserId = Actor.Id, ProjectRoleName = "Reader" }); break;
                 case "answerPermission": (await db.Set<ProjectParticipant>().SingleAsync()).ProjectRoleName = "Reader"; break;
                 case "coverage": db.Add(new TimelineEntry { TimelineId = Timeline.Id, AuthorId = Author.Id, EntryNumber = 0, Title = "Earlier", Content = "New coverage" }); break;
-                case "history": (await db.Set<TimelineFact>().SingleAsync()).SourceQuote += " changed"; break;
-                case "historyLineage": (await db.Set<TimelineFact>().SingleAsync()).AdditionId = Guid.NewGuid(); break;
+                case "history": (await db.Set<TimelineFact>().SingleAsync(x => x.Id == HistoricalFactId)).SourceQuote += " changed"; break;
+                case "historyLineage": (await db.Set<TimelineFact>().SingleAsync(x => x.Id == HistoricalFactId)).AdditionId = Guid.NewGuid(); break;
                 case "input": job.ExtractionInputJson += " "; break;
                 case "support": job.ExtractionSupportJson += " "; break;
                 case "answer": (await db.Set<TimelineEntryClarification>().SingleAsync()).Answer = "Changed answer"; break;

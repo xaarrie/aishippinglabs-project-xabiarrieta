@@ -82,6 +82,8 @@ public sealed class TimelineFactReviewSnapshotTests
 
     [Theory]
     [InlineData("newFact")]
+    [InlineData("newFactAccepted")]
+    [InlineData("draftChange")]
     [InlineData("factAdditionIdentity")]
     [InlineData("revision")]
     [InlineData("source")]
@@ -93,6 +95,15 @@ public sealed class TimelineFactReviewSnapshotTests
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        var draftId = Guid.NewGuid();
+        if (change == "draftChange")
+        {
+            await using var raw = f.Unguarded();
+            raw.Add(new TimelineFact { Id = draftId, EntryId = fact.EntryId, CreationReviewId = fact.CreationReviewId,
+                AdditionId = draftId, Claim = "Pending claim", EntityKey = "pending", EntityType = "Work",
+                SourceQuote = "Bob owns testing.", SourceFingerprint = fact.SourceFingerprint, Status = "Draft" });
+            await raw.SaveChangesAsync();
+        }
         if (change == "writePermission")
         {
             await using var raw = f.Unguarded();
@@ -114,9 +125,15 @@ public sealed class TimelineFactReviewSnapshotTests
                 case "permission": (await raw.Set<User>().SingleAsync()).IsActive = false; break;
                 case "writePermission": (await raw.Set<ProjectParticipant>().SingleAsync()).ProjectRoleName = "Reader"; break;
                 case "factAdditionIdentity": (await raw.Set<TimelineFact>().SingleAsync()).AdditionId = Guid.NewGuid(); break;
-                case "newFact": raw.Add(new TimelineFact { EntryId = fact.EntryId, CreationReviewId = fact.CreationReviewId,
-                    AdditionId = Guid.NewGuid(), Claim = "Bob owns testing.", EntityKey = "bob", EntityType = "Person",
-                    SourceQuote = "Bob owns testing.", SourceFingerprint = fact.SourceFingerprint }); break;
+                case "draftChange": (await raw.Set<TimelineFact>().SingleAsync(x => x.Id == draftId)).Claim = "Changed pending claim"; break;
+                case "newFact": case "newFactAccepted":
+                    var addition = new TimelineFactAddition { ProposalId = fact.CreationReviewId!.Value, Claim = "Bob owns testing.",
+                        EntityKey = "bob", EntityType = "Person", SourceQuote = "Bob owns testing." };
+                    raw.Add(addition);
+                    raw.Add(new TimelineFact { Id = addition.Id, EntryId = fact.EntryId, CreationReviewId = fact.CreationReviewId,
+                        AdditionId = addition.Id, Claim = addition.Claim, EntityKey = addition.EntityKey, EntityType = addition.EntityType,
+                        SourceQuote = addition.SourceQuote, SourceFingerprint = fact.SourceFingerprint,
+                        Status = change == "newFactAccepted" ? "Accepted" : "Draft" }); break;
             }
             await raw.SaveChangesAsync();
         };

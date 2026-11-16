@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using ProjectTimeline.BusinessLogic.Agents;
 using ProjectTimeline.BusinessLogic.Agents.Framework;
+using ProjectTimeline.BusinessLogic.Agents.Tools;
 using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
@@ -18,7 +19,8 @@ public sealed class TimelineFactPersistedReconciliation
 {
     private readonly ProjectTimelineDbContext db;
     private readonly Func<TimelineFactReconciliationAgent.Fact, IReadOnlyList<TimelineFactReconciliationAgent.Fact>, CancellationToken,
-        Task<TimelineFactReconciliationAgent.Judgment>> judge;
+        Task<TimelineFactReconciliationAgent.Judgment>>? judge;
+    private readonly Func<CustomOpenAIClient>? createClient;
 
     internal TimelineFactPersistedReconciliation(ProjectTimelineDbContext db,
         Func<TimelineFactReconciliationAgent.Fact, IReadOnlyList<TimelineFactReconciliationAgent.Fact>, CancellationToken,
@@ -26,7 +28,7 @@ public sealed class TimelineFactPersistedReconciliation
         => (this.db, this.judge) = (db, judge);
 
     public TimelineFactPersistedReconciliation(ProjectTimelineDbContext db, Func<CustomOpenAIClient> createClient)
-        : this(db, (candidate, history, ct) => new TimelineFactReconciliationAgent(createClient()).JudgeAsync(candidate, history, ct)) { }
+        => (this.db, this.createClient) = (db, createClient);
 
     public async Task<TimelineFactReconciliationResult> ReconcileAsync(TimelineFactScope scope, Guid factId,
         Guid actor, bool administrator, CancellationToken ct = default)
@@ -45,35 +47,42 @@ public sealed class TimelineFactPersistedReconciliation
         var fingerprint = TimelineFactEvidence.Fingerprint(source);
         var revision = await db.Timelines.AsNoTracking().Where(x => x.Id == scope.TimelineId).Select(x => x.FactRevision).SingleAsync(ct);
         var provenance = await ProvenanceAsync(source, fact, generation, ct);
-        var text = string.Join(' ', Regex.Matches((fact.EntityKey + " " + fact.Claim).ToLowerInvariant(), @"[\p{L}\p{N}_-]{2,}")
-            .Select(x => x.Value).Distinct().Take(12));
-        if (text.Length > 300) text = text[..300];
-        if (TimelineFactSearch.Terms(text).Length == 0) throw new TimelineFactProviderException("InvalidResponse", "SearchTerms");
-        IReadOnlyList<TimelineFactSearchHit> hits;
+        IReadOnlyList<TimelineFactSearchHit> hits = [];
+        var historical = new Dictionary<Guid, string>();
+        var tools = new TimelineFactIsolatedReconciliationTools(db, search);
         TimelineFactCoverage coverage;
+        ReconciliationVerdict verdict;
         try
         {
-            hits = await search.SearchAsync(text, 50, ct);
             coverage = await search.CoverageAsync(ct);
+            if (judge is not null)
+            {
+                // The injected historical-frame seam remains for existing guard tests only.
+                var text = string.Join(' ', Regex.Matches((fact.EntityKey + " " + fact.Claim).ToLowerInvariant(), @"[\p{L}\p{N}_-]{2,}")
+                    .Select(x => x.Value).Distinct().Take(12));
+                if (text.Length > 300) text = text[..300];
+                if (TimelineFactSearch.Terms(text).Length == 0) throw new TimelineFactProviderException("InvalidResponse", "SearchTerms");
+                hits = await search.SearchAsync(text, 50, ct);
+                foreach (var hit in hits)
+                {
+                    if (await search.ReadHistoricalSourceAsync(hit, ct) is null) throw Changed();
+                    var stored = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == hit.Id, ct);
+                    historical.Add(hit.Id, JsonSerializer.Serialize(stored));
+                }
+                var frame = hits.Select(x => new TimelineFactReconciliationAgent.Fact(x.Id, x.Claim, x.EntityKey, x.EntityType, x.SourceQuote)).ToArray();
+                verdict = (await judge(ModelFact(fact), Array.AsReadOnly(frame), ct)).Verdict;
+                if (verdict.RelatedIds.Any(id => !historical.ContainsKey(id))) throw new TimelineFactProviderException("InvalidResponse", "Reconciliation");
+            }
+            else
+            {
+                var candidate = new TimelineFactIsolatedReconciliationAgent.Fact(fact.Id, fact.Claim, fact.EntityKey, fact.EntityType, fact.SourceQuote, fact.SourceKind);
+                var result = await new TimelineFactIsolatedReconciliationAgent(createClient!()).ReconcileAsync(candidate, false, tools, ct);
+                verdict = result.Status == "Accepted" ? ReconciliationVerdict.Accepted() : ReconciliationVerdict.Conflict(result.Reason!, result.RelatedIds);
+            }
         }
-        catch (Exception ex) when (ex is not (UnauthorizedAccessException or KeyNotFoundException or TimelineFactConflictException or OperationCanceledException or TimelineFactProviderException))
-        { throw new TimelineFactProviderException("Unavailable"); }
-        var historical = new Dictionary<Guid, string>();
-        foreach (var hit in hits)
-        {
-            if (await search.ReadHistoricalSourceAsync(hit, ct) is null) throw Changed();
-            var stored = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == hit.Id, ct);
-            historical.Add(hit.Id, JsonSerializer.Serialize(stored));
-        }
-        var candidate = ModelFact(fact);
-        var frame = hits.Select(x => new TimelineFactReconciliationAgent.Fact(x.Id, x.Claim, x.EntityKey, x.EntityType, x.SourceQuote)).ToArray();
-        TimelineFactReconciliationAgent.Judgment judgment;
-        try { judgment = await judge(candidate, Array.AsReadOnly(frame), ct); }
         catch (Exception ex) when (ex is not (UnauthorizedAccessException or KeyNotFoundException or TimelineFactConflictException or OperationCanceledException or TimelineFactProviderException))
         { throw new TimelineFactProviderException("Unavailable"); }
         ct.ThrowIfCancellationRequested();
-        var verdict = judgment.Verdict;
-        if (verdict.RelatedIds.Any(id => !historical.ContainsKey(id))) throw new TimelineFactProviderException("InvalidResponse", "Reconciliation");
 
         // The model runs before opening this transaction. Re-read every supplied historical input,
         // not only the IDs selected by the model. Unit A owns the exact write fence and CAS.
@@ -99,6 +108,7 @@ public sealed class TimelineFactPersistedReconciliation
                     var current = await db.TimelineFacts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == hit.Id, ct);
                     if (current is null || JsonSerializer.Serialize(current) != historical[hit.Id]) throw Changed();
                 }
+                if (judge is null) await tools.RevalidateAsync(ct);
                 await db.StageFactReconciliationAsync(fact.Id, actor, verifiedAdmin, fact.Version, revision, fingerprint, verdict, ct);
                 await db.SaveChangesAsync(ct);
                 if (transaction is not null) await transaction.CommitAsync(ct);

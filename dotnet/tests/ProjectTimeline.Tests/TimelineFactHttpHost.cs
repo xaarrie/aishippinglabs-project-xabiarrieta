@@ -131,14 +131,26 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
             if (host.FailReconciliation)
                 return new(HttpStatusCode.TooManyRequests) { Content = new StringContent("HTTP_SECRET_SENTINEL provider failure") };
             var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!;
-            var input = JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>())!;
+            var messages = body["messages"]!.AsArray();
+            var input = JsonNode.Parse(messages[1]!["content"]!.GetValue<string>())!;
+            if (!messages.Any(x => x!["role"]!.GetValue<string>() == "tool"))
+            {
+                var query = input["candidate"]!["claim"]!.GetValue<string>();
+                if (query.Length > 300) query = query[..300];
+                var call = new { id = "search-1", type = "function", function = new {
+                    name = "search_accepted_facts", arguments = JsonSerializer.Serialize(new { query, limit = 10 }) } };
+                var toolEnvelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
+                    choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new { role = "assistant", content = (string?)null, tool_calls = new[] { call } } } } };
+                return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(toolEnvelope), Encoding.UTF8, "application/json") };
+            }
             var reply = new JsonObject
             {
                 ["inputId"] = input["inputId"]!.DeepClone(),
                 ["candidateId"] = input["candidate"]!["id"]!.DeepClone(),
                 ["state"] = host.ReconciliationState,
                 ["reason"] = host.ReconciliationState == "Conflict" ? "Claims conflict." : null,
-                ["relatedIds"] = host.ReconciliationRelatedId is Guid id ? new JsonArray(id.ToString("D")) : new JsonArray()
+                ["relatedIds"] = host.ReconciliationRelatedId is Guid id ? new JsonArray(id.ToString("D")) : new JsonArray(),
+                ["invalidations"] = new JsonArray()
             };
             var envelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
                 choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = reply.ToJsonString() } } } };

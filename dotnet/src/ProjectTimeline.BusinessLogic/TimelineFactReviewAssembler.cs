@@ -175,23 +175,11 @@ internal static class TimelineFactReviewAssembler
                 || !assessment.SameScope || assessment.Relationship is not ("Contradiction" or "ExplicitSupersession"))
                 throw new TimelineFactConflictException("Invalidation lacks a bound same-scope semantic assessment and delivered context.");
             Require(assessment.SharedScope, 2000); Require(assessment.Explanation, 4000); Require(assessment.HistoricalQuote, 20000);
-            var historicalSupported = fact.SourceKind switch
-            {
-                "Entry" => context.Title.Contains(assessment.HistoricalQuote, StringComparison.Ordinal)
-                    || context.Content.Contains(assessment.HistoricalQuote, StringComparison.Ordinal),
-                "Clarification" => HistoricalAnswerContains(fact.ClarificationEvidence, assessment.HistoricalQuote),
-                _ => false
-            };
-            if (!historicalSupported) throw new TimelineFactConflictException("Historical comparison quote is not in original context.");
+            if (!Agents.Tools.TimelineFactReviewTools.HistoricalQuoteSupported(context, assessment.HistoricalQuote))
+                throw new TimelineFactConflictException("Historical comparison quote is not in original context.");
         }
     }
 
-    private static bool HistoricalAnswerContains(string evidence, string quote)
-    {
-        try { return JsonSerializer.Deserialize<TimelineFactQuestion[]>(evidence)?
-            .Any(x => x?.Answer?.Contains(quote, StringComparison.Ordinal) == true) == true; }
-        catch (JsonException) { return false; }
-    }
     private static void Require(string value, int max)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > max)

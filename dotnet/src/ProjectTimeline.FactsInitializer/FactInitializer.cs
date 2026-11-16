@@ -206,17 +206,26 @@ internal static class GeneratedExtractionOutcome
             || job.LeaseOwner is not null || job.LeaseExpiresAtUtc is not null
             || await db.TimelineFactJobs.AnyAsync(x => x.EntryId == source.Id && x.Kind == "Extraction"
                 && x.Id != jobId && x.State != "Superseded", ct)
-            || await db.TimelineFacts.AnyAsync(x => x.EntryId == source.Id, ct)
             || await db.TimelineFactProposals.AnyAsync(x => x.EntryId == source.Id && x.Status == "Accepted", ct)) return "Stale";
         var proposal = await db.TimelineFactProposals.AsNoTracking().SingleOrDefaultAsync(x => x.Id == jobId, ct);
         if (proposal is null || proposal.Status != "Generated" || proposal.EntryId != source.Id
             || proposal.SourceFingerprint != fingerprint || proposal.ExpectedRevision != job.ExtractionRevision + 1
             || proposal.QuestionsJson != "[]" || proposal.ClarificationEvidence != ""
             || await db.TimelineFactInvalidations.AnyAsync(x => x.ProposalId == jobId, ct)) return "Stale";
-        var additions = await db.TimelineFactAdditions.AsNoTracking().Where(x => x.ProposalId == jobId).Take(201).ToListAsync(ct);
-        var evidence = additions.Select(TimelineFactEvidence.CandidateEvidence).ToArray();
-        if (additions.Count > 200 || evidence.Select(TimelineFactEvidence.CandidateKey).Distinct().Count() != additions.Count
-            || TimelineFactEvidence.ResultHash(evidence) != job.ExtractionResultHash) return "Stale";
+        // Reuse the extraction ledger reader: its immutable input, answer and support checks
+        // remain authoritative even though completion now persists one physical Draft per addition.
+        var (_, additions) = await db.ReadReconciliationEvidenceAsync(source, jobId, ct);
+        var drafts = await db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == source.Id).Take(201).ToListAsync(ct);
+        if (drafts.Count != additions.Count || drafts.Count > 200 || (drafts.Count != 0 && source.Status == "Accepted")
+            || await db.TimelineFactJobs.AnyAsync(x => x.EntryId == source.Id && x.Kind == "Embedding", ct)) return "Stale";
+        var byId = additions.ToDictionary(x => x.Id);
+        if (drafts.Any(f => !byId.TryGetValue(f.Id, out var a) || f.AdditionId != f.Id || f.CreationReviewId != jobId
+            || f.ExtractionJobId is not null || f.CandidateKey is not null || f.Status != "Draft" || !f.Valid
+            || f.InvalidatedAtUtc is not null || f.InvalidationReviewId is not null || f.InvalidatedByFactId is not null
+            || f.InvalidationClarificationRevisionId is not null || f.Embedding is not null || f.EmbeddedAtUtc is not null
+            || f.EmbeddingModel != "text-embedding-3-small" || f.SourceFingerprint != fingerprint
+            || f.ClarificationEvidence != proposal.ClarificationEvidence || f.Claim != a.Claim || f.EntityKey != a.EntityKey
+            || f.EntityType != a.EntityType || f.SourceQuote != a.SourceQuote || f.SourceKind != a.SourceKind)) return "Stale";
         if (tx is not null) await tx.CommitAsync(ct);
         return additions.Count == 0 ? "Empty" : "Saved";
     }

@@ -656,6 +656,7 @@ namespace ProjectTimeline.Database.Migrations
             ExtractionGenerationFeedbackSnapshotModel.Configure(modelBuilder);
             PersistedFactDraftsSnapshotModel.Configure(modelBuilder);
             FactReconciliationSnapshotModel.Configure(modelBuilder);
+            FactClarificationAuditSnapshotModel.Configure(modelBuilder);
 #pragma warning restore 612, 618
         }
     }

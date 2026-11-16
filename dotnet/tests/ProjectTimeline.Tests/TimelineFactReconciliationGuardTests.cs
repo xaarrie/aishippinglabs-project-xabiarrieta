@@ -516,9 +516,36 @@ public sealed class TimelineFactReconciliationGuardTests
             await raw.SaveChangesAsync();
         }
         var (fact, revision) = await SnapshotAsync(f);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Db.ReadReconciliationEvidenceAsync(f.Entry, fact.CreationReviewId!.Value));
         await StageAsync(f, fact, revision, ReconciliationVerdict.Accepted());
         await f.Db.SaveChangesAsync();
         Assert.True(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
+    }
+
+    [Theory]
+    [InlineData("duplicate")]
+    [InlineData("foreign")]
+    public async Task Ambiguous_or_foreign_legacy_work_keys_never_authorize_reconciliation(string attack)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        await GenerateAsync(f);
+        await using (var raw = f.Unguarded())
+        {
+            var job = await raw.Set<TimelineFactJob>().SingleAsync(x => x.EntryId == f.Entry.Id && x.Kind == "Extraction");
+            job.WorkKey = attack == "foreign" ? $"extraction:{Guid.NewGuid():N}" : "legacy-duplicate-key";
+            if (attack == "duplicate") raw.Add(new TimelineFactJob { EntryId = Guid.NewGuid(), Kind = "Extraction",
+                State = "Superseded", WorkKey = job.WorkKey, SourceFingerprint = job.SourceFingerprint });
+            await raw.SaveChangesAsync();
+        }
+        var (fact, revision) = await SnapshotAsync(f);
+        var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
+        var before = await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Db.ReadReconciliationEvidenceAsync(f.Entry, fact.CreationReviewId!.Value));
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => StageAsync(f, fact, revision, ReconciliationVerdict.Accepted()));
+        Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options));
+        Assert.Equal(revision, await f.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
+        Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == fact.Id)).Status);
+        Assert.False(await f.Db.TimelineFactJobs.AnyAsync(x => x.FactId == fact.Id));
     }
 
     [Theory]

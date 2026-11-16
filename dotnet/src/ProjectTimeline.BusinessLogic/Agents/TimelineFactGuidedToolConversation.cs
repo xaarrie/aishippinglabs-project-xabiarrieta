@@ -920,6 +920,212 @@ internal sealed class TimelineFactGuidedToolConversation
         internal void Revalidate(CancellationToken ct) => owner.RequireIssuedCandidateFrameAsync(frame, ct).GetAwaiter().GetResult();
         internal Task<JsonElement> ReadAsync(string section, CancellationToken ct) => owner.ReadDecisionEvidenceAsync(frame, section, ct);
 
+        // Current's selection is already literal DATA in the retained initial user message.
+        // Only exact equality permits this conversation-local reference; original stays literal.
+        internal async Task<JsonElement> ReadBaseAsync(CancellationToken ct)
+        {
+            var original = await ReadAsync("original", ct);
+            var current = await ReadAsync("current", ct);
+            var source = CurrentForCompact(Evidence, current);
+            var value = JsonSerializer.SerializeToElement(new { original, current = new {
+                kind = source.Kind, returnId = source.ReturnId, sourceFingerprint = source.SourceFingerprint,
+                selectionRef = "evidence.selection" } }, JsonSerializerOptions.Web);
+            if (!JsonElement.DeepEquals(current, ExpandBaseCurrent(value, Evidence))) throw Invalid();
+            owner.limits.RequireBytes(value, owner.limits.MaximumToolReplyBytes);
+            await owner.RequireIssuedCandidateFrameAsync(frame, ct);
+            ct.ThrowIfCancellationRequested();
+            return value;
+        }
+
+        internal static JsonElement ExpandBaseCurrent(JsonElement value, JsonElement initialEvidence)
+        {
+            var current = value.GetProperty("current");
+            if (current.ValueKind != JsonValueKind.Object || current.EnumerateObject().Count() != 4
+                || current.GetProperty("kind").GetString() != "SelectedOriginalPassages"
+                || current.GetProperty("returnId").GetGuid() == Guid.Empty
+                || current.GetProperty("selectionRef").GetString() != "evidence.selection") throw Invalid();
+            var selection = initialEvidence.GetProperty("selection");
+            var expanded = JsonSerializer.SerializeToElement(new {
+                kind = current.GetProperty("kind"), returnId = current.GetProperty("returnId"),
+                candidateId = selection.GetProperty("id"), sourceFingerprint = current.GetProperty("sourceFingerprint"),
+                candidate = selection.GetProperty("candidate"), passages = selection.GetProperty("passages") }, JsonSerializerOptions.Web);
+            _ = CurrentForCompact(initialEvidence, expanded);
+            return expanded;
+        }
+
+        // References resolve only against this operation's retained initial evidence and a prior
+        // literal current-source return. Unmatched/inactive outputs and origins remain verbatim.
+        internal async Task<JsonElement> ReadCompactResponseAsync(string section, JsonElement current, CancellationToken ct,
+            JsonElement? answers = null)
+        {
+            if (!section.StartsWith("compact-response:", StringComparison.Ordinal)) throw Invalid();
+            var raw = await ReadAsync(section[8..], ct);
+            var source = CurrentForCompact(Evidence, current);
+            var active = Evidence.GetProperty("activeOutputs").EnumerateArray().ToArray();
+            var answerEntries = answers is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray().ToArray() : [];
+            var usedAnswers = false;
+            var outputs = raw.GetProperty("outputs").EnumerateArray().ToArray();
+            var response = JsonNode.Parse(raw.GetRawText())!.AsObject();
+            var currentSource = JsonSerializer.SerializeToElement(new { candidate = source.CandidateId,
+                section = "current", passages = (JsonElement?)null }, JsonSerializerOptions.Web);
+            if (JsonElement.DeepEquals(raw.GetProperty("source"), currentSource))
+            {
+                if (!response.Remove("source")) throw Invalid();
+                response["sourceRef"] = "current";
+            }
+            for (var i = 0; i < outputs.Length; i++)
+            {
+                var output = outputs[i];
+                var matches = active.Select((item, index) => (item, index)).Where(x =>
+                    JsonElement.DeepEquals(x.item.GetProperty("id"), output.GetProperty("id"))
+                    && JsonElement.DeepEquals(x.item.GetProperty("responseId"), output.GetProperty("responseId"))
+                    && JsonElement.DeepEquals(x.item.GetProperty("addition"), output.GetProperty("addition"))).ToArray();
+                var target = response["outputs"]![i]!.AsObject();
+                if (matches.Length == 1)
+                {
+                    if (!target.Remove("id") || !target.Remove("responseId") || !target.Remove("addition")) throw Invalid();
+                    target["activeOutputIndex"] = matches[0].index;
+                }
+                else if (matches.Length != 0) throw Invalid();
+                var evidence = output.GetProperty("evidence");
+                if (evidence.TryGetProperty("guidedOrigins", out var guidedOrigins) && guidedOrigins.ValueKind == JsonValueKind.Array)
+                {
+                    var targetOrigins = target["evidence"]!["guidedOrigins"]!.AsArray();
+                    var originals = guidedOrigins.EnumerateArray().ToArray();
+                    for (var j = 0; j < originals.Length; j++)
+                    {
+                        var matchesAnswer = answerEntries.Select((answer, index) => (answer, index))
+                            .Where(x => JsonElement.DeepEquals(originals[j], GuidedAnswerOrigin(x.answer))).ToArray();
+                        if (matchesAnswer.Length == 1) { targetOrigins[j] = new JsonObject { ["guidedAnswerIndex"] = matchesAnswer[0].index }; usedAnswers = true; }
+                        else if (matchesAnswer.Length != 0) throw Invalid();
+                    }
+                }
+                if (evidence.TryGetProperty("nativeOrigins", out var origins)
+                    && origins.ValueKind == JsonValueKind.Array)
+                {
+                    var wireOrigins = target["evidence"]!["nativeOrigins"]!.AsArray();
+                    var originalOrigins = origins.EnumerateArray().ToArray();
+                    for (var j = 0; j < originalOrigins.Length; j++)
+                    {
+                        var origin = originalOrigins[j].Deserialize<TimelineFactGuidedWireOrigin>(JsonSerializerOptions.Web) ?? throw Invalid();
+                        var matching = source.Passages.Select((passage, index) => (passage, index)).Where(x =>
+                            x.passage.Text is not null && origin == CurrentOrigin(source, x.passage)).ToArray();
+                        if (matching.Length == 1) wireOrigins[j] = new JsonObject { ["currentPassageIndex"] = matching[0].index };
+                        else if (matching.Length != 0) throw Invalid();
+                        else
+                        {
+                            var guided = answerEntries.Select((answer, index) => (answer, index))
+                                .Where(x => JsonElement.DeepEquals(originalOrigins[j], GuidedWireOrigin(x.answer))).ToArray();
+                            if (guided.Length == 1) { wireOrigins[j] = new JsonObject { ["guidedAnswerIndex"] = guided[0].index }; usedAnswers = true; }
+                            else if (guided.Length != 0) throw Invalid();
+                        }
+                    }
+                }
+            }
+            var envelope = new JsonObject { ["format"] = "owned-response-refs-v1", ["currentReturnId"] = source.ReturnId.ToString("D"), ["response"] = response };
+            if (usedAnswers) envelope["answerDigest"] = AnswerDigest(answers!.Value);
+            var wire = JsonSerializer.SerializeToElement(envelope, JsonSerializerOptions.Web);
+            owner.limits.RequireBytes(wire, owner.limits.MaximumToolReplyBytes);
+            if (!JsonElement.DeepEquals(raw, ExpandCompactResponse(wire, Evidence, current, answers))) throw Invalid();
+            return wire;
+        }
+
+        internal static JsonElement ExpandCompactResponse(JsonElement wire, JsonElement initialEvidence, JsonElement current,
+            JsonElement? answers = null)
+        {
+            var source = CurrentForCompact(initialEvidence, current);
+            if (wire.ValueKind != JsonValueKind.Object) throw Invalid();
+            var hasAnswers = wire.TryGetProperty("answerDigest", out var digest);
+            if (wire.EnumerateObject().Count() != (hasAnswers ? 4 : 3)
+                || wire.GetProperty("format").GetString() != "owned-response-refs-v1"
+                || wire.GetProperty("currentReturnId").GetGuid() != source.ReturnId) throw Invalid();
+            var answerEntries = Array.Empty<JsonElement>();
+            if (hasAnswers)
+            {
+                if (answers is not { ValueKind: JsonValueKind.Array } list || digest.GetString() != AnswerDigest(list)) throw Invalid();
+                answerEntries = list.EnumerateArray().ToArray();
+            }
+            var active = initialEvidence.GetProperty("activeOutputs").EnumerateArray().ToArray();
+            var response = JsonNode.Parse(wire.GetProperty("response").GetRawText())!.AsObject();
+            if (response.TryGetPropertyValue("sourceRef", out var sourceRef))
+            {
+                if (sourceRef?.GetValue<string>() != "current" || response.ContainsKey("source")) throw Invalid();
+                response.Remove("sourceRef");
+                response["source"] = JsonSerializer.SerializeToNode(new { candidate = source.CandidateId,
+                    section = "current", passages = (JsonElement?)null }, JsonSerializerOptions.Web);
+            }
+            var responseId = Guid.Parse(response["id"]!.GetValue<string>());
+            var seen = new HashSet<int>();
+            foreach (var node in response["outputs"]!.AsArray())
+            {
+                var output = node!.AsObject();
+                if (output.TryGetPropertyValue("activeOutputIndex", out var indexNode))
+                {
+                    var index = indexNode!.GetValue<int>();
+                    if (index < 0 || index >= active.Length || !seen.Add(index) || active[index].GetProperty("responseId").GetGuid() != responseId
+                        || output.ContainsKey("id") || output.ContainsKey("responseId") || output.ContainsKey("addition")) throw Invalid();
+                    output.Remove("activeOutputIndex");
+                    output["id"] = JsonNode.Parse(active[index].GetProperty("id").GetRawText());
+                    output["responseId"] = JsonNode.Parse(active[index].GetProperty("responseId").GetRawText());
+                    output["addition"] = JsonNode.Parse(active[index].GetProperty("addition").GetRawText());
+                }
+                if (output["evidence"]?["guidedOrigins"] is JsonArray guidedOrigins)
+                    for (var i = 0; i < guidedOrigins.Count; i++)
+                        if (guidedOrigins[i] is JsonObject guided && guided.TryGetPropertyValue("guidedAnswerIndex", out var guidedIndexNode))
+                        {
+                            var index = guidedIndexNode!.GetValue<int>();
+                            if (guided.Count != 1 || index < 0 || index >= answerEntries.Length) throw Invalid();
+                            guidedOrigins[i] = JsonNode.Parse(GuidedAnswerOrigin(answerEntries[index]).GetRawText());
+                        }
+                if (output["evidence"]?["nativeOrigins"] is not JsonArray origins) continue;
+                for (var i = 0; i < origins.Count; i++)
+                {
+                    if (origins[i] is not JsonObject origin) continue;
+                    if (origin.TryGetPropertyValue("guidedAnswerIndex", out var answerNode))
+                    {
+                        var answerIndex = answerNode!.GetValue<int>();
+                        if (origin.Count != 1 || answerIndex < 0 || answerIndex >= answerEntries.Length) throw Invalid();
+                        origins[i] = JsonNode.Parse(GuidedWireOrigin(answerEntries[answerIndex]).GetRawText());
+                    }
+                    else if (origin.TryGetPropertyValue("currentPassageIndex", out var passageNode))
+                    {
+                        var index = passageNode!.GetValue<int>();
+                        if (origin.Count != 1 || index < 0 || index >= source.Passages.Count || source.Passages[index].Text is null) throw Invalid();
+                        origins[i] = JsonSerializer.SerializeToNode(CurrentOrigin(source, source.Passages[index]), JsonSerializerOptions.Web);
+                    }
+                }
+            }
+            return JsonSerializer.SerializeToElement(response, JsonSerializerOptions.Web);
+        }
+
+        private static string AnswerDigest(JsonElement answers) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(answers.GetRawText())));
+
+        private static TimelineFactGuidedAnswerOrigin AnswerOrigin(JsonElement answer) => new(
+            answer.GetProperty("reference").Deserialize<TimelineFactGuidedAnswerReference>(JsonSerializerOptions.Web) ?? throw Invalid(),
+            answer.GetProperty("start").GetInt32(), answer.GetProperty("length").GetInt32(), answer.GetProperty("quote").GetString() ?? throw Invalid());
+
+        private static JsonElement GuidedAnswerOrigin(JsonElement answer) => JsonSerializer.SerializeToElement(AnswerOrigin(answer), JsonSerializerOptions.Web);
+        private static JsonElement GuidedWireOrigin(JsonElement answer)
+        {
+            var origin = AnswerOrigin(answer);
+            return JsonSerializer.SerializeToElement(new TimelineFactGuidedWireOrigin("GUIDED", null, origin.Reference,
+                origin.Start, origin.Length, origin.Quote), JsonSerializerOptions.Web);
+        }
+
+        private static TimelineFactGuidedCurrentSourcePayload CurrentForCompact(JsonElement initialEvidence, JsonElement current)
+        {
+            var source = current.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web) ?? throw Invalid();
+            if (source.ReturnId == Guid.Empty || source.Kind != "SelectedOriginalPassages"
+                || !JsonElement.DeepEquals(JsonSerializer.SerializeToElement(source.CandidateId, JsonSerializerOptions.Web),
+                    initialEvidence.GetProperty("selection").GetProperty("id"))) throw Invalid();
+            return source;
+        }
+
+        private static TimelineFactGuidedWireOrigin CurrentOrigin(TimelineFactGuidedCurrentSourcePayload source, TimelineFactReviewPassage passage)
+            => new("Current", new(source.CandidateId, source.SourceFingerprint, passage.Id, passage.Field, passage.AnswerReference),
+                null, passage.Start, passage.Length, passage.Text ?? throw Invalid());
+
         internal void RequireEvidence(JsonElement reply, IReadOnlyList<(string Section, JsonElement Payload)> returned)
         {
             if (!RequiredSections.All(section => returned.Any(x => x.Section == section))) throw Invalid();

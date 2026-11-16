@@ -278,6 +278,7 @@ public sealed partial class ProjectTimelineDbContext
     {
         ChangeTracker.DetectChanges();
         await ValidateFactReconciliationAsync(ct);
+        await ValidateClarificationAsync(ct);
         await ValidateEntryClarificationsAsync(ct);
         await ValidateExtractionFeedbackAsync(ct);
         var completedExtractions = new HashSet<Guid>();
@@ -298,7 +299,8 @@ public sealed partial class ProjectTimelineDbContext
             var zeroCompletion = change.State == EntityState.Modified && change.Entity.Status == "Accepted"
                 && completedExtractions.Any(id => ChangeTracker.Entries<TimelineFactJob>().Any(x => x.Entity.Id == id && x.Entity.EntryId == change.Entity.Id))
                 && !ChangeTracker.Entries<TimelineFactAddition>().Any(x => x.State == EntityState.Added);
-            var reconciledEntry = stagedReconciliation is { AcceptEntry: true } staged && staged.EntryId == change.Entity.Id;
+            var reconciledEntry = stagedReconciliation is { AcceptEntry: true } staged && staged.EntryId == change.Entity.Id
+                || stagedClarification is { AcceptEntry: true } clarification && clarification.EntryId == change.Entity.Id;
             if (change.Entity.Status == "Accepted" && !zeroCompletion && !reconciledEntry && (change.State == EntityState.Added
                 || change.State == EntityState.Modified && change.Property(x => x.Status).IsModified))
                 throw new TimelineFactConflictException("Entry acceptance requires completed extraction and reconciliation.");
@@ -400,12 +402,14 @@ public sealed partial class ProjectTimelineDbContext
         }
         foreach (var change in ChangeTracker.Entries<TimelineFact>().ToList())
         {
-            var reconciling = stagedReconciliation?.FactId == change.Entity.Id;
-            if (!reconciling && (change.State == EntityState.Deleted || (change.State == EntityState.Modified && change.Properties.Any(p => p.IsModified
+            var reconciling = stagedReconciliation?.FactId == change.Entity.Id || stagedClarification?.FactId == change.Entity.Id;
+            var clarificationTarget = stagedClarification?.Result is not null && stagedClarification.TargetIds.Contains(change.Entity.Id)
+                && change.Entity.InvalidationClarificationRevisionId == stagedClarification.Result.Id;
+            if (!reconciling && !clarificationTarget && (change.State == EntityState.Deleted || (change.State == EntityState.Modified && change.Properties.Any(p => p.IsModified
                 && p.Metadata.Name is not ("Valid" or "InvalidatedAtUtc" or "InvalidationReviewId" or "InvalidatedByFactId" or "Embedding" or "EmbeddingModel" or "EmbeddedAtUtc" or "UpdatedAtUtc")))))
                 throw new TimelineFactConflictException("Accepted fact content is immutable.");
-            if (change.State == EntityState.Modified && change.Properties.Any(p => p.IsModified
-                && p.Metadata.Name is "Valid" or "InvalidatedAtUtc" or "InvalidationReviewId" or "InvalidatedByFactId"))
+            if (!clarificationTarget && change.State == EntityState.Modified && change.Properties.Any(p => p.IsModified
+                && p.Metadata.Name is "Valid" or "InvalidatedAtUtc" or "InvalidationReviewId" or "InvalidatedByFactId" or "InvalidationClarificationRevisionId"))
             {
                 if (change.Property(x => x.Status).OriginalValue != "Accepted" || change.Entity.Status != "Accepted"
                     || !change.Property(x => x.Valid).OriginalValue || change.Entity.Valid || change.Entity.InvalidatedAtUtc is null

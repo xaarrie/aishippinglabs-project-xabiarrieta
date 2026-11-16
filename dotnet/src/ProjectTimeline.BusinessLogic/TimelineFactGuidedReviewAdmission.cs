@@ -492,8 +492,9 @@ internal sealed class TimelineFactGuidedReviewAdmission
         // Question.Answer, NEVER rendered question-prefix text (AnswerOrigin has no answer).
         var fieldMatches = fact.SourceKind switch
         {
-            "Entry" => passages.Where(x => x.Field is "Title" or "Content" && x.AnswerReference is null && x.AnswerOrigin is null),
-            "Clarification" => passages.Where(x => x.Field == "Answer" && x.AnswerReference is not null && x.AnswerOrigin is not null),
+            "Entry" => passages.Where(x => x.Field is "Title" or "Content" && x.AnswerReference is null && x.AnswerOrigin is null && x.ClarificationOrigin is null),
+            "Clarification" => passages.Where(x => x.Field == "Answer" && x.AnswerReference is not null
+                && (x.AnswerOrigin is not null || x.ClarificationOrigin is not null)),
             _ => throw Invalid()
         };
         if (!fieldMatches.Any(x => x.Text.Contains(assessment.TargetQuote, StringComparison.Ordinal))) throw Invalid();
@@ -688,13 +689,35 @@ internal sealed class TimelineFactGuidedReviewAdmission
                 var matches = packet.Passages.Where(x => string.Equals(x.Id, reference.PassageId, StringComparison.Ordinal)).ToArray();
                 if (matches.Length != 1) throw Invalid();
                 var passage = matches[0];
-                if (passage.Field == "Answer")
+                if (passage.Field == "Answer" && passage.ClarificationOrigin is { } clarification)
+                {
+                    // Exact retained-page equality above binds the origin and literal to a freshly
+                    // authenticated audit-chain record; a bare client-supplied ID is not authority.
+                    if (passage.AnswerOrigin is not null || string.IsNullOrWhiteSpace(passage.AnswerReference)
+                        || clarification.Namespace != "Clarification" || clarification.EntryId != fact.EntryId
+                        || clarification.FactId != fact.Id || clarification.AdditionId != fact.Id
+                        || fact.AdditionId != fact.Id || fact.ExtractionJobId is not null || fact.CandidateKey is not null
+                        || fact.CreationReviewId is not Guid generation || generation == Guid.Empty
+                        || clarification.GenerationId != generation || clarification.AttemptId == Guid.Empty
+                        || clarification.RevisionId == Guid.Empty) throw Invalid();
+                }
+                else if (passage.Field == "Answer")
                 {
                     var answer = passage.AnswerOrigin ?? throw Invalid();
-                    // The producer copies CreationReviewId independently of the answer namespace.
-                    // Complete record equality above binds question/index/IDs and the opaque reference.
+                    // Complete retained-page equality above binds this record to the freshly
+                    // authenticated producer, not to a caller's assertion that it is generated.
+                    // Accepted reviews retain their review ID; generated facts instead bind the
+                    // original fact/addition and extraction generation without inventing a review.
+                    var acceptedReview = answer.ReviewId is Guid review && review != Guid.Empty
+                        && review == fact.CreationReviewId && !string.IsNullOrEmpty(fact.ClarificationEvidence);
+                    var generatedExtraction = answer.Namespace == "ImportedExtraction" && answer.ReviewId is null
+                        && fact.ExtractionJobId is null && fact.CandidateKey is null && fact.AdditionId == fact.Id
+                        && string.IsNullOrEmpty(fact.ClarificationEvidence)
+                        && fact.CreationReviewId is Guid generation && generation != Guid.Empty
+                        && answer.ExtractionGenerationId == generation
+                        && answer.ExtractionAnswerId is Guid actualAnswer && actualAnswer != Guid.Empty;
                     if (string.IsNullOrWhiteSpace(passage.AnswerReference) || answer.EntryId != fact.EntryId
-                        || answer.ReviewId != fact.CreationReviewId || answer.QuestionIndex < 0) throw Invalid();
+                        || answer.QuestionIndex < 0 || !(acceptedReview || generatedExtraction)) throw Invalid();
                     if (answer.Namespace switch
                     {
                         "Review" => answer.ExtractionGenerationId is not null || answer.ExtractionAnswerId is not null,
@@ -703,7 +726,7 @@ internal sealed class TimelineFactGuidedReviewAdmission
                     }) throw Invalid();
                 }
                 else if (passage.Field is not ("Title" or "Content") || passage.AnswerReference is not null
-                    || passage.AnswerOrigin is not null) throw Invalid();
+                    || passage.AnswerOrigin is not null || passage.ClarificationOrigin is not null) throw Invalid();
                 if (passage.Text is null || passage.Start < 0 || passage.Length > int.MaxValue - passage.Start
                     || !Literal(passage.Text, 0, passage.Length, passage.Text)) throw Invalid();
                 if (!Covers(passage.Start, passage.Length, origin.Start, origin.Length)

@@ -44,8 +44,12 @@ public static class TimelineFactEvidence
                         && db.TimelineFactJobs.Any(j => j.Id == r.Id && j.EntryId == fact.EntryId && j.Kind == "Extraction"
                             && j.FactId == null && j.State == "Completed" && j.SourceFingerprint == fact.SourceFingerprint && j.ExtractionResultHash != null)
                         && db.TimelineFactAdditions.Any(a => a.Id == fact.AdditionId && a.ProposalId == r.Id
-                            && a.Claim == fact.Claim && a.EntityKey == fact.EntityKey && a.EntityType == fact.EntityType
-                            && a.SourceQuote == fact.SourceQuote && a.SourceKind == fact.SourceKind))))
+                            && (a.Claim == fact.Claim && a.EntityKey == fact.EntityKey && a.EntityType == fact.EntityType
+                                && a.SourceQuote == fact.SourceQuote && a.SourceKind == fact.SourceKind
+                                || db.Set<TimelineFactClarificationRevision>().Any(v => v.FactId == fact.Id && v.Version == fact.Version
+                                    && v.GenerationId == r.Id && v.AdditionId == a.Id && v.Status == fact.Status
+                                    && v.Reason == fact.ConflictReason && v.Claim == fact.Claim && v.EntityKey == fact.EntityKey
+                                    && v.EntityType == fact.EntityType && v.SourceQuote == fact.SourceQuote && v.SourceKind == fact.SourceKind))))))
         select fact;
 }
 
@@ -71,6 +75,7 @@ public sealed class TimelineFact : AuditedEntity
     public bool Valid { get; set; } = true;
     public DateTime? InvalidatedAtUtc { get; set; }
     public Guid? InvalidationReviewId { get; set; }
+    public Guid? InvalidationClarificationRevisionId { get; set; }
     // Null only for history predating causal invalidations. Never follows later corrections transitively.
     public Guid? InvalidatedByFactId { get; set; }
     public Vector? Embedding { get; set; }

@@ -109,20 +109,34 @@ public sealed partial class ProjectTimelineDbContext
     private readonly HashSet<Guid> stagedExtractionInputs = [];
 
     // Reconciliation reads the complete durable ledger, never prompt order or client-supplied support.
-    public async Task<(TimelineExtractionSnapshot? Snapshot, List<TimelineFactAddition> Additions)> ReadReconciliationEvidenceAsync(
+    public Task<(TimelineExtractionSnapshot? Snapshot, List<TimelineFactAddition> Additions)> ReadReconciliationEvidenceAsync(
         TimelineEntry source, Guid generationId, CancellationToken ct = default)
+        => ReadReconciliationEvidenceCoreAsync(source, generationId, false, ct);
+
+    // Only the persisted reconciliation guard has the historical unique-key compatibility contract.
+    internal Task<(TimelineExtractionSnapshot? Snapshot, List<TimelineFactAddition> Additions)> ReadFactReconciliationEvidenceAsync(
+        TimelineEntry source, Guid generationId, CancellationToken ct = default)
+        => ReadReconciliationEvidenceCoreAsync(source, generationId, true, ct);
+
+    private async Task<(TimelineExtractionSnapshot? Snapshot, List<TimelineFactAddition> Additions)> ReadReconciliationEvidenceCoreAsync(
+        TimelineEntry source, Guid generationId, bool allowUniqueLegacyWorkKey, CancellationToken ct)
     {
         var fingerprint = TimelineFactEvidence.Fingerprint(source);
         var proposal = await TimelineFactProposals.AsNoTracking().SingleOrDefaultAsync(x => x.Id == generationId, ct);
         var job = await TimelineFactJobs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == generationId, ct);
         if (proposal is null || proposal.EntryId != source.Id || proposal.Status != "Generated" || proposal.SourceFingerprint != fingerprint
             || job is null || job.EntryId != source.Id || job.Kind != "Extraction" || job.State != "Completed"
-            || !TimelineFactEvidence.ExtractionKey(job) || job.FactId is not null || job.SourceFingerprint != fingerprint
+            || job.FactId is not null || job.SourceFingerprint != fingerprint
             || job.ExtractionRevision is null || job.ExtractionResultHash is null || job.ExtractionFeedbackJson is not null
             || job.LeaseOwner is not null || job.LeaseExpiresAtUtc is not null
             || proposal.ExpectedRevision != job.ExtractionRevision + 1 || proposal.QuestionsJson != "[]" || proposal.ClarificationEvidence != ""
             || await TimelineFactJobs.AnyAsync(x => x.EntryId == source.Id && x.Kind == "Extraction" && x.Id != job.Id && x.State != "Superseded", ct)
             || await TimelineFactInvalidations.AnyAsync(x => x.ProposalId == proposal.Id, ct))
+            throw InvalidReconciliation();
+        if (!TimelineFactEvidence.ExtractionKey(job)
+            && (!allowUniqueLegacyWorkKey || string.IsNullOrWhiteSpace(job.WorkKey)
+                || job.WorkKey.StartsWith("extraction:", StringComparison.OrdinalIgnoreCase)
+                || await TimelineFactJobs.CountAsync(x => x.WorkKey == job.WorkKey, ct) != 1))
             throw InvalidReconciliation();
         var additions = await TimelineFactAdditions.AsNoTracking().Where(x => x.ProposalId == proposal.Id).OrderBy(x => x.Id).ToListAsync(ct);
         var facts = additions.Select(TimelineFactEvidence.CandidateEvidence).ToArray();

@@ -23,9 +23,21 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         Assert.NotNull(snapshot.Generation);
         Assert.Single(snapshot.Generation.Candidates);
         await snapshot.RevalidateAsync(db, search);
-        var projection = new { snapshot.Source, snapshot.Generation, snapshot.Facts, snapshot.Questions,
+        // Generated additions are not physical source facts. The private source-local freshness
+        // fence is nevertheless serialized as an explicit empty array in this fixture.
+        Assert.Empty(await db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == f.Entry.Id).ToArrayAsync());
+        var oldProjection = new { snapshot.Source, snapshot.Generation, snapshot.Facts, snapshot.Questions,
             snapshot.Answers, snapshot.PreviousProposal, snapshot.Coverage };
-        var bytes = snapshot.Options.RequireBytes(projection, snapshot.Options.MaximumCaptureBytes);
+        var projection = new { snapshot.Source, snapshot.Generation, snapshot.Facts, sourceFacts = Array.Empty<object>(),
+            snapshot.Questions, snapshot.Answers, snapshot.PreviousProposal, snapshot.Coverage };
+        static int SerializedBytes<T>(T value) => Math.Max(JsonSerializer.SerializeToUtf8Bytes(value).Length,
+            JsonSerializer.SerializeToUtf8Bytes(value, JsonSerializerOptions.Web).Length);
+        var oldBytes = SerializedBytes(oldProjection);
+        var bytes = SerializedBytes(projection);
+        Assert.True(bytes > oldBytes);
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => TimelineFactReviewSnapshot.CaptureAsync(db, search,
+            options: new() { MaximumCaptureBytes = oldBytes }));
+        Console.WriteLine($"capture fixture sourceFacts=0 staleProjectionBytes={oldBytes} actualProjectionBytes={bytes}");
         var bounded = await TimelineFactReviewSnapshot.CaptureAsync(db, search,
             options: new() { MaximumCaptureBytes = bytes });
         Assert.Equal(f.Project.Id, bounded.ProjectId);

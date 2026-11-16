@@ -36,14 +36,18 @@ public sealed partial class ProjectTimelineDbContext(DbContextOptions<ProjectTim
     {
         ValidateFactsAsync(default).GetAwaiter().GetResult();
         Stamp();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        var count = base.SaveChanges(acceptAllChangesOnSuccess);
+        stagedClarification = null;
+        return count;
     }
     public override Task<int> SaveChangesAsync(CancellationToken ct = default) => SaveChangesAsync(true, ct);
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken ct = default)
     {
         await ValidateFactsAsync(ct);
         Stamp();
-        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+        var count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+        stagedClarification = null;
+        return count;
     }
     private void Stamp() { var now = DateTime.UtcNow; foreach (var e in ChangeTracker.Entries<AuditedEntity>()) { if (e.State == EntityState.Added) e.Entity.CreatedAtUtc = now; if (e.State is EntityState.Added or EntityState.Modified) e.Entity.UpdatedAtUtc = now; } }
 }

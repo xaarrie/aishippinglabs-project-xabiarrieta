@@ -96,10 +96,15 @@ public sealed class TimelineFactInitializerTests
         await f.RunAsync();
         Assert.Equal("Saved", Assert.Single(f.Results).Outcome);
         await using var db = f.NewContext();
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var draft = Assert.Single(await db.TimelineFacts.ToListAsync());
         var proposal = Assert.Single(await db.TimelineFactProposals.ToListAsync());
         var addition = Assert.Single(await db.TimelineFactAdditions.ToListAsync());
         var extraction = await db.TimelineFactJobs.SingleAsync();
+        Assert.Equal("Draft", draft.Status);
+        Assert.Equal(addition.Id, draft.Id);
+        Assert.Equal(extraction.Id, draft.CreationReviewId);
+        Assert.Equal(addition.Claim, draft.Claim);
+        Assert.Equal(addition.SourceQuote, draft.SourceQuote);
         Assert.Equal("Completed", extraction.State);
         Assert.Equal(extraction.Id, proposal.Id);
         Assert.Equal("Generated", proposal.Status);
@@ -111,9 +116,9 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal(entry.Content, (await db.TimelineEntries.SingleAsync()).Content);
         await f.RunAsync();
         Assert.Equal(1, f.Provider.Calls);
-        Assert.Equal("ExistingWork", f.Results[^1].Outcome);
+        Assert.Single(f.Results); // A physical Draft excludes the entry from another initializer selection.
         Assert.Single(await db.TimelineFactAdditions.ToListAsync());
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        Assert.Equal(draft.Id, (await db.TimelineFacts.AsNoTracking().SingleAsync()).Id);
     }
 
     [Theory]
@@ -135,7 +140,39 @@ public sealed class TimelineFactInitializerTests
         await f.RunAsync();
         Assert.Equal("Stale", Assert.Single(f.Results).Outcome);
         Assert.Equal(1, f.Provider.Calls);
-        await using var db = f.NewContext(); Assert.Empty(await db.TimelineFacts.ToListAsync());
+        await using var db = f.NewContext();
+        var draft = Assert.Single(await db.TimelineFacts.AsNoTracking().ToListAsync());
+        Assert.Equal("Draft", draft.Status);
+        Assert.Equal(draft.Id, draft.AdditionId);
+        Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
+    }
+
+    [Theory]
+    [InlineData("claim")]
+    [InlineData("status")]
+    [InlineData("addition")]
+    [InlineData("unrelated")]
+    public async Task Completion_reporting_rejects_nonmatching_physical_drafts(string attack)
+    {
+        await using var f = new Fixture(); await f.InitializeAsync();
+        var source = await f.AddAsync(1);
+        f.AfterCompletion = async () =>
+        {
+            await using var raw = f.Raw();
+            var draft = await raw.Set<TimelineFact>().SingleAsync(x => x.EntryId == source.Id);
+            if (attack == "claim") draft.Claim = "forged claim";
+            if (attack == "status") draft.Status = "Conflict";
+            if (attack == "addition") draft.AdditionId = Guid.NewGuid();
+            if (attack == "unrelated") raw.Add(new TimelineFact { EntryId = source.Id, Claim = "unrelated", SourceFingerprint = draft.SourceFingerprint });
+            await raw.SaveChangesAsync();
+        };
+        await f.RunAsync();
+        Assert.Equal("Stale", Assert.Single(f.Results).Outcome);
+        Assert.Equal(1, f.Provider.Calls);
+        await using var db = f.NewContext();
+        Assert.Equal("Completed", (await db.TimelineFactJobs.AsNoTracking().SingleAsync()).State);
+        Assert.Empty(await db.TimelineFactJobs.AsNoTracking().Where(x => x.Kind == "Embedding").ToListAsync());
+        Assert.Equal("Generated", (await db.TimelineFactProposals.AsNoTracking().SingleAsync()).Status);
     }
 
     [Fact]
@@ -145,7 +182,7 @@ public sealed class TimelineFactInitializerTests
         var entry = await f.AddAsync(1);
         var job = TimelineFactProcessing.NewExtractionJob(entry);
         var fact = new TimelineFact { EntryId = entry.Id, ExtractionJobId = job.Id, SourceFingerprint = job.SourceFingerprint,
-            Claim = "Alice owns delivery", EntityKey = "alice", EntityType = "Person", SourceQuote = entry.Content };
+            Claim = "Alice owns delivery", EntityKey = "alice", EntityType = "Person", SourceQuote = entry.Content, Status = "Accepted" };
         fact.CandidateKey = TimelineFactEvidence.CandidateKey(fact);
         job.State = "Completed"; job.ExtractionResultHash = TimelineFactEvidence.ResultHash([fact]);
         await using (var historical = f.Raw()) { historical.AddRange(job, fact); await historical.SaveChangesAsync(); }
@@ -240,11 +277,27 @@ public sealed class TimelineFactInitializerTests
         var entry = await f.AddAsync(1);
         await f.RunAsync();
         await using var db = f.NewContext();
-        var service = new TimelineFactService(db);
-        var accepted = await service.PrepareAsync(new(f.Project.Id, f.Timeline.Id, entry.Id), f.Actor.Id, false,
-            await db.Timelines.Select(x => x.FactRevision).SingleAsync(), new(f.Provider.Claims, [], []));
-        await service.AcceptAsync(new(f.Project.Id, f.Timeline.Id, entry.Id), accepted.Id, f.Actor.Id, false);
-        var fact = await db.TimelineFacts.SingleAsync();
+        var draft = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == entry.Id);
+        var generation = await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.EntryId == entry.Id && x.Kind == "Extraction");
+        var addition = await db.TimelineFactAdditions.AsNoTracking().SingleAsync(x => x.Id == draft.Id);
+        Assert.Equal("Draft", draft.Status);
+        Assert.Equal(generation.Id, draft.CreationReviewId);
+        Assert.Equal(generation.Id, addition.ProposalId);
+        Assert.Equal(addition.SourceQuote, draft.SourceQuote);
+        await using (var rejected = f.NewContext())
+        {
+            var revisionBefore = await rejected.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+            await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(rejected).PrepareAsync(
+                new(f.Project.Id, f.Timeline.Id, entry.Id), f.Actor.Id, false, revisionBefore, new(f.Provider.Claims, [], [])));
+        }
+        var draftRevision = await db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        await db.StageFactReconciliationAsync(draft.Id, f.Actor.Id, false, draft.Version, draftRevision,
+            draft.SourceFingerprint, ReconciliationVerdict.Accepted());
+        await db.SaveChangesAsync();
+        var fact = await db.TimelineFacts.SingleAsync(x => x.Id == draft.Id);
+        Assert.Equal("Accepted", fact.Status);
+        Assert.NotEqual(draft.Version, fact.Version);
+        Assert.True(await TimelineFactEvidence.Effective(db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
         // Put the replacement in a later entry so the original entry has ONLY an invalid
         // physical fact: a valid same-entry replacement would mask this eligibility check.
         var correction = await f.AddAsync(2);
@@ -298,8 +351,19 @@ public sealed class TimelineFactInitializerTests
         await f.RunAsync();
         Assert.Equal(allowed ? "Saved" : "AccessDenied", Assert.Single(f.Results).Outcome);
         Assert.Equal(allowed ? 1 : 0, f.Provider.Calls);
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
-        Assert.Equal(allowed ? 1 : 0, await db.TimelineFactAdditions.CountAsync());
+        var facts = await db.TimelineFacts.AsNoTracking().ToListAsync();
+        var additions = await db.TimelineFactAdditions.AsNoTracking().ToListAsync();
+        Assert.Equal(allowed ? 1 : 0, facts.Count);
+        Assert.Equal(allowed ? 1 : 0, additions.Count);
+        if (allowed)
+        {
+            var draft = Assert.Single(facts); var addition = Assert.Single(additions);
+            var generation = await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Kind == "Extraction");
+            Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id);
+            Assert.Equal(generation.Id, draft.CreationReviewId); Assert.Equal(generation.Id, addition.ProposalId);
+            Assert.Equal(addition.Claim, draft.Claim); Assert.Equal(addition.SourceQuote, draft.SourceQuote);
+        }
+        Assert.Empty(await db.TimelineFactJobs.AsNoTracking().Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
     [Fact]
@@ -397,10 +461,16 @@ public sealed class TimelineFactInitializerTests
         await f.RunAsync();
         Assert.Equal(["ExtractionFailed", "Saved"], f.Results.Select(x => x.Outcome));
         await using var db = f.NewContext();
-        Assert.Equal("Unavailable", (await db.TimelineFactJobs.SingleAsync(x => x.State == "Retry")).LastErrorCode);
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
-        Assert.Single(await db.TimelineFactProposals.ToListAsync());
-        Assert.Single(await db.TimelineFactAdditions.ToListAsync());
+        var retry = await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.State == "Retry");
+        Assert.Equal("Unavailable", retry.LastErrorCode);
+        var generated = Assert.Single(await db.TimelineFactProposals.AsNoTracking().ToListAsync());
+        var addition = Assert.Single(await db.TimelineFactAdditions.AsNoTracking().ToListAsync());
+        var draft = Assert.Single(await db.TimelineFacts.AsNoTracking().ToListAsync());
+        Assert.Equal("Generated", generated.Status); Assert.Equal(generated.Id, addition.ProposalId);
+        Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id); Assert.Equal(generated.Id, draft.CreationReviewId);
+        Assert.Equal(addition.Claim, draft.Claim); Assert.Equal(addition.SourceQuote, draft.SourceQuote);
+        Assert.NotEqual(retry.EntryId, draft.EntryId);
+        Assert.Empty(await db.TimelineFactJobs.AsNoTracking().Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
     [Fact]

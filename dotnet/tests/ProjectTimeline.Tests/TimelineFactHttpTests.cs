@@ -24,6 +24,32 @@ public sealed class TimelineFactHttpTests
     }
 
     [Theory]
+    [InlineData("  ", HttpStatusCode.BadRequest, 0)]
+    [InlineData("The roles refer to different years.", HttpStatusCode.BadGateway, 1)]
+    public async Task Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(
+        string explanation, HttpStatusCode expected, int additionalCalls)
+    {
+        await using var h = await TimelineFactHttpHost.CreateAsync(provider: new PendingGenerationProvider());
+        using var generated = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-generation", "{}");
+        await JsonAsync(generated);
+        var draft = await h.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == h.Entry.Id);
+        h.ReconciliationState = "Conflict";
+        var initialPath = $"/api/entries/{h.Entry.Id}/fact-reconciliation/{draft.Id}";
+        using var initial = await h.PostAsync(initialPath);
+        await JsonAsync(initial);
+        var before = await ReconciliationStoreSnapshotAsync(h);
+        var beforeCalls = h.ReconciliationCalls;
+        var beforeClients = h.ReconciliationClientConstructions;
+        h.FailReconciliation = true;
+        using var response = await h.PostAsync(initialPath + "/clarify", JsonSerializer.Serialize(new { explanation }));
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(beforeCalls + additionalCalls, h.ReconciliationCalls);
+        Assert.Equal(beforeClients + additionalCalls, h.ReconciliationClientConstructions);
+        Assert.Equal(before, await ReconciliationStoreSnapshotAsync(h));
+        Assert.Equal("Conflict", (await h.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)).Status);
+    }
+
+    [Theory]
     [InlineData(false, "{}")]
     [InlineData(true, " ")]
     [InlineData(true, "{\"state\":\"Accepted\",\"relatedIds\":[]}")]
@@ -717,12 +743,12 @@ public sealed class TimelineFactHttpTests
             Assert.Null(embedding.NextAttemptAtUtc); Assert.Null(embedding.LastErrorCode);
         }
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
         var beforeRepeat = await ReconciliationStoreSnapshotAsync(h);
         using var repeated = await h.PostAsync(endpoint);
         Assert.Equal(HttpStatusCode.Conflict, repeated.StatusCode);
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
         Assert.True(beforeRepeat == await ReconciliationStoreSnapshotAsync(h));
         h.Db.ChangeTracker.Clear(); // The request used a separate context and advanced the revision.
         var other = new TimelineEntry { TimelineId = h.Timeline.Id, AuthorId = h.Actor.Id, EntryNumber = 3, Title = "Other", Content = "Other" };
@@ -732,7 +758,7 @@ public sealed class TimelineFactHttpTests
         using var cross = await h.PostAsync($"/api/entries/{other.Id}/fact-reconciliation/{draft.Id}");
         Assert.Equal(HttpStatusCode.NotFound, cross.StatusCode);
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
         Assert.True(beforeCross == await ReconciliationStoreSnapshotAsync(h));
         using var locked = await h.PostAsync(path + "/fact-generation", "{}");
         Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
@@ -787,12 +813,12 @@ public sealed class TimelineFactHttpTests
             Assert.False(await fresh.TimelineFactJobs.AnyAsync(x => x.EntryId == h.Entry.Id && x.Kind == "Embedding"));
         }
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
         var beforeRepeat = await ReconciliationStoreSnapshotAsync(h);
         using var repeated = await h.PostAsync(path);
         Assert.Equal(HttpStatusCode.Conflict, repeated.StatusCode);
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
         Assert.True(beforeRepeat == await ReconciliationStoreSnapshotAsync(h));
         h.Db.ChangeTracker.Clear();
         var other = new TimelineEntry { TimelineId = h.Timeline.Id, AuthorId = h.Actor.Id, EntryNumber = 3, Title = "Other", Content = "Other" };
@@ -802,7 +828,7 @@ public sealed class TimelineFactHttpTests
         using var cross = await h.PostAsync($"/api/entries/{other.Id}/fact-reconciliation/{draft.Id}");
         Assert.Equal(HttpStatusCode.NotFound, cross.StatusCode);
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
         Assert.True(beforeCross == await ReconciliationStoreSnapshotAsync(h));
         using var read = await h.Client.GetAsync(h.Facts);
         var current = await JsonAsync(read);
@@ -832,7 +858,7 @@ public sealed class TimelineFactHttpTests
         Assert.DoesNotContain(prior.Id.ToString(), deniedBody, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(prior.Claim, deniedBody, StringComparison.Ordinal);
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
     }
 
     [Fact]
@@ -873,7 +899,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(JsonValueKind.Null, conflict.GetProperty("relatedFacts").ValueKind);
         Assert.Equal(JsonValueKind.Null, conflict.GetProperty("relatedFactsIncomplete").ValueKind);
         Assert.Equal(1, h.ReconciliationClientConstructions);
-        Assert.Equal(1, h.ReconciliationCalls);
+        Assert.Equal(2, h.ReconciliationCalls);
     }
 
     [Theory]
@@ -890,14 +916,14 @@ public sealed class TimelineFactHttpTests
         var before = await ReconciliationStoreSnapshotAsync(h);
         probe.FactId = draft.Id; probe.BeforeVersion = draft.Version;
         probe.Failure = TimelineFactPersistedReconciliationTests.SerializationFailure(shape);
-        probe.JudgeCompleted = () => h.ReconciliationClientConstructions == 1 && h.ReconciliationCalls == 1;
+        probe.JudgeCompleted = () => h.ReconciliationClientConstructions == 1 && h.ReconciliationCalls == 2;
         probe.Armed = true;
         using var response = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-reconciliation/{draft.Id}");
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain(TimelineFactPersistedReconciliationTests.SerializationSentinel, body);
         Assert.DoesNotContain(h.Logs, x => x.Contains(TimelineFactPersistedReconciliationTests.SerializationSentinel, StringComparison.Ordinal));
-        Assert.Equal(1, h.ReconciliationClientConstructions); Assert.Equal(1, h.ReconciliationCalls); Assert.Equal(1, probe.Attempts);
+        Assert.Equal(1, h.ReconciliationClientConstructions); Assert.Equal(2, h.ReconciliationCalls); Assert.Equal(1, probe.Attempts);
         Assert.True(before == await ReconciliationStoreSnapshotAsync(h));
     }
 

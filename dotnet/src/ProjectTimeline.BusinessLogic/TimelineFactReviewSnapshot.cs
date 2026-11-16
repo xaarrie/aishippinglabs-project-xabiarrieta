@@ -28,16 +28,24 @@ public sealed class TimelineFactReviewSnapshot
     public TimelineFactReviewOptions Options { get; }
     private readonly Guid? previousId;
     private readonly string previousIdentity;
+    private readonly IReadOnlyList<SourceFact> sourceFacts;
+
+    // Source-local physical facts are a freshness fence, not model-visible evidence or effective facts.
+    private sealed record SourceFact(Guid Id, Guid? CreationReviewId, Guid? AdditionId, Guid? ExtractionJobId,
+        string? CandidateKey, string Claim, string EntityKey, string EntityType, string SourceQuote, string SourceKind,
+        string SourceFingerprint, string ClarificationEvidence, string Status, Guid Version, string? ConflictReason,
+        bool Valid, DateTime? InvalidatedAtUtc, Guid? InvalidationReviewId, Guid? InvalidationClarificationRevisionId,
+        Guid? InvalidatedByFactId);
 
     private TimelineFactReviewSnapshot(TimelineEntry source, long revision, TimelineFactCoverage coverage,
-        TimelineFactReviewGeneration? generation, IReadOnlyList<TimelineFactSearchHit> facts,
+        TimelineFactReviewGeneration? generation, IReadOnlyList<TimelineFactSearchHit> facts, IReadOnlyList<SourceFact> sourceFacts,
         IReadOnlyList<TimelineFactQuestion> questions, IReadOnlyList<TimelineFactAnswer> answers,
         Guid? previousId, JsonElement? previous, string previousIdentity, TimelineFactReviewOptions options, Guid projectId)
     {
         ProjectId = projectId;
         Source = TimelineExtractionSource.From(source); SourceFingerprint = TimelineFactEvidence.Fingerprint(source);
         SourceStatus = source.Status; SourceCreatedAtUtc = source.CreatedAtUtc;
-        ExpectedRevision = revision; Coverage = coverage; Generation = generation; Facts = facts;
+        ExpectedRevision = revision; Coverage = coverage; Generation = generation; Facts = facts; this.sourceFacts = sourceFacts;
         Candidates = Array.AsReadOnly(generation?.Candidates.Select(x => x.Candidate).ToArray() ?? []);
         Questions = Array.AsReadOnly(questions.ToArray()); Answers = Array.AsReadOnly(answers.ToArray());
         this.previousId = previousId; PreviousProposal = previous; this.previousIdentity = previousIdentity; Options = options;
@@ -64,9 +72,10 @@ public sealed class TimelineFactReviewSnapshot
         }
         await TimelineFactReconciliationEvidence.ValidateAsync(db, source, questions, ct);
         var facts = await search.CaptureFactsAsync(source.EntryNumber, options, ct);
-        var snapshot = new TimelineFactReviewSnapshot(source, revision, coverage, generation, facts, questions,
+        var sourceFacts = await CaptureSourceFactsAsync(db, source.Id, options, ct);
+        var snapshot = new TimelineFactReviewSnapshot(source, revision, coverage, generation, facts, sourceFacts, questions,
             copiedAnswers, previousProposalId, previous, identity, options, projectId);
-        options.RequireBytes(new { snapshot.Source, snapshot.Generation, snapshot.Facts, snapshot.Questions,
+        options.RequireBytes(new { snapshot.Source, snapshot.Generation, snapshot.Facts, snapshot.sourceFacts, snapshot.Questions,
             snapshot.Answers, snapshot.PreviousProposal, snapshot.Coverage }, options.MaximumCaptureBytes);
         await snapshot.RevalidateAsync(db, search, ct); // Detect changes between the individual capture reads.
         return snapshot;
@@ -84,7 +93,7 @@ public sealed class TimelineFactReviewSnapshot
         // Includes absent/present transitions, durable row IDs, exact result content/hash and support/input JSON.
         if (JsonSerializer.Serialize(generation) != JsonSerializer.Serialize(Generation)) throw Changed();
         var facts = await search.CaptureFactsAsync(current.EntryNumber, Options, ct);
-        if (!Facts.SequenceEqual(facts)) throw Changed();
+        if (!Facts.SequenceEqual(facts) || !sourceFacts.SequenceEqual(await CaptureSourceFactsAsync(db, current.Id, Options, ct))) throw Changed();
         var (_, _, identity) = await ReadPreviousAsync(db, current, ExpectedRevision, previousId, Answers, ct);
         if (identity != previousIdentity || await search.CoverageAsync(ct) != Coverage) throw Changed();
         await TimelineFactReconciliationEvidence.ValidateAsync(db, current, Questions, ct);
@@ -93,6 +102,28 @@ public sealed class TimelineFactReviewSnapshot
         if (await ProjectIdAsync(db, last, ct) != ProjectId
             || TimelineExtractionSource.From(last) != Source || last.Status != SourceStatus || last.CreatedAtUtc != SourceCreatedAtUtc
             || await RevisionAsync(db, current, ct) != ExpectedRevision) throw Changed();
+    }
+
+    private static async Task<IReadOnlyList<SourceFact>> CaptureSourceFactsAsync(ProjectTimelineDbContext db,
+        Guid entryId, TimelineFactReviewOptions options, CancellationToken ct)
+    {
+        var result = new List<SourceFact>();
+        var bytes = 2;
+        await foreach (var fact in db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == entryId).OrderBy(x => x.Id)
+            .Select(x => new SourceFact(x.Id, x.CreationReviewId, x.AdditionId, x.ExtractionJobId, x.CandidateKey,
+                x.Claim, x.EntityKey, x.EntityType, x.SourceQuote, x.SourceKind, x.SourceFingerprint, x.ClarificationEvidence,
+                x.Status, x.Version, x.ConflictReason, x.Valid, x.InvalidatedAtUtc, x.InvalidationReviewId,
+                x.InvalidationClarificationRevisionId, x.InvalidatedByFactId))
+            .Take(options.MaximumFacts + 1).AsAsyncEnumerable().WithCancellation(ct))
+        {
+            if (result.Count == options.MaximumFacts)
+                throw new TimelineFactConflictException("Source fact snapshot exceeds capture bounds; state was not truncated.");
+            bytes = checked(bytes + options.RequireBytes(fact, options.MaximumCaptureBytes) + 1);
+            if (bytes > options.MaximumCaptureBytes)
+                throw new TimelineFactConflictException("Source fact snapshot exceeds byte bounds.");
+            result.Add(fact);
+        }
+        return result.AsReadOnly();
     }
 
     private static Task<Guid> ProjectIdAsync(ProjectTimelineDbContext db, TimelineEntry source, CancellationToken ct)

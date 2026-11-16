@@ -114,8 +114,11 @@ public sealed partial class ProjectTimelineDbContext
             || await TimelineFactJobs.AnyAsync(x => x.EntryId == source.Id && x.Kind == "Extraction"
                 && x.Id != job.Id && x.State != "Superseded", ct))
             throw new TimelineFactConflictException("Completed current extraction provenance is required.");
-        // The persisted-draft migration permits legacy completions without captured input/support; do not
-        // require those later fields here. The same durable identity checks apply to both paths.
+        // Validate the complete durable ledger on both staging and save. The shared reader retains
+        // nullable legacy input/support and admits only the guard's unique legacy work-key exception.
+        var (_, additions) = await ReadFactReconciliationEvidenceAsync(source, proposal.Id, ct);
+        if (!additions.Any(x => x.Id == fact.AdditionId))
+            throw new TimelineFactConflictException("Completed current extraction provenance is required.");
         if (verdict.RelatedIds.Count != 0)
         {
             var ids = verdict.RelatedIds.ToArray();
@@ -146,7 +149,7 @@ public sealed partial class ProjectTimelineDbContext
         var staged = stagedReconciliation;
         if (staged is null)
         {
-            if (changes.Length != 0) throw new TimelineFactConflictException("Relations require staged reconciliation.");
+            if (changes.Length != 0 && stagedClarification is null) throw new TimelineFactConflictException("Relations require staged reconciliation.");
             return;
         }
         RequireReconciliationTransaction();

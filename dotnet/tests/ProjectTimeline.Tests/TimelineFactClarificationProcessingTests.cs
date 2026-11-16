@@ -93,17 +93,27 @@ public sealed class TimelineFactClarificationProcessingTests
         await f.Answer(1, "Alice");
         var original = f.JobId;
         await f.Resume();
+        var firstSuccessor = f.JobId;
+        string fingerprint;
+        await using (var captured = f.Db())
+            fingerprint = (await captured.ReadExtractionInputAsync(await captured.TimelineFactJobs.SingleAsync(x => x.Id == firstSuccessor), f.Entry)).Input.EffectiveFingerprint;
+        // Refresh while the first successor is still pending; zero-output completion accepts and locks its source.
+        await f.Resume();
+        var completedId = f.JobId;
         f.Outcome = new([], [], []);
         Assert.Equal("Completed", await f.Run());
         Assert.Equal(2, f.Seen!.Input!.Answers.Count);
         Assert.All(f.Seen.Input.Answers, x => Assert.Equal(original, x.GenerationId));
-        var fingerprint = f.Seen.Input.EffectiveFingerprint;
-        await f.Resume();
-        Assert.Equal("Completed", await f.Run());
         Assert.Equal(fingerprint, f.Seen.Input.EffectiveFingerprint);
-        Assert.Equal(2, f.Seen.Input.Answers.Count);
         await using var db = f.Db();
-        Assert.Equal(f.Entry.Content, (await db.TimelineEntries.SingleAsync()).Content);
+        Assert.Equal("Superseded", (await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == firstSuccessor)).State);
+        Assert.Equal("Accepted", (await db.TimelineEntries.AsNoTracking().SingleAsync()).Status);
+        var revision = await db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Resume());
+        Assert.Equal(completedId, f.JobId);
+        Assert.Equal(revision, await db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
+        Assert.Equal("Completed", (await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == completedId)).State);
+        Assert.Equal(f.Entry.Content, (await db.TimelineEntries.AsNoTracking().SingleAsync()).Content);
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
@@ -154,7 +164,13 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Equal(2, support.Spans.Count(x => x.SourceKind == "Clarification"));
         var addition = await verify.TimelineFactAdditions.SingleAsync();
         Assert.Equal(addition.Id, support.AdditionId); Assert.Equal("Clarification", addition.SourceKind);
-        Assert.Empty(await verify.TimelineFacts.ToListAsync()); Assert.Equal("Generated", (await verify.TimelineFactProposals.SingleAsync()).Status);
+        var proposal = await verify.TimelineFactProposals.SingleAsync(); Assert.Equal("Generated", proposal.Status);
+        var draft = await verify.TimelineFacts.AsNoTracking().SingleAsync();
+        Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id); Assert.Equal(addition.Id, draft.AdditionId);
+        Assert.Equal(proposal.Id, draft.CreationReviewId); Assert.Equal(job.Id, proposal.Id); Assert.Equal(f.Entry.Id, draft.EntryId);
+        Assert.Equal(job.SourceFingerprint, draft.SourceFingerprint); Assert.Equal(addition.Claim, draft.Claim);
+        Assert.Equal(addition.EntityKey, draft.EntityKey); Assert.Equal(addition.EntityType, draft.EntityType);
+        Assert.Equal(addition.SourceQuote, draft.SourceQuote); Assert.Equal(addition.SourceKind, draft.SourceKind);
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(verify).AcceptAsync(f.Scope, job.Id, f.Actor.Id, false));
     }
 

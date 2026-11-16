@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Npgsql;
 using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.DataAccessLogic;
 using Xunit;
 
@@ -68,7 +69,8 @@ public sealed class TimelineFactPersistedReconciliationTests
         }
     }
 
-    internal static async Task<string> SerializationSnapshotAsync(DbContextOptions<ProjectTimelineDbContext> options)
+    internal static async Task<string> SerializationSnapshotAsync(DbContextOptions<ProjectTimelineDbContext> options,
+        bool includeClarificationAudit = false)
     {
         await using var db = new ProjectTimelineDbContext(options);
         static SortedDictionary<string, object?> Scalars(ProjectTimelineDbContext context, object entity) =>
@@ -84,7 +86,9 @@ public sealed class TimelineFactPersistedReconciliationTests
             Proposals = (await db.TimelineFactProposals.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)),
             Additions = (await db.TimelineFactAdditions.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)),
             Invalidations = (await db.TimelineFactInvalidations.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)),
-            Clarifications = (await db.TimelineEntryClarifications.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x))
+            Clarifications = (await db.TimelineEntryClarifications.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)),
+            Revisions = includeClarificationAudit ? (await db.Set<TimelineFactClarificationRevision>().AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)).ToArray() : null,
+            Attempts = includeClarificationAudit ? (await db.Set<TimelineFactClarificationAttempt>().AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)).ToArray() : null
         });
     }
 
@@ -147,6 +151,53 @@ public sealed class TimelineFactPersistedReconciliationTests
         }
         Assert.Equal(1, calls); Assert.Equal(0, probe.Attempts);
         Assert.True(before == await SerializationSnapshotAsync(options));
+    }
+
+    private sealed class RejectUnexpectedProviderCall : HttpMessageHandler
+    {
+        internal int Calls;
+        internal string? Body;
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Calls++;
+            Body = await request.Content!.ReadAsStringAsync(ct);
+            return new(System.Net.HttpStatusCode.TooManyRequests);
+        }
+    }
+
+    [Fact]
+    public async Task Large_history_is_not_preselected_and_provider_failure_preserves_durable_state()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var quotes = Enumerable.Range(0, 6)
+            .Select(i => "Alice owns delivery " + new string((char)('a' + i), 3800)).ToArray();
+        foreach (var quote in quotes)
+        {
+            f.Entry.Content = quote + "\nAlice owns delivery.\nBob owns testing.";
+            await f.Db.SaveChangesAsync();
+            await f.AcceptAsync(quote, "alice");
+            await f.NewSourceAsync();
+        }
+        var draft = await GenerateAsync(f);
+        var hits = await f.Search.SearchAsync("alice owns delivery", 50);
+        Assert.Equal(6, hits.Count);
+        var history = hits.Select(x => new TimelineFactReconciliationAgent.Fact(x.Id, x.Claim, x.EntityKey, x.EntityType, x.SourceQuote)).ToArray();
+        // The policy charges six units per JSON byte, before request/schema/protocol overhead.
+        Assert.True((long)JsonSerializer.SerializeToUtf8Bytes(history).Length * 6 >
+            TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens);
+        var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
+        var before = await SerializationSnapshotAsync(options, includeClarificationAudit: true);
+        using var handler = new RejectUnexpectedProviderCall();
+        using var http = new HttpClient(handler);
+        var service = new TimelineFactPersistedReconciliation(f.Db, () => new CustomOpenAIClient("offline-test", http));
+        var failure = await Assert.ThrowsAsync<TimelineFactProviderException>(() =>
+            service.ReconcileAsync(f.Scope, draft.Id, f.Actor.Id, false));
+        Assert.Equal("RateLimited", failure.Code);
+        Assert.Null(failure.InnerException);
+        Assert.Equal(1, handler.Calls); // Large unrelated history is not sent before model-directed search.
+        Assert.DoesNotContain("effectiveAccepted", handler.Body!);
+        Assert.DoesNotContain(quotes[0], handler.Body!);
+        Assert.Equal(before, await SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
     private sealed class TwoCandidates : ITimelineFactProvider

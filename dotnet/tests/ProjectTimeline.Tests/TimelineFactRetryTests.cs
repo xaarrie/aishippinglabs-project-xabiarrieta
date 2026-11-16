@@ -138,7 +138,9 @@ public sealed class TimelineFactRetryTests
         Assert.Equal(f.Entry.Content, addition.SourceQuote);
         Assert.Equal(TimelineFactEvidence.Fingerprint(f.Entry), proposal.SourceFingerprint);
         Assert.Equal(TimelineFactEvidence.ResultHash([TimelineFactEvidence.CandidateEvidence(addition)]), job.ExtractionResultHash);
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var draft = Assert.Single(await db.TimelineFacts.AsNoTracking().ToListAsync());
+        Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id); Assert.Equal(job.Id, draft.CreationReviewId);
+        Assert.Equal(addition.Claim, draft.Claim); Assert.Equal(addition.SourceQuote, draft.SourceQuote);
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
@@ -163,7 +165,9 @@ public sealed class TimelineFactRetryTests
         Assert.Equal(2, current.Attempts); Assert.Equal("Completed", current.State);
         Assert.Equal(id, (await db.TimelineFactProposals.SingleAsync()).Id);
         Assert.Equal("Generated", (await db.TimelineFactProposals.SingleAsync()).Status);
-        Assert.Single(await db.TimelineFactAdditions.ToListAsync()); Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var addition = Assert.Single(await db.TimelineFactAdditions.ToListAsync());
+        var draft = Assert.Single(await db.TimelineFacts.AsNoTracking().ToListAsync());
+        Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id); Assert.Equal(id, draft.CreationReviewId);
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
@@ -171,15 +175,27 @@ public sealed class TimelineFactRetryTests
     public async Task Superseded_generated_candidates_do_not_turn_current_empty_retry_into_saved()
     {
         await using var f = new Fixture(); await f.Initialize();
-        Assert.Equal("Completed", await new TimelineFactProcessing(f.Db, f).ProcessAsync(f.Job.Id, "old-generation"));
-        var id = await f.RegeneratedRetry(); f.Claims = [];
-        await f.Run();
-        Assert.Equal("Empty", Assert.Single(f.Results).Outcome);
+        // A superseded legacy generation predating durable Drafts remains evidence, not current work.
+        var old = TimelineFactProcessing.NewExtractionJob(f.Entry);
+        old.WorkKey = $"extraction:{f.Entry.Id:N}:{old.Id:N}"; old.State = "Superseded";
+        var addition = new TimelineFactAddition { ProposalId = old.Id, Claim = f.Claims[0].Claim,
+            EntityKey = f.Claims[0].EntityKey, EntityType = f.Claims[0].EntityType, SourceQuote = f.Claims[0].SourceQuote };
+        old.ExtractionResultHash = TimelineFactEvidence.ResultHash([TimelineFactEvidence.CandidateEvidence(addition)]);
+        await using (var raw = f.Raw())
+        {
+            raw.AddRange(old, new TimelineFactProposal { Id = old.Id, EntryId = f.Entry.Id, Status = "Superseded",
+                SourceFingerprint = old.SourceFingerprint }, addition);
+            await raw.SaveChangesAsync();
+        }
+        f.Claims = [];
+        await f.Run(); await f.Run();
+        Assert.Equal(["Empty", "ExistingWork"], f.Results.Select(x => x.Outcome));
+        Assert.Equal(1, f.Calls);
         await using var db = f.Db();
-        Assert.Equal("Superseded", (await db.TimelineFactProposals.SingleAsync(x => x.Id == f.Job.Id)).Status);
-        Assert.Single(await db.TimelineFactAdditions.Where(x => x.ProposalId == f.Job.Id).ToListAsync());
-        Assert.Equal("Generated", (await db.TimelineFactProposals.SingleAsync(x => x.Id == id)).Status);
-        Assert.Empty(await db.TimelineFactAdditions.Where(x => x.ProposalId == id).ToListAsync());
+        Assert.Equal("Superseded", (await db.TimelineFactProposals.SingleAsync(x => x.Id == old.Id)).Status);
+        Assert.Equal(addition.Id, (await db.TimelineFactAdditions.SingleAsync(x => x.ProposalId == old.Id)).Id);
+        Assert.Equal("Generated", (await db.TimelineFactProposals.SingleAsync(x => x.Id == f.Job.Id)).Status);
+        Assert.Empty(await db.TimelineFactAdditions.Where(x => x.ProposalId == f.Job.Id).ToListAsync());
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
@@ -244,7 +260,10 @@ public sealed class TimelineFactRetryTests
             new(f.Timeline.ProjectId, f.Timeline.Id, f.Entry.Id), f.Actor.Id, change);
         await f.Run();
         Assert.Equal("Stale", Assert.Single(f.Results).Outcome); Assert.Equal(1, f.Calls);
-        await using var db = f.Db(); Assert.Empty(await db.TimelineFacts.ToListAsync());
+        await using var db = f.Db();
+        var draft = Assert.Single(await db.TimelineFacts.AsNoTracking().ToListAsync());
+        Assert.Equal("Draft", draft.Status); Assert.Equal(draft.Id, draft.AdditionId);
+        Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
     [Fact]
@@ -317,8 +336,13 @@ public sealed class TimelineFactRetryTests
             Assert.Equal("Saved", Assert.Single(f.Results).Outcome);
             Assert.Single(await check.TimelineFactProposals.Where(x => x.Status == "Superseded").ToListAsync());
             Assert.Single(await check.TimelineFactProposals.Where(x => x.Status == "Generated").ToListAsync());
-            Assert.Equal(2, (await check.TimelineFactJobs.SingleAsync()).Attempts);
-            Assert.Empty(await check.TimelineFacts.ToListAsync());
+            var job = await check.TimelineFactJobs.AsNoTracking().SingleAsync();
+            Assert.Equal(2, job.Attempts); Assert.Equal("Completed", job.State);
+            var addition = Assert.Single(await check.TimelineFactAdditions.AsNoTracking().Where(x => x.ProposalId == job.Id).ToListAsync());
+            var draft = Assert.Single(await check.TimelineFacts.AsNoTracking().ToListAsync());
+            Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id); Assert.Equal(job.Id, draft.CreationReviewId);
+            Assert.Equal(addition.Claim, draft.Claim); Assert.Equal(addition.SourceQuote, draft.SourceQuote);
+            Assert.Empty(await check.TimelineFactJobs.AsNoTracking().Where(x => x.Kind == "Embedding").ToListAsync());
         }
         else
         {

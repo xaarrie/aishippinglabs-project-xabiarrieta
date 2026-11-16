@@ -79,7 +79,8 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(25, result.GetProperty("Results").GetArrayLength());
         Assert.Equal(JsonValueKind.Null, result.GetProperty("RemainingSearchQueries").ValueKind);
         Assert.Equal(25, (await tools.ValidateLedgerAsync()).SearchQueries);
-        Assert.Null(tools.Options.MaxSearchQueries);
+        // The legacy one-shot batch has no per-expression ceiling; standalone search has its own attempt cap.
+        Assert.Equal(Math.Min(4, tools.Options.MaxToolCalls), tools.Options.MaxSearchQueries);
     }
 
     [Fact]

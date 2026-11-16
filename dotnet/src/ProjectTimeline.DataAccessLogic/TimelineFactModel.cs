@@ -25,7 +25,7 @@ public static class TimelineFactModel
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_Origin",
             "(\"ExtractionJobId\" IS NULL AND \"CandidateKey\" IS NULL AND \"CreationReviewId\" IS NOT NULL AND \"AdditionId\" IS NOT NULL) OR (\"ExtractionJobId\" IS NOT NULL AND \"CandidateKey\" IS NOT NULL AND \"CreationReviewId\" IS NULL AND \"AdditionId\" IS NULL AND \"SourceKind\" = 'Entry' AND \"ClarificationEvidence\" = '')"));
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_InvalidationCause",
-            "\"InvalidatedByFactId\" IS NULL OR (\"InvalidatedByFactId\" <> \"Id\" AND NOT \"Valid\" AND \"InvalidatedAtUtc\" IS NOT NULL AND \"InvalidationReviewId\" IS NOT NULL)"));
+            "\"InvalidatedByFactId\" IS NULL OR (\"InvalidatedByFactId\" <> \"Id\" AND NOT \"Valid\" AND \"InvalidatedAtUtc\" IS NOT NULL AND ((\"InvalidationReviewId\" IS NOT NULL AND \"InvalidationClarificationRevisionId\" IS NULL) OR (\"InvalidationReviewId\" IS NULL AND \"InvalidationClarificationRevisionId\" IS NOT NULL)))"));
         fact.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.InvalidatedByFactId).OnDelete(DeleteBehavior.Restrict);
         fact.HasOne<TimelineFactJob>().WithMany().HasForeignKey(x => x.ExtractionJobId).OnDelete(DeleteBehavior.Restrict);
         fact.Property(x => x.CandidateKey).HasMaxLength(64);
@@ -33,6 +33,7 @@ public static class TimelineFactModel
         fact.HasOne<TimelineEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.Restrict);
         fact.HasOne<TimelineFactProposal>().WithMany().HasForeignKey(x => x.CreationReviewId).OnDelete(DeleteBehavior.Restrict);
         fact.HasOne<TimelineFactProposal>().WithMany().HasForeignKey(x => x.InvalidationReviewId).OnDelete(DeleteBehavior.Restrict);
+        fact.HasOne<TimelineFactClarificationRevision>().WithMany().HasForeignKey(x => x.InvalidationClarificationRevisionId).OnDelete(DeleteBehavior.Restrict);
         fact.HasOne<TimelineFactAddition>().WithMany().HasForeignKey(x => x.AdditionId).OnDelete(DeleteBehavior.Restrict);
         fact.HasIndex(x => x.AdditionId).IsUnique();
         fact.HasIndex(x => new { x.EntryId, x.Valid });
@@ -51,6 +52,27 @@ public static class TimelineFactModel
                 .HasMethod("gin").IsTsVectorExpressionIndex("simple");
         }
         else fact.Ignore(x => x.Embedding); // Explicitly no vector support on SQLite/InMemory.
+
+        var revision = b.Entity<TimelineFactClarificationRevision>();
+        revision.ToTable("TimelineFactClarificationRevisions");
+        revision.HasKey(x => x.Id);
+        revision.HasIndex(x => new { x.FactId, x.Version }).IsUnique();
+        revision.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
+        revision.HasOne<TimelineFactProposal>().WithMany().HasForeignKey(x => x.GenerationId).OnDelete(DeleteBehavior.Restrict);
+        revision.HasOne<TimelineFactAddition>().WithMany().HasForeignKey(x => x.AdditionId).OnDelete(DeleteBehavior.Restrict);
+        revision.HasOne<TimelineFactClarificationRevision>().WithMany().HasForeignKey(x => x.PriorRevisionId).OnDelete(DeleteBehavior.Restrict);
+        Text(revision.Property(x => x.Claim), 4000); Text(revision.Property(x => x.EntityKey), 300);
+        Text(revision.Property(x => x.EntityType), 100); Text(revision.Property(x => x.SourceQuote), 20000);
+        Text(revision.Property(x => x.SourceKind), 30); Text(revision.Property(x => x.Status), 30);
+        revision.Property(x => x.Reason).HasMaxLength(4000);
+        revision.Property(x => x.RelatedJson).HasColumnType("text").IsRequired();
+        revision.Property(x => x.InvalidationsJson).HasColumnType("text").IsRequired();
+        var attempt = b.Entity<TimelineFactClarificationAttempt>();
+        attempt.ToTable("TimelineFactClarificationAttempts"); attempt.HasKey(x => x.Id);
+        attempt.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
+        attempt.HasOne<User>().WithMany().HasForeignKey(x => x.ActorId).OnDelete(DeleteBehavior.Restrict);
+        attempt.HasOne<TimelineFactClarificationRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
+        Text(attempt.Property(x => x.Explanation), 4000); Text(attempt.Property(x => x.Outcome), 30);
 
         var proposal = b.Entity<TimelineFactProposal>();
         proposal.ToTable("TimelineFactProposals");

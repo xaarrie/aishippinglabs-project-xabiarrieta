@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents;
@@ -79,6 +80,18 @@ public sealed class TimelineFactClarificationReviewTests
             }
             JobId = await Worker.RequestGenerationAsync(Scope, Actor.Id, false, true, JobId);
             if (complete) Assert.Equal("Completed", await Worker.ProcessAsync(JobId, "test"));
+        }
+        public async Task<string> DraftImageAsync()
+        {
+            await using var db = Db();
+            var addition = await db.TimelineFactAdditions.AsNoTracking().SingleAsync(x => x.ProposalId == JobId);
+            var fact = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == Entry.Id);
+            Assert.Equal("Draft", fact.Status); Assert.Equal(addition.Id, fact.Id); Assert.Equal(addition.Id, fact.AdditionId);
+            Assert.Equal(JobId, fact.CreationReviewId); Assert.Equal(addition.Claim, fact.Claim);
+            Assert.Equal(addition.EntityKey, fact.EntityKey); Assert.Equal(addition.EntityType, fact.EntityType);
+            Assert.Equal(addition.SourceQuote, fact.SourceQuote); Assert.Equal(addition.SourceKind, fact.SourceKind);
+            Assert.Equal(TimelineFactEvidence.Fingerprint(Entry), fact.SourceFingerprint);
+            return JsonSerializer.Serialize(fact);
         }
         public FactReviewFakeAgent Fake(string quote = "paraphrased") => new() { Result = new() {
             Additions = [new("Alice owns delivery.", "alice", "Person", quote, "Clarification")] } };
@@ -200,7 +213,8 @@ public sealed class TimelineFactClarificationReviewTests
         await using var db = f.Db();
         var job = await db.TimelineFactJobs.SingleAsync(x => x.Id == f.JobId);
         Assert.Equal(2, Assert.Single(JsonSerializer.Deserialize<TimelineExtractionSupport[]>(job.ExtractionSupportJson!)!).Spans.Count);
-        Assert.Equal(1, job.Attempts); Assert.Equal(2, f.Calls); Assert.Empty(await db.TimelineFacts.ToListAsync());
+        Assert.Equal(1, job.Attempts); Assert.Equal(2, f.Calls);
+        Assert.Equal(await f.DraftImageAsync(), JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id)));
     }
 
     [Theory]
@@ -219,6 +233,7 @@ public sealed class TimelineFactClarificationReviewTests
     public async Task Corrupted_actual_records_or_full_support_fail_before_review_model(string attack)
     {
         var f = new Fixture(); await f.Initialize(); await f.Generate();
+        var draftBefore = await f.DraftImageAsync();
         await using (var raw = f.Raw())
         {
             var row = await raw.Set<TimelineEntryClarification>().SingleAsync();
@@ -244,7 +259,8 @@ public sealed class TimelineFactClarificationReviewTests
         }
         await using var db = f.Db(); var fake = f.Fake("Alice owns delivery.");
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Plan(db, fake));
-        Assert.Null(fake.Message); Assert.Empty(await db.TimelineFacts.ToListAsync());
+        Assert.Null(fake.Message);
+        Assert.Equal(draftBefore, JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id)));
     }
 
     [Theory]
@@ -254,6 +270,7 @@ public sealed class TimelineFactClarificationReviewTests
     public async Task Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(string stage)
     {
         var f = new Fixture(); await f.Initialize(); await f.Generate();
+        var before = await f.DraftImageAsync();
         async Task Tamper()
         {
             await using var raw = f.Raw();
@@ -261,6 +278,10 @@ public sealed class TimelineFactClarificationReviewTests
             await raw.SaveChangesAsync();
         }
         await using var db = f.Db(); var fake = f.Fake(f.AnswerText);
+        var draft = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id);
+        var revision = await db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync();
+        Task Stage() => db.StageFactReconciliationAsync(draft.Id, f.Actor.Id, false, draft.Version, revision,
+            draft.SourceFingerprint, ReconciliationVerdict.Accepted());
         TimelineFactConflictException error;
         if (stage == "model")
         {
@@ -269,23 +290,58 @@ public sealed class TimelineFactClarificationReviewTests
         }
         else
         {
-            var plan = await f.Plan(db, fake);
-            var service = new TimelineFactService(db);
-            if (stage == "prepare")
-            {
-                await Tamper();
-                error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => service.PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft));
-            }
-            else
-            {
-                var pending = await service.PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft);
-                await Tamper();
-                error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => service.AcceptAsync(f.Scope, pending.Id, f.Actor.Id, false));
-            }
+            await f.Plan(db, fake);
+            if (stage == "accept") await Stage();
+            await Tamper();
+            error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => stage == "prepare" ? Stage() : db.SaveChangesAsync());
         }
         Assert.NotNull(fake.Message);
         Assert.Equal("Actual answer provenance changed.", error.Message);
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        Assert.Equal(before, JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)));
+        Assert.Equal(revision, await db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync());
+        Assert.False(await db.TimelineFactJobs.AnyAsync(x => x.FactId == draft.Id));
+    }
+
+    [Theory]
+    [InlineData("answer", false)]
+    [InlineData("answer", true)]
+    [InlineData("support", false)]
+    [InlineData("support", true)]
+    [InlineData("hash", false)]
+    [InlineData("hash", true)]
+    public async Task Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(string attack, bool afterStage)
+    {
+        var f = new Fixture(); await f.Initialize(); await f.Generate();
+        await using var db = f.Db();
+        var draft = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id);
+        var revision = await db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync();
+        async Task Stage() => await db.StageFactReconciliationAsync(draft.Id, f.Actor.Id, false, draft.Version, revision,
+            draft.SourceFingerprint, ReconciliationVerdict.Accepted());
+        if (afterStage) await Stage();
+        await using (var raw = f.Raw())
+        {
+            var job = await raw.Set<TimelineFactJob>().SingleAsync(x => x.Id == f.JobId);
+            if (attack == "answer") (await raw.Set<TimelineEntryClarification>().SingleAsync(x => x.Id == f.AnswerId)).Answer = "Forged answer";
+            if (attack == "support")
+            {
+                var support = JsonSerializer.Deserialize<TimelineExtractionSupport[]>(job.ExtractionSupportJson!)!;
+                support[0] = support[0] with { AdditionId = Guid.NewGuid() };
+                job.ExtractionSupportJson = JsonSerializer.Serialize(support);
+            }
+            if (attack == "hash") job.ExtractionResultHash = new string('0', 64);
+            await raw.SaveChangesAsync();
+        }
+        var options = (DbContextOptions<ProjectTimelineDbContext>)db.GetService<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptions>();
+        var before = await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options);
+        var error = await Record.ExceptionAsync(async () => { if (!afterStage) await Stage(); await db.SaveChangesAsync(); });
+        var after = await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options);
+        await using var check = f.Db();
+        var status = (await check.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)).Status;
+        var actualRevision = await check.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync();
+        var embeddings = await check.TimelineFactJobs.CountAsync(x => x.FactId == draft.Id);
+        Assert.True(error is TimelineFactConflictException,
+            $"Expected provenance rejection; error={error}, persisted status={status}, revision={actualRevision} (before {revision}), embeddings={embeddings}.");
+        Assert.Equal(before, after); Assert.Equal("Draft", status); Assert.Equal(revision, actualRevision); Assert.Equal(0, embeddings);
     }
 
     [Theory]
@@ -329,11 +385,15 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(2, first.Draft.Questions.Count);
         Assert.Equal(2, first.Draft.Questions.Select(x => x.ExtractionAnswerId).Distinct().Count());
         Assert.Single(first.Draft.Questions.Select(x => x.Question).Distinct());
-        var pending = await new TimelineFactService(db).PrepareAsync(f.Scope, f.Actor.Id, false, first.ExpectedRevision, first.Draft);
-        var next = await new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(f.Fake(f.AnswerText))).PlanAsync(pending.Id);
+        // Generated Drafts are reconciled in place, not by making a legacy pending proposal on the locked source.
+        var next = await new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(f.Fake(f.AnswerText))).PlanAsync();
         Assert.Equal(first.Draft.Questions, next.Draft.Questions);
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id, false,
-            new TimelineFactOptimizationAgent(f.Fake(f.AnswerText))).PlanAsync(pending.Id, [new(0, "Replaced actual answer")]));
+        var actual = first.Draft.Questions[0];
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.ValidateExtractionReviewReferencesAsync(f.Entry,
+            [new(actual.ExtractionGenerationId, actual.ExtractionAnswerId, actual.Question, "Replaced actual answer")]));
+        var (snapshot, _) = await db.ReadReconciliationEvidenceAsync(f.Entry, f.JobId);
+        Assert.Equal(first.Draft.Questions.Select(x => (x.ExtractionAnswerId, x.Answer)),
+            snapshot!.Input.Answers.Select(x => ((Guid?)x.Id, (string?)x.Answer)));
     }
 
     [Theory]
@@ -345,13 +405,11 @@ public sealed class TimelineFactClarificationReviewTests
     public async Task Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(string change)
     {
         var f = new Fixture(); await f.Initialize(); await f.Generate();
+        var before = await f.DraftImageAsync();
         await using var db = f.Db();
         var plan = await f.Plan(db, f.Fake(f.AnswerText));
-        var draft = plan.Draft;
-        var scope = f.Scope;
-        if (change == "scope") scope = scope with { EntryId = Guid.NewGuid() };
-        else if (change == "reference") draft = draft with { Questions = [draft.Questions[0] with { ExtractionAnswerId = Guid.NewGuid() }] };
-        else
+        var draft = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id);
+        if (change is "source" or "revision" or "generation")
         {
             await using var raw = f.Raw();
             if (change == "source") (await raw.Set<TimelineEntry>().SingleAsync()).Content += " edited";
@@ -359,9 +417,24 @@ public sealed class TimelineFactClarificationReviewTests
             if (change == "generation") (await raw.Set<TimelineFactJob>().SingleAsync(x => x.Id == f.JobId)).State = "Superseded";
             await raw.SaveChangesAsync();
         }
-        if (change == "scope") await Assert.ThrowsAsync<KeyNotFoundException>(() => new TimelineFactService(db).PrepareAsync(scope, f.Actor.Id, false, plan.ExpectedRevision, draft));
-        else await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(db).PrepareAsync(scope, f.Actor.Id, false, plan.ExpectedRevision, draft));
-        Assert.Empty(await db.TimelineFacts.ToListAsync());
+        var expectedRevision = await db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync();
+        if (change == "scope")
+        {
+            var service = new TimelineFactPersistedReconciliation(db, (_, _, _) =>
+                Task.FromResult(new TimelineFactReconciliationAgent.Judgment(ReconciliationVerdict.Accepted(), default)));
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => service.ReconcileAsync(f.Scope with { EntryId = Guid.NewGuid() }, draft.Id, f.Actor.Id, false));
+        }
+        else if (change == "reference")
+        {
+            var question = Assert.Single(plan.Draft.Questions);
+            await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.ValidateExtractionReviewReferencesAsync(f.Entry,
+                [new(question.ExtractionGenerationId, Guid.NewGuid(), question.Question, question.Answer)]));
+        }
+        else await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.StageFactReconciliationAsync(draft.Id, f.Actor.Id, false,
+            draft.Version, plan.ExpectedRevision, plan.SourceFingerprint, ReconciliationVerdict.Accepted()));
+        Assert.Equal(before, JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)));
+        Assert.Equal(expectedRevision, await db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync());
+        Assert.False(await db.TimelineFactJobs.AnyAsync(x => x.FactId == draft.Id));
     }
 
     [Fact]
@@ -427,14 +500,18 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(f.JobId, json.GetProperty("ExtractionGenerationId").GetGuid());
         Assert.Contains("Alice owns delivery.", fake.Message);
         Assert.Equal("Alice owns delivery.", Assert.Single(plan.Draft.Additions).SourceQuote);
-        var service = new TimelineFactService(db);
-        var pending = await service.PrepareAsync(f.Scope, f.Actor.Id, false, plan.ExpectedRevision, plan.Draft);
-        Assert.Single(await db.TimelineFacts.ToListAsync());
-        await service.AcceptAsync(f.Scope, pending.Id, f.Actor.Id, false);
-        var fact = await db.TimelineFacts.SingleAsync(x => x.EntryId == f.Entry.Id);
-        Assert.Equal("Clarification", fact.SourceKind);
-        Assert.Contains(f.AnswerId.ToString(), fact.ClarificationEvidence);
-        Assert.Contains(f.JobId.ToString(), fact.ClarificationEvidence);
+        var draft = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id);
+        Assert.Equal("Draft", draft.Status); Assert.Equal(f.JobId, draft.CreationReviewId);
+        await db.StageFactReconciliationAsync(draft.Id, f.Actor.Id, false, draft.Version, plan.ExpectedRevision,
+            draft.SourceFingerprint, ReconciliationVerdict.Accepted());
+        await db.SaveChangesAsync(); db.ChangeTracker.Clear();
+        var fact = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id);
+        Assert.Equal(draft.Id, fact.Id); Assert.Equal("Accepted", fact.Status); Assert.Equal("Clarification", fact.SourceKind);
+        Assert.Equal(draft.CreationReviewId, fact.CreationReviewId); Assert.Equal(draft.AdditionId, fact.AdditionId);
+        var (input, additions) = await db.ReadReconciliationEvidenceAsync(f.Entry, f.JobId);
+        var answer = Assert.Single(input!.Input.Answers);
+        Assert.Equal(f.AnswerId, answer.Id); Assert.Equal(f.AnswerText, answer.Answer);
+        Assert.Equal(f.QuestionGeneration, answer.GenerationId); Assert.Equal(fact.AdditionId, Assert.Single(additions).Id);
         Assert.Equal(f.Entry.Content, (await db.TimelineEntries.SingleAsync(x => x.Id == f.Entry.Id)).Content);
         Assert.Equal(protectedEvidence, JsonSerializer.Serialize(await db.TimelineFacts.SingleAsync(x => x.Id == protectedId)));
     }

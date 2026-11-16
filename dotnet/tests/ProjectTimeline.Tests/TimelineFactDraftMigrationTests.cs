@@ -28,7 +28,7 @@ public sealed class TimelineFactDraftMigrationTests
             .UseNpgsql("Host=localhost;Database=unused;Username=unused", x => x.MigrationsAssembly("ProjectTimeline.Database")).Options);
         Assert.False(db.Database.HasPendingModelChanges());
         var migrations = db.GetService<IMigrationsAssembly>();
-        Assert.Equal("20261026000300_FactReconciliation", migrations.Migrations.Keys.Last());
+        Assert.Equal("20261026000400_FactClarificationAudit", migrations.Migrations.Keys.Last());
         var migrator = db.GetService<IMigrator>();
         var up = migrator.GenerateScript("20261026000100_ExtractionGenerationFeedback", "20261026000200_PersistedFactDrafts");
         var down = migrator.GenerateScript("20261026000200_PersistedFactDrafts", "20261026000100_ExtractionGenerationFeedback");

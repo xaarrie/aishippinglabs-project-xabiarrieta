@@ -142,10 +142,8 @@ internal static class TimelineFactReviewConflictAdjudicator
                     || context.Fact != targets.Single(x => x.Id == original.Invalidation.FactId))
                     throw TimelineFactReviewSelectionContract.Invalid();
                 var quote = original.Assessment.HistoricalQuote;
-                var supported = context.Fact.SourceKind == "Entry" ? context.Title.Contains(quote, StringComparison.Ordinal) || context.Content.Contains(quote, StringComparison.Ordinal)
-                    : context.Fact.SourceKind == "Clarification" && JsonSerializer.Deserialize<TimelineFactQuestion[]>(context.Fact.ClarificationEvidence)?
-                        .Any(x => x.Answer?.Contains(quote, StringComparison.Ordinal) == true) == true;
-                if (string.IsNullOrWhiteSpace(quote) || !supported) throw TimelineFactReviewSelectionContract.Invalid();
+                if (!Agents.Tools.TimelineFactReviewTools.HistoricalQuoteSupported(context, quote))
+                    throw TimelineFactReviewSelectionContract.Invalid();
             }
             var request = TimelineFactOptimizationAgent.PrepareAdjudication(new
             {

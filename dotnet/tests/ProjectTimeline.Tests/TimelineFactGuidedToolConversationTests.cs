@@ -5151,6 +5151,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         internal TimelineFactGuidedOutputId Withdrawn => State.Catalogue[0].Id;
         internal Guid PersistedAnswerId { get; private set; }
         internal Guid? HistoricalGenerationId { get; private set; }
+        internal Guid? HistoricalAnswerId { get; private set; }
         internal AgentExecutionBudget? ObservedBudget { get; private set; }
         private static readonly SourceReadHook ReadHook = new();
         internal Action? OnRead { get => ReadHook.Once.Value; set => ReadHook.Once.Value = value; }
@@ -5333,14 +5334,22 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             {
                 await using var raw = Raw();
                 var job = TimelineFactProcessing.NewExtractionJob(past);
+                // This is an already-effective legacy direct extraction, not a newly generated Draft.
                 var fact = new TimelineFact { EntryId = past.Id, ExtractionJobId = job.Id, Claim = "Past delivery.",
-                    EntityKey = "delivery", EntityType = "Work", SourceQuote = past.Content, SourceFingerprint = job.SourceFingerprint };
+                    EntityKey = "delivery", EntityType = "Work", SourceQuote = past.Content, SourceFingerprint = job.SourceFingerprint,
+                    Status = "Accepted" };
                 fact.CandidateKey = TimelineFactEvidence.CandidateKey(fact);
                 job.State = "Completed";
                 job.ExtractionResultHash = TimelineFactEvidence.ResultHash([fact]);
                 raw.AddRange(job, fact, new TimelineFactJob { EntryId = past.Id, FactId = fact.Id, Kind = "Embedding",
                     WorkKey = $"embedding:{fact.Id:N}", SourceFingerprint = job.SourceFingerprint });
                 await raw.SaveChangesAsync();
+                await using var verified = Open();
+                var effective = await TimelineFactEvidence.Effective(verified, past.TimelineId, past.EntryNumber)
+                    .AsNoTracking().SingleAsync(x => x.Id == fact.Id);
+                Assert.Equal("Accepted", effective.Status);
+                Assert.Equal(job.Id, effective.ExtractionJobId);
+                Assert.Equal(past.Content, effective.SourceQuote);
                 return;
             }
             TimelineFactQuestion[] questions = recipe is "entry" or "coverage" ? [] : [new("Who owned historical delivery?", "  Original historical answer. ")];
@@ -5361,8 +5370,26 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                 var original = await TimelineFactGuidedReviewInput.CaptureAsync(capture, scope, Actor.Id, false);
                 HistoricalGenerationId = original.Original.Generation!.Id;
                 questions = original.Original.Questions.ToArray();
-                Assert.Equal(generation, Assert.Single(questions).ExtractionGenerationId);
+                var imported = Assert.Single(questions);
+                Assert.Equal(generation, imported.ExtractionGenerationId);
                 Assert.Equal(generation, HistoricalGenerationId);
+                HistoricalAnswerId = imported.ExtractionAnswerId;
+                var draft = await capture.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == past.Id
+                    && x.CreationReviewId == generation && x.SourceKind == "Clarification");
+                Assert.Equal("Draft", draft.Status);
+                Assert.Equal(imported.Answer, draft.SourceQuote);
+                await using var reconcile = Open();
+                var draftRevision = await reconcile.Timelines.AsNoTracking().Where(x => x.Id == past.TimelineId).Select(x => x.FactRevision).SingleAsync();
+                await reconcile.StageFactReconciliationAsync(draft.Id, Actor.Id, false, draft.Version, draftRevision,
+                    draft.SourceFingerprint, ReconciliationVerdict.Accepted());
+                await reconcile.SaveChangesAsync();
+                var accepted = await reconcile.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id);
+                Assert.Equal("Accepted", accepted.Status);
+                Assert.Equal(draft.Id, accepted.AdditionId);
+                Assert.Equal(generation, accepted.CreationReviewId);
+                Assert.Equal(imported.Answer, accepted.SourceQuote);
+                Assert.Equal("Generated", (await reconcile.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == generation)).Status);
+                return;
             }
             await using var accepting = Open();
             var revision = await accepting.Timelines.Select(x => x.FactRevision).SingleAsync();
@@ -5560,12 +5587,12 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             {
                 case "source": (await db.Set<TimelineEntry>().SingleAsync(x => x.Id == Entry.Id)).Content += " changed"; break;
                 case "generation": (await db.Set<TimelineFactJob>().SingleAsync(x => x.Id == Input.Baseline.Identity.GenerationId)).ExtractionResultHash = "changed"; break;
-                case "history": (await db.Set<TimelineFact>().SingleAsync()).SourceQuote += " changed"; break;
+                case "history": (await db.Set<TimelineFact>().SingleAsync(x => x.Id == Input.Original.Facts.Single().Id)).SourceQuote += " changed"; break;
                 case "historical-source": (await db.Set<TimelineEntry>().SingleAsync(x => x.Id == Input.Original.Facts.Single().EntryId)).Content += " changed"; break;
                 case "historical-answer": (await db.Set<TimelineFactProposal>().SingleAsync(x => x.Id == Input.Original.Facts.Single().CreationReviewId)).QuestionsJson = "[]"; break;
                 case "historical-actual-answer":
-                    var historical = JsonSerializer.Deserialize<TimelineFactQuestion[]>(Input.Original.Facts.Single().ClarificationEvidence)!.Single();
-                    (await db.Set<TimelineEntryClarification>().SingleAsync(x => x.Id == historical.ExtractionAnswerId)).Answer += " changed";
+                    var historicalAnswerId = HistoricalAnswerId ?? throw new InvalidOperationException("Imported answer identity missing.");
+                    (await db.Set<TimelineEntryClarification>().SingleAsync(x => x.Id == historicalAnswerId)).Answer += " changed";
                     break;
                 case "imported": (await db.Set<TimelineEntryClarification>().SingleAsync()).Answer += " changed"; break;
                 case "permission": (await db.Set<User>().SingleAsync()).IsActive = false; break;
@@ -6390,6 +6417,21 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    private static async Task<TimelineFactQuestion> OriginalHistoricalQuestionAsync(SourceFixture f, TimelineFactSearchHit fact, int index)
+    {
+        if (f.HistoricalGenerationId is not Guid generation || fact.CreationReviewId != generation)
+            return JsonSerializer.Deserialize<TimelineFactQuestion[]>(fact.ClarificationEvidence)![index];
+        await using var db = f.Open();
+        var source = await db.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == fact.EntryId);
+        var (snapshot, additions) = await db.ReadReconciliationEvidenceAsync(source, generation);
+        Assert.Equal("", fact.ClarificationEvidence);
+        Assert.Equal("Generated", (await db.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == generation)).Status);
+        Assert.Equal(fact.Id, Assert.Single(additions, x => x.Id == fact.Id).Id);
+        var actual = snapshot!.Input.Answers[index];
+        Assert.Equal(f.HistoricalAnswerId, actual.Id);
+        return new(actual.Question, actual.Answer, generation, actual.Id);
+    }
+
     [Theory]
     [InlineData("imported")]
     [InlineData("question")]
@@ -6427,10 +6469,9 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             var root = tool.Payload.Deserialize<TimelineFactGuidedHistoricalPayload>(JsonSerializerOptions.Web)!;
             var expected = root.Passages.ToArray();
             var answer = expected.First(x => x.Field == "Answer");
-            var questions = JsonSerializer.Deserialize<TimelineFactQuestion[]>(fact.ClarificationEvidence)!;
-            var question = questions[answer.AnswerOrigin!.QuestionIndex];
+            var question = await OriginalHistoricalQuestionAsync(f, fact, answer.AnswerOrigin!.QuestionIndex);
             Assert.Equal(new TimelineFactGuidedHistoricalAnswerOrigin(mode == "imported" ? "ImportedExtraction" : "Review",
-                fact.EntryId, fact.CreationReviewId, question.ExtractionGenerationId, question.ExtractionAnswerId,
+                fact.EntryId, mode == "imported" ? null : fact.CreationReviewId, question.ExtractionGenerationId, question.ExtractionAnswerId,
                 answer.AnswerOrigin.QuestionIndex, question.Question), answer.AnswerOrigin);
             Assert.Equal(question.Answer, answer.Text); // ACTUAL answer, not the rendered question prefix.
             var opens = f.Opened.Count;
@@ -6440,9 +6481,9 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Compare();
             if (mode == "imported")
             {
-                Assert.NotNull(answer.AnswerOrigin.ReviewId); // Producer's review ID survives ImportedExtraction.
-                Assert.NotNull(answer.AnswerOrigin.ExtractionGenerationId);
-                Assert.NotNull(answer.AnswerOrigin.ExtractionAnswerId);
+                Assert.Null(answer.AnswerOrigin.ReviewId); // A Generated proposal is not an Accepted review.
+                Assert.Equal(f.HistoricalGenerationId, answer.AnswerOrigin.ExtractionGenerationId);
+                Assert.Equal(f.HistoricalAnswerId, answer.AnswerOrigin.ExtractionAnswerId);
                 // H3b: the unchanged genuine Imported execution now admits its complete originals.
                 var proof = await TimelineFactGuidedReviewAdmission.AdmitHistoricalAsync(
                     owner, execution, input, handle, operation, state, f.Caller, f.Store, catalogue, f.Open);
@@ -6715,10 +6756,24 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(2, execution.RetainedEvidence.Count);
             Assert.True(JsonElement.DeepEquals(PacketPayload(provider, "original"), execution.RetainedEvidence.Single(x => x.Tool == "read_historical_source").Payload));
             var answer = root.Passages.Single(x => x.Field == "Answer");
-            var question = JsonSerializer.Deserialize<TimelineFactQuestion[]>(fact.ClarificationEvidence)![answer.AnswerOrigin!.QuestionIndex];
+            TimelineFactQuestion question;
+            if (recipe == "imported")
+            {
+                await using var provenance = f.Open();
+                var historicalSource = await provenance.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == fact.EntryId);
+                var (snapshot, additions) = await provenance.ReadReconciliationEvidenceAsync(historicalSource, f.HistoricalGenerationId!.Value);
+                var actual = Assert.Single(snapshot!.Input.Answers);
+                Assert.Equal(f.HistoricalAnswerId, actual.Id);
+                Assert.Equal(f.HistoricalGenerationId, fact.CreationReviewId);
+                Assert.Equal(fact.Id, Assert.Single(additions, x => x.Id == fact.Id).Id);
+                Assert.Equal("", fact.ClarificationEvidence);
+                Assert.Equal(0, answer.AnswerOrigin!.QuestionIndex);
+                question = new(actual.Question, actual.Answer, f.HistoricalGenerationId, actual.Id);
+            }
+            else question = JsonSerializer.Deserialize<TimelineFactQuestion[]>(fact.ClarificationEvidence)![answer.AnswerOrigin!.QuestionIndex];
             Assert.Equal(new TimelineFactGuidedHistoricalAnswerOrigin(recipe == "imported" ? "ImportedExtraction" : "Review",
-                fact.EntryId, fact.CreationReviewId, question.ExtractionGenerationId, question.ExtractionAnswerId,
-                answer.AnswerOrigin.QuestionIndex, question.Question), answer.AnswerOrigin);
+                fact.EntryId, recipe == "imported" ? null : fact.CreationReviewId, question.ExtractionGenerationId, question.ExtractionAnswerId,
+                answer.AnswerOrigin!.QuestionIndex, question.Question), answer.AnswerOrigin);
             Assert.Equal(question.Answer, answer.Text);
             Assert.False(string.IsNullOrWhiteSpace(answer.AnswerReference));
             var chosen = parsed.InvalidationAssessments[0].TargetOrigins[0];
@@ -6812,6 +6867,67 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(3, provider.Requests.Count);
             Assert.Equal(3, budget.ProviderCallCount);
             Assert.Equal(0, usage.GetSnapshot().Totals.InFlightCallCount);
+        });
+    }
+
+    [Theory]
+    [InlineData("foreign-generation")]
+    [InlineData("missing-generation")]
+    [InlineData("forged-review")]
+    [InlineData("generated-as-review")]
+    [InlineData("missing-answer")]
+    [InlineData("empty-answer")]
+    [InlineData("foreign-entry")]
+    [InlineData("foreign-addition")]
+    [InlineData("foreign-answer-packet")]
+    public async Task Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(string attack)
+    {
+        using var f = await SourceFixture.CreateAsync(historicalRecipe: "imported");
+        var input = f.Input;
+        var fact = input.Original.Facts.Single(x => x.SourceKind == "Clarification");
+        var handle = f.Store.Register(input.Baseline);
+        using var operation = f.Store.ReserveOperation(handle, input.Baseline, 0, input.Baseline.CandidateIds[0])!;
+        var catalogue = f.Store.IssueAnswerCatalogue(handle, input.Baseline, operation.Version, operation.Candidate, operation)!;
+        var state = TimelineFactGuidedEffectiveState.Empty(new(handle.Id, input.Baseline, input.Original.Facts));
+        var owner = f.Conversation(input: input, handle: handle, operation: operation, catalogue: catalogue, state: state);
+        await f.ReadOnlyAsync(async () =>
+        {
+            using var provider = HistoricalClarificationProvider(fact, "Answer", "whole");
+            using var http = new HttpClient(provider);
+            var execution = await owner.RunAuthorizedAsync(() => CustomOpenAIClient.CreateReviewClient(
+                "fake-offline-credential", http, new(false)), new { data = "authenticated generated answer" }, new());
+            var packet = PacketPayload(provider, "original").Deserialize<TimelineFactGuidedHistoricalPayload>(JsonSerializerOptions.Web)!;
+            var actual = packet.Passages.Single(x => x.Field == "Answer");
+            var actualOrigin = Assert.IsType<TimelineFactGuidedHistoricalAnswerOrigin>(actual.AnswerOrigin);
+            Assert.Equal("ImportedExtraction", actualOrigin.Namespace);
+            Assert.Null(actualOrigin.ReviewId);
+            Assert.Equal(f.HistoricalGenerationId, actualOrigin.ExtractionGenerationId);
+            Assert.Equal(f.HistoricalAnswerId, actualOrigin.ExtractionAnswerId);
+            var assessment = TimelineFactGuidedReviewContract.Parse(execution.UnadmittedResult.GetRawText()).InvalidationAssessments[0];
+            var forgedOrigin = attack switch
+            {
+                "foreign-generation" => actualOrigin with { ExtractionGenerationId = Guid.NewGuid() },
+                "missing-generation" => actualOrigin with { ExtractionGenerationId = null },
+                "forged-review" => actualOrigin with { ReviewId = Guid.NewGuid() },
+                "generated-as-review" => actualOrigin with { ReviewId = fact.CreationReviewId },
+                "missing-answer" => actualOrigin with { ExtractionAnswerId = null },
+                "empty-answer" => actualOrigin with { ExtractionAnswerId = Guid.Empty },
+                "foreign-entry" => actualOrigin with { EntryId = Guid.NewGuid() },
+                "foreign-answer-packet" => actualOrigin with { ExtractionAnswerId = Guid.NewGuid() },
+                _ => actualOrigin
+            };
+            var changedPassages = packet.Passages.Select(x => x.Id == actual.Id ? x with { AnswerOrigin = forgedOrigin } : x).ToArray();
+            var forgedPacket = packet with { Passages = changedPassages };
+            var retained = execution.RetainedEvidence.Select(x => x.Tool == "read_historical_source"
+                ? x with { Payload = JsonSerializer.SerializeToElement(forgedPacket, JsonSerializerOptions.Web) } : x).ToArray();
+            var expected = attack == "foreign-answer-packet" ? packet.Passages : changedPassages;
+            var target = attack == "foreign-addition" ? fact with { AdditionId = Guid.NewGuid() } : fact;
+            Assert.Throws<TimelineFactConflictException>(() =>
+                TimelineFactGuidedReviewAdmission.RequireHistoricalOriginData(assessment.Target, target, operation.Candidate,
+                    expected, retained, assessment.TargetOrigins));
+            var issued = await owner.IssueHistoricalResponseAsync(execution, input, handle, operation, state, f.Caller, f.Store, catalogue);
+            Assert.NotNull(issued);
+            Assert.Equal(3, provider.Requests.Count);
         });
     }
 
@@ -7009,7 +7125,10 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.True(JsonElement.DeepEquals(PacketPayload(provider, "h4-history"), execution.RetainedEvidence.Single(x => x.Tool == "read_historical_source").Payload));
             Assert.Equal(f.Input.Original.Facts.Single().EntryId, root.SourceId);
             var answer = root.Passages.Single(x => x.Field == "Answer");
-            Assert.Equal(JsonSerializer.Deserialize<TimelineFactQuestion[]>(f.Input.Original.Facts.Single().ClarificationEvidence)![answer.AnswerOrigin!.QuestionIndex].Answer, answer.Text);
+            var historicalQuestion = await OriginalHistoricalQuestionAsync(f, f.Input.Original.Facts.Single(), answer.AnswerOrigin!.QuestionIndex);
+            Assert.Equal(historicalQuestion.Answer, answer.Text);
+            Assert.Equal(historicalQuestion.ExtractionGenerationId, answer.AnswerOrigin.ExtractionGenerationId);
+            Assert.Equal(historicalQuestion.ExtractionAnswerId, answer.AnswerOrigin.ExtractionAnswerId);
             Assert.All(parsed.InvalidationAssessments.Where(x => x.Target.Namespace == "Virtual" && mode != "virtual-origin"), x => Assert.Empty(x.TargetOrigins));
             var accounting = JsonSerializer.Serialize(usage.GetSnapshot());
             var progress = JsonSerializer.Serialize(f.Store.GetProgress(f.Handle, f.Input.Baseline));

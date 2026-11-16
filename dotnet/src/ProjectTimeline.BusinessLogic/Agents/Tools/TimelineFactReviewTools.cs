@@ -174,7 +174,8 @@ public sealed class TimelineFactReviewTools
             var context = new TimelineFactSourceContext(TimelineFactReviewEvidence.PublicFact(fact), "", "", "Complete", "Delivered",
                 $"review:{fact.EntryId:N}:{fact.SourceFingerprint}:fact:{fact.Id:N}", spans, catalogue.Passages.Count);
             contexts.Add(context);
-            deliveredContexts.Add(fact.Id, new(fact, catalogue.Document.Source.Title, catalogue.Document.Source.Content, "Complete"));
+            deliveredContexts.Add(fact.Id, new(fact, catalogue.Document.Source.Title, catalogue.Document.Source.Content, "Complete",
+                Passages: catalogue.Passages));
         }
         return contexts.AsReadOnly(); // Initial-envelope admission owns this bound, not a tool-reply cap.
     }
@@ -306,9 +307,24 @@ public sealed class TimelineFactReviewTools
             deliveredPassages.UnionWith(pending);
             foreach (var (catalogue, scope) in verified)
                 deliveredContexts[catalogue.Fact.Id] = new(catalogue.Fact, catalogue.Document.Source.Title,
-                    catalogue.Document.Source.Content, scope);
+                    catalogue.Document.Source.Content, scope, Passages: scope == "Complete" ? catalogue.Passages : null);
             return reply;
         });
+
+    // Internal view is populated only after every passage was delivered in this conversation.
+    // Group by authenticated answer identity so text from distinct attempts is never concatenated.
+    internal static bool HistoricalQuoteSupported(TimelineFactSourceContext context, string quote)
+    {
+        if (context.Scope != "Complete" || string.IsNullOrWhiteSpace(quote)) return false;
+        return context.Fact.SourceKind switch
+        {
+            "Entry" => context.Title.Contains(quote, StringComparison.Ordinal) || context.Content.Contains(quote, StringComparison.Ordinal),
+            "Clarification" => context.Passages?.Where(x => x.Field == "Answer" && x.AnswerReference is not null)
+                .GroupBy(x => x.AnswerReference, StringComparer.Ordinal)
+                .Any(group => string.Concat(group.OrderBy(x => x.Start).Select(x => x.Text)).Contains(quote, StringComparison.Ordinal)) == true,
+            _ => false
+        };
+    }
 
     private static int QuoteNeighborStart(TimelineFactReviewEvidence.HistoricalCatalogue catalogue)
     {

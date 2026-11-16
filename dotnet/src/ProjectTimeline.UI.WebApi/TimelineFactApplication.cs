@@ -18,6 +18,8 @@ public sealed record TimelineEntryClarificationAnswerRequest(Guid ExpectedGenera
 public sealed record TimelineEntryClarificationResumeRequest(Guid ExpectedGenerationId);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record TimelineFactDiscardUnsupportedRequest(Guid ExpectedGenerationId);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record TimelineFactClarificationRequest(string Explanation);
 public sealed record TimelineEntryClarificationDto(Guid Id, Guid GenerationId, string QuestionKey, string Question,
     string? Answer, Guid? AnsweredById, DateTime? AnsweredAtUtc, DateTime CreatedAtUtc, string Binding, bool CanAnswer);
 public sealed record TimelineEntryClarificationStateDto(Guid EntryId, Guid? GenerationId, string LifecycleState,
@@ -57,6 +59,16 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
         var scope = await ScopeAsync(entryId, actor, admin, true, ct);
         var factory = createReconciliationClient ?? throw new TimelineFactProviderException("Unavailable");
         return await new TimelineFactPersistedReconciliation(db, factory).ReconcileAsync(scope, factId, actor, admin, ct);
+    }
+
+    public async Task<TimelineFactClarificationResult> ClarifyFactAsync(Guid entryId, Guid factId, Guid actor, bool admin,
+        TimelineFactClarificationRequest request, CancellationToken ct = default)
+    {
+        var scope = await ScopeAsync(entryId, actor, admin, true, ct);
+        if (request is null || string.IsNullOrWhiteSpace(request.Explanation) || request.Explanation.Length > 4000)
+            throw new ArgumentException("A bounded explanation is required.");
+        var factory = createReconciliationClient ?? throw new TimelineFactProviderException("Unavailable");
+        return await new TimelineFactClarificationService(db, factory).ClarifyAsync(scope, factId, actor, admin, request.Explanation, ct);
     }
 
     public async Task<TimelineFactStateDto> GenerateAsync(Guid entryId, Guid actor, bool admin,

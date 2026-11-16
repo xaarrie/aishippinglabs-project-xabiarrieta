@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProjectTimeline.DataAccessLogic;
 
@@ -11,7 +12,11 @@ internal sealed record TimelineFactGuidedHistoricalPayload(string Kind, Guid Ret
     string SourceFingerprint, string Scope, int TotalPassages, int PreparedPassages,
     int? NextUnpreparedPassage, IReadOnlyList<TimelineFactGuidedHistoricalPassage> Passages);
 internal sealed record TimelineFactGuidedHistoricalPassage(string Id, string Field, string? AnswerReference,
-    int Start, int Length, string Text, TimelineFactGuidedHistoricalAnswerOrigin? AnswerOrigin);
+    int Start, int Length, string Text, TimelineFactGuidedHistoricalAnswerOrigin? AnswerOrigin)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TimelineFactClarificationOrigin? ClarificationOrigin { get; init; }
+}
 internal sealed record TimelineFactGuidedHistoricalAnswerOrigin(string Namespace, Guid EntryId, Guid? ReviewId,
     Guid? ExtractionGenerationId, Guid? ExtractionAnswerId, int QuestionIndex, string Question);
 
@@ -143,7 +148,11 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
         IReadOnlyList<TimelineFactQuestion> questions)
     {
         var answered = questions.Select((question, index) => (question, index)).Where(x => x.question.Answer is not null).ToArray();
-        var references = captured.Passages.Where(x => x.Field == "Answer").Select(x => x.AnswerReference).Distinct().ToArray();
+        var clarificationOrigins = captured.Clarifications.ToDictionary(TimelineFactReviewEvidence.ClarificationReference,
+            x => new TimelineFactClarificationOrigin("Clarification", captured.Fact.EntryId, x.FactId,
+                x.GenerationId, x.AdditionId, x.RevisionId, x.AttemptId), StringComparer.Ordinal);
+        var references = captured.Passages.Where(x => x.Field == "Answer" && !clarificationOrigins.ContainsKey(x.AnswerReference ?? ""))
+            .Select(x => x.AnswerReference).Distinct().ToArray();
         if (references.Length != answered.Length) throw Changed();
         var origins = references.Select((reference, index) =>
         {
@@ -151,24 +160,58 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
             var (question, questionIndex) = answered[index];
             return (reference, origin: new TimelineFactGuidedHistoricalAnswerOrigin(
                 question.ExtractionAnswerId is null ? "Review" : "ImportedExtraction", captured.Fact.EntryId,
-                captured.Fact.CreationReviewId, question.ExtractionGenerationId, question.ExtractionAnswerId, questionIndex, question.Question));
+                captured.GeneratedQuestions is null ? captured.Fact.CreationReviewId : null,
+                question.ExtractionGenerationId, question.ExtractionAnswerId, questionIndex, question.Question));
         }).ToDictionary(x => x.reference, x => x.origin, StringComparer.Ordinal);
         var passages = Array.AsReadOnly(captured.Passages.Select(x => new TimelineFactGuidedHistoricalPassage(
             x.Id, x.Field, x.AnswerReference, x.Start, x.Length, x.Text ?? throw Changed(),
-            x.Field == "Answer" ? origins[x.AnswerReference!] : null)).ToArray());
+            x.Field == "Answer" && !clarificationOrigins.ContainsKey(x.AnswerReference ?? "") ? origins[x.AnswerReference!] : null)
+            { ClarificationOrigin = x.Field == "Answer" && clarificationOrigins.TryGetValue(x.AnswerReference ?? "", out var origin) ? origin : null }).ToArray());
         if (passages.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != passages.Count) throw Changed();
         foreach (var group in passages.Where(x => x.Field == "Answer").GroupBy(x => x.AnswerReference))
         {
-            var origin = origins[group.Key!];
-            if (string.Concat(group.OrderBy(x => x.Start).Select(x => x.Text)) != questions[origin.QuestionIndex].Answer) throw Changed();
+            var first = group.First();
+            var expected = first.ClarificationOrigin is { } clarification
+                ? captured.Clarifications.Single(x => x.AttemptId == clarification.AttemptId).Explanation
+                : questions[origins[group.Key!].QuestionIndex].Answer;
+            if (group.Any(x => x.ClarificationOrigin != first.ClarificationOrigin)
+                || string.Concat(group.OrderBy(x => x.Start).Select(x => x.Text)) != expected) throw Changed();
         }
         return new(captured.Fact with { }, captured.Document.Source with { },
             Array.AsReadOnly(questions.Select(x => x with { }).ToArray()), passages);
     }
 
+    // A Generated proposal remains extraction evidence, not an Accepted review. Resolve its
+    // answers from the actual completed input and support ledger; never synthesize a review ID.
+    internal static async Task<TimelineFactQuestion[]?> ReadGeneratedQuestionsAsync(ProjectTimelineDbContext db,
+        TimelineExtractionSource source, TimelineFactSearchHit fact, CancellationToken ct)
+    {
+        if (fact.CreationReviewId is not Guid generation || fact.ExtractionJobId is not null) return null;
+        var proposal = await db.TimelineFactProposals.AsNoTracking().SingleOrDefaultAsync(x => x.Id == generation && x.EntryId == source.Id, ct);
+        if (proposal?.Status != "Generated") return null;
+        var current = await TimelineFactEvidence.Effective(db, source.TimelineId, source.EntryNumber).AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == fact.Id && x.EntryId == source.Id, ct);
+        if (current is null || fact.AdditionId != fact.Id || current.AdditionId != fact.Id || current.CreationReviewId != generation
+            || current.ExtractionJobId is not null || current.CandidateKey is not null || fact.CandidateKey is not null
+            || current.Claim != fact.Claim || current.EntityKey != fact.EntityKey || current.EntityType != fact.EntityType
+            || current.SourceQuote != fact.SourceQuote || current.SourceKind != fact.SourceKind
+            || current.SourceFingerprint != fact.SourceFingerprint || current.ClarificationEvidence != fact.ClarificationEvidence
+            || fact.ClarificationEvidence != proposal.ClarificationEvidence)
+            throw Changed();
+        var (snapshot, additions) = await db.ReadReconciliationEvidenceAsync(source.ToEntry(), generation, ct);
+        if (!additions.Any(x => x.Id == fact.Id && x.ProposalId == generation)) throw Changed();
+        return snapshot?.Input.Answers.Select(x => new TimelineFactQuestion(x.Question, x.Answer, generation, x.Id)).ToArray() ?? [];
+    }
+
     private async Task<IReadOnlyList<TimelineFactQuestion>> ReadQuestionsAsync(ProjectTimelineDbContext db,
         TimelineExtractionSource source, TimelineFactSearchHit fact, CancellationToken ct)
     {
+        var generated = await ReadGeneratedQuestionsAsync(db, source, fact, ct);
+        if (generated is not null)
+        {
+            await TimelineFactReconciliationEvidence.ValidateAsync(db, source.ToEntry(), generated, ct);
+            return generated;
+        }
         var questions = ParseQuestions(fact.ClarificationEvidence);
         if (fact.CreationReviewId is { } reviewId && fact.ExtractionJobId is null)
         {

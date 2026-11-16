@@ -799,8 +799,12 @@ public sealed class TimelineFactGuidedOwnedInputTests
             Assert.Same(response.ResolveNativeSource(prospective.Next, prospective.Next.Anchor),
                 TimelineFactGuidedToolConversation.RequirePriorCandidateFrameSource(response, prospective.Next));
         Assert.All(frame.GetType().GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic), c => Assert.True(c.IsPrivate));
-        var allowed = new[] { typeof(CoverageReceipt), typeof(Guid), typeof(JsonElement), typeof(IReadOnlyList<TimelineFactGuidedWireQuestion>) };
-        Assert.All(frame.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic), x => Assert.Contains(x.FieldType, allowed));
+        var allowed = new[] { typeof(CoverageReceipt), typeof(Guid), typeof(JsonElement), typeof(Lazy<JsonElement>), typeof(IReadOnlyList<TimelineFactGuidedWireQuestion>) };
+        var fields = frame.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        Assert.All(fields, x => Assert.Contains(x.FieldType, allowed));
+        var historical = Assert.Single(fields, x => x.Name == "historicalEvidence");
+        Assert.True(historical.IsPrivate); Assert.True(historical.IsInitOnly);
+        Assert.True(JsonElement.DeepEquals(evidence, TimelineFactGuidedToolConversation.ExpandCandidateFrame(frame.Evidence)));
         Assert.Equal(outputs == 3 ? 3 : 0, pair.Inputs.Count);
         Assert.Equal(2, native.Provider.Requests);
         Assert.Equal(1, native.Factories);
@@ -1205,6 +1209,8 @@ public sealed class TimelineFactGuidedOwnedInputTests
     [InlineData("unknown-section", 1)]
     [InlineData("duplicate-call", 2)]
     [InlineData("oversized-section", 1)]
+    [InlineData("compact-before-current", 1)]
+    [InlineData("compact-foreign-response", 2)]
     public async Task Owned_decision_rejects_unissued_or_malformed_tool_calls(string attack, int expectedCalls)
     {
         await using var f = await Fixture.CreateAsync(covered: true);
@@ -1272,6 +1278,8 @@ public sealed class TimelineFactGuidedOwnedInputTests
                         "duplicate-field" => "{\"section\":\"original\",\"section\":\"answers\"}",
                         "unknown-section" => "{\"section\":\"other-review\"}",
                         "oversized-section" => JsonSerializer.Serialize(new { section = new string('x', 130000) }),
+                        "compact-before-current" => JsonSerializer.Serialize(new { section = "compact-response:" + input.GetProperty("responseId").GetString() }),
+                        "compact-foreign-response" => "{\"section\":\"current\"}",
                         _ => "{\"section\":\"original\"}"
                     };
                     var call = new { id = "scoped-original", type = "function", function = new {
@@ -1287,6 +1295,15 @@ public sealed class TimelineFactGuidedOwnedInputTests
                 var tool = messages.EnumerateArray().Last(x => x.GetProperty("role").GetString() == "tool");
                 using var evidence = JsonDocument.Parse(tool.GetProperty("content").GetString()!);
                 if (Calls == 2) Evidence = evidence.RootElement.Clone();
+                if (Attack == "compact-foreign-response")
+                {
+                    var call = new { id = "foreign-compact", type = "function", function = new {
+                        name = "read_decision_evidence", arguments = JsonSerializer.Serialize(new { section = $"compact-response:{Guid.NewGuid():D}" }) } };
+                    var turn = new { id = "foreign", model = "gpt-4o-mini", created = 0,
+                        choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new {
+                            role = "assistant", content = (string?)null, tool_calls = new[] { call } } } } };
+                    return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(turn), Encoding.UTF8, "application/json") };
+                }
                 if (Attack == "duplicate-call")
                 {
                     var call = new { id = "scoped-original", type = "function", function = new {
@@ -1333,6 +1350,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     private sealed class SharedDecisionProvider : HttpMessageHandler
     {
         internal int Calls;
+        internal int FinalCalls;
         internal int RequestBytes;
         internal int? ReservedCalls;
         internal JsonElement Input;
@@ -1340,6 +1358,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal string Mode = "";
         internal bool Pause;
         internal bool SkipEvidence;
+        internal bool CompactResponses;
         internal bool ReplayedNativeCalls;
         internal JsonElement OriginalEvidence;
         internal JsonElement CurrentEvidence;
@@ -1349,6 +1368,10 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal readonly List<long> ActualInputCosts = [];
         internal readonly List<int> ActualReservations = [];
         internal readonly List<string> RequestedSections = [];
+        internal readonly Dictionary<string, int> ActualToolReplyBytes = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, string> ActualToolReplyTexts = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, long> RequestCostsByCall = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, string> ReplyTextsByCall = new(StringComparer.Ordinal);
         internal Action? BeforeReply;
         internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1368,7 +1391,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             Input = payload.RootElement.Clone();
             Instructions = packet.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!;
             Calls++;
-            if (Mode == "provider") return new(HttpStatusCode.TooManyRequests) { Content = new StringContent("{}") };
+            if (Mode == "provider") { FinalCalls++; return new(HttpStatusCode.TooManyRequests) { Content = new StringContent("{}") }; }
             var messages = packet.RootElement.GetProperty("messages");
             var hasTool = packet.RootElement.TryGetProperty("tools", out var declarations) && declarations.EnumerateArray().Any(x =>
                 x.GetProperty("function").GetProperty("name").GetString() == "read_decision_evidence");
@@ -1390,23 +1413,41 @@ public sealed class TimelineFactGuidedOwnedInputTests
                         }
                     if (message.GetProperty("role").GetString() == "tool")
                     {
-                        using var result = JsonDocument.Parse(message.GetProperty("content").GetString()!);
-                        delivered.Add((calls[message.GetProperty("tool_call_id").GetString()!], result.RootElement.Clone()));
+                        var content = message.GetProperty("content").GetString()!;
+                        using var result = JsonDocument.Parse(content);
+                        var callId = message.GetProperty("tool_call_id").GetString()!;
+                        var returnedSection = calls[callId];
+                        if (ReplyTextsByCall.TryGetValue(callId, out var previous)) Assert.Equal(previous, content);
+                        else ReplyTextsByCall.Add(callId, content);
+                        delivered.Add((returnedSection, result.RootElement.Clone()));
+                        ActualToolReplyTexts[returnedSection] = content;
+                        ActualToolReplyBytes[returnedSection] = Encoding.UTF8.GetByteCount(content);
                     }
                 }
                 var source = delivered.FirstOrDefault(x => x.Section == "original");
                 if (source.Payload.ValueKind != JsonValueKind.Undefined) OriginalEvidence = source.Payload;
                 var current = delivered.FirstOrDefault(x => x.Section == "current");
                 if (current.Payload.ValueKind != JsonValueKind.Undefined) CurrentEvidence = current.Payload;
+                var combined = delivered.FirstOrDefault(x => x.Section == "base");
+                if (combined.Payload.ValueKind != JsonValueKind.Undefined)
+                {
+                    OriginalEvidence = combined.Payload.GetProperty("original").Clone();
+                    CurrentEvidence = TimelineFactGuidedToolConversation.DecisionCapability.ExpandBaseCurrent(combined.Payload, evidence);
+                }
                 var answers = delivered.FirstOrDefault(x => x.Section == "answers");
                 if (answers.Payload.ValueKind != JsonValueKind.Undefined) AnswerEvidence = answers.Payload;
-                var response = delivered.FirstOrDefault(x => x.Section == $"response:{Input.GetProperty("responseId").GetString()}");
+                var responseId = Input.GetProperty("responseId").GetString();
+                var response = delivered.FirstOrDefault(x => x.Section == $"response:{responseId}" || x.Section == $"compact-response:{responseId}");
                 if (response.Payload.ValueKind != JsonValueKind.Undefined) ResponseEvidence = response.Payload;
                 var supportList = evidence.GetProperty("supportReferences").EnumerateArray().ToArray();
                 if (!unresolved && evidence.GetProperty("zeroEffect").GetBoolean() && supportList.Length != 0)
                     support = [supportList[0].GetProperty("reference").GetString()!];
-                var section = evidence.GetProperty("requiredSections").EnumerateArray().Select(x => x.GetString()!)
-                    .FirstOrDefault(x => !delivered.Any(y => y.Section == x));
+                var required = evidence.GetProperty("requiredSections").EnumerateArray().Select(x => x.GetString()!);
+                if (CompactResponses) required = required.OrderBy(x => x == "current" ? 0 : x == "answers" ? 1 : x.StartsWith("response:", StringComparison.Ordinal) ? 2 : 3);
+                var section = CompactResponses && !delivered.Any(x => x.Section == "base") ? "base"
+                    : required.FirstOrDefault(x => !delivered.Any(y => y.Section == x || y.Section == "compact-" + x
+                        || y.Section == "base" && x is "original" or "current"));
+                if (CompactResponses && section?.StartsWith("response:", StringComparison.Ordinal) == true) section = "compact-" + section;
                 var history = evidence.GetProperty("requiredHistory").EnumerateArray().Select(x => x.GetGuid())
                     .Concat(support.Where(x => x.StartsWith("history:", StringComparison.Ordinal)).Select(x => Guid.Parse(x[8..])))
                     .Distinct();
@@ -1422,7 +1463,9 @@ public sealed class TimelineFactGuidedOwnedInputTests
                 if (section is not null)
                 {
                     RequestedSections.Add(section);
-                    var call = new { id = "decision-" + Calls, type = "function", function = new {
+                    var callId = "decision-" + Calls;
+                    RequestCostsByCall.Add(callId, ActualInputCosts[^1]);
+                    var call = new { id = callId, type = "function", function = new {
                         name = "read_decision_evidence", arguments = JsonSerializer.Serialize(new { section }) } };
                     var turn = new { id = "decision-tool", model = "gpt-4o-mini", created = 0,
                         choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new {
@@ -1430,6 +1473,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
                     return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(turn), Encoding.UTF8, "application/json") };
                 }
             }
+            FinalCalls++;
             if (Pause) { Entered.TrySetResult(); await Release.Task; } // Deliberately allow a late native reply.
             BeforeReply?.Invoke();
             if (!unresolved) literals.Clear();
@@ -1452,6 +1496,41 @@ public sealed class TimelineFactGuidedOwnedInputTests
             return new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         }
     }
+    private static void AssertScopedDecisionProtocol(SharedDecisionProvider provider, int finalCalls)
+    {
+        Assert.Equal(finalCalls, provider.FinalCalls);
+        Assert.Equal(provider.RequestedSections.Count + finalCalls, provider.Calls);
+        Assert.Equal(provider.Calls, provider.ActualRequestBytes.Count);
+        Assert.Equal(provider.Calls, provider.ActualInputCosts.Count);
+        Assert.Equal(provider.Calls, provider.ActualReservations.Count);
+        Assert.All(provider.ActualRequestBytes, bytes => Assert.True(bytes > 0));
+        Assert.All(provider.ActualInputCosts, cost => Assert.InRange(cost, 0, 121856));
+        if (finalCalls > 0 && provider.Mode != "provider")
+        {
+            foreach (var section in provider.Input.GetProperty("evidence").GetProperty("requiredSections").EnumerateArray().Select(x => x.GetString()!))
+                Assert.Contains(provider.RequestedSections, x => x == section || x == "compact-" + section
+                    || x == "base" && section is "original" or "current");
+            Assert.NotEqual(JsonValueKind.Undefined, provider.OriginalEvidence.ValueKind);
+            Assert.NotEqual(JsonValueKind.Undefined, provider.CurrentEvidence.ValueKind);
+            Assert.Equal(provider.RequestedSections.Count, provider.RequestCostsByCall.Count);
+            Assert.Equal(provider.RequestCostsByCall.Count, provider.ReplyTextsByCall.Count);
+            foreach (var (callId, cost) in provider.RequestCostsByCall)
+            {
+                Assert.True(provider.ReplyTextsByCall.TryGetValue(callId, out var text));
+                var available = TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens
+                    - TimelineFactReviewOptions.SafetyTokens - TimelineFactReviewOptions.ContinuationReserveUnits - cost;
+                Assert.InRange(Encoding.UTF8.GetByteCount(text), 1,
+                    Math.Min(new TimelineFactReviewOptions().MaximumToolReplyBytes, Math.Max(0, available / 6)));
+            }
+        }
+        var last = 0;
+        foreach (var reservation in provider.ActualReservations)
+        {
+            Assert.True(reservation == 1 || reservation == last + 1);
+            last = reservation;
+        }
+    }
+
     // End P1 sharing tests.
 
     // End B1 frame tests.
@@ -1469,7 +1548,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         if (unresolved && outputs != 0) native.Provider.Questions = DecisionQuestions();
         var pair = new PairProvider { States = ["Compatible"] };
         var frame = await DecisionFrameAsync(native, pair, outputs);
-        var provider = new SharedDecisionProvider { Pause = true, Mode = unresolved ? "unresolved-extra" : outputs == 0 ? "covered" : "" };
+        var provider = new SharedDecisionProvider { Pause = true, CompactResponses = outputs == 3, Mode = unresolved ? "unresolved-extra" : outputs == 0 ? "covered" : "" };
         using var http = new HttpClient(provider);
         var judge = DecisionJudge(http);
         var before = f.Progress();
@@ -1491,7 +1570,16 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Equal(frame.Candidate, outcome.Result.Candidate);
         Assert.Equal(frame.View, outcome.Result.View);
         Assert.Equal(frame.ResponseId, outcome.Result.ResponseId);
-        Assert.True(JsonElement.DeepEquals(frame.Evidence, outcome.Result.Input.GetProperty("evidence")));
+        var rawFrame = TimelineFactGuidedToolConversation.ExpandCandidateFrame(frame.Evidence);
+        var manifest = outcome.Result.Input.GetProperty("evidence");
+        Assert.True(JsonElement.DeepEquals(rawFrame.GetProperty("findings"), manifest.GetProperty("findings")));
+        Assert.Equal(frame.NativeQuestions, manifest.GetProperty("nativeQuestions").Deserialize<TimelineFactGuidedWireQuestion[]>(JsonSerializerOptions.Web));
+        Assert.Equal(f.Original.Source.Title, provider.OriginalEvidence.GetProperty("source").GetProperty("title").GetString());
+        Assert.Equal(f.Original.Source.Content, provider.OriginalEvidence.GetProperty("source").GetProperty("content").GetString());
+        var deliveredCurrent = provider.CurrentEvidence.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web)!;
+        Assert.Equal(frame.Candidate, deliveredCurrent.CandidateId);
+        Assert.Equal(frame.Coverage.Prospective.Input.Select(frame.Candidate).Passages, deliveredCurrent.Passages);
+        Assert.Contains(frame.ResponseId, manifest.GetProperty("responseIds").EnumerateArray().Select(x => x.GetGuid()));
         Assert.True(JsonElement.DeepEquals(provider.Input, outcome.Result.Input));
         Assert.Equal(unresolved ? outputs == 0 ? 1 : 3 : 0, outcome.Result.Questions.Count);
         if (outputs == 0)
@@ -1499,7 +1587,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             var prospective = frame.Coverage.Prospective;
             var response = Assert.Single(prospective.Next.Responses);
             var source = response.ResolveNativeSource(prospective.Next, prospective.Next.Anchor);
-            var raw = TimelineFactGuidedToolConversation.ExpandCandidateFrame(provider.Input.GetProperty("evidence"));
+            var raw = rawFrame;
             Assert.Empty(response.Outputs);
             Assert.Empty(response.Intents);
             Assert.Empty(frame.NativeQuestions);
@@ -1519,7 +1607,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.All(typeof(OutcomeReceipt).GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic), x => Assert.True(x.IsPrivate));
         Assert.All(typeof(OutcomeReceipt).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic), x =>
             Assert.Contains(x.FieldType, new[] { typeof(CandidateFrame), typeof(TimelineFactGuidedCandidateDecisionAgent.Result) }));
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(outputs == 0 ? 0 : 3, pair.Inputs.Count);
         Assert.Equal(2, native.Provider.Requests);
         Assert.Same(f.Pin.View, f.Store.AcquireCurrentView(f.Handle, f.Baseline, f.Operation)!.View);
@@ -1549,7 +1637,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         var pair = new PairProvider { States = finding ? ["Conflict", "Compatible", "Compatible"] : ["Compatible"] };
         var frame = await DecisionFrameAsync(native, pair, change == "findings" ? 2 : outputs);
         if (finding) Assert.Equal("Conflict", Assert.Single(frame.Coverage.Findings).State);
-        var provider = new SharedDecisionProvider { Mode = change };
+        var provider = new SharedDecisionProvider { Mode = change, CompactResponses = outputs == 3 && change != "findings-input-limit" };
         using var http = new HttpClient(provider);
         var judge = DecisionJudge(http);
         var before = f.Progress();
@@ -1557,7 +1645,12 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.True(error is TimelineFactConflictException or TimelineFactProviderException, error?.ToString());
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.DecideCandidateAsync(frame, judge)));
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.RequireIssuedCandidateOutcomeAsync(null!)));
-        Assert.Equal(change == "findings-input-limit" ? 0 : 1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, change == "findings-input-limit" ? 0 : 1);
+        if (change != "provider")
+        {
+            Assert.Contains(provider.RequestedSections, section => section is "original" or "base");
+            if (provider.FinalCalls > 0) Assert.Equal(f.Original.Source.Content, provider.OriginalEvidence.GetProperty("source").GetProperty("content").GetString());
+        }
         Assert.Equal(outputs == 0 ? 0 : change == "findings" ? 1 : 3, pair.Inputs.Count);
         f.AssertUnchanged(before);
     }
@@ -1589,7 +1682,8 @@ public sealed class TimelineFactGuidedOwnedInputTests
         var before = f.Progress();
         var error = await Record.ExceptionAsync(() => native.Conversation.DecideCandidateAsync(frame, DecisionJudge(http)));
         Assert.IsType<TimelineFactProviderException>(error);
-        Assert.Equal(0, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 0);
+        Assert.Contains("original", provider.RequestedSections);
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.RequireIssuedCandidateOutcomeAsync(null!)));
         Assert.Equal(3, pair.Inputs.Count);
         Assert.Equal(2, native.Provider.Requests);
@@ -1611,7 +1705,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         using var native = new Native(f, await f.CreateOwnedAsync());
         var pair = new PairProvider { States = ["Compatible"] };
         var frame = await DecisionFrameAsync(native, pair);
-        var provider = new SharedDecisionProvider { Pause = true };
+        var provider = new SharedDecisionProvider { Pause = true, CompactResponses = true };
         using var http = new HttpClient(provider);
         using var caller = new CancellationTokenSource();
         var judge = DecisionJudge(http);
@@ -1653,7 +1747,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         if (waiterError is not null) Assert.Same(waiterError, error);
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.DecideCandidateAsync(frame, judge)));
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.RequireIssuedCandidateOutcomeAsync(null!)));
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(3, pair.Inputs.Count);
         Assert.Equal(2, native.Provider.Requests);
         f.AssertUnchanged(expected!);
@@ -1678,7 +1772,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         using var native = new Native(f, await f.CreateOwnedAsync());
         var pair = new PairProvider { States = ["Compatible"] };
         var frame = await DecisionFrameAsync(native, pair, outputs);
-        var provider = new SharedDecisionProvider { Mode = outputs == 0 ? "covered" : "" };
+        var provider = new SharedDecisionProvider { Mode = outputs == 0 ? "covered" : "", CompactResponses = outputs == 3 };
         using var http = new HttpClient(provider);
         using var caller = new CancellationTokenSource();
         var judge = DecisionJudge(http);
@@ -1708,7 +1802,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Equal(1, fired);
         Assert.Equal(readback ? 2 : 3, opens);
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.DecideCandidateAsync(frame, judge)));
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(outputs == 0 ? 0 : 3, pair.Inputs.Count);
         f.AssertUnchanged(expected);
     }
@@ -1753,7 +1847,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Same(error, native.Conversation.Failure);
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.DecideCandidateAsync(frame, judge)));
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.RequireIssuedCandidateOutcomeAsync(outcome)));
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(2, native.Provider.Requests);
         Assert.Empty(pair.Inputs);
         f.AssertUnchanged(before);
@@ -1773,7 +1867,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         var pair = new PairProvider { States = ["Compatible"] };
         var frame = await DecisionFrameAsync(first, pair);
         var foreign = await DecisionFrameAsync(other, pair);
-        var provider = new SharedDecisionProvider();
+        var provider = new SharedDecisionProvider { CompactResponses = true };
         using var http = new HttpClient(provider);
         var judge = DecisionJudge(http);
         OutcomeReceipt? foreignOutcome = null;
@@ -1787,7 +1881,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             ? first.Conversation.DecideCandidateAsync(change == "frame" ? foreign : null!, judge)
             : first.Conversation.RequireIssuedCandidateOutcomeAsync(foreignOutcome!));
         Assert.IsType<TimelineFactConflictException>(error);
-        Assert.Equal(change == "outcome" ? 2 : 0, provider.Calls);
+        AssertScopedDecisionProtocol(provider, change == "outcome" ? 2 : 0);
         Assert.Equal(6, pair.Inputs.Count);
         f.AssertUnchanged(before);
     }
@@ -1801,10 +1895,96 @@ public sealed class TimelineFactGuidedOwnedInputTests
         first.Provider.Questions = [new("Does Alice own delivery?", "Resolve Alice versus Bob.")];
         var firstFrame = await DecisionFrameAsync(first, new PairProvider(), 3);
         Assert.Equal(new[] { "Conflict", "Unresolved" }, firstFrame.Coverage.Findings.Select(x => x.State));
-        var firstProvider = new SharedDecisionProvider { Mode = "unresolved-extra" };
+        // The provider preserves the single native question without inventing an extra question.
+        var firstProvider = new SharedDecisionProvider { CompactResponses = true };
         using var firstHttp = new HttpClient(firstProvider);
-        var firstOutcome = await first.Conversation.DecideCandidateAsync(firstFrame, DecisionJudge(firstHttp));
+        var capability = await TimelineFactGuidedToolConversation.DecisionCapability.IssueAsync(first.Conversation, firstFrame, default);
+        var projectedResponse = await capability.ReadAsync($"response:{firstFrame.ResponseId:D}", default);
+        var projectedOriginal = await capability.ReadAsync("original", default);
+        var responseBytes = Encoding.UTF8.GetByteCount(projectedResponse.GetRawText());
+        var originalBytes = Encoding.UTF8.GetByteCount(projectedOriginal.GetRawText());
+        // Characterize exact duplication only. This local proposal is never used as model evidence.
+        var active = capability.Evidence.GetProperty("activeOutputs").EnumerateArray().ToArray();
+        var fullOutputs = projectedResponse.GetProperty("outputs").EnumerateArray().ToArray();
+        var proposal = JsonNode.Parse(projectedResponse.GetRawText())!;
+        for (var i = 0; i < fullOutputs.Length; i++)
+        {
+            var output = fullOutputs[i];
+            var matches = active.Select((item, index) => (item, index)).Where(x =>
+                JsonElement.DeepEquals(x.item.GetProperty("id"), output.GetProperty("id"))
+                && JsonElement.DeepEquals(x.item.GetProperty("responseId"), output.GetProperty("responseId"))
+                && JsonElement.DeepEquals(x.item.GetProperty("addition"), output.GetProperty("addition"))).ToArray();
+            var index = Assert.Single(matches).index;
+            var compact = proposal["outputs"]![i]!.AsObject();
+            Assert.True(compact.Remove("id")); Assert.True(compact.Remove("responseId")); Assert.True(compact.Remove("addition"));
+            compact["activeOutputIndex"] = index;
+        }
+        var hypotheticalBytes = Encoding.UTF8.GetByteCount(proposal.ToJsonString(JsonSerializerOptions.Web));
+        OutcomeReceipt firstOutcome = null!;
+        var firstError = await Record.ExceptionAsync(async () => firstOutcome = await first.Conversation.DecideCandidateAsync(firstFrame, DecisionJudge(firstHttp)));
+        if (firstProvider.Calls > 0)
+            Assert.True(JsonElement.DeepEquals(capability.Evidence, firstProvider.Input.GetProperty("evidence")));
+        var responseRequest = firstProvider.RequestedSections.FindIndex(x => x == $"compact-response:{firstFrame.ResponseId:D}");
+        var allowance = responseRequest < 0 ? -1 : Math.Max(0,
+            (TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens
+                - TimelineFactReviewOptions.ContinuationReserveUnits - firstProvider.ActualInputCosts[responseRequest]) / 6);
+        var originalRequest = firstProvider.RequestedSections.FindIndex(x => x == "original");
+        var originalAllowance = originalRequest < 0 ? -1 : Math.Max(0,
+            (TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens
+                - TimelineFactReviewOptions.ContinuationReserveUnits - firstProvider.ActualInputCosts[originalRequest]) / 6);
+        var baseText = firstProvider.ActualToolReplyTexts.GetValueOrDefault("base");
+        var baseStringBytes = baseText is null ? -1 : JsonSerializer.SerializeToUtf8Bytes(baseText).Length;
+        var baseElementBytes = baseText is null ? -1 : JsonSerializer.SerializeToUtf8Bytes(JsonSerializer.Deserialize<JsonElement>(baseText)).Length;
+        Assert.True(firstError is null, $"First actual decision failed: {firstError}; diagnostic={(firstError as TimelineFactProviderException)?.DiagnosticCode}; " +
+            $"calls={firstProvider.Calls}; final={firstProvider.FinalCalls}; sections=[{string.Join(',', firstProvider.RequestedSections)}]; " +
+            $"admittedCosts=[{string.Join(',', firstProvider.ActualInputCosts)}]; requestBytes=[{string.Join(',', firstProvider.ActualRequestBytes)}]; " +
+            $"baseWireBytes={(baseText is null ? -1 : Encoding.UTF8.GetByteCount(baseText))}; baseStringProjectionBytes={baseStringBytes}; baseElementProjectionBytes={baseElementBytes}; " +
+            $"responseBytes={responseBytes}; replyAllowance={allowance}; originalBytes={originalBytes}; originalAllowance={originalAllowance}; " +
+            $"exactActiveMatches={fullOutputs.Length}; hypotheticalResponseBytes={hypotheticalBytes} (not sent).");
         Assert.Equal("Does Alice own delivery?", Assert.Single(firstOutcome.Result.Questions).Question);
+        Assert.Equal("base", firstProvider.RequestedSections[0]);
+        Assert.Equal($"compact-response:{firstFrame.ResponseId:D}", firstProvider.RequestedSections[1]);
+        var actualResponseBytes = Encoding.UTF8.GetByteCount(firstProvider.ResponseEvidence.GetRawText());
+        var producedResponse = await capability.ReadCompactResponseAsync($"compact-response:{firstFrame.ResponseId:D}", firstProvider.CurrentEvidence, default);
+        var producedBytes = Encoding.UTF8.GetByteCount(producedResponse.GetRawText());
+        var reserializedBytes = JsonSerializer.SerializeToUtf8Bytes(producedResponse, JsonSerializerOptions.Web).Length;
+        Assert.True(JsonElement.DeepEquals(producedResponse, firstProvider.ResponseEvidence));
+        Assert.Equal(producedResponse.GetRawText(), firstProvider.ResponseEvidence.GetRawText());
+        Assert.True(actualResponseBytes <= allowance,
+            $"compact response: requestIndex={responseRequest}; sections=[{string.Join(',', firstProvider.RequestedSections)}]; " +
+            $"costs=[{string.Join(',', firstProvider.ActualInputCosts)}]; context={TimelineFactReviewOptions.ContextTokens}; " +
+            $"output={TimelineFactReviewOptions.OutputTokens}; safety={TimelineFactReviewOptions.SafetyTokens}; " +
+            $"reserve={TimelineFactReviewOptions.ContinuationReserveUnits}; allowance={allowance}; " +
+            $"producedRawBytes={producedBytes}; reserializedBytes={reserializedBytes}; actualWireBytes={actualResponseBytes}");
+        Assert.InRange(actualResponseBytes, 1, allowance);
+        Assert.True(actualResponseBytes < responseBytes);
+        var initialEvidence = firstProvider.Input.GetProperty("evidence");
+        Assert.True(JsonElement.DeepEquals(projectedResponse,
+            TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(firstProvider.ResponseEvidence, initialEvidence, firstProvider.CurrentEvidence)));
+        var actualCurrent = firstProvider.CurrentEvidence.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web)!;
+        Assert.Equal(firstFrame.Candidate, actualCurrent.CandidateId);
+        Assert.Equal(firstFrame.Coverage.Prospective.Input.Select(firstFrame.Candidate).Passages, actualCurrent.Passages);
+        Assert.Equal(f.Original.Source.Title, firstProvider.OriginalEvidence.GetProperty("source").GetProperty("title").GetString());
+        Assert.Equal(f.Original.Source.Content, firstProvider.OriginalEvidence.GetProperty("source").GetProperty("content").GetString());
+        var foreignCurrent = JsonNode.Parse(firstProvider.CurrentEvidence.GetRawText())!;
+        foreignCurrent["candidateId"]!["entryId"] = Guid.NewGuid();
+        Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            firstProvider.ResponseEvidence, initialEvidence, JsonSerializer.SerializeToElement(foreignCurrent)));
+        var foreignReturn = JsonNode.Parse(firstProvider.CurrentEvidence.GetRawText())!;
+        foreignReturn["returnId"] = Guid.NewGuid();
+        Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            firstProvider.ResponseEvidence, initialEvidence, JsonSerializer.SerializeToElement(foreignReturn)));
+        var foreignSource = JsonNode.Parse(firstProvider.ResponseEvidence.GetRawText())!;
+        Assert.Equal("current", foreignSource["response"]!["sourceRef"]!.GetValue<string>());
+        foreignSource["response"]!["sourceRef"] = "foreign";
+        Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            JsonSerializer.SerializeToElement(foreignSource), initialEvidence, firstProvider.CurrentEvidence));
+        var foreignOutput = JsonNode.Parse(firstProvider.ResponseEvidence.GetRawText())!;
+        foreignOutput["response"]!["outputs"]![0]!["activeOutputIndex"] = int.MaxValue;
+        Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            JsonSerializer.SerializeToElement(foreignOutput), initialEvidence, firstProvider.CurrentEvidence));
+        Console.WriteLine($"owned first rawBytes={responseBytes} actualWireBytes={actualResponseBytes} savedBytes={responseBytes - actualResponseBytes} requests={firstProvider.Calls} costs=[{string.Join(',', firstProvider.ActualInputCosts)}] replies=[{string.Join(',', firstProvider.ActualToolReplyBytes.Select(x => $"{x.Key}={x.Value}"))}]");
+        AssertScopedDecisionProtocol(firstProvider, 1);
         await first.Conversation.AdvanceCandidateAsync(firstOutcome);
         var firstQuestions = f.Store.GetQuestions(f.Handle, f.Baseline)!;
         var firstRound = Assert.IsType<TimelineFactGuidedQuestionRound>(firstQuestions.UnansweredRound);
@@ -1820,6 +2000,8 @@ public sealed class TimelineFactGuidedOwnedInputTests
         using var secondOperation = f.Store.ReserveOperation(f.Handle, f.Baseline, answeredFirst.Version, firstRound.Candidate)!;
         Assert.NotNull(secondOperation);
         var secondPin = f.Store.AcquireCurrentView(f.Handle, f.Baseline, secondOperation)!;
+        Assert.Same(f.Pin.View, secondPin.View); // An unresolved candidate never installs its prospective effects.
+        Assert.Equal(f.Pin.View.ActiveHistory, secondPin.View.ActiveHistory);
         var secondInput = await TimelineFactGuidedReviewInput.CreateOwnedAsync(f.Store, f.Handle, f.Baseline,
             secondOperation, secondPin, () => f.Caller, f.Fresh);
         using var second = new Native(f, secondInput, operation: secondOperation);
@@ -1827,10 +2009,31 @@ public sealed class TimelineFactGuidedOwnedInputTests
         second.Provider.ClaimTexts = ["Alice owns delivery.", "Carol owns delivery."];
         second.Provider.Questions = [new("Does Carol own delivery?", "Resolve the remaining ownership conflict.")];
         var secondFrame = await DecisionFrameAsync(second, new PairProvider { States = ["Conflict"] }, 2, secondPin.View);
-        var secondProvider = new SharedDecisionProvider { Mode = "unresolved-extra" };
+        var secondProvider = new SharedDecisionProvider { CompactResponses = true };
         using var secondHttp = new HttpClient(secondProvider);
-        var secondOutcome = await second.Conversation.DecideCandidateAsync(secondFrame, DecisionJudge(secondHttp));
+        OutcomeReceipt secondOutcome = null!;
+        var secondError = await Record.ExceptionAsync(async () => secondOutcome = await second.Conversation.DecideCandidateAsync(secondFrame, DecisionJudge(secondHttp)));
+        Assert.True(secondError is null, $"Second decision failed: {secondError}; calls={secondProvider.Calls}; final={secondProvider.FinalCalls}; " +
+            $"sections=[{string.Join(',', secondProvider.RequestedSections)}]; costs=[{string.Join(',', secondProvider.ActualInputCosts)}]; " +
+            $"wire=[{string.Join(',', secondProvider.ActualToolReplyBytes.Select(x => $"{x.Key}={x.Value}"))}]");
         Assert.Equal("Does Carol own delivery?", Assert.Single(secondOutcome.Result.Questions).Question);
+        Assert.Equal("base", secondProvider.RequestedSections[0]);
+        Assert.Contains(secondProvider.RequestedSections, x => x.StartsWith("compact-response:", StringComparison.Ordinal));
+        AssertScopedDecisionProtocol(secondProvider, 1);
+        Assert.Equal(answeredFirst.Answers.Select(x => x.Id), secondProvider.AnswerEvidence.EnumerateArray().Select(x => x.GetProperty("reference").GetProperty("answerId").GetGuid()));
+        Assert.Equal(answeredFirst.Answers.Select(x => x.Text), secondProvider.AnswerEvidence.EnumerateArray().Select(x => x.GetProperty("text").GetString()));
+        var secondCapability = await TimelineFactGuidedToolConversation.DecisionCapability.IssueAsync(second.Conversation, secondFrame, default);
+        var secondRaw = await secondCapability.ReadAsync($"response:{secondFrame.ResponseId:D}", default);
+        var secondEvidence = secondProvider.Input.GetProperty("evidence");
+        Assert.True(JsonElement.DeepEquals(secondRaw, TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            secondProvider.ResponseEvidence, secondEvidence, secondProvider.CurrentEvidence, secondProvider.AnswerEvidence)));
+        Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            secondProvider.ResponseEvidence, secondEvidence, secondProvider.CurrentEvidence));
+        var foreignAnswers = JsonNode.Parse(secondProvider.AnswerEvidence.GetRawText())!;
+        foreignAnswers[0]!["reference"]!["answerId"] = Guid.NewGuid();
+        Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+            secondProvider.ResponseEvidence, secondEvidence, secondProvider.CurrentEvidence, JsonSerializer.SerializeToElement(foreignAnswers)));
+        Console.WriteLine($"owned second requests={secondProvider.Calls} costs=[{string.Join(',', secondProvider.ActualInputCosts)}] replies=[{string.Join(',', secondProvider.ActualToolReplyBytes.Select(x => $"{x.Key}={x.Value}"))}]");
         Assert.False(secondProvider.ReplayedNativeCalls);
         await second.Conversation.AdvanceCandidateAsync(secondOutcome);
         var secondQuestions = f.Store.GetQuestions(f.Handle, f.Baseline)!;
@@ -1848,7 +2051,9 @@ public sealed class TimelineFactGuidedOwnedInputTests
         using var thirdOperation = f.Store.ReserveOperation(f.Handle, f.Baseline, answeredSecond.Version, secondRound.Candidate)!;
         Assert.NotNull(thirdOperation);
         var thirdPin = f.Store.AcquireCurrentView(f.Handle, f.Baseline, thirdOperation)!;
-        Assert.Contains(thirdPin.View.ActiveOutputs, x => x.Addition.Claim == "Alice owns delivery.");
+        Assert.Same(secondPin.View, thirdPin.View); // A second unresolved outcome also preserves the exact prior view.
+        Assert.Equal(f.Pin.View.ActiveHistory, thirdPin.View.ActiveHistory);
+        Assert.Empty(thirdPin.View.ActiveOutputs); // Neither unresolved plan has semantic authority to install effects.
         Assert.DoesNotContain(thirdPin.View.ActiveOutputs, x => x.Addition.Claim is "Bob owns delivery." or "Carol owns delivery.");
         var thirdInput = await TimelineFactGuidedReviewInput.CreateOwnedAsync(f.Store, f.Handle, f.Baseline,
             thirdOperation, thirdPin, () => f.Caller, f.Fresh);
@@ -1856,10 +2061,28 @@ public sealed class TimelineFactGuidedOwnedInputTests
         third.Provider.WithAnswers = true;
         third.Provider.AnswerIndex = 1;
         var thirdFrame = await DecisionFrameAsync(third, new PairProvider { States = ["Compatible"] }, 1, thirdPin.View);
-        var thirdProvider = new SharedDecisionProvider { Mode = "answered" };
+        var thirdProvider = new SharedDecisionProvider { Mode = "answered", CompactResponses = true };
         using var thirdHttp = new HttpClient(thirdProvider);
-        var final = await third.Conversation.DecideCandidateAsync(thirdFrame, DecisionJudge(thirdHttp));
+        OutcomeReceipt final = null!;
+        var thirdError = await Record.ExceptionAsync(async () => final = await third.Conversation.DecideCandidateAsync(thirdFrame, DecisionJudge(thirdHttp)));
+        Assert.True(thirdError is null, $"Third decision failed: {thirdError}; calls={thirdProvider.Calls}; final={thirdProvider.FinalCalls}; " +
+            $"sections=[{string.Join(',', thirdProvider.RequestedSections)}]; costs=[{string.Join(',', thirdProvider.ActualInputCosts)}]; " +
+            $"wire=[{string.Join(',', thirdProvider.ActualToolReplyBytes.Select(x => $"{x.Key}={x.Value}"))}]");
         Assert.Equal("Resolved", final.Result.Decision);
+        Assert.Same(thirdPin.View, final.Frame.Coverage.Prospective.Previous);
+        var validatedOutput = Assert.Single(final.Frame.Coverage.Prospective.Next.ActiveOutputs);
+        Assert.Equal("Alice owns delivery; Carol does not.", validatedOutput.Addition.Claim);
+        var validatedOrigin = Assert.Single(validatedOutput.Evidence.NativeOrigins!);
+        Assert.Equal("GUIDED", validatedOrigin.Namespace);
+        Assert.Equal(answeredSecond.Answers[1].Id, validatedOrigin.Guided!.AnswerId);
+        Assert.DoesNotContain(final.Frame.Coverage.Prospective.Next.ActiveOutputs,
+            x => x.Addition.Claim is "Bob owns delivery." or "Carol owns delivery.");
+        Assert.Equal("base", thirdProvider.RequestedSections[0]);
+        Assert.Contains(thirdProvider.RequestedSections, x => x.StartsWith("compact-response:", StringComparison.Ordinal));
+        AssertScopedDecisionProtocol(thirdProvider, 1);
+        Assert.Equal(answeredSecond.Answers.Select(x => x.Id), thirdProvider.AnswerEvidence.EnumerateArray().Select(x => x.GetProperty("reference").GetProperty("answerId").GetGuid()));
+        Assert.Equal(answeredSecond.Answers.Select(x => x.Text), thirdProvider.AnswerEvidence.EnumerateArray().Select(x => x.GetProperty("text").GetString()));
+        Console.WriteLine($"owned third requests={thirdProvider.Calls} costs=[{string.Join(',', thirdProvider.ActualInputCosts)}] replies=[{string.Join(',', thirdProvider.ActualToolReplyBytes.Select(x => $"{x.Key}={x.Value}"))}]");
         Assert.False(thirdProvider.ReplayedNativeCalls);
         await third.Conversation.AdvanceCandidateAsync(final);
         Assert.Equal(new[] { thirdOperation.Candidate }, f.Store.GetProgress(f.Handle, f.Baseline)!.ConfirmedCandidates);
@@ -1933,7 +2156,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         var error = await Record.ExceptionAsync(() => native.Conversation.AdvanceCandidateAsync(outcome));
         Assert.IsType<TimelineFactConflictException>(error);
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.AdvanceCandidateAsync(outcome)));
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(2, native.Provider.Requests);
         f.AssertUnchanged(published);
     }
@@ -1957,7 +2180,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         var before = f.Progress();
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => native.Conversation.AdvanceCandidateAsync(outcome));
         Assert.Equal(TimelineFactGuidedFinalizationStatus.Reserved, f.Store.GetFinalizationStatus(finalization));
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(2, native.Provider.Requests);
         f.AssertUnchanged(before);
     }
@@ -1982,7 +2205,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.IsType<TimelineFactConflictException>(error);
         Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.AdvanceCandidateAsync(own)));
         Assert.Same(f.Pin.View, f.Store.AcquireCurrentView(f.Handle, f.Baseline, f.Operation)!.View);
-        Assert.Equal(foreign ? 2 : 1, provider.Calls);
+        AssertScopedDecisionProtocol(provider, foreign ? 2 : 1);
         f.AssertUnchanged(before);
     }
 
@@ -2084,7 +2307,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             Assert.Same(error, await Record.ExceptionAsync(() => native.Conversation.AdvanceCandidateAsync(outcome)));
             if (replacement is not null || f.Operation.IsLive)
                 Assert.Same(f.Pin.View, f.Store.AcquireCurrentView(f.Handle, f.Baseline, replacement ?? f.Operation)!.View);
-            Assert.Equal(1, provider.Calls);
+            AssertScopedDecisionProtocol(provider, 1);
             Assert.Equal(2, native.Provider.Requests);
             f.AssertUnchanged(expected);
         }
@@ -2138,7 +2361,15 @@ public sealed class TimelineFactGuidedOwnedInputTests
         finally { Console.WriteLine($"successor observedAgentFactories={probe.Factories} decisionHTTP={provider.Calls} httpBodyBytes={provider.RequestBytes} reservedAtHTTP={provider.ReservedCalls?.ToString() ?? "unobserved"}"); }
         Assert.Same(outcome, await second.Conversation.DecideCandidateAsync(frame, judge));
         Assert.Same(outcome, await second.Conversation.RequireIssuedCandidateOutcomeAsync(outcome));
-        Assert.Equal(raw.GetRawText(), TimelineFactGuidedToolConversation.ExpandCandidateFrame(provider.Input.GetProperty("evidence")).GetRawText());
+        var manifest = provider.Input.GetProperty("evidence");
+        Assert.Equal(frame.Coverage.Prospective.Next.Responses.Select(x => x.Id),
+            manifest.GetProperty("responseIds").EnumerateArray().Select(x => x.GetGuid()));
+        Assert.True(JsonElement.DeepEquals(raw.GetProperty("findings"), manifest.GetProperty("findings")));
+        Assert.Equal(f.Original.Source.Content, provider.OriginalEvidence.GetProperty("source").GetProperty("content").GetString());
+        var current = provider.CurrentEvidence.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web)!;
+        Assert.Equal(operation.Candidate, current.CandidateId);
+        Assert.Equal(input.Select(operation.Candidate).Passages, current.Passages);
+        Assert.Equal("current", provider.ResponseEvidence.GetProperty("source").GetProperty("section").GetString());
         if (cancel) Assert.True(f.Store.Cancel(f.Handle, f.Baseline));
         var before = f.Progress();
         Exception? cancelled = null;
@@ -2166,11 +2397,9 @@ public sealed class TimelineFactGuidedOwnedInputTests
         var stale = await Record.ExceptionAsync(() => first.Conversation.AdvanceCandidateAsync(firstOutcome));
         Assert.True(stale is TimelineFactConflictException or OperationCanceledException, stale?.ToString());
         Assert.Same(source, pin.View.Responses[0].ResolveNativeSource(frame.Coverage.Prospective.Next, pin.View.Anchor));
-        Assert.Equal(1, firstProvider.Calls);
-        Assert.Equal(1, provider.Calls);
+        AssertScopedDecisionProtocol(firstProvider, 1);
+        AssertScopedDecisionProtocol(provider, 1);
         Assert.Equal(1, probe.Factories);
-        Assert.Equal(1, firstProvider.ReservedCalls);
-        Assert.Equal(1, provider.ReservedCalls);
         Assert.Equal(2, first.Provider.Requests);
         Assert.Equal(2, second.Provider.Requests);
         f.AssertUnchanged(before);
@@ -2618,7 +2847,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Same(f.Original, input.Original);
         using var native = new Native(f, input, operation: operation);
         native.Provider.WithAnswers = true;
-        var provider = new SharedDecisionProvider { Mode = "answered" };
+        var provider = new SharedDecisionProvider { Mode = "answered", CompactResponses = true };
         using var http = new HttpClient(provider);
         var probe = new DecisionProbe(new CustomOpenAIClient("fake-offline-credential", http));
         try
@@ -2677,8 +2906,9 @@ public sealed class TimelineFactGuidedOwnedInputTests
             var actualCurrent = provider.CurrentEvidence.Deserialize<TimelineFactGuidedCurrentSourcePayload>(JsonSerializerOptions.Web)!;
             Assert.Equal(operation.Candidate, actualCurrent.CandidateId);
             Assert.Equal(input.Select(operation.Candidate).Passages, actualCurrent.Passages);
-            Assert.True(JsonElement.DeepEquals(measured, provider.ResponseEvidence));
-            Assert.Equal(new[] { "original", "current", "answers", $"response:{frame.ResponseId:D}" }, provider.RequestedSections);
+            Assert.True(JsonElement.DeepEquals(measured, TimelineFactGuidedToolConversation.DecisionCapability.ExpandCompactResponse(
+                provider.ResponseEvidence, actual, provider.CurrentEvidence, provider.AnswerEvidence)));
+            Assert.Equal(new[] { "base", "answers", $"compact-response:{frame.ResponseId:D}" }, provider.RequestedSections);
             var actualAnswers = provider.AnswerEvidence.EnumerateArray().ToArray();
             Assert.Equal(texts, actualAnswers.Select(x => x.GetProperty("text").GetString()));
             Assert.Equal(round.Questions.Select(x => x.Text), actualAnswers.Select(x => x.GetProperty("question").GetString()));
@@ -2690,9 +2920,9 @@ public sealed class TimelineFactGuidedOwnedInputTests
                 Assert.Equal(x.GetProperty("text").GetString()!.Length, x.GetProperty("length").GetInt32());
                 Assert.Equal(x.GetProperty("text").GetString(), x.GetProperty("quote").GetString());
             });
-            Assert.Equal(5, provider.ActualRequestBytes.Count);
-            Assert.Equal(5, provider.ActualInputCosts.Count);
-            Assert.Equal(new[] { 1, 2, 3, 4, 5 }, provider.ActualReservations);
+            Assert.Equal(4, provider.ActualRequestBytes.Count);
+            Assert.Equal(4, provider.ActualInputCosts.Count);
+            Assert.Equal(new[] { 1, 2, 3, 4 }, provider.ActualReservations);
             Assert.All(provider.ActualInputCosts, count => Assert.InRange(count, 0, 121856));
             Assert.Equal("Resolved", outcome.Result.Decision);
             Assert.Empty(outcome.Result.Questions);
@@ -2727,7 +2957,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             Assert.True(stale is TimelineFactConflictException or OperationCanceledException, stale?.ToString());
             Assert.Equal(new[] { "original", "current", $"response:{firstFrame.ResponseId:D}" }, firstProvider.RequestedSections);
             Assert.Equal(firstProvider.RequestedSections.Count + 1, firstProvider.Calls);
-            Assert.Equal(5, provider.Calls);
+            Assert.Equal(4, provider.Calls);
             Assert.Equal(1, probe.Factories);
             Assert.Equal(4, native.Provider.Requests);
             f.AssertUnchanged(expected);

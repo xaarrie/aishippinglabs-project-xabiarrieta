@@ -159,7 +159,14 @@ public sealed class TimelineFactGenerationFeedbackTests
         await using var verify = f.Db();
         var old = await verify.TimelineFactJobs.SingleAsync(x => x.Id == previous);
         Assert.Equal("Superseded", old.State); Assert.Equal(originalInput, old.ExtractionInputJson); Assert.Equal(feedbackJson, old.ExtractionFeedbackJson);
-        Assert.Equal("Generated", (await verify.TimelineFactProposals.SingleAsync()).Status); Assert.Empty(await verify.TimelineFacts.ToListAsync());
+        var proposal = await verify.TimelineFactProposals.SingleAsync(); Assert.Equal("Generated", proposal.Status);
+        var addition = await verify.TimelineFactAdditions.SingleAsync(x => x.ProposalId == proposal.Id);
+        var draft = await verify.TimelineFacts.AsNoTracking().SingleAsync();
+        Assert.Equal(f.JobId, proposal.Id); Assert.Equal("Draft", draft.Status); Assert.Equal(addition.Id, draft.Id);
+        Assert.Equal(addition.Id, draft.AdditionId); Assert.Equal(proposal.Id, draft.CreationReviewId); Assert.Equal(f.Entry.Id, draft.EntryId);
+        Assert.Equal(proposal.SourceFingerprint, draft.SourceFingerprint); Assert.Equal(addition.Claim, draft.Claim);
+        Assert.Equal(addition.EntityKey, draft.EntityKey); Assert.Equal(addition.EntityType, draft.EntityType);
+        Assert.Equal(addition.SourceQuote, draft.SourceQuote); Assert.Equal(addition.SourceKind, draft.SourceKind);
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(verify).AcceptAsync(f.Scope, f.JobId, f.Actor.Id, false));
     }
 
@@ -296,10 +303,25 @@ public sealed class TimelineFactGenerationFeedbackTests
     {
         var f = new Fixture(); await f.Initialize(); await f.Run(); await f.Resume();
         f.Approved = true; Assert.Equal("Completed", await f.Run());
-        await f.Resume();
+        var predecessorId = f.JobId;
         await using var db = f.Db();
-        var snapshot = await db.ReadExtractionInputAsync(await db.TimelineFactJobs.SingleAsync(x => x.Id == f.JobId), f.Entry);
+        var predecessor = await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == predecessorId);
+        Assert.NotNull((await db.ReadExtractionInputAsync(predecessor, f.Entry)).ExtractionFeedback);
+        Assert.Null(predecessor.ExtractionFeedbackJson); // Approved output has no rejection feedback.
+        var draft = await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.CreationReviewId == predecessorId);
+        Assert.Equal("Draft", draft.Status);
+        var before = JsonSerializer.Serialize(draft);
+        var revision = await db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        var successor = TimelineFactProcessing.NewExtractionJob(f.Entry);
+        await db.StageExtractionInputAsync(successor, f.Entry, predecessorId);
+        var snapshot = JsonSerializer.Deserialize<TimelineExtractionSnapshot>(successor.ExtractionInputJson!)!;
+        Assert.Equal(predecessorId, snapshot.PredecessorId);
         Assert.Null(snapshot.ExtractionFeedback); // Only predecessor OUTPUT, never recursive historical guidance.
+        await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Resume()); // A persisted Draft locks generation.
+        Assert.Equal(predecessorId, f.JobId);
+        Assert.Equal(before, JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)));
+        Assert.Equal(revision, await db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
+        Assert.False(await db.TimelineFactJobs.AnyAsync(x => x.Id == successor.Id));
     }
 
     [Theory]
