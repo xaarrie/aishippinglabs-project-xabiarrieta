@@ -1,5 +1,5 @@
 // Offline interaction test. Real React/Vite/Chromium; synthetic authorized API only.
-// node tests/entryFactsJourney.browser.mjs <existing-playwright-index.mjs> <chrome.exe> [--persisted-drafts-only]
+// node tests/entryFactsJourney.browser.mjs <existing-playwright-index.mjs> <chrome.exe> [--persisted-drafts-only|--clarification-only]
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -11,10 +11,11 @@ import react from '../node_modules/@vitejs/plugin-react/dist/index.js';
 const { chromium } = await import(pathToFileURL(process.argv[2]).href);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const server = await createServer({ root, configFile: false, envFile: false, plugins: [react()],
-  cacheDir: 'C:/Windows/Temp/project-timeline-t2-vite-cache',
+  cacheDir: 'C:/Windows/Temp/project-timeline-t74-ui-vite-cache',
   server: { host: '127.0.0.1', port: 5179, strictPort: true } });
 let browser, releaseDraftRead, testFailure, testFailed = false;
 const persistedOnly = process.argv[4] === '--persisted-drafts-only';
+const clarificationOnly = process.argv[4] === '--clarification-only';
 try {
   await server.listen();
   browser = await chromium.launch({ executablePath: process.argv[3], headless: true });
@@ -24,6 +25,9 @@ try {
   let nextEntry = 0, nextGeneration = 0, nextProposal = 0, failGeneration = false, emptyGeneration = false, readOnly = false;
   let releaseRead, delayedRead, releaseSave, delayedSave, notifySaved;
   let delayDraftRead, notifyDraftRead, notifyDraftSettled;
+  let clarifyOutcome = 'unchanged', delayClarify, notifyClarify, releaseClarify;
+  const entryId = number => `10000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+  const generationId = number => `20000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
   const coverage = { currentExtractionState: 'Completed', entriesWithoutCompletedExtraction: 0 };
   const candidate = claim => ({ claim, entityKey: 'atlas', entityType: 'Project', sourceQuote: claim, sourceKind: 'Entry' });
   const sourceFor = id => {
@@ -40,7 +44,7 @@ try {
   const baseState = () => ({ source: null, refreshRequired: false, facts: [], proposals: [], candidates: [candidate('WRONG ROOT CANDIDATE')], processing: [], coverage, truncated: false, lifecycleState: 'NotGenerated', generationId: null, canEdit: true, canGenerate: true, canRegenerate: false });
   states.set('prior-entry', { ...baseState(), source: sourceFor('prior-entry'), lifecycleState: 'Reconciled', canEdit: false, canGenerate: false, facts: [priorFact],
     proposals: [draft('prior-accepted', 'Accepted', [fixtures.prior.candidate], { sourceFingerprint: sourceFor('prior-entry').fingerprint })] });
-  const sourcePath = id => `/projects/p/timelines/t/entries/${id}`;
+  const sourcePath = id => `/projects/p/timelines/t/entries/${/^e\d+$/.test(id) ? entryId(Number(id.slice(1))) : id}`;
   const origin = 'http://127.0.0.1:5179';
   page.on('pageerror', e => { errors.push(e.message); console.error('Browser error:', e.message); });
   await context.addInitScript(() => localStorage.setItem('projectTimelineToken', 'offline-synthetic-token'));
@@ -57,7 +61,7 @@ try {
     if (path === '/api/projects') return respond([]);
     if (path === '/api/timelines/t') return respond({ id: 't', projectId: 'p', code: 'T', name: 'Offline timeline' });
     if (path === '/api/timelines/t/entries' && method === 'POST') {
-      const id = `e${++nextEntry}`, body = request.postDataJSON();
+      const id = entryId(++nextEntry), body = request.postDataJSON();
       const entry = { ...body, id, timelineId: 't', entryNumber: nextEntry, author: { displayName: 'Offline user' }, artifacts: [] };
       entries.set(id, entry); states.set(id, { ...baseState(), source: sourceFor(id) });
       if (delayedSave) { const wait = delayedSave; delayedSave = null; notifySaved(); await wait; }
@@ -92,13 +96,30 @@ try {
       if (readOnly) Object.assign(snapshot, { canEdit: false, canGenerate: false, canRegenerate: false });
       return respond(snapshot);
     }
+    if (tail === '/fact-clarifications' && method === 'GET') return respond({ entryId: id, generationId: state.generationId,
+      lifecycleState: state.lifecycleState, current: [], history: [], truncated: false, canAnswer: false, canResume: false,
+      refreshRequired: state.refreshRequired });
+    if (clarificationOnly && method === 'POST' && /^\/fact-reconciliation\/[^/]+\/clarify$/.test(tail)) {
+      assert.equal(id, 'draft-a'); assert.equal(tail, '/fact-reconciliation/fact%20%2F%3F/clarify');
+      const body = request.postDataJSON(); assert.deepEqual(Object.keys(body), ['explanation']);
+      if (delayClarify) { const wait = delayClarify; delayClarify = null; notifyClarify(); await wait; }
+      if (typeof clarifyOutcome === 'number') return respond({ detail: 'untrusted provider secret' }, clarifyOutcome);
+      const fact = state.pendingFacts[0];
+      if (clarifyOutcome === 'conflict') Object.assign(fact, { claim: 'Refreshed <b>conflict</b>', conflictReason: 'Refreshed <script>reason</script>' });
+      if (clarifyOutcome === 'accepted') {
+        state.pendingFacts = []; state.facts = [{ ...fact, status: 'Accepted', valid: true, claim: 'Authoritative accepted fact' }];
+        state.lifecycleState = 'Reconciled'; state.canEdit = false; priorFact.valid = false;
+      }
+      return respond({ factId: fact.id, status: clarifyOutcome === 'accepted' ? 'Accepted' : 'Conflict',
+        changed: clarifyOutcome !== 'unchanged', attemptId: 'audit', revisionId: clarifyOutcome === 'unchanged' ? null : 'revision' });
+    }
     if (tail === '/fact-generation') {
       const body = request.postDataJSON();
       if (body.regenerate) assert.deepEqual(body, { regenerate: true, expectedGenerationId: state.generationId });
       else assert.deepEqual(body, {});
       assert.equal(readOnly, false);
       state.proposals.forEach(p => { p.state = 'Superseded'; });
-      state.generationId = `g${++nextGeneration}`; state.canRegenerate = true;
+      state.generationId = generationId(++nextGeneration); state.canRegenerate = true;
       if (failGeneration) {
         failGeneration = false; state.lifecycleState = 'Failed';
         state.processing = [{ id: state.generationId, kind: 'Extraction', state: 'Failed', attempts: 1, errorCode: 'Unavailable' }];
@@ -169,9 +190,85 @@ try {
     // Two synchronous submissions exercise the handler lock, not just disabled UI.
     const expectedEntry = nextEntry + 1;
     await page.getByRole('form', { name: 'Create timeline entry', exact: true }).evaluate(form => { form.requestSubmit(); form.requestSubmit(); });
-    await page.waitForURL(new RegExp(`/entries/e${expectedEntry}$`));
+    await page.waitForURL(`${origin}${sourcePath(`e${expectedEntry}`)}`);
   };
-  if (persistedOnly) {
+  if (clarificationOnly) {
+    const entry = (id, number) => ({ id, timelineId: 't', entryNumber: number, title: `Saved ${id}`, content: `Content ${id}`,
+      status: 'Draft', artifacts: [], author: { displayName: 'Offline user' } });
+    for (const [id, number] of [['draft-a', 1], ['draft-b', 2]]) entries.set(id, entry(id, number));
+    const a = { ...baseState(), source: sourceFor('draft-a'), lifecycleState: 'Pending', generationId: 'g-draft', canEdit: false,
+      pendingFacts: [{ id: 'fact /?', entryId: 'draft-a', status: 'Conflict', valid: true, creationReviewId: 'g-draft',
+        claim: 'Original conflict', sourceQuote: 'Saved quote', sourceKind: 'Entry', conflictReason: 'Original reason', relatedFacts: [], relatedFactsIncomplete: false }] };
+    a.proposals = [draft('g-draft', 'Generated', [candidate('Original conflict')], { sourceFingerprint: a.source.fingerprint })];
+    states.set('draft-a', a);
+    states.set('draft-b', { ...baseState(), source: sourceFor('draft-b'), lifecycleState: 'Pending',
+      pendingFacts: [{ id: 'b', entryId: 'draft-b', status: 'Draft', claim: 'Entry B draft', sourceQuote: '', sourceKind: 'Entry' }] });
+    const section = page.getByRole('region', { name: 'Persisted draft facts', exact: true });
+    const input = () => page.getByLabel('Explanation for conflict fact /?', { exact: true });
+    const submit = () => button('Clarify conflict');
+    const posts = () => calls.filter(c => c.method === 'POST' && c.path.includes('/fact-reconciliation/'));
+    const refresh = async () => {
+      const response = page.waitForResponse(r => new URL(r.url()).pathname === '/api/entries/draft-a/facts');
+      await button('Refresh fact state').click(); await response;
+    };
+    await page.goto(`${origin}${sourcePath('draft-a')}`); await section.waitFor();
+    assert.equal(await submit().isDisabled(), true);
+    await input().fill('  \n '); assert.equal(await submit().isDisabled(), true); assert.equal(posts().length, 0);
+    await input().fill('x'.repeat(4001)); assert.equal(await submit().isDisabled(), true); assert.equal(posts().length, 0);
+    const literal = '  <script>literal</script>😀' + 'x'.repeat(3970) + '  ';
+    assert.equal(literal.length, 4000); await input().fill(literal); assert.equal(await submit().isDisabled(), false);
+    const readsBefore = calls.filter(c => c.path === '/api/entries/draft-a/facts').length;
+    const entered = new Promise(resolve => { notifyClarify = resolve; });
+    delayClarify = new Promise(resolve => { releaseClarify = resolve; });
+    await submit().evaluate(element => { element.click(); element.click(); }); await entered;
+    assert.equal(posts().length, 1); assert.deepEqual(JSON.parse(posts()[0].body), { explanation: literal });
+    assert.equal(await button('Reconcile current generation').isDisabled(), true);
+    releaseClarify();
+    await page.getByText('Clarification audited; the fact and its revision are unchanged.', { exact: true }).waitFor();
+    await section.waitFor();
+    assert.equal(calls.filter(c => c.path === '/api/entries/draft-a/facts').length, readsBefore + 1);
+    assert.equal(priorFact.valid, true); assert.equal(a.pendingFacts[0].claim, 'Original conflict');
+
+    clarifyOutcome = 'conflict'; await input().fill('Use the later source.'); await submit().click();
+    await page.getByText('Clarification saved; the fact remains in conflict.', { exact: true }).waitFor();
+    await section.getByText('Conflict: Refreshed <b>conflict</b>', { exact: true }).waitFor();
+    await section.getByText('Conflict reason: Refreshed <script>reason</script>', { exact: true }).waitFor();
+    assert.equal(await section.locator('script, b').count(), 0); assert.equal(priorFact.valid, true);
+    for (const status of [409, 502]) {
+      clarifyOutcome = status; const value = `Retain literal ${status} <img src=x>`;
+      await input().fill(value); const before = posts().length; await submit().click();
+      await page.getByRole('alert').filter({ hasText: 'No clarification result was confirmed' }).waitFor();
+      await page.getByRole('region', { name: 'Retained clarification drafts' }).getByText(value, { exact: true }).waitFor();
+      assert.equal(posts().length, before + 1); assert.equal(priorFact.valid, true);
+      await refresh(); await section.waitFor(); assert.equal(await input().inputValue(), value); assert.equal(posts().length, before + 1);
+    }
+    a.canEdit = true; // Exercise an editor already open before the authoritative source lock.
+    await page.goto(`${origin}${sourcePath('draft-a')}/edit`); await section.waitFor();
+    await page.locator('#edit-entry-content').fill('Unsaved content');
+    assert.equal(await section.count(), 0); assert.equal(posts().length, 4);
+    await page.locator('#edit-entry-content').fill(entries.get('draft-a').content); await section.waitFor();
+    a.refreshRequired = true; await refresh(); await section.waitFor({ state: 'hidden' }); assert.equal(await section.count(), 0);
+    a.refreshRequired = false; await refresh(); await section.waitFor();
+    readOnly = true; await page.reload(); await page.getByText('Read-only fact access.', { exact: true }).waitFor();
+    assert.equal(await submit().isDisabled(), true); readOnly = false;
+    await page.reload(); await section.waitFor(); await input().fill('Delayed navigation');
+    clarifyOutcome = 'conflict';
+    const delayed = new Promise(resolve => { notifyClarify = resolve; });
+    delayClarify = new Promise(resolve => { releaseClarify = resolve; });
+    await submit().click(); await delayed;
+    await page.evaluate(path => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')); }, sourcePath('draft-b'));
+    await section.getByText('Draft: Entry B draft', { exact: true }).waitFor(); releaseClarify();
+    await page.waitForTimeout(100); assert.equal(await section.getByText('Draft: Entry B draft', { exact: true }).count(), 1);
+    assert.equal(await page.getByText('Clarification saved; the fact remains in conflict.', { exact: true }).count(), 0);
+    await page.goto(`${origin}${sourcePath('draft-a')}`); await section.waitFor();
+    clarifyOutcome = 'accepted'; await input().fill('Resolved.'); await submit().click();
+    await page.getByText('Clarification saved; the fact was accepted.', { exact: true }).waitFor();
+    await page.getByText('Reconciled', { exact: true }).first().waitFor();
+    await page.getByText('Stored facts (1)', { exact: true }).click();
+    await page.getByText('Active: Authoritative accepted fact', { exact: false }).waitFor();
+    assert.equal(priorFact.valid, false); assert.equal(posts().length, 6); assert.deepEqual(errors, []);
+    console.log('PASS clarification validation, literal body, double-click, outcomes, authoritative refresh, failures and navigation');
+  } else if (persistedOnly) {
     const entry = (id, number) => ({ id, timelineId: 't', entryNumber: number, title: `Saved ${id}`, content: `Content ${id}`,
       status: 'Draft', artifacts: [], author: { displayName: 'Offline user' } });
     for (const [id, number] of [['draft-a', 1], ['draft-b', 2]]) entries.set(id, entry(id, number));
@@ -184,7 +281,7 @@ try {
     const a = { ...baseState(), source: sourceFor('draft-a'), lifecycleState: 'Pending', generationId: 'g-draft', canRegenerate: true,
       pendingFacts: [
         pending('draft', 'Draft', claim, { conflictReason: 'Draft reason must stay hidden' }),
-        pending('empty', 'Conflict', 'Complete empty', { conflictReason: reason, relatedFacts: [], relatedFactsIncomplete: false }),
+        pending('empty', 'Conflict', 'Complete empty', { valid: true, creationReviewId: 'g-draft', conflictReason: reason, relatedFacts: [], relatedFactsIncomplete: false }),
         pending('partial-empty', 'Conflict', 'Incomplete empty', { relatedFacts: [], relatedFactsIncomplete: true }),
         pending('partial', 'Conflict', 'Incomplete list', { relatedFacts: [related], relatedFactsIncomplete: true }),
         pending('legacy', 'Conflict', 'Legacy unavailable'),
@@ -204,7 +301,9 @@ try {
     await page.goto(`${origin}${sourcePath('draft-a')}/edit`);
     await section.waitFor();
     assert.equal(await rows.count(), 6);
-    assert.equal(await section.locator('button, a, input, select, textarea, form').count(), 0);
+    assert.equal(await section.getByLabel('Explanation for conflict empty', { exact: true }).count(), 1);
+    assert.equal(await section.getByRole('button', { name: 'Clarify conflict', exact: true }).isDisabled(), true);
+    assert.equal(await section.locator('a, input, select, form').count(), 0);
     assert.equal(await section.getByText(claim, { exact: false }).count(), 1);
     assert.equal(await section.getByText(reason, { exact: false }).count(), 1);
     assert.equal(await section.getByText(relatedClaim, { exact: false }).count(), 2);
@@ -218,7 +317,8 @@ try {
       await row(label).getByText('Related facts or their completeness are unavailable.', { exact: true }).waitFor();
     assert.equal(await row('Unknown completeness').getByText(relatedClaim, { exact: false }).count(), 1);
     assert.equal(await section.getByText('Separate generated evidence', { exact: true }).count(), 0);
-    await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Separate generated evidence', { exact: true }).waitFor();
+    const generatedClaim = page.getByRole('region', { name: 'Current generated candidates', exact: true }).locator('strong').filter({ hasText: 'Separate generated evidence' });
+    await generatedClaim.waitFor(); assert.equal(await generatedClaim.textContent(), 'Separate generated evidence');
     assert.equal(await section.locator('#draft-injection, #related-injection, script, svg, img').count(), 0);
     assert.equal(await page.evaluate(() => window.draftInjected), undefined);
 
@@ -267,20 +367,23 @@ try {
   assert.equal(await page.getByText('WRONG ROOT CANDIDATE', { exact: true }).count(), 0);
   assert.equal(await button('Accept fact proposal').count(), 0, 'raw Generated draft cannot be accepted');
   await page.reload(); await visible('Pending'); assert.equal(countGenerations(), 1, 'reload must not regenerate');
+  await button('Close extraction').click();
   await page.waitForFunction(() => [...document.querySelectorAll('a')].some(a => a.textContent === 'Edit source' && a.getAttribute('aria-disabled') === 'false'));
   await page.getByRole('link', { name: 'Edit source', exact: true }).click();
   await page.waitForURL(`${origin}${sourcePath('e1')}/edit`);
   await page.locator('#edit-entry-content').fill('Atlas capacity is 25 units.');
-  assert.equal(await button('Regenerate pending facts').isDisabled(), true, 'dirty source blocks fact mutation');
+  assert.equal(await button('Extract (model run)').isDisabled(), true, 'dirty source blocks fact mutation');
   assert.equal(await button('Reconcile current generation').isDisabled(), true);
   await button('Refresh fact state').click();
   assert.equal(await page.locator('#edit-entry-content').inputValue(), 'Atlas capacity is 25 units.', 'read refresh retains dirty editor');
   await button('Save entry').click(); await page.waitForURL(`${origin}${sourcePath('e1')}`);
   await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Atlas capacity is 25 units.', { exact: true }).first().waitFor();
   assert.equal(countGenerations(), 2, 'update auto-generates exactly once');
-  await button('Regenerate pending facts').evaluate(element => { element.click(); element.click(); });
-  await visible('Generation: g3'); assert.equal(countGenerations(), 3);
-  const historyState = states.get('e1');
+  await button('Close extraction').click();
+  await button('Extract (model run)').evaluate(element => { element.click(); element.click(); });
+  await visible(`Generation: ${generationId(3)}`); assert.equal(countGenerations(), 3);
+  await button('Close extraction').click();
+  const historyState = states.get(entryId(1));
   historyState.proposals.unshift(...Array.from({ length: 55 }, (_, i) => draft(`historical-${i}`, 'Superseded', [], { sourceFingerprint: historyState.source.fingerprint })));
   await button('Refresh fact state').click();
   await visible('Fact/proposal/processing lists are truncated.');
@@ -295,7 +398,7 @@ try {
   assert.equal(priorFact.valid, false);
   const replacement = effective.get(priorFact.invalidatedByFactId);
   assert.equal(replacement.claim, fixtures.updated.candidate.claim);
-  assert.equal(replacement.entryId, 'e1'); assert.notEqual(replacement.creationReviewId, priorFact.creationReviewId);
+  assert.equal(replacement.entryId, entryId(1)); assert.notEqual(replacement.creationReviewId, priorFact.creationReviewId);
   assert.equal(entries.get('prior-entry').content, fixtures.prior.content);
   assert.equal(await page.getByRole('link', { name: 'Edit source', exact: true }).getAttribute('aria-disabled'), 'true');
   await page.getByRole('link', { name: 'New correction entry', exact: true }).waitFor();
@@ -315,8 +418,11 @@ try {
   assert.equal(await page.getByText(/untrusted provider secret/).count(), 0);
   const failuresCount = countGenerations();
   await page.reload(); await visible('Failed'); assert.equal(countGenerations(), failuresCount);
-  emptyGeneration = true; await button('Regenerate pending facts').click(); await visible('Empty');
-  await visible('No candidates in this completed generation.');
+  await button('Close extraction').click();
+  emptyGeneration = true; await button('Extract (model run)').click(); await visible('Empty');
+  await button('Close extraction').click();
+  await page.getByRole('region', { name: 'Current generated candidates', exact: true })
+    .getByText('No candidates in this completed generation.', { exact: true }).waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll('a')].some(a => a.textContent === 'Edit source' && a.getAttribute('aria-disabled') === 'false'));
   await page.getByRole('link', { name: 'Edit source', exact: true }).click();
   await page.locator('#edit-entry-content').waitFor();
@@ -375,12 +481,12 @@ try {
   assert.equal(await button('Save entry').isDisabled(), true, 'stale editor must not overwrite a newer saved source');
   await button('Reload saved source (discard draft)').click();
   assert.equal(await page.locator('#edit-entry-content').inputValue(), 'Atlas capacity is 35 units.');
-  states.get('e3').refreshRequired = true;
+  states.get(entryId(3)).refreshRequired = true;
   await button('Refresh fact state').click();
   await page.getByText('Saved source or fact evidence changed during the read. Refresh before reconciling.', { exact: true }).waitFor();
   assert.equal(await button('Reconcile current generation').isDisabled(), true);
-  states.get('e3').refreshRequired = false;
-  states.get('e3').proposals[0].sourceFingerprint = 'F'.repeat(64);
+  states.get(entryId(3)).refreshRequired = false;
+  states.get(entryId(3)).proposals[0].sourceFingerprint = 'F'.repeat(64);
   await button('Refresh fact state').click();
   assert.equal(await button('Reconcile current generation').isDisabled(), true, 'fingerprint mismatch must fail closed even without a refresh flag');
   assert.equal(countGenerations(), generationCountBeforeLeaving + 2, 'only the two explicit second-tab saves generate; first-tab refresh remains GET-only');
@@ -388,14 +494,14 @@ try {
 
   // Both retry/backoff and loading are read-only states on reload.
   for (const lifecycleState of ['Retry', 'Loading']) {
-    Object.assign(states.get('e2'), { lifecycleState, canEdit: true, canGenerate: true, canRegenerate: true,
+    Object.assign(states.get(entryId(2)), { lifecycleState, canEdit: true, canGenerate: true, canRegenerate: true,
       processing: [{ id: 'retry', kind: 'Extraction', state: lifecycleState, attempts: 2, errorCode: 'RateLimited', nextAttemptAtUtc: '2030-01-01T00:00:00Z' }] });
     await page.goto(`${origin}${sourcePath('e2')}`); await visible(lifecycleState);
     assert.equal(await button('Reconcile current generation').isDisabled(), true);
     assert.equal(countGenerations(), failuresCount + 3);
   }
   readOnly = true; await page.reload(); await visible('Read-only fact access.');
-  assert.equal(await button('Regenerate pending facts').isDisabled(), true);
+  assert.equal(await button('Extract (model run)').isDisabled(), true);
   assert.equal(await page.getByRole('link', { name: 'Edit source', exact: true }).getAttribute('aria-disabled'), 'true');
   assert.deepEqual(errors, []);
   console.log(`PASS retry/backoff/loading and read-only authorization; ${calls.length} mocked API requests; no browser errors; no live backend/model/database calls`);

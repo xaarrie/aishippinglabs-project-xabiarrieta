@@ -386,6 +386,44 @@ test('conflict related facts distinguish complete, incomplete and unavailable wi
   assert.deepEqual(review.currentPersistedDrafts({ source, pendingFacts: [{ ...conflict, status: 'Accepted' }] }, 'e'), []);
 });
 
+test('clarification posts only the literal explanation to encoded entry and fact IDs', async () => {
+  const calls = [], signal = new AbortController().signal;
+  const client = createFactReviewClient(async (...args) => { calls.push(args); return { status: 'Conflict' }; });
+  const explanation = '  <script>literal</script>\n😀  ';
+  assert.deepEqual(await client.clarify('entry /?', 'fact /?', explanation, { signal }), { status: 'Conflict' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], '/api/entries/entry%20%2F%3F/fact-reconciliation/fact%20%2F%3F/clarify');
+  assert.equal(calls[0][1].method, 'POST'); assert.equal(calls[0][1].signal, signal);
+  assert.deepEqual(JSON.parse(calls[0][1].body), { explanation });
+});
+
+test('clarification validation accepts literal 4000 UTF-16 units and rejects blank or overlong input', () => {
+  for (const value of ['', ' \n\u0085', 'x'.repeat(4001), '😀'.repeat(2001)])
+    assert.equal(review.validFactExplanation(value), false);
+  for (const value of [' x ', 'x'.repeat(4000), '😀'.repeat(2000)])
+    assert.equal(review.validFactExplanation(value), true);
+});
+
+test('clarification eligibility uses current persisted conflict provenance, not source edit permission', () => {
+  const source = { entryId: 'e', timelineId: 't', title: 'Saved', content: 'Source', status: 'Draft', fingerprint: 'a'.repeat(64) };
+  const entry = { id: 'e', timelineId: 't', title: source.title, content: source.content, status: source.status };
+  const fact = { id: 'f', entryId: 'e', status: 'Conflict', valid: true, creationReviewId: 'g' };
+  const state = { source, lifecycleState: 'Pending', generationId: 'g', canEdit: false, pendingFacts: [fact],
+    proposals: [{ proposalId: 'g', state: 'Generated', sourceFingerprint: source.fingerprint }] };
+  const allowed = { canWrite: true };
+  assert.equal(review.canClarifyPersistedFact(state, entry, fact, allowed), true);
+  for (const flags of [{}, { canWrite: true, dirty: true }, { canWrite: true, busy: true },
+    { canWrite: true, blocked: true }, { canWrite: true, conflict: true }])
+    assert.equal(review.canClarifyPersistedFact(state, entry, fact, flags), false);
+  for (const invalid of [{ ...fact, status: 'Draft' }, { ...fact, valid: false },
+    { ...fact, creationReviewId: 'old' }, { ...fact, entryId: 'other' }])
+    assert.equal(review.canClarifyPersistedFact({ ...state, pendingFacts: [invalid] }, entry, invalid, allowed), false);
+  for (const invalid of [{ ...state, refreshRequired: true }, { ...state, source: { ...source, status: 'Accepted' } },
+    { ...state, proposals: [] }, { ...state, pendingFacts: [] }])
+    assert.equal(review.canClarifyPersistedFact(invalid, entry, fact, allowed), false);
+  assert.equal(review.canClarifyPersistedFact(state, { ...entry, content: 'changed' }, fact, allowed), false);
+});
+
 test('main entry screen uses fact review, not legacy review-to-PUT application', () => {
   const app = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
   const component = readFileSync(new URL('./FactReview.jsx', import.meta.url), 'utf8');

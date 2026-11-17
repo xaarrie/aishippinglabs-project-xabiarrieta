@@ -12,7 +12,10 @@ export function createFactReviewClient(api) {
     plan: (id, previousProposalId = null, answers = [], options = {}) => api(`${root(id)}/fact-proposals`, {
       ...options, method: 'POST', body: JSON.stringify({ previousProposalId, answers })
     }),
-    accept: (id, proposalId, options = {}) => api(`${root(id)}/fact-proposals/${encodeURIComponent(proposalId)}/accept`, { ...options, method: 'POST' })
+    accept: (id, proposalId, options = {}) => api(`${root(id)}/fact-proposals/${encodeURIComponent(proposalId)}/accept`, { ...options, method: 'POST' }),
+    clarify: (id, factId, explanation, options = {}) => api(`${root(id)}/fact-reconciliation/${encodeURIComponent(factId)}/clarify`, {
+      ...options, method: 'POST', body: JSON.stringify({ explanation })
+    })
   };
 }
 // The server orders proposals newest first and supersedes old source/generation work.
@@ -46,6 +49,20 @@ export function currentPersistedDrafts(state, entryId) {
       return { id: fact.id, claim: fact.claim, sourceQuote: fact.sourceQuote, sourceKind: fact.sourceKind, status: fact.status,
         conflictReason: isConflict ? fact.conflictReason ?? null : null, relatedFacts, relatedFactsState };
     });
+}
+// Match .NET IsNullOrWhiteSpace and count UTF-16 code units without altering evidence.
+export function validFactExplanation(value) {
+  return typeof value === 'string' && value.length <= 4000
+    && !/^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u.test(value);
+}
+// These are display/action preconditions, not proof of the server's provenance checks.
+export function canClarifyPersistedFact(state, entry, fact, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {
+  const source = savedFactSource(state, entry?.id);
+  const current = state?.pendingFacts?.find(item => item.id === fact?.id && item.entryId === entry?.id);
+  return !!(canWrite && !dirty && !busy && !blocked && !conflict && source && source.status !== 'Accepted'
+    && entryMatchesFactSource(entry, source) && state.lifecycleState === 'Pending' && factGenerationMatchesSource(state)
+    && fact?.status === 'Conflict' && current?.status === 'Conflict' && current.valid === true
+    && current.creationReviewId && current.creationReviewId === state.generationId);
 }
 export function factGenerationMatchesSource(state) {
   const source = savedFactSource(state), generated = currentFactGeneration(state);

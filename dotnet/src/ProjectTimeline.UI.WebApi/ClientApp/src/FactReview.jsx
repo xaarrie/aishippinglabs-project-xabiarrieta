@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
-import { canAcceptFactProposal, canAcceptCurrentFactProposal, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
+import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, validFactExplanation, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
 
 const client = createFactReviewClient(api);
 const lifecycleText = {
@@ -20,6 +20,9 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
   const [proposal, setProposal] = useState(null);
   // Local snapshots keep their original proposal/question identity, never an index alone.
   const [drafts, setDrafts] = useState([]);
+  const [clarificationDrafts, setClarificationDrafts] = useState([]);
+  const [clarificationMessage, setClarificationMessage] = useState('');
+  const applied = useRef({ count: 0, state: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
@@ -31,14 +34,15 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
 
   const applyState = response => {
     const value = savedFactSource(response, entry.id) ? response : { ...response, source: null, refreshRequired: true };
+    applied.current = { count: applied.current.count + 1, state: value };
     setState(value); callbacks.current.onStateChange(value);
     const next = currentFactReconciliation(value);
     setProposal(next);
   };
   const refresh = (explicit = false) => reads.current?.refresh(explicit);
   useEffect(() => {
-    lock.current = false; setBusy(false); setState(null); setProposal(null); setDrafts([]);
-    setError(''); setConflict(false);
+    lock.current = false; setBusy(false); setState(null); setProposal(null); setDrafts([]); setClarificationDrafts([]);
+    setError(''); setConflict(false); setClarificationMessage('');
     const queue = createFactRefreshQueue({
       read: signal => client.read(entry.id, { signal }), onValue: applyState,
       onExplicit: () => { setError(''); setConflict(false); callbacks.current.onRefreshClarifications(); },
@@ -98,6 +102,39 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
       }
     }
   };
+  const clarify = async fact => {
+    const flags = { canWrite, dirty, busy, blocked, conflict };
+    const draft = clarificationDrafts.find(item => item.factId === fact.id && item.fingerprint === state?.source?.fingerprint);
+    if (lock.current || !canClarifyPersistedFact(state, entry, fact, flags) || !validFactExplanation(draft?.text)) return;
+    const request = fence.begin(), queue = reads.current, before = applied.current.count;
+    let confirmed = false;
+    lock.current = true; queue.hold(true); setBusy(true); callbacks.current.onActiveChange(true); setError(''); setClarificationMessage('');
+    try {
+      const result = await client.clarify(entry.id, fact.id, draft.text, { signal: request.signal });
+      if (!fence.isCurrent(request)) return;
+      if (result?.factId !== fact.id || !['Accepted', 'Conflict'].includes(result.status)
+        || typeof result.changed !== 'boolean' || !result.attemptId) throw new Error('Unconfirmed result');
+      confirmed = true; setConflict(false);
+      setClarificationMessage(!result.changed ? 'Clarification audited; the fact and its revision are unchanged.'
+        : result.status === 'Accepted' ? 'Clarification saved; the fact was accepted.' : 'Clarification saved; the fact remains in conflict.');
+    } catch (e) {
+      if (fence.isCurrent(request)) {
+        setError('No clarification result was confirmed. Refresh fact state before deciding whether to try again; your explanation is retained.');
+        setConflict(true);
+      }
+    } finally {
+      if (fence.isCurrent(request)) {
+        queue.hold(false); await queue.refresh();
+        if (fence.isCurrent(request)) {
+          if (confirmed && applied.current.count > before && !applied.current.state?.refreshRequired
+            && applied.current.state?.source?.fingerprint === draft.fingerprint)
+            setClarificationDrafts(current => current.filter(item => item !== draft));
+          lock.current = false; setBusy(false); callbacks.current.onActiveChange(false);
+          queue.hold(externallyBlocked.current); callbacks.current.onRefreshClarifications();
+        }
+      }
+    }
+  };
   const source = savedFactSource(state, entry.id);
   const persistedDrafts = !dirty && !busy && !blocked && !conflict && entryMatchesFactSource(entry, source)
     ? currentPersistedDrafts(state, entry.id) : null;
@@ -126,6 +163,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
     </div>
     <p className="muted">Generation and reconciliation may incur model billing. Regeneration supersedes the current draft; it never activates facts.</p>
     {error && <p role="alert" className="request-feedback request-error">{error}</p>}
+    {clarificationMessage && <p role="status">{clarificationMessage}</p>}
     {persistedDrafts?.length > 0 && <section aria-label="Persisted draft facts">
       <h4>Persisted draft facts (not proposal evidence)</h4>
       <ul>{persistedDrafts.map(fact => <li key={fact.id}>
@@ -138,9 +176,28 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
           {fact.relatedFacts.length > 0 && <ul aria-label="Related facts">{fact.relatedFacts.map(related => <li key={related.id}>
             Entry {related.entryNumber} ({related.entryId}), fact {related.id}: {related.claim}
           </li>)}</ul>}
+          {canClarifyPersistedFact(state, entry, fact, { canWrite: true }) && <>
+            <label>Explanation for conflict {fact.id}<textarea aria-label={`Explanation for conflict ${fact.id}`} disabled={!canClarifyPersistedFact(state, entry, fact, { canWrite, dirty, busy, blocked, conflict })}
+              value={clarificationDrafts.find(item => item.factId === fact.id && item.fingerprint === source.fingerprint)?.text ?? ''}
+              onChange={event => {
+                const text = event.target.value;
+                setClarificationDrafts(current => [...current.filter(item => !(item.factId === fact.id && item.fingerprint === source.fingerprint)),
+                  { factId: fact.id, fingerprint: source.fingerprint, text }].filter(item => item.text.length));
+              }} /></label>
+            <p className="muted">Explain the conflict (1–4,000 UTF-16 characters). The explanation is sent literally and may incur model billing.</p>
+            <button type="button" className="secondary" disabled={!canClarifyPersistedFact(state, entry, fact, { canWrite, dirty, busy, blocked, conflict })
+              || !validFactExplanation(clarificationDrafts.find(item => item.factId === fact.id && item.fingerprint === source.fingerprint)?.text)}
+              onClick={() => clarify(fact)}>Clarify conflict</button>
+          </>}
         </div>}
       </li>)}</ul>
     </section>}
+    {clarificationDrafts.some(item => !persistedDrafts?.some(fact => fact.id === item.factId && source?.fingerprint === item.fingerprint)) &&
+      <section aria-label="Retained clarification drafts"><h4>Retained clarification drafts (not confirmed)</h4>
+        <p>Check the current saved fact before explicitly submitting again. Navigating away loses these local drafts.</p>
+        {clarificationDrafts.filter(item => !persistedDrafts?.some(fact => fact.id === item.factId && source?.fingerprint === item.fingerprint))
+          .map(item => <div key={`${item.fingerprint}-${item.factId}`}><small>Fact {item.factId}</small><pre className="entry-content">{item.text}</pre></div>)}
+      </section>}
     {state && <>
       <section aria-label="Current generated candidates"><h4>{state.lifecycleState === 'Reconciled' ? 'Generated evidence (read-only history)' : 'Current generated candidates (pending, not active)'}</h4>
         {generated ? <><small>Generation: {state.generationId}</small><ul>{generated.additions.map((fact, i) => <li key={i}><strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>{!generated.additions.length && <p>No candidates in this completed generation.</p>}</> : <p>Current generated evidence is not available in this view. Refresh to confirm processing; history and active facts are not candidates.</p>}
