@@ -61,7 +61,7 @@ export function validClarificationResult(value, expectedFactId) {
   const generatedId = id => guid(id) && !/^0{8}(-0{4}){3}-0{12}$/.test(id);
   if (!value || !guid(expectedFactId) || !guid(value.factId) || value.factId.toLowerCase() !== expectedFactId.toLowerCase()
     || !['Accepted', 'Conflict'].includes(value.status) || typeof value.changed !== 'boolean'
-    || !generatedId(value.attemptId) || !guid(value.factVersion)
+    || !generatedId(value.attemptId) || !(value.changed ? generatedId(value.factVersion) : guid(value.factVersion))
     || !(value.revisionId === null || generatedId(value.revisionId)) || (value.changed && value.revisionId === null)
     || !Array.isArray(value.relatedIds) || value.relatedIds.length > 200 || value.relatedIds.some(id => !guid(id))
     || !Number.isInteger(value.timelineRevision) || value.timelineRevision < -(2 ** 63) || value.timelineRevision > 2 ** 63) return false;

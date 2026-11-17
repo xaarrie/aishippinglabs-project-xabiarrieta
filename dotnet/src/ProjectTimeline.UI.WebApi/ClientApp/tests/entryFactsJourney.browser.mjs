@@ -220,6 +220,8 @@ try {
     };
     await page.goto(`${origin}${sourcePath('draft-a')}`); await section.waitFor();
     const invalidReceipts = [
+      { factId: conflictId, status: 'Conflict', reason: 'Original reason', relatedIds: [], changed: true, attemptId: auditId, revisionId,
+        factVersion: '00000000-0000-0000-0000-000000000000', timelineRevision: 1 },
       { factId: conflictId, status: 'Accepted', changed: true, attemptId: { bogus: 'not an audit ID' } },
       { factId: conflictId, status: 'Accepted', reason: null, relatedIds: [], changed: true, attemptId: auditId, revisionId, timelineRevision: 1 },
       { factId: conflictId, status: 'Conflict', reason: 'Original reason', relatedIds: ['bad-id'], changed: true, attemptId: auditId, revisionId, factVersion, timelineRevision: 1 }

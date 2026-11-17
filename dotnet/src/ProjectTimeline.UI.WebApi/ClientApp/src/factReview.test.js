@@ -420,6 +420,17 @@ test('clarification receipt requires every server-owned field and coherent outco
     assert.equal(review.validClarificationResult(result, factId), false);
 });
 
+test('changed clarification versions are nonempty while unchanged versions may be empty', () => {
+  const factId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const empty = '00000000-0000-0000-0000-000000000000';
+  const receipt = { factId, status: 'Conflict', reason: 'Still conflicting', relatedIds: [],
+    attemptId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', revisionId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    changed: false, factVersion: empty, timelineRevision: 1 };
+  assert.equal(review.validClarificationResult(receipt, factId), true, 'unchanged keeps its previous version');
+  assert.equal(review.validClarificationResult({ ...receipt, changed: true }, factId), false, 'changed conflict requires generated version');
+  assert.equal(review.validClarificationResult({ ...receipt, status: 'Accepted', reason: null, changed: true }, factId), false, 'accepted revision requires generated version');
+});
+
 test('clarification validation accepts literal 4000 UTF-16 units and rejects blank or overlong input', () => {
   for (const value of ['', ' \n\u0085', 'x'.repeat(4001), '😀'.repeat(2001)])
     assert.equal(review.validFactExplanation(value), false);
