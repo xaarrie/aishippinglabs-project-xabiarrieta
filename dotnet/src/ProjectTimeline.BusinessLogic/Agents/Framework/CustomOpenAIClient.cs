@@ -316,7 +316,7 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
         }
 
         // One synchronized admission state per operation, below SDK function dispatch.
-        internal static void RequireSearchToolCallAdmission(ChatOptions options, int maxRawToolCalls)
+        internal static void RequireSearchToolCallAdmission(ChatOptions options, int maxRawToolCalls, bool budgetSignal = false)
         {
             if (maxRawToolCalls is < 1 or > 20) throw new ArgumentOutOfRangeException(nameof(maxRawToolCalls));
             options.AdditionalProperties ??= new();
@@ -342,7 +342,7 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                                 || response.Messages[0].Role != ChatRole.Assistant)
                                 throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
                             var contents = response.Messages[0].Contents;
-                            if (contents.Count == 0 || contents.Count > maxRawToolCalls - admittedIds.Count)
+                            if (contents.Count == 0 || !budgetSignal && contents.Count > maxRawToolCalls - admittedIds.Count)
                                 throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
                             var pending = new HashSet<string>(StringComparer.Ordinal);
                             foreach (var content in contents)
@@ -355,6 +355,8 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                                 if (admittedIds.Contains(id) || !pending.Add(id))
                                     throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
                             }
+                            if (contents.Count > maxRawToolCalls - admittedIds.Count)
+                                throw new TimelineFactBudgetExceededException();
                             admittedIds.UnionWith(pending); // Debit the entire batch before SDK argument binding.
                         }
                         validate?.Invoke(response);

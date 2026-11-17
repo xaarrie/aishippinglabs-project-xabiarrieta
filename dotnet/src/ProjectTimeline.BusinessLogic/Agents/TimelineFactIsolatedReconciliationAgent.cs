@@ -125,7 +125,7 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
                     || !clarification && changes.Length != 0) throw Invalid();
                 return new(state, state == "Conflict" ? Text(reason, 4000) : null, ids, changes);
             }
-            CustomOpenAIClient.RequireSearchToolCallAdmission(chat, tools.MaxAttempts);
+            CustomOpenAIClient.RequireSearchToolCallAdmission(chat, tools.MaxAttempts, budgetSignal: true);
             CustomOpenAIClient.RequireSearchResponseAdmission(chat, response =>
             {
                 if (response.FinishReason == Microsoft.Extensions.AI.ChatFinishReason.ToolCalls) return;

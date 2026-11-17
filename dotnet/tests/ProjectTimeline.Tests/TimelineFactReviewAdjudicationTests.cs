@@ -274,7 +274,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         using var handler = new SelectionHttp(body => Task.FromResult(Completion(Selected(body)))); using var http = new HttpClient(handler);
         var error = await Record.ExceptionAsync(() => Adjudicate(assembly, snapshot, evidence,
             new(new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient("offline-fake", http))), counter, budget));
-        if (activation) { Assert.IsType<InvalidOperationException>(error); Assert.Same(error, Record.Exception(evidence.ThrowIfFailed)); }
+        if (activation) { Assert.IsType<TimelineFactBudgetExceededException>(error); Assert.Same(error, Record.Exception(evidence.ThrowIfFailed)); }
         else
         {
             Assert.True(error is AgentInputBudgetException or TimelineFactConflictException);

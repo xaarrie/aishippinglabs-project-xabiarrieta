@@ -178,11 +178,10 @@ public sealed class TimelineFactReviewPlannerTests
             Assert.Empty(groups[1].GetProperty("hits").EnumerateArray());
             Assert.Contains("Reuse seed_facts", fake.Instructions);
             Assert.Contains("distinct query strings", fake.Instructions);
-            Assert.Contains($"up to {TimelineFactReviewTools.MaximumBatchQueries} queries", fake.Instructions);
-            Assert.Contains($"{TimelineFactReviewTools.MaximumCalls} counted backend-read attempts total", fake.Instructions);
-            Assert.Contains($"{TimelineFactReviewTools.MaximumCalls - 1} remaining at model start", fake.Instructions);
-            Assert.Contains("not a count of SDK tool invocations", fake.Instructions);
-            Assert.Contains($"1..{TimelineFactReviewTools.MaximumBatchQueries} query strings", search.Description);
+            Assert.Contains($"At most {TimelineFactReviewTools.MaximumBatchQueries} queries per batch; {TimelineFactReviewTools.MaximumCalls} shared reads ({TimelineFactReviewTools.MaximumCalls - 1} remaining)", fake.Instructions);
+            Assert.Contains("At most four search attempts across the entire operation", fake.Instructions);
+            Assert.Contains("cache hits spend no reads", fake.Instructions);
+            Assert.Contains($"1..{TimelineFactReviewTools.MaximumBatchQueries} queries", search.Description);
             var fetched = await fetch.InvokeAsync(new AIFunctionArguments { ["ids"] = new[] { accepted.Id } });
             Assert.Equal(accepted.Id, JsonSerializer.SerializeToElement(fetched)[0].GetProperty("id").GetGuid());
         };
@@ -208,14 +207,15 @@ public sealed class TimelineFactReviewPlannerTests
             var fetch = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_facts"));
             Assert.NotSame(previousFetch, fetch);
             previousFetch = fetch;
-            Assert.Contains($"with {TimelineFactReviewTools.MaximumCalls - 1} remaining at model start", fake.Instructions);
+            Assert.Contains($"{TimelineFactReviewTools.MaximumCalls} shared reads ({TimelineFactReviewTools.MaximumCalls - 1} remaining)", fake.Instructions);
             var search = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "search_facts_batch"));
-            // The actual maximum batch consumes twenty counted reads, not one SDK invocation.
-            await search.InvokeAsync(new AIFunctionArguments
+            // The seed and three distinct searches exhaust the search cap, but only four reads.
+            var groups = JsonSerializer.SerializeToElement(await search.InvokeAsync(new AIFunctionArguments
             {
-                ["queries"] = Enumerable.Range(0, TimelineFactReviewTools.MaximumBatchQueries).Select(i => "query " + i).ToArray()
-            });
-            var remaining = TimelineFactReviewTools.MaximumCalls - 1 - TimelineFactReviewTools.MaximumBatchQueries;
+                ["queries"] = Enumerable.Range(0, 3).Select(i => "query " + i).ToArray()
+            }));
+            Assert.Equal(3, groups.GetArrayLength());
+            var remaining = TimelineFactReviewTools.MaximumCalls - 1 - 3;
             UnauthorizedAccessException? backendFailure = null;
             for (var i = 0; i < remaining; i++)
             {
@@ -229,7 +229,10 @@ public sealed class TimelineFactReviewPlannerTests
                 else await fetch.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() });
             }
             if (!independent && ending is "success" or "tool")
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => await fetch.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
+            {
+                var denial = JsonSerializer.SerializeToElement(await fetch.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
+                Assert.Equal("{\"Status\":\"BudgetExceeded\"}", denial.GetRawText());
+            }
             // Success/tool paths cross the exact cap; catching it cannot authorize publication. Provider/cancel
             // paths exercise their own failure without an earlier sticky error. Fresh attempts use exactly 59 reads.
             if (backendFailure is not null) throw backendFailure;
@@ -239,9 +242,9 @@ public sealed class TimelineFactReviewPlannerTests
         var planner = Planner(f, fake);
         var error = await Record.ExceptionAsync(() => planner.PlanAsync(ct: cancel.Token));
         if (ending == "provider") Assert.IsType<InvalidDataException>(error);
-        else if (ending == "tool") Assert.IsType<UnauthorizedAccessException>(error);
+        else if (ending == "tool") Assert.IsType<TimelineFactBudgetExceededException>(error);
         else if (ending == "cancel") Assert.IsAssignableFrom<OperationCanceledException>(error);
-        else Assert.IsType<InvalidOperationException>(error);
+        else Assert.IsType<TimelineFactBudgetExceededException>(error);
         independent = true;
         var successful = await planner.PlanAsync();
         Assert.EndsWith("NoChangesProposed", successful.Status);
@@ -287,7 +290,10 @@ public sealed class TimelineFactReviewPlannerTests
     public async Task Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(string change)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: change == "second-component", compact: change == "previous-answer");
+        // Retain the real later-component failure guard on the measured fitting mixed case;
+        // the original eight-component case has its own budget/no-effects regression.
+        var targets = change == "second-component" ? await TimelineFactMinimalMixedFixture.SeedAsync(f)
+            : await ConflictReviewHttp.SeedAsync(f, compact: change == "previous-answer");
         var previous = change == "previous-answer" ? await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false,
             await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync(), new([], [], [new("Confirm?", "Actual answer")])) : null;
         var proposalCount = await f.Db.TimelineFactProposals.CountAsync();
@@ -515,7 +521,9 @@ public sealed class TimelineFactReviewPlannerTests
         }
         else
         {
-            await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
+            if (count == 200 && !partialHash)
+                await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Planner(f, fake).PlanAsync());
+            else await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
             Assert.Null(fake.Message);
         }
     }

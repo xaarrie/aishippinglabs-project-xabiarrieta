@@ -77,13 +77,13 @@ public interface ITimelineFactProvider
         return new(await ExtractAsync(source, ct), [], []);
     }
 }
-public sealed class TimelineFactProviderException : Exception
+public class TimelineFactProviderException : Exception
 {
     public string Code { get; }
     public string? DiagnosticCode { get; }
     public TimelineFactProviderException(string code, string? diagnosticCode = null) : base("Fact provider failed.")
     {
-        Code = code is "Timeout" or "RateLimited" or "InvalidResponse" or "Unavailable" ? code : "Unavailable";
+        Code = code is "Timeout" or "RateLimited" or "InvalidResponse" or "Unavailable" or "BudgetExceeded" ? code : "Unavailable";
         // Closed vocabulary only: never attach a provider message, source fragment, entity key or inner exception.
         DiagnosticCode = diagnosticCode is "InputLimit" or "ResponseLimit" or "ResponseEnvelope" or "ResponseSchema"
             or "ResponseTruncated" or "ResponseRefused" or "CandidateLimit" or "CandidateShape"

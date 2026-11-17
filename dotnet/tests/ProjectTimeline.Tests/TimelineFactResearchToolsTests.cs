@@ -40,9 +40,7 @@ public sealed class TimelineFactResearchToolsTests
     {
         var text = result.GetRawText();
         Assert.DoesNotContain(factId.ToString(), text, StringComparison.OrdinalIgnoreCase);
-        Assert.True(new[] { "limit", "budget", "exhaust", "denied", "maximum", "cap" }
-            .Any(word => text.Contains(word, StringComparison.OrdinalIgnoreCase)),
-            "A bounded denial must be distinguishable from an ordinary empty search result.");
+        Assert.Equal("{\"Status\":\"BudgetExceeded\"}", text);
     }
 
     [Fact]
@@ -119,14 +117,10 @@ public sealed class TimelineFactResearchToolsTests
         var budget = omission.GetRawText().Length;
         using var tools = await Tools(f, new(maxTotalSerializedToolEvidenceChars: budget));
         var payload = await S1Invoke(S1SearchFunction(tools), "alice");
-        Assert.Equal(fact.Id, Assert.Single(payload.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
-        Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
-        Assert.Equal(fact.EntryId, Assert.Single(payload.GetProperty("OmittedEntryIds").EnumerateArray()).GetGuid());
-        Assert.True(payload.GetProperty("Truncated").GetBoolean());
-        var ledger = await tools.ValidateLedgerAsync();
-        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id); Assert.Empty(ledger.Contexts);
-        Assert.Equal(payload.GetRawText().Length, ledger.EmittedEvidenceChars);
-        Assert.InRange(ledger.EmittedEvidenceChars, 1, budget);
+        S1AssertDenied(payload, fact.Id);
+        Assert.InRange(payload.GetRawText().Length, 1, budget);
+        var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
+        Assert.Equal("BudgetExceeded", error.Code);
     }
 
     [Fact]
@@ -157,7 +151,7 @@ public sealed class TimelineFactResearchToolsTests
         var success = await S1Invoke(probeFunction, "alice");
         Assert.Single(success.GetProperty("Contexts").EnumerateArray());
         var control = await S1Invoke(probeFunction, "alice");
-        Assert.Equal("ToolCallLimitExceeded", control.GetProperty("Status").GetString());
+        Assert.Equal("BudgetExceeded", control.GetProperty("Status").GetString());
         var successLength = success.GetRawText().Length;
         var controlLength = control.GetRawText().Length;
         foreach (var delta in new[] { -1, 0 })
@@ -175,15 +169,17 @@ public sealed class TimelineFactResearchToolsTests
             if (delta == 0)
             {
                 var denial = await S1Invoke(function, "alice");
-                Assert.Equal("ToolCallLimitExceeded", denial.GetProperty("Status").GetString());
+                Assert.Equal("BudgetExceeded", denial.GetProperty("Status").GetString());
                 Assert.Equal(controlLength, denial.GetRawText().Length);
                 Assert.Equal(successLength + controlLength, actual.GetRawText().Length + denial.GetRawText().Length);
-                Assert.Equal(snapshot.Contexts.ToArray(), (await tools.ValidateLedgerAsync()).Contexts.ToArray());
+                var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
+                Assert.Equal("BudgetExceeded", error.Code);
+                Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
             }
             else
             {
                 var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
-                Assert.Equal("EvidenceBudgetExhausted", error.Code);
+                Assert.Equal("BudgetExceeded", error.Code);
                 Assert.Same(error, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
                 Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
             }
@@ -208,10 +204,12 @@ public sealed class TimelineFactResearchToolsTests
             var result = await S1Invoke(function, "alice", i == 0 ? null : 10);
             Assert.Contains(fact.Id.ToString(), result.GetRawText(), StringComparison.OrdinalIgnoreCase);
         }
-        S1AssertDenied(await S1Invoke(function, "alice"), fact.Id);
         var ledger = await tools.ValidateLedgerAsync();
         Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
         Assert.Equal(fact.EntryId, Assert.Single(ledger.Contexts).EntryId);
+        S1AssertDenied(await S1Invoke(function, "alice"), fact.Id);
+        Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
     }
 
     [Fact]
@@ -228,8 +226,10 @@ public sealed class TimelineFactResearchToolsTests
             var result = await S1Invoke(function, "alice");
             Assert.Contains(fact.Id.ToString(), result.GetRawText(), StringComparison.OrdinalIgnoreCase);
         }
+        var snapshot = await tools.ValidateLedgerAsync();
         S1AssertDenied(await S1Invoke(function, "alice"), fact.Id);
-        Assert.Equal(fact.Id, Assert.Single((await tools.ValidateLedgerAsync()).Facts).Id);
+        Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
+        Assert.Equal(fact.Id, Assert.Single(snapshot.Facts).Id);
     }
 
     [Fact]
@@ -254,7 +254,8 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(4, admitted.Length);
         var denied = Assert.Single(results, x => !x.GetRawText().Contains(fact.Id.ToString(), StringComparison.OrdinalIgnoreCase));
         S1AssertDenied(denied, fact.Id);
-        Assert.Equal(fact.Id, Assert.Single((await tools.ValidateLedgerAsync()).Facts).Id);
+        Assert.All(admitted, result => Assert.Equal(fact.Id, result.GetProperty("Results")[0].GetProperty("Facts")[0].GetProperty("Id").GetGuid()));
+        Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
     [Theory]
@@ -298,16 +299,15 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(1, before.ToolCalls);
 
         var denial = await S1Invoke(function, "alice");
-        Assert.Equal("ToolCallLimitExceeded", denial.GetProperty("Status").GetString());
+        Assert.Equal("BudgetExceeded", denial.GetProperty("Status").GetString());
         S1AssertDenied(denial, fact.Id);
-        var after = await tools.ValidateLedgerAsync();
-        Assert.Equal(before.Facts.ToArray(), after.Facts.ToArray());
-        Assert.Equal(before.EmittedEvidenceChars, after.EmittedEvidenceChars);
-        Assert.Equal(before.SearchQueries, after.SearchQueries);
-        Assert.Equal(2, after.ToolCalls); // One admitted search plus one control invocation.
+        var after = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
+        Assert.Equal("BudgetExceeded", after.Code);
+        Assert.Equal(1, before.SearchQueries);
+        Assert.Equal(1, before.ToolCalls);
 
         var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
-        Assert.Equal("ToolCallLimitExceeded", fatal.Code);
+        Assert.Equal("BudgetExceeded", fatal.Code);
         Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
         Assert.Equal(1, before.ToolCalls);
         Assert.Equal(fact.Id, Assert.Single(before.Facts).Id);
@@ -321,7 +321,7 @@ public sealed class TimelineFactResearchToolsTests
         using var tools = await Tools(f, new(maxTotalSerializedToolEvidenceChars: 1));
         var function = S1SearchFunction(tools);
         var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
-        Assert.Equal("EvidenceBudgetExhausted", fatal.Code);
+        Assert.Equal("BudgetExceeded", fatal.Code);
         Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
     }
 
@@ -334,7 +334,7 @@ public sealed class TimelineFactResearchToolsTests
         var probeFunction = S1SearchFunction(probe);
         var success = await S1Invoke(probeFunction, "alice");
         var denial = await S1Invoke(probeFunction, "alice");
-        Assert.Equal("ToolCallLimitExceeded", denial.GetProperty("Status").GetString());
+        Assert.Equal("BudgetExceeded", denial.GetProperty("Status").GetString());
         var successLength = success.GetRawText().Length;
         var denialLength = denial.GetRawText().Length;
         Assert.Contains(fact.Id.ToString(), success.GetRawText(), StringComparison.OrdinalIgnoreCase);
@@ -348,7 +348,7 @@ public sealed class TimelineFactResearchToolsTests
         var snapshot = await below.ValidateLedgerAsync();
         Assert.Equal(successLength, snapshot.EmittedEvidenceChars);
         var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(belowFunction, "alice"));
-        Assert.Equal("EvidenceBudgetExhausted", fatal.Code);
+        Assert.Equal("BudgetExceeded", fatal.Code);
         Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => below.ValidateLedgerAsync()));
         Assert.Equal(fact.Id, Assert.Single(snapshot.Facts).Id);
 
@@ -358,18 +358,20 @@ public sealed class TimelineFactResearchToolsTests
         var exactSuccess = await S1Invoke(exactFunction, "alice");
         Assert.Equal(successLength, exactSuccess.GetRawText().Length);
         Assert.Contains(fact.Id.ToString(), exactSuccess.GetRawText(), StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(denial.GetRawText(), (await S1Invoke(exactFunction, "alice")).GetRawText());
         var ledger = await exact.ValidateLedgerAsync();
         Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
-        Assert.Equal(successLength, ledger.EmittedEvidenceChars); // Control output is not evidence.
-        Assert.Equal(2, ledger.ToolCalls);
+        Assert.Equal(successLength, ledger.EmittedEvidenceChars);
+        Assert.Equal(1, ledger.ToolCalls);
+        Assert.Equal(denial.GetRawText(), (await S1Invoke(exactFunction, "alice")).GetRawText());
+        Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => exact.ValidateLedgerAsync())).Code);
+        Assert.Equal(successLength, ledger.EmittedEvidenceChars); // Immutable snapshot excludes the control.
     }
 
     [Fact]
     public async Task S1_control_is_terminal_across_budget_and_call_limit_reasons()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var denialLength = JsonSerializer.SerializeToElement(new { Status = "EvidenceBudgetExhausted" }).GetRawText().Length;
+        var denialLength = JsonSerializer.SerializeToElement(new { Status = "BudgetExceeded" }).GetRawText().Length;
         var emptyEnvelopeLength = JsonSerializer.SerializeToElement(new
         {
             Status = "Available", Results = Array.Empty<object>(), RemainingSearchQueries = (int?)null, Truncated = false
@@ -378,18 +380,12 @@ public sealed class TimelineFactResearchToolsTests
         using var tools = await Tools(f, new(maxToolCalls: 1, maxTotalSerializedToolEvidenceChars: denialLength));
         var function = S1SearchFunction(tools);
         var denial = await S1Invoke(function, "alice");
-        Assert.Equal("EvidenceBudgetExhausted", denial.GetProperty("Status").GetString());
+        Assert.Equal("BudgetExceeded", denial.GetProperty("Status").GetString());
         Assert.Equal(denialLength, denial.GetRawText().Length);
-        var snapshot = await tools.ValidateLedgerAsync();
-        Assert.Empty(snapshot.Facts); // Empty evidence is not proof of absence.
-        Assert.Empty(snapshot.Contexts);
-        Assert.Equal(0, snapshot.EmittedEvidenceChars);
-        Assert.Equal(1, snapshot.ToolCalls);
+        Assert.Single(denial.EnumerateObject()); // Empty evidence is not proof of absence.
         var fatal = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
-        Assert.Equal("ToolCallLimitExceeded", fatal.Code);
+        Assert.Equal("BudgetExceeded", fatal.Code);
         Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
-        Assert.Equal(1, snapshot.ToolCalls);
-        Assert.Empty(snapshot.Facts);
     }
 
     [Fact]

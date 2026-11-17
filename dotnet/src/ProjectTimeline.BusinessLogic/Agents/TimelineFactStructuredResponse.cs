@@ -191,7 +191,7 @@ internal static class TimelineFactStructuredResponse
                 { throw new TimelineFactProviderException("InvalidResponse", "ResponseSchema"); }
             }
         };
-        CustomOpenAIClient.RequireSearchToolCallAdmission(leaf.ChatOptions, rawToolLimit);
+        CustomOpenAIClient.RequireSearchToolCallAdmission(leaf.ChatOptions, rawToolLimit, budgetSignal: true);
         string? admittedFinal = null;
         CustomOpenAIClient.RequireSearchResponseAdmission(leaf.ChatOptions, response =>
         {

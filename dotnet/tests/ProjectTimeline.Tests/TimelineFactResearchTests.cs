@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectTimeline.BusinessLogic;
@@ -664,25 +665,54 @@ public sealed class TimelineFactResearchTests
                 }
                 if (results.Length < 5) return SearchCall(options, results.Length + 1, expressions[results.Length]);
                 var denial = JsonSerializer.Serialize(SearchResult(messages, 5).Result);
-                Assert.True(denial.Contains("limit", StringComparison.OrdinalIgnoreCase)
-                    || denial.Contains("budget", StringComparison.OrdinalIgnoreCase)
-                    || denial.Contains("denied", StringComparison.OrdinalIgnoreCase));
+                Assert.Contains("BudgetExceeded", denial, StringComparison.Ordinal);
                 Assert.DoesNotContain(alice.Id.ToString(), denial, StringComparison.OrdinalIgnoreCase);
                 denialSeen = true;
             }
             Assert.True(denialSeen);
             return Answer("Alice owns delivery.", [alice.Id], []);
         });
-        var result = await Agent(f, chat).RunAsync("Who owns delivery?");
-        Assert.Null(chat.ScriptError); Assert.True(denialSeen);
-        Assert.Equal(4, result.Research!.SearchQueries);
-        Assert.Equal(4, result.Research.Limits.MaxSearchQueries);
-        Assert.InRange(result.Research.ModelCalls, 1, 20);
-        Assert.InRange(result.Research.ToolCalls, 1, 20);
-        Assert.Contains(result.Research.Status, new[] { "Complete", "Partial" });
-        Assert.Equal(alice.Id, Assert.Single(result.Citations).FactId);
-        Assert.Equal(alice.SourceFingerprint, Assert.Single(result.Facts).SourceFingerprint);
-        Assert.Contains("Alice owns delivery", result.Content);
+        // F1 supersedes nonfatal fifth-denial synthesis; retain the four actual results and
+        // ignored-marker model answer above, but require terminal evidence-free failure.
+        var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Agent(f, chat).RunAsync("Who owns delivery?"));
+        Assert.Equal("BudgetExceeded", error.Code);
+        Assert.Null(chat.ScriptError); Assert.True(denialSeen); Assert.Equal(6, chat.Calls);
+    }
+
+    [Theory]
+    [InlineData("answer")]
+    [InlineData("refusal")]
+    [InlineData("exception")]
+    public async Task Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(string ending)
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
+        var before = await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true);
+        var sawMarker = false;
+        var chat = new ScriptChat((turn, messages, settings, _) =>
+        {
+            if (turn <= 5) return SearchCall(settings, turn, "alice");
+            var marker = ToolPayload(messages, 5);
+            Assert.Equal("BudgetExceeded", marker.GetProperty("Status").GetString());
+            Assert.Single(marker.EnumerateObject());
+            sawMarker = true;
+            if (ending == "exception") throw new InvalidOperationException("PRIVATE sentinel");
+            if (ending == "refusal") return Text("{\"decision\":\"Refuse\",\"content\":null,\"citedFactIds\":[],\"citedContextEvidenceIds\":[],\"refusalReason\":\"OutOfScope\"}");
+            return Answer("PRIVATE evidence", [fact.Id], []);
+        });
+        await using var app = await HttpApp(f, chat);
+        using var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Add("X-Test-Actor", f.Actor.Id.ToString());
+        using var response = await client.GetAsync($"/api/timelines/{f.Timeline.Id}/entry-search?text=alice");
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+        var body = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
+        Assert.Equal("BudgetExceeded", body.GetProperty("code").GetString());
+        Assert.DoesNotContain("PRIVATE", body.GetRawText());
+        Assert.False(body.TryGetProperty("facts", out _));
+        Assert.False(body.TryGetProperty("research", out _));
+        Assert.True(sawMarker);
+        Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
     [Fact]
@@ -920,11 +950,10 @@ public sealed class TimelineFactResearchTests
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         await f.AcceptAsync("Alice owns delivery.", "alice");
         var chat = new ScriptChat((turn, _, options, _) => { Assert.Equal(1, turn); return SearchCall(options, 1, "alice"); });
-        var result = await Agent(f, chat, new(maxModelCalls: 1, maxTotalSerializedToolEvidenceChars: 400)).RunAsync("alice");
-        Assert.Equal("Partial", result.Research!.Status);
-        Assert.True(result.Research.EvidenceTruncated); Assert.True(result.Research.BudgetExhausted);
-        Assert.Equal((1, 1), (result.Research.ModelCalls, result.Research.ToolCalls));
-        Assert.Empty(result.Facts); Assert.Empty(result.SourceContexts); Assert.Empty(result.Citations);
+        // F1: exhausted evidence is a control failure, not a partial or empty success.
+        var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() =>
+            Agent(f, chat, new(maxModelCalls: 1, maxTotalSerializedToolEvidenceChars: 400)).RunAsync("alice"));
+        Assert.Equal("BudgetExceeded", error.Code); Assert.Equal(1, chat.Calls);
     }
 
     [Fact]
@@ -947,29 +976,18 @@ public sealed class TimelineFactResearchTests
         var probe = new SubscriptionProbe(new LocalCustomHarnessAgent(new ContinuationAgentClient(chat, value =>
         {
             var payload = JsonSerializer.SerializeToElement(value);
-            Assert.Equal(fact.Id, Assert.Single(payload.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
-            Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
-            Assert.Equal(fact.EntryId, Assert.Single(payload.GetProperty("OmittedEntryIds").EnumerateArray()).GetGuid());
-            Assert.True(payload.GetProperty("Truncated").GetBoolean());
+            Assert.Equal("BudgetExceeded", payload.GetProperty("Status").GetString());
+            Assert.Single(payload.EnumerateObject());
             observed = true;
         })));
         var capture = new TimelineFactCitationCapture();
         var operation = new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, () => probe,
             options: new(maxModelCalls: 1, maxTotalSerializedToolEvidenceChars: omission.GetRawText().Length));
-        var result = await operation.RunAsync("alice", default, capture);
+        // F1 supersedes publishing an omitted-context partial ledger after evidence exhaustion.
+        var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => operation.RunAsync("alice", default, capture));
+        Assert.Equal("BudgetExceeded", error.Code);
         Assert.True(observed); Assert.Equal(1, chat.Calls); Assert.Equal(0, probe.Subscribers);
-        Assert.Equal("Partial", result.Research!.Status); Assert.Equal("ProviderCallLimit", result.Research.StopReason);
-        Assert.Equal((1, 1, 1), (result.Research.ModelCalls, result.Research.ToolCalls, result.Research.SearchQueries));
-        Assert.DoesNotContain("Alice owns delivery", result.Content);
-        Assert.True(result.Research.BudgetExhausted); Assert.True(result.Research.EvidenceTruncated);
-        Assert.Equal(fact.Id, Assert.Single(result.Facts).Id); Assert.Empty(result.Citations); Assert.Empty(result.SourceContexts);
-        Assert.True(capture.Snapshot.FinalValidationAttempted); Assert.True(capture.Snapshot.Published);
-        Assert.Equal(fact.Id, Assert.Single(capture.Snapshot.FinalLedger!.FactIds));
-        Assert.Empty(capture.Snapshot.FinalLedger.ContextEvidenceIds); Assert.True(capture.Snapshot.FinalLedger.EvidenceTruncated);
-        var available = Assert.IsType<TimelineFactCitationAvailability>(capture.Snapshot.Available);
-        Assert.Equal(fact.Id, Assert.Single(available.AvailableFactIds));
-        Assert.Empty(available.ContextEvidenceIds); Assert.Equal(fact.EntryId, Assert.Single(available.OmittedEntryIds));
-        Assert.True(available.EvidenceTruncated);
+        Assert.False(capture.Snapshot.Published); Assert.Null(capture.Snapshot.FinalLedger);
     }
 
     [Theory]
@@ -1251,22 +1269,17 @@ public sealed class TimelineFactResearchTests
         {
             if (turn == 1) return SearchCall(options, 1, "owns");
             var payload = ToolPayload(messages);
-            var ids = payload.GetProperty("Results").EnumerateArray()
-                .SelectMany(x => x.GetProperty("Facts").EnumerateArray()).Select(x => x.GetProperty("Id").GetGuid()).Distinct().ToArray();
-            Assert.NotEmpty(ids); Assert.True(payload.GetProperty("Truncated").GetBoolean());
+            Assert.Equal("BudgetExceeded", payload.GetProperty("Status").GetString());
+            Assert.Single(payload.EnumerateObject());
             sawClipping = true;
-            return Answer("Partial findings, not exhaustive.", ids, []);
+            return Answer("Partial findings, not exhaustive.", [], []);
         });
         var capture = new TimelineFactCitationCapture();
-        var result = await Agent(f, chat, limits).RunAsync("responsibilities", default, capture);
-        Assert.Equal(result.Facts.Select(x => x.Id).Order(), capture.Snapshot.Available!.AvailableFactIds);
-        Assert.Equal(result.SourceContexts.Select(x => x.EvidenceId).Order(), capture.Snapshot.Available.ContextEvidenceIds);
-        Assert.Equal<Guid>(capture.Snapshot.Available.AvailableFactIds, capture.Snapshot.FinalLedger!.FactIds);
-        Assert.Equal<Guid>(capture.Snapshot.Available.ContextEvidenceIds, capture.Snapshot.FinalLedger.ContextEvidenceIds);
-        Assert.True(capture.Snapshot.Available.EvidenceTruncated);
-        Assert.Null(chat.ScriptError); Assert.Equal(2, chat.Calls); Assert.Equal(1, result.Research!.ToolCalls); Assert.True(sawClipping);
-        Assert.Equal("Partial", result.Research.Status); Assert.True(result.Research.EvidenceTruncated);
-        Assert.NotEmpty(result.Research.Warnings); Assert.NotEmpty(result.Citations);
+        // These three cases exhausted evidence capacity; F1 forbids the prior partial publication.
+        var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Agent(f, chat, limits).RunAsync("responsibilities", default, capture));
+        Assert.Equal("BudgetExceeded", error.Code);
+        Assert.Null(chat.ScriptError); Assert.Equal(2, chat.Calls); Assert.True(sawClipping);
+        Assert.False(capture.Snapshot.Published); Assert.Null(capture.Snapshot.FinalLedger);
     }
 
     [Fact]

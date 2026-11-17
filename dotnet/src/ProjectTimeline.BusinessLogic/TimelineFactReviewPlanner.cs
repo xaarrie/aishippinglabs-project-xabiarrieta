@@ -22,6 +22,14 @@ public sealed class TimelineFactReviewPlanner(ProjectTimelineDbContext db, Timel
     public async Task<TimelineFactReviewPlan> PlanAsync(Guid? previousProposalId = null,
         IReadOnlyList<TimelineFactAnswer>? answers = null, CancellationToken ct = default)
     {
+        try { return await PlanCoreAsync(previousProposalId, answers, ct); }
+        catch (AgentInputBudgetException error) when (error.Reason == AgentInputBudgetReason.InputLimit)
+        { throw new TimelineFactBudgetExceededException(); }
+    }
+
+    private async Task<TimelineFactReviewPlan> PlanCoreAsync(Guid? previousProposalId,
+        IReadOnlyList<TimelineFactAnswer>? answers, CancellationToken ct)
+    {
         var counter = new TimelineFactReviewRequestCounter();
         using var budget = AgentExecutionBudget.Start(new(TimelineFactReviewOptions.MaximumProviderRequests,
             TimelineFactReviewOptions.OutputTokens, TimeSpan.FromMinutes(5))
@@ -44,7 +52,7 @@ public sealed class TimelineFactReviewPlanner(ProjectTimelineDbContext db, Timel
             var request = TimelineFactOptimizationAgent.Prepare(batch.Envelope, batch.Conversation);
             var input = await TimelineFactOptimizationAgent.MeasureAsync(request, counter, token);
             if (!TimelineFactReviewBatchPlanner.Fits(input))
-                throw new TimelineFactConflictException("Prepared batch cannot fit initial input and continuation allowance.");
+                throw new TimelineFactBudgetExceededException();
             batch.Conversation.SetContinuationAllowance(input);
             counter.Conversation = batch.Conversation;
             TimelineFactReviewResult result;

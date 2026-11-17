@@ -97,6 +97,7 @@ public static class TimelineFactEndpoints
         catch (TimelineFactConflictException) { return Results.Conflict(new { error = conflictMessage ?? "Fact state changed or clarification is incomplete. Refresh and regenerate the proposal." }); }
         catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = conflictMessage ?? "Fact state changed. Refresh and regenerate the proposal." }); }
         catch (ArgumentException) { return Results.BadRequest(new { error = "Invalid or oversized fact review request." }); }
+        catch (TimelineFactBudgetExceededException) { return Results.Json(new { code = "BudgetExceeded", error = "Fact evidence budget exceeded; no facts were accepted." }, statusCode: 502); }
         catch (TimelineFactProviderException) { return Results.Json(new { error = "Fact provider unavailable. Retry later; no facts were accepted." }, statusCode: 502); }
     }
 }

@@ -63,7 +63,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal("AlreadyDelivered", Assert.Single(await second.fetch_fact_contexts([fact.Id])).Delivery);
         Assert.Equal(56, first.RemainingReads); Assert.Equal(first.RemainingReads, second.RemainingReads);
         for (var i = 0; i < 56; i++) await (i % 2 == 0 ? first : second).fetch_facts([]);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => second.fetch_fact_contexts([fact.Id]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => second.fetch_fact_contexts([fact.Id]));
     }
 
     [Fact]
@@ -122,6 +122,8 @@ public sealed class TimelineFactReviewEvidenceTests
         var options = limit == "source" ? new TimelineFactReviewOptions { MaximumHistoricalDocumentBytes = 1 }
             : new TimelineFactReviewOptions { MaximumCatalogueBytes = 1 };
         var tools = new TimelineFactReviewTools(f.Search, db: f.Db, options: options);
+        // Direct shared-tool callers retain the legacy catalogue conflict contract;
+        // native review delivery translates this bound to terminal BudgetExceeded.
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => tools.fetch_fact_contexts([fact.Id]));
         Assert.Equal(59, tools.RemainingReads);
     }
@@ -137,8 +139,10 @@ public sealed class TimelineFactReviewEvidenceTests
             JsonSerializer.SerializeToUtf8Bytes(one, JsonSerializerOptions.Web).Length);
         var tools = new TimelineFactReviewTools(f.Search, db: f.Db,
             options: new() { MaximumToolReplyBytes = oneBytes });
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => tools.fetch_fact_contexts(ids));
-        var retry = Assert.Single(await tools.fetch_fact_contexts([ids[0]]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_fact_contexts(ids));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_fact_contexts([ids[0]]));
+        var independent = new TimelineFactReviewTools(f.Search, db: f.Db);
+        var retry = Assert.Single(await independent.fetch_fact_contexts([ids[0]]));
         Assert.Equal(f.Entry.Content, retry.Content); Assert.Equal("Delivered", retry.Delivery);
     }
 
@@ -219,8 +223,8 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.True(JsonSerializer.SerializeToUtf8Bytes(hits).Length > new TimelineFactReviewOptions().MaximumToolReplyBytes);
         var factsTools = new TimelineFactReviewTools(frozen, db: f.Db);
         var searchTools = new TimelineFactReviewTools(frozen, db: f.Db);
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => factsTools.fetch_facts(ids));
-        await Assert.ThrowsAsync<TimelineFactConflictException>(() => searchTools.search_facts_batch(["alice"], 50));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => factsTools.fetch_facts(ids));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => searchTools.search_facts_batch(["alice"], 50));
         Assert.Equal(59, factsTools.RemainingReads);
         Assert.Equal(59, searchTools.RemainingReads);
     }
@@ -289,7 +293,9 @@ public sealed class TimelineFactReviewEvidenceTests
         }
         Assert.NotNull(original);
         var later = await Record.ExceptionAsync(() => second.fetch_facts([fact.Id, fact.Id]));
-        Assert.NotNull(later); Assert.NotSame(original, later);
+        Assert.NotNull(later);
+        if (original is TimelineFactBudgetExceededException) Assert.Same(original, later);
+        else Assert.NotSame(original, later);
         Assert.Same(original, Record.Exception(operation.ThrowIfFailed));
         Assert.Same(original, Record.Exception(second.ThrowIfFailed));
         Assert.Same(original, await Record.ExceptionAsync(() => operation.RevalidateAsync()));

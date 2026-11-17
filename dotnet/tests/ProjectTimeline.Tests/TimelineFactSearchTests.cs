@@ -102,9 +102,13 @@ public sealed class TimelineFactSearchTests
         await Assert.ThrowsAsync<ArgumentException>(() => f.Search.FetchAsync(Enumerable.Range(0, 51).Select(_ => Guid.NewGuid()).ToArray()));
         var tools = new TimelineFactReviewTools(f.Search);
         var cached = await tools.search_facts("alice", 1);
-        for (var i = 1; i < TimelineFactReviewTools.MaximumCalls; i++) await tools.search_facts("alice " + i, 1);
+        for (var i = 1; i < 3; i++) await tools.search_facts("alice " + i, 1);
         Assert.Same(cached, await tools.search_facts("ALICE", 1));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_facts([fact.Id]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.search_facts("alice", 1));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_facts([fact.Id]));
+        var reads = new TimelineFactReviewTools(f.Search);
+        for (var i = 0; i < TimelineFactReviewTools.MaximumCalls; i++) await reads.fetch_facts([]);
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => reads.fetch_facts([fact.Id]));
         f.Actor.IsActive = false; await f.Db.SaveChangesAsync();
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Search.SearchAsync("alice"));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Search.FetchAsync([fact.Id]));

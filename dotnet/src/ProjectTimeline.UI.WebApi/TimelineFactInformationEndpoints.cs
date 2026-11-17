@@ -46,6 +46,7 @@ public static class TimelineFactInformationEndpoints
             catch (TimelineFactInformationTimeoutException) { return Results.Json(new { code = "ResearchDeadlineExceeded", error = "Fact research timed out. Retry later." }, statusCode: 504); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             { return Results.Json(new { code = "RequestCanceled", error = "Fact research canceled." }, statusCode: 499); }
+            catch (TimelineFactBudgetExceededException) { return Results.Json(new { code = "BudgetExceeded", error = "Fact evidence budget exceeded." }, statusCode: 502); }
             catch (TimelineFactInformationSynthesisException) { return Results.Json(new { code = "InvalidResearchAnswer", error = "Fact answer unavailable. Retry later." }, statusCode: 502); }
         }).RequireAuthorization();
         return app;

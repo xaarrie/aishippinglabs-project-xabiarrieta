@@ -49,12 +49,17 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
 
     internal async Task<IReadOnlyList<TimelineFactReviewBatch>> PlanAsync(CancellationToken ct)
     {
+        _ = search; // Retain the existing construction seam; evidence owns the gated search.
         var candidates = snapshot.Generation?.Candidates ?? [];
         if (candidates.Select(x => x.Id).Distinct().Count() != candidates.Count)
             throw new TimelineFactConflictException("Duplicate durable review candidate identity.");
         var components = Components(candidates);
         // A bounded no-candidate legacy review still examines the FULL source, or explicitly refuses before any send.
         if (components.Count == 0) components.Add([]);
+        // All fitting trials share one real operation-wide seed search. Measuring a different
+        // candidate packing never repeats or disguises a backend search attempt.
+        var terms = Seed(candidates);
+        var seeds = await evidence.SearchSeedAsync(terms, 50, ct);
         var batches = new List<TimelineFactReviewBatch>();
         List<TimelineFactReviewCandidate> pending = [];
         TimelineFactReviewBatch? admitted = null;
@@ -62,12 +67,12 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         {
             ct.ThrowIfCancellationRequested(); evidence.ThrowIfFailed();
             var combined = pending.Concat(component).OrderBy(x => x.Id).ToArray();
-            var trial = await PrepareAsync(batches.Count, combined, ct);
+            var trial = await PrepareAsync(batches.Count, combined, terms, seeds, ct);
             if (Fits(trial.InputCost)) { pending = combined.ToList(); admitted = trial; continue; }
             if (admitted is null) throw Oversized(trial.InputCost);
             batches.Add(admitted);
             pending = component.ToList();
-            admitted = await PrepareAsync(batches.Count, component, ct);
+            admitted = await PrepareAsync(batches.Count, component, terms, seeds, ct);
             if (!Fits(admitted.InputCost)) throw Oversized(admitted.InputCost);
         }
         if (admitted is not null) batches.Add(admitted);
@@ -80,12 +85,11 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         return batches.AsReadOnly();
     }
 
-    private async Task<TimelineFactReviewBatch> PrepareAsync(int id, IReadOnlyList<TimelineFactReviewCandidate> candidates, CancellationToken ct)
+    private async Task<TimelineFactReviewBatch> PrepareAsync(int id, IReadOnlyList<TimelineFactReviewCandidate> candidates,
+        string terms, IReadOnlyList<TimelineFactSearchHit> seeds, CancellationToken ct)
     {
         var tools = evidence.CreateConversation();
         var current = tools.PrepareCurrentSource(snapshot, candidates);
-        var terms = Seed(candidates);
-        var seeds = await search.SearchAsync(terms, 50, ct);
         // Local preparation never marks another conversation as delivered and never spends a provider reservation.
         // Known required historical scopes are included COMPLETELY, not a token-unbounded later obligation.
         var contexts = await tools.PrepareSeedContextsAsync(seeds);
@@ -191,7 +195,7 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
 
     internal static bool Fits(long cost) => cost + TimelineFactReviewOptions.OutputTokens
         + TimelineFactReviewOptions.SafetyTokens + TimelineFactReviewOptions.ContinuationReserveUnits <= TimelineFactReviewOptions.ContextTokens;
-    private static TimelineFactConflictException Oversized(long cost) => new($"Atomic review input and required complete context cannot fit the model request budget ({cost} policy units).");
+    private static TimelineFactBudgetExceededException Oversized(long cost) => new();
 
     private string Seed(IReadOnlyList<TimelineFactReviewCandidate> candidates)
     {

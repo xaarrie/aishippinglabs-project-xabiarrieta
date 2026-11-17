@@ -240,8 +240,8 @@ public sealed class TimelineFactContextReconciliationTests
             Invalidations = [new(fact.Id, "Explicit replacement", 0)],
             InvalidationAssessments = [Assessment(fact, addition, "ExplicitSupersession")] } };
         fake.Script = () => throw new Xunit.Sdk.XunitException($"No call may start, even if expansion planned={expand}.");
-        var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
-        Assert.Contains("required complete context", error.Message);
+        var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Planner(f, fake).PlanAsync());
+        Assert.Equal("BudgetExceeded", error.Code);
         Assert.Null(fake.Message);
         Assert.True(fact.Valid);
     }
@@ -307,9 +307,14 @@ public sealed class TimelineFactContextReconciliationTests
                 : new AIFunctionArguments { ["ids"] = Array.Empty<Guid>() };
             // SDK tool continuations can carry an error back to the model. A syntactically valid final
             // question does not establish that the failed technical operation completed successfully.
-            await Assert.ThrowsAsync<InvalidOperationException>(async () => await tool.InvokeAsync(arguments));
+            var marker = JsonSerializer.SerializeToElement(await tool.InvokeAsync(arguments));
+            Assert.Equal("BudgetExceeded", marker.GetProperty("Status").GetString());
+            Assert.Single(marker.EnumerateObject());
         };
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Planner(f, fake).PlanAsync());
+        var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Planner(f, fake).PlanAsync());
+        Assert.Equal("BudgetExceeded", error.Code);
+        Assert.Empty(await f.Db.TimelineFactProposals.ToListAsync());
+        Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
     }
 
     internal static TimelineFactInvalidationAssessment Assessment(TimelineFact fact, TimelineFactCandidate addition,

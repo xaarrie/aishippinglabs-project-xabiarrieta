@@ -120,17 +120,16 @@ public sealed class TimelineFactOptimizationAgent(ICustomAgent? customAgent = nu
         var instructions = Instructions + "\n\n" + $"""
             ## Effective server limits for this execution
 
-            Search in batches of up to {TimelineFactReviewTools.MaximumBatchQueries} queries.
-            The shared budget is {TimelineFactReviewTools.MaximumCalls} counted backend-read attempts total, with {tools.RemainingReads} remaining at model start.
-            This is not a count of SDK tool invocations. The planner's seed-context read is already counted.
-            Each uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.
+            At most {TimelineFactReviewTools.MaximumBatchQueries} queries per batch; {TimelineFactReviewTools.MaximumCalls} shared reads ({tools.RemainingReads} remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.
+            At most four search attempts across the entire operation, including seeds, cached and invalid searches. BudgetExceeded is terminal and supplies no evidence.
             Review every assigned durable candidate exactly once. Other batches share the frozen baseline, not your conversation.
             """;
         List<AITool> declarations =
         [
-            AIFunctionFactory.Create(tools.search_facts_batch, new AIFunctionFactoryOptions { Description = TimelineFactReviewTools.SearchBatchDescription }),
-            AIFunctionFactory.Create(tools.fetch_facts), AIFunctionFactory.Create(tools.fetch_fact_contexts),
-            AIFunctionFactory.Create(tools.expand_current_source)
+            new TimelineFactBudgetReviewFunction(AIFunctionFactory.Create(tools.search_facts_batch, new AIFunctionFactoryOptions { Description = TimelineFactReviewTools.SearchBatchDescription }), tools, true),
+            new TimelineFactBudgetReviewFunction(AIFunctionFactory.Create(tools.fetch_facts), tools, false),
+            new TimelineFactBudgetReviewFunction(AIFunctionFactory.Create(tools.fetch_fact_contexts), tools, false),
+            new TimelineFactBudgetReviewFunction(AIFunctionFactory.Create(tools.expand_current_source), tools, false)
         ];
         return new(JsonSerializer.Serialize(envelope, new JsonSerializerOptions
         { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull }), instructions, declarations, ReviewOptions());

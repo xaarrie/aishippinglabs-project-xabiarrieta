@@ -16,6 +16,9 @@ public sealed class TimelineFactInformationTools : IDisposable
     internal sealed record OwnedDeclaration(string Name, string? Description, JsonElement Schema, JsonElement? ReturnSchema);
     internal static bool TryGetOwnedDeclaration(AITool tool, out OwnedDeclaration declaration) =>
         ownedDeclarations.TryGetValue(tool, out declaration!);
+    internal static void RegisterOwnedDeclaration(AITool wrapper, AIFunction inner) =>
+        ownedDeclarations.Add(wrapper, new OwnedDeclaration(inner.Name, inner.Description, inner.JsonSchema.Clone(),
+            inner.ReturnJsonSchema is { } returns ? returns.Clone() : null));
 
     private readonly TimelineFactInformationSearch search;
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -40,7 +43,7 @@ public sealed class TimelineFactInformationTools : IDisposable
     public ImmutableArray<AIFunction> SearchFunctions { get; }
 
     internal string BudgetInstructions => $"""
-        - Search attempts: at most {Math.Min(4, Options.MaxToolCalls)}; invalid attempts count. A bounded denial may follow the limit.
+        - Search attempts: at most {Math.Min(4, Options.MaxToolCalls)}; invalid attempts count. BudgetExceeded is terminal and contains no evidence.
         - Evidence: at most {Options.MaxDistinctFacts} distinct facts and {Options.MaxHitsPerSearch} hits per search.
         - Search results include separately labeled source context; context is not accepted fact proof.
         - Serialized tool evidence: at most {Options.MaxTotalSerializedToolEvidenceChars} characters total. Truncation and omitted entry IDs are explicit; partial evidence is not exhaustive.
@@ -149,7 +152,7 @@ public sealed class TimelineFactInformationTools : IDisposable
             var partial = exhausted || truncated || clipped || omitted.Count > 0 || selectedContexts.Any(x => x.Truncated);
             return new(partial ? "Partial" : "Available", groups, null, partial, selectedContexts, omitted);
         }
-        if (!Fits(Envelope())) { exhausted = true; return EmitControl("EvidenceBudgetExhausted"); }
+        if (!Fits(Envelope())) { exhausted = true; return EmitBudgetControl(); }
         await ValidateFactsAsync(hits.Take(hitLimit), ct);
         foreach (var hit in hits.Take(hitLimit))
         {
@@ -198,7 +201,8 @@ public sealed class TimelineFactInformationTools : IDisposable
             if ((!existing && selectedContexts[^1].Text.Length == 0) || !Fits(Envelope()))
             { selectedContexts.RemoveAt(selectedContexts.Count - 1); omitted.Add(entryId); }
         }
-        if (!Fits(Envelope())) throw new TimelineFactResearchException("EvidenceBudgetExhausted");
+        if (!Fits(Envelope()) || exhausted || omitted.Count > 0 || selectedContexts.Any(x => x.Truncated))
+            return EmitBudgetControl();
         await CheckAsync(ct);
         var payload = Emit(Envelope());
         foreach (var hit in selected) facts.TryAdd(hit.Id, hit);
@@ -376,6 +380,19 @@ public sealed class TimelineFactInformationTools : IDisposable
         finally { gate.Release(); }
     }
 
+    internal void ThrowIfBudgetExceeded()
+    {
+        if (Volatile.Read(ref fatalToolError) is { Code: "BudgetExceeded" } error) throw error;
+    }
+
+    private JsonElement EmitBudgetControl()
+    {
+        fatalToolError ??= new TimelineFactResearchException("BudgetExceeded");
+        standaloneControlEmitted = true;
+        try { return EmitPayload(JsonSerializer.SerializeToElement(new { Status = "BudgetExceeded" }), evidence: false); }
+        catch (TimelineFactResearchException) { throw fatalToolError; }
+    }
+
     private JsonElement EmitControl(string status)
     {
         var payload = EmitPayload(JsonSerializer.SerializeToElement(new { Status = status }), evidence: false);
@@ -403,7 +420,11 @@ public sealed class TimelineFactInformationTools : IDisposable
                 await CheckAsync(ct);
                 if (standaloneControlEmitted) throw new TimelineFactResearchException("ToolCallLimitExceeded");
                 var attempt = ++standaloneAttempts; // Admission and debit precede SDK binding.
-                if (attempt > Math.Min(4, Options.MaxToolCalls)) { exhausted = true; return EmitControl("ToolCallLimitExceeded"); }
+                if (attempt > Math.Min(4, Options.MaxToolCalls))
+                {
+                    exhausted = true;
+                    return EmitBudgetControl();
+                }
                 standaloneCoreEntered = false;
                 binding = true;
                 return await bindAndRead(ct);

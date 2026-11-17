@@ -157,7 +157,7 @@ public sealed class TimelineFactApplication(ProjectTimelineDbContext db, Func<IC
             plan = await new TimelineFactReviewPlanner(db, scope, actor, admin,
                 new TimelineFactOptimizationAgent(CreateAgentSafely())).PlanAsync(request.PreviousProposalId, request.Answers, ct);
         }
-        catch (Exception ex) when (ex is not (UnauthorizedAccessException or KeyNotFoundException or TimelineFactConflictException or OperationCanceledException))
+        catch (Exception ex) when (ex is not (UnauthorizedAccessException or KeyNotFoundException or TimelineFactConflictException or TimelineFactBudgetExceededException or OperationCanceledException))
         { throw new TimelineFactProviderException("Unavailable"); }
         var source = await db.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == entryId, ct);
         if (TimelineFactEvidence.Fingerprint(source) != plan.SourceFingerprint)

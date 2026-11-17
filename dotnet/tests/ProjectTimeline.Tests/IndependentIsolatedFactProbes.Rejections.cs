@@ -24,7 +24,12 @@ public sealed partial class IndependentIsolatedFactProbes
         using var response = await host.Post(fact, clarify ? attack == "empty" ? "" : attack == "oversized" ? new string('x', 4001) : "Current request only." : null);
         var badInput = attack is "empty" or "oversized";
         Assert.Equal(badInput ? HttpStatusCode.BadRequest : HttpStatusCode.BadGateway, response.StatusCode);
-        Assert.Equal(badInput ? "{\"error\":\"Invalid or oversized fact review request.\"}" : ProviderError, await response.Content.ReadAsStringAsync());
+        // F1 supersedes only the former generic fifth-attempt provider response; the probe's
+        // original status, attempt-count and durable-hash checks remain unchanged.
+        var expected = badInput ? "{\"error\":\"Invalid or oversized fact review request.\"}"
+            : attack.Contains("fifth") ? "{\"code\":\"BudgetExceeded\",\"error\":\"Fact evidence budget exceeded; no facts were accepted.\"}"
+            : ProviderError;
+        Assert.Equal(expected, await response.Content.ReadAsStringAsync());
         Assert.Equal(before, await Hash(options));
         if (badInput) Assert.Equal(calls, wire.Requests.Count);
         if (attack.Contains("fifth")) { Assert.Equal(calls + (clarify ? 6 : 5), wire.Requests.Count); Assert.Equal(4, wire.Requests[^1]["messages"]!.AsArray().Count(x => x!["role"]!.GetValue<string>() == "tool")); }

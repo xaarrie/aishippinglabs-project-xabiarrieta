@@ -138,8 +138,10 @@ public sealed class TimelineFactReviewBatchTests
             {
                 var read = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_facts"));
                 for (var i = 0; i < 59; i++) await read.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() });
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => await read.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
-                return; // Swallowing it cannot permit another batch.
+                var marker = JsonSerializer.SerializeToElement(await read.InvokeAsync(new() { ["ids"] = Array.Empty<Guid>() }));
+                Assert.Equal("BudgetExceeded", marker.GetProperty("Status").GetString());
+                Assert.Single(marker.EnumerateObject());
+                return; // Ignoring the evidence-free control cannot permit another batch.
             }
             await using var raw = f.Unguarded();
             if (failure == "source") (await raw.Set<TimelineEntry>().SingleAsync()).Content += " changed";
@@ -149,7 +151,7 @@ public sealed class TimelineFactReviewBatchTests
             await raw.SaveChangesAsync();
         };
         var error = await Record.ExceptionAsync(() => Planner(f, fake).PlanAsync());
-        Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException or InvalidOperationException);
+        Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException or InvalidOperationException or TimelineFactBudgetExceededException);
         if (failure == "stickyRead") Assert.Equal(1, calls);
         else Assert.True(calls > 1);
         Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
@@ -239,6 +241,31 @@ public sealed class TimelineFactReviewBatchTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    [Fact]
+    public async Task Serialized_review_prompt_crlf_accounts_for_exact_six_byte_delta()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var tools = new ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools(f.Search, db: f.Db);
+        var request = TimelineFactOptimizationAgent.Prepare(new { }, tools);
+        const string current = "At most 20 queries per batch; 60 shared reads (60 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.";
+        const string previousLf = "Search in batches of up to 20 queries.\nThe shared budget is 60 counted backend-read attempts total, with 60 remaining at model start.\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
+        var previousCrlf = previousLf.Replace("\n", "\r\n", StringComparison.Ordinal);
+        Assert.Contains(current, request.Instructions, StringComparison.Ordinal);
+        Assert.Contains("## Effective server limits for this execution\r\n", request.Instructions, StringComparison.Ordinal);
+        Assert.Equal(6, JsonSerializer.SerializeToUtf8Bytes(previousCrlf).Length - JsonSerializer.SerializeToUtf8Bytes(previousLf).Length);
+        var counter = new AgentRequestTokenCounter();
+        ChatMessage[] messages = [new(ChatRole.User, request.Payload)];
+        var options = request.Options.ChatOptions.Clone();
+        options.Tools = request.Tools;
+        options.Instructions = request.Instructions.Replace(current, previousCrlf, StringComparison.Ordinal);
+        var withCrlf = counter.CountTokens(messages, options, default);
+        options.Instructions = request.Instructions.Replace(current, previousLf, StringComparison.Ordinal);
+        var withLf = counter.CountTokens(messages, options, default);
+        // Only the three CR characters differ; JSON escapes each to two bytes and the
+        // request policy charges six units per byte. Tools/schema/messages are identical.
+        Assert.Equal(36, withCrlf - withLf);
+    }
+
     [Theory]
     [InlineData(1, true)]
     [InlineData(2, false)]
@@ -308,8 +335,8 @@ public sealed class TimelineFactReviewBatchTests
             if (factCount == 2 && historicalAnswer)
             {
                 // Extra attributed historical answers may still exceed this conservative window. No lossy fallback is allowed.
-                var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
-                Assert.Contains("cannot fit the model request budget", error.Message);
+                var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Planner(f, fake).PlanAsync());
+                Assert.Equal("BudgetExceeded", error.Code);
                 Assert.Null(fake.Message);
                 continue;
             }
@@ -321,7 +348,12 @@ public sealed class TimelineFactReviewBatchTests
         if (inputs.Count > 0)
         {
             Assert.Equal(2, inputs.Count); // Both independent conversations received and validated their own complete scope.
-            Assert.Equal(historicalAnswer ? 106950 : 106944, inputs.Max()); // Installed request calibration.
+            // The prior raw prompt used CRLF. Each of its three removed CR characters is
+            // two escaped JSON bytes; the counter charges six units per byte (36 total).
+            const string before = "Search in batches of up to 20 queries.\r\nThe shared budget is 60 counted backend-read attempts total, with 59 remaining at model start.\r\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\r\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
+            const string after = "At most 20 queries per batch; 60 shared reads (59 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.";
+            var delta = 6 * (JsonSerializer.SerializeToUtf8Bytes(after).Length - JsonSerializer.SerializeToUtf8Bytes(before).Length);
+            Assert.Equal((historicalAnswer ? 106656 : 106650) + delta, inputs.Max());
         }
         Assert.All(facts, x => Assert.True(x.Valid));
         Assert.False(f.Db.ChangeTracker.HasChanges());

@@ -39,4 +39,11 @@ public sealed record TimelineFactReviewOptions
         if (bytes > maximum) throw new TimelineFactConflictException("Fact review serialized byte limit exceeded.");
         return bytes;
     }
+
+    // Convert only this known byte-bound failure at review-owned evidence boundaries.
+    internal int RequireBudgetBytes<T>(T value, int maximum)
+    {
+        try { return RequireBytes(value, maximum); }
+        catch (TimelineFactConflictException) { throw new TimelineFactBudgetExceededException(); }
+    }
 }

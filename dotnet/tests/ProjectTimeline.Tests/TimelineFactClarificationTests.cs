@@ -1,12 +1,14 @@
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Net;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -176,7 +178,8 @@ public sealed class TimelineFactClarificationTests
         private readonly HttpClient transport;
         public HttpClient Client { get; }
 
-        public ApiHost(DbContextOptions<ProjectTimelineDbContext> options, Guid actor, ClarificationTransport handler)
+        public ApiHost(DbContextOptions<ProjectTimelineDbContext> options, Guid actor, ClarificationTransport handler,
+            ICustomAgent? reviewAgent = null)
         {
             transport = new(handler);
             var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -187,7 +190,7 @@ public sealed class TimelineFactClarificationTests
             builder.Services.AddScoped(_ => new ProjectTimelineDbContext(options));
             builder.Services.AddSingleton(new TimelineFactProcessing(() => new(options), new PendingGenerationProvider()));
             builder.Services.AddScoped(sp => new TimelineFactApplication(sp.GetRequiredService<ProjectTimelineDbContext>(),
-                () => throw new InvalidOperationException("Unexpected legacy agent"), null,
+                () => reviewAgent ?? throw new InvalidOperationException("Unexpected legacy agent"), null,
                 () => new CustomOpenAIClient("offline-test", transport)));
             app = builder.Build();
             app.UseRouting(); app.UseAuthentication(); app.UseAuthorization(); app.UseTimelineFactBodyBounds(); app.MapTimelineFacts();
@@ -370,6 +373,103 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    [Fact]
+    public async Task Clarified_historical_exhausted_delivery_returns_public_budget_without_durable_changes()
+    {
+        var (f, prior, conflict) = await PrepareAsync();
+        await using (f)
+        {
+            const string explanation = "  Alice coordinated delivery during 2020.\r\nOnly that period.  ";
+            const string quote = "Alice coordinated delivery during 2020.";
+            var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
+            var handler = new ClarificationTransport { Resolve = true, PriorId = prior.Id, SourceQuote = quote, SourceKind = "Clarification" };
+            await using var host = new ApiHost(options, f.Actor.Id, handler);
+            await ClarifyAsync(host, f, conflict, explanation);
+            await f.NewSourceAsync();
+            await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id);
+            f.Db.ChangeTracker.Clear();
+            var before = await FullSnapshotAsync(options);
+            var historical = await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == conflict.Id);
+            var replacement = new TimelineFactCandidate("Alice owns delivery.", "alice", "Person", "Alice owns delivery.");
+            var fake = new FactReviewFakeAgent { Result = new() {
+                Additions = [replacement], Invalidations = [new(conflict.Id, "Replacement", 0)],
+                InvalidationAssessments = [TimelineFactContextReconciliationTests.Assessment(historical, replacement)] } };
+            var markerSeen = false;
+            fake.Script = async () =>
+            {
+                var tool = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_fact_contexts"));
+                var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(async () =>
+                    await tool.InvokeAsync(new AIFunctionArguments { ["ids"] = new[] { conflict.Id } }));
+                Assert.Equal("BudgetExceeded", error.Code); markerSeen = true;
+            };
+            var planner = new TimelineFactReviewPlanner(f.Db, f.Scope, f.Actor.Id, false,
+                new TimelineFactOptimizationAgent(fake), new() { MaximumToolReplyBytes = 1 });
+            var actor = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, f.Actor.Id.ToString())], "Test"));
+            var response = await TimelineFactEndpoints.RespondAsync(actor, (_, _) => planner.PlanAsync());
+            Assert.Equal(502, Assert.IsAssignableFrom<IStatusCodeHttpResult>(response).StatusCode);
+            var body = JsonSerializer.SerializeToElement(Assert.IsAssignableFrom<IValueHttpResult>(response).Value);
+            Assert.Equal("BudgetExceeded", body.GetProperty("code").GetString());
+            Assert.False(body.TryGetProperty("facts", out _)); Assert.False(body.TryGetProperty("status", out _));
+            Assert.True(markerSeen);
+            Assert.Equal(before, await FullSnapshotAsync(options));
+        }
+    }
+
+    [Fact]
+    public async Task Clarified_historical_overflow_fails_on_full_http_route_without_durable_changes()
+    {
+        var (f, prior, conflict) = await PrepareAsync();
+        await using (f)
+        {
+            const string explanation = "  Alice coordinated delivery during 2020.\r\nOnly that period.  ";
+            const string literal = "Alice coordinated delivery during 2020.";
+            var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
+            var transport = new ClarificationTransport { Resolve = true, PriorId = prior.Id, SourceQuote = literal, SourceKind = "Clarification" };
+            await using (var host = new ApiHost(options, f.Actor.Id, transport))
+                await ClarifyAsync(host, f, conflict, explanation);
+
+            // Earlier accepted facts have large literal quotes but unrelated lexical terms, so the
+            // ordinary seed does not pull them into its initial request. The model must ask for them.
+            await f.NewSourceAsync();
+            var quote = new string('x', 12000);
+            f.Entry.Content += quote;
+            await f.Db.SaveChangesAsync();
+            var revision = await f.Db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync();
+            var candidates = Enumerable.Range(0, 12).Select(i => new TimelineFactCandidate($"archive{i:D2}",
+                $"archive{i:D2}", "Memo", quote)).ToArray();
+            var service = new TimelineFactService(f.Db);
+            var proposal = await service.PrepareAsync(f.Scope, f.Actor.Id, false, revision, new(candidates, [], []));
+            await service.AcceptAsync(f.Scope, proposal.Id, f.Actor.Id, false);
+            var ids = await f.Db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == f.Entry.Id).Select(x => x.Id).ToArrayAsync();
+            Assert.Equal(12, ids.Length);
+            await f.NewSourceAsync();
+            await PendingGenerationProvider.GenerateAsync(f.Db, f.Entry, f.Actor.Id, f.Project.Id);
+            f.Db.ChangeTracker.Clear();
+            var before = await FullSnapshotAsync(options);
+            var old = await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == conflict.Id);
+            var replacement = new TimelineFactCandidate("Alice owns delivery.", "alice", "Person", "Alice owns delivery.");
+            var fake = new FactReviewFakeAgent { Result = new() {
+                Additions = [replacement], Invalidations = [new(conflict.Id, "Replacement", 0)],
+                InvalidationAssessments = [TimelineFactContextReconciliationTests.Assessment(old, replacement)] } };
+            var markerSeen = false;
+            fake.Script = async () =>
+            {
+                var tool = Assert.IsAssignableFrom<AIFunction>(fake.Tools.Single(x => x.Name == "fetch_fact_contexts"));
+                var marker = JsonSerializer.SerializeToElement(await tool.InvokeAsync(new AIFunctionArguments { ["ids"] = ids }));
+                Assert.Equal("BudgetExceeded", marker.GetProperty("Status").GetString());
+                Assert.Single(marker.EnumerateObject()); markerSeen = true;
+            };
+            await using var api = new ApiHost(options, f.Actor.Id, new ClarificationTransport(), fake);
+            using var response = await api.Client.PostAsync($"/api/entries/{f.Entry.Id}/fact-proposals",
+                new StringContent("{}", Encoding.UTF8, "application/json"));
+            Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+            Assert.Equal("{\"code\":\"BudgetExceeded\",\"error\":\"Fact evidence budget exceeded; no facts were accepted.\"}",
+                await response.Content.ReadAsStringAsync());
+            Assert.True(markerSeen);
+            Assert.Equal(before, await FullSnapshotAsync(options));
+        }
+    }
+
     private static async Task<string> FullSnapshotAsync(DbContextOptions<ProjectTimelineDbContext> options)
     {
         var existing = await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options);
@@ -484,6 +584,29 @@ public sealed class TimelineFactClarificationTests
             var tool = Assert.Single(continuation, x => x!["role"]!.GetValue<string>() == "tool")!;
             Assert.Contains(prior.Id.ToString("D"), tool["content"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("clarificationEvidence", tool["content"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public async Task Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect()
+    {
+        var (f, prior, conflict) = await PrepareAsync();
+        await using (f)
+        {
+            var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
+            var before = await FullSnapshotAsync(options);
+            using var probe = new SearchProjectionProbe();
+            var handler = new ClarificationTransport { PriorId = prior.Id, SearchAttempts = 5, Resolve = true };
+            await using var host = new ApiHost(WithProbe(options, probe), f.Actor.Id, handler);
+            using var response = await host.Client.PostAsync($"/api/entries/{conflict.EntryId}/fact-reconciliation/{conflict.Id}/clarify",
+                new StringContent(JsonSerializer.Serialize(new { explanation = Explanation }), Encoding.UTF8, "application/json"));
+            Assert.False(response.IsSuccessStatusCode);
+            var body = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
+            Assert.Equal("BudgetExceeded", body.GetProperty("code").GetString());
+            Assert.False(body.TryGetProperty("facts", out _));
+            Assert.False(body.TryGetProperty("status", out _));
+            Assert.Equal(4, probe.Rows);
+            Assert.Equal(before, await FullSnapshotAsync(options));
         }
     }
 

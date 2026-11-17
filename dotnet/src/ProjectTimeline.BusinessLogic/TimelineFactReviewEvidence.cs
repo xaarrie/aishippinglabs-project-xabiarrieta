@@ -33,12 +33,35 @@ public sealed class TimelineFactReviewEvidence
             throw new TimelineFactConflictException("A review operation cannot replace its current-source baseline.");
         if (currentCatalogue is not null) return currentCatalogue;
         var passages = TimelineFactReviewCurrentSource.Catalogue(snapshot);
-        ReserveCatalogue(passages);
+        ReserveCatalogue(passages, reviewBudget: true);
         currentSnapshot = snapshot;
         return currentCatalogue = passages;
     }
     private int reads;
+    private int searches;
     private ExceptionDispatchInfo? failure;
+    private ExceptionDispatchInfo? budgetFailure;
+    internal void CountSearches(int count)
+    {
+        if (count > 4 - searches) throw new TimelineFactBudgetExceededException();
+        searches += count;
+    }
+
+    internal async Task<IReadOnlyList<TimelineFactSearchHit>> SearchSeedAsync(string terms, int limit, CancellationToken ct)
+        => await ObserveAsync(async () =>
+        {
+            await Gate.WaitAsync(ct);
+            try { ThrowIfFailed(); CountSearches(1); return await Search.SearchAsync(terms, limit, ct); }
+            finally { Gate.Release(); }
+        });
+
+    internal async Task AdmitNativeSearchAsync(CancellationToken ct)
+        => await ObserveAsync(async () =>
+        {
+            await Gate.WaitAsync(ct);
+            try { ThrowIfFailed(); CountSearches(1); return true; }
+            finally { Gate.Release(); }
+        });
     public int RemainingReads => Math.Max(0, TimelineFactReviewTools.MaximumCalls - Volatile.Read(ref reads));
 
     public TimelineFactReviewEvidence(TimelineFactSearch search, ProjectTimelineDbContext? db = null,
@@ -50,19 +73,24 @@ public sealed class TimelineFactReviewEvidence
     public TimelineFactReviewTools CreateConversation() => new(this);
     internal void RequireBudget(int count)
     {
-        if (count > RemainingReads) throw new InvalidOperationException("Read-only fact search budget exhausted.");
+        if (count > RemainingReads) throw new TimelineFactBudgetExceededException();
     }
     internal void CountRead() { RequireBudget(1); reads++; }
     internal T BoundReply<T>(T reply, int? maximumBytes = null)
     {
-        try { Options.RequireBytes(reply, Math.Min(Options.MaximumToolReplyBytes, maximumBytes ?? int.MaxValue)); return reply; }
+        try { Options.RequireBudgetBytes(reply, Math.Min(Options.MaximumToolReplyBytes, maximumBytes ?? int.MaxValue)); return reply; }
         catch (Exception error) { RememberFailure(error); throw; }
     }
 
     // Tool dispatch may turn an exception into a tool-result message. Keep the first failure outside
     // conversation history so neither a swallowed error nor a new delivery view can authorize publication.
-    private void RememberFailure(Exception error)
-        => Interlocked.CompareExchange(ref failure, ExceptionDispatchInfo.Capture(error), null);
+    internal void RememberFailure(Exception error)
+    {
+        var captured = ExceptionDispatchInfo.Capture(error);
+        if (error is TimelineFactBudgetExceededException)
+            Interlocked.CompareExchange(ref budgetFailure, captured, null);
+        Interlocked.CompareExchange(ref failure, captured, null);
+    }
 
     internal async Task<T> ObserveAsync<T>(Func<Task<T>> action)
     {
@@ -70,17 +98,20 @@ public sealed class TimelineFactReviewEvidence
         catch (Exception error) { RememberFailure(error); throw; }
     }
 
+    internal void ThrowIfBudgetExceeded() => Volatile.Read(ref budgetFailure)?.Throw();
+
     public void ThrowIfFailed()
     {
         Cancellation.ThrowIfCancellationRequested();
+        ThrowIfBudgetExceeded();
         Volatile.Read(ref failure)?.Throw();
     }
 
-    internal Task<HistoricalCatalogue?> PrepareCatalogueAsync(TimelineFactSearchHit fact)
+    internal Task<HistoricalCatalogue?> PrepareCatalogueAsync(TimelineFactSearchHit fact, bool reviewBudget = false)
         => catalogues.TryGetValue(fact.Id, out var cached) && cached.GeneratedQuestions is null
-            ? Task.FromResult<HistoricalCatalogue?>(cached) : CatalogueAsync(fact);
+            ? Task.FromResult<HistoricalCatalogue?>(cached) : CatalogueAsync(fact, reviewBudget);
 
-    internal async Task<HistoricalCatalogue?> CatalogueAsync(TimelineFactSearchHit fact)
+    internal async Task<HistoricalCatalogue?> CatalogueAsync(TimelineFactSearchHit fact, bool reviewBudget = false)
     {
         if (db is null) return null;
         // Even cached content is never substituted for a newly changed/unreadable historical source.
@@ -101,16 +132,17 @@ public sealed class TimelineFactReviewEvidence
         }
         if (existing is null)
         {
-            Options.RequireBytes(source, Options.MaximumHistoricalDocumentBytes);
+            if (reviewBudget) Options.RequireBudgetBytes(source, Options.MaximumHistoricalDocumentBytes);
+            else Options.RequireBytes(source, Options.MaximumHistoricalDocumentBytes);
             var prefix = $"review:{entry.Id:N}:{fact.SourceFingerprint}";
             var spans = TimelineExtractionEvidence.Create(entry.Title, entry.Content, entry.Id, null)
                 .Select(x => new TimelineFactReviewPassage($"{prefix}:{x.Id}", x.Source, null, x.Start, x.Length, x.Text)).ToArray();
             var document = new HistoricalDocument(source, Array.AsReadOnly(spans));
-            ReserveCatalogue(new { source, spans });
+            ReserveCatalogue(new { source, spans }, reviewBudget);
             documents.Add(entry.Id, document); existing = document;
         }
         var answers = AnswerPassages(fact, generated, clarifications);
-        ReserveCatalogue(answers);
+        ReserveCatalogue(answers, reviewBudget);
         var catalogue = new HistoricalCatalogue(fact, existing,
             Array.AsReadOnly(existing.Passages.Concat(answers).ToArray()),
             generated is null ? null : Array.AsReadOnly(generated), Array.AsReadOnly(clarifications));
@@ -162,11 +194,15 @@ public sealed class TimelineFactReviewEvidence
     internal static string ClarificationReference(ClarificationHistoryEvidence item) =>
         $"clarification:fact:{item.FactId:N}:generation:{item.GenerationId:N}:addition:{item.AdditionId:N}:revision:{(item.RevisionId is Guid id ? id.ToString("N") : "none")}:attempt:{item.AttemptId:N}";
 
-    private void ReserveCatalogue<T>(T value)
+    private void ReserveCatalogue<T>(T value, bool reviewBudget)
     {
-        var bytes = Options.RequireBytes(value, Options.MaximumCatalogueBytes);
+        var bytes = reviewBudget ? Options.RequireBudgetBytes(value, Options.MaximumCatalogueBytes)
+            : Options.RequireBytes(value, Options.MaximumCatalogueBytes);
         if ((long)catalogueBytes + bytes > Options.MaximumCatalogueBytes)
+        {
+            if (reviewBudget) throw new TimelineFactBudgetExceededException();
             throw new TimelineFactConflictException("Historical passage catalogue exceeds byte bounds.");
+        }
         catalogueBytes += bytes;
     }
 

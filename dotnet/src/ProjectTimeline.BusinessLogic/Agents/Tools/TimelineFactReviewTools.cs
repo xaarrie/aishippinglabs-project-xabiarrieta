@@ -18,6 +18,11 @@ public sealed class TimelineFactReviewTools
     private readonly HashSet<string> deliveredCurrent = new(StringComparer.Ordinal);
     private int? continuationReplyBytes;
     private bool seedPending;
+    private readonly AsyncLocal<bool> nativeSearchAdmitted = new();
+    private readonly AsyncLocal<bool> nativeReviewInvocation = new();
+    internal TimelineFactReviewEvidence Operation => operation;
+    internal bool NativeSearchAdmitted { get => nativeSearchAdmitted.Value; set => nativeSearchAdmitted.Value = value; }
+    internal bool NativeReviewInvocation { get => nativeReviewInvocation.Value; set => nativeReviewInvocation.Value = value; }
 
     internal void SetContinuationAllowance(long measuredInput)
     {
@@ -28,11 +33,20 @@ public sealed class TimelineFactReviewTools
         continuationReplyBytes = (int)Math.Min(operation.Options.MaximumToolReplyBytes, Math.Max(0, remaining / 6));
     }
     private int ReplyBytes => Math.Min(operation.Options.MaximumToolReplyBytes, continuationReplyBytes ?? int.MaxValue);
+    internal object BudgetControlOrThrow(TimelineFactBudgetExceededException error)
+    {
+        var control = System.Text.Json.JsonSerializer.SerializeToElement(new { Status = "BudgetExceeded" });
+        int bytes;
+        try { bytes = operation.Options.RequireBytes(control, ReplyBytes); }
+        catch (TimelineFactConflictException) { throw error; }
+        if (continuationReplyBytes is not null) continuationReplyBytes = Math.Max(0, continuationReplyBytes.Value - bytes);
+        return control;
+    }
     private T BoundReply<T>(T value)
     {
         var reply = operation.BoundReply(value, ReplyBytes);
         if (continuationReplyBytes is not null)
-            continuationReplyBytes = Math.Max(0, continuationReplyBytes.Value - operation.Options.RequireBytes(value, ReplyBytes));
+            continuationReplyBytes = Math.Max(0, continuationReplyBytes.Value - operation.Options.RequireBudgetBytes(value, ReplyBytes));
         return reply;
     }
 
@@ -137,7 +151,7 @@ public sealed class TimelineFactReviewTools
         return origins.Order(StringComparer.Ordinal).ToArray();
     }
 
-    [Description("Expand frozen CURRENT source only, not history. start>=0/count 1..16; allowance may lower count. Follow NextPassageStart. Literal attributed UTF-16 passages, one shared read. Complete=ALL current title/content/actual answers delivered in THIS conversation. Hard UTF-8 byte bound, NOT tokens; no summaries/truncation.")]
+    [Description("Expand CURRENT source only: start>=0, count 1..16, may be lowered. Follow NextPassageStart. Literal attributed UTF-16 passages; one shared read. Complete requires all current title, content and actual answers delivered in this conversation. UTF-8 byte bound, not tokens; no summaries or truncation.")]
     public Task<object> expand_current_source(int passageStart, int passageCount = 16) => ReadAsync<object>(() =>
     {
         if (passageStart < 0 || passageStart > currentPassages.Count || passageCount < 1 || passageCount > operation.Options.MaximumExpansionPassages)
@@ -157,7 +171,7 @@ public sealed class TimelineFactReviewTools
             deliveredCurrent.UnionWith(pending);
             return Task.FromResult<object>(reply);
         }
-        throw new TimelineFactConflictException("Current-source expansion cannot fit remaining conversation allowance.");
+        throw new TimelineFactBudgetExceededException();
     });
 
     internal async Task<IReadOnlyList<TimelineFactSourceContext>> PrepareSeedContextsAsync(IReadOnlyList<TimelineFactSearchHit> facts)
@@ -166,7 +180,7 @@ public sealed class TimelineFactReviewTools
         var contexts = new List<TimelineFactSourceContext>();
         foreach (var fact in facts)
         {
-            var catalogue = await operation.PrepareCatalogueAsync(fact)
+            var catalogue = await operation.PrepareCatalogueAsync(fact, reviewBudget: true)
                 ?? throw new TimelineFactConflictException("Required historical context is unavailable.");
             var spans = catalogue.Passages.Select(x => x with { Text = deliveredPassages.Contains(x.Id) ? null : x.Text }).ToArray();
             deliveredPassages.UnionWith(spans.Select(x => x.Id));
@@ -199,7 +213,7 @@ public sealed class TimelineFactReviewTools
     public void ThrowIfFailed() => operation.ThrowIfFailed();
     public IReadOnlyList<TimelineFactSearchHit> PublicFacts(IReadOnlyList<TimelineFactSearchHit> facts)
         => BoundReply(Array.AsReadOnly(facts.Select(TimelineFactReviewEvidence.PublicFact).ToArray()));
-    public static string SearchBatchDescription => $"Search frozen accepted valid facts in authorized effective scope. Provide 1..{MaximumBatchQueries} query strings, <=300 characters each; first 12 distinct terms used. Limit 1..{TimelineFactSearch.MaximumResults} per query. Groups retain input order and rank. Lexical recall is NOT exhaustive. Cache hits spend no reads; each uncached query spends one shared read. Hits reference historical answers, not their bodies. Hard serialized UTF-8 byte overflow fails, never truncates.";
+    public static string SearchBatchDescription => $"Search authorized frozen accepted facts: 1..{MaximumBatchQueries} queries, <=300 characters, first 12 distinct terms; limit 1..{TimelineFactSearch.MaximumResults}. Groups retain order and rank. Four attempts total, including seed, invalid and cache; BudgetExceeded is terminal, no evidence. Lexical recall is not exhaustive. Cache hits spend no reads; uncached queries spend one. Historical answers are references. UTF-8 byte overflow fails, never truncates.";
 
     public async Task<IReadOnlyList<TimelineFactSearchHit>> search_facts(string terms, int limit = 20)
         => (await search_facts_batch([terms], limit))[0].Hits;
@@ -209,19 +223,29 @@ public sealed class TimelineFactReviewTools
 
     private async Task<IReadOnlyList<TimelineFactSearchGroup>> SearchBatchAsync(string[] queries, int limit)
     {
-        if (queries is null || queries.Length is < 1 or > MaximumBatchQueries)
-            throw new ArgumentException($"Provide 1..{MaximumBatchQueries} search queries.", nameof(queries));
-        if (limit is < 1 or > TimelineFactSearch.MaximumResults) throw new ArgumentOutOfRangeException(nameof(limit));
-        var requested = queries.Select(query =>
-        {
-            if (query is null || query.Length > 300) throw new ArgumentException("Search text must be at most 300 characters.", nameof(queries));
-            var normalized = string.Join(" ", query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
-            return (Query: query, Key: (normalized, limit));
-        }).ToArray();
         await operation.Gate.WaitAsync(operation.Cancellation);
         try
         {
-            operation.Cancellation.ThrowIfCancellationRequested();
+            operation.Cancellation.ThrowIfCancellationRequested(); operation.ThrowIfBudgetExceeded();
+            (string Query, (string, int) Key)[] requested;
+            try
+            {
+                if (queries is null || queries.Length is < 1 or > MaximumBatchQueries)
+                    throw new ArgumentException($"Provide 1..{MaximumBatchQueries} search queries.", nameof(queries));
+                if (limit is < 1 or > TimelineFactSearch.MaximumResults) throw new ArgumentOutOfRangeException(nameof(limit));
+                requested = queries.Select(query =>
+                {
+                    if (query is null || query.Length > 300) throw new ArgumentException("Search text must be at most 300 characters.", nameof(queries));
+                    var normalized = string.Join(" ", query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+                    return (Query: query, Key: (normalized, limit));
+                }).ToArray();
+            }
+            catch (ArgumentException)
+            {
+                operation.CountSearches(NativeSearchAdmitted ? 0 : 1);
+                throw;
+            }
+            operation.CountSearches(requested.Length - (NativeSearchAdmitted ? 1 : 0));
             operation.RequireBudget(requested.Select(x => x.Key).Distinct().Count(key => !operation.SearchCache.ContainsKey(key)));
             var groups = new List<TimelineFactSearchGroup>(requested.Length);
             foreach (var request in requested)
@@ -243,11 +267,11 @@ public sealed class TimelineFactReviewTools
         finally { operation.Gate.Release(); }
     }
 
-    [Description("Read accepted valid facts by up to 50 distinct IDs in the authorized effective scope. Missing IDs are excluded. Does not read raw entry history. Historical answer bodies use catalogue references. Serialized UTF-8 byte overflow fails, never truncates.")]
+    [Description("Read up to 50 distinct effective accepted fact IDs; exclude missing IDs. No raw history. Historical answers use references. UTF-8 byte overflow fails, never truncates.")]
     public Task<IReadOnlyList<TimelineFactSearchHit>> fetch_facts(Guid[] ids)
         => ReadAsync(async () => PublicFacts(await operation.Search.FetchAsync(ids, operation.Cancellation)));
 
-    [Description("Historical context for <=50 distinct effective fact IDs; one shared read. passageStart=-1 selects quote neighbors (small bodies may be full). Explicit start>=0/count 1..16 indexes each fact catalogue; remaining byte allowance may lower count. Follow NextPassageStart. Complete=ALL original title/content/actual answers delivered in THIS conversation; Partial/Unavailable cannot authorize invalidation. AlreadyDelivered references ONLY earlier conversation passages. Literal IDs bind source/fingerprint/field/answer/UTF-16 offset. TotalPassages is per fact. Hard UTF-8 byte overflow fails; NOT a token or retrieval-completeness guarantee.")]
+    [Description("Historical context for <=50 effective fact IDs; one read. start=-1 selects quote neighbors; small bodies may be full. Explicit start/count 1..16 indexes each catalogue, count may be lowered. Follow NextPassageStart. Complete requires all original title, content and actual answers in this conversation; Partial/Unavailable cannot authorize invalidation. AlreadyDelivered refers only to this conversation. IDs bind source, fingerprint, field, answer and UTF-16 offset; TotalPassages is per fact. UTF-8 overflow fails; no token or completeness guarantee.")]
     public Task<IReadOnlyList<TimelineFactSourceContext>> fetch_fact_contexts(Guid[] ids, int passageStart = -1, int passageCount = 16)
         => ReadAsync<IReadOnlyList<TimelineFactSourceContext>>(async () =>
         {
@@ -259,7 +283,7 @@ public sealed class TimelineFactReviewTools
             var verified = new List<(TimelineFactReviewEvidence.HistoricalCatalogue Catalogue, string Scope)>();
             foreach (var fact in facts)
             {
-                var catalogue = await operation.CatalogueAsync(fact);
+                var catalogue = await operation.CatalogueAsync(fact, reviewBudget: NativeReviewInvocation);
                 var contextId = $"review:{fact.EntryId:N}:{fact.SourceFingerprint}:fact:{fact.Id:N}";
                 if (catalogue is null)
                 {
@@ -298,8 +322,12 @@ public sealed class TimelineFactReviewTools
                 }
                 var next = Enumerable.Range(0, catalogue.Passages.Count).FirstOrDefault(i => !pending.Contains(catalogue.Passages[i].Id), -1);
                 var scope = next < 0 ? "Complete" : "Partial";
+                // A fully delivered scope is already in this conversation. Repeat its identity,
+                // not the long list of passage identifiers, while retaining the server proof ledger.
+                IReadOnlyList<TimelineFactReviewPassage> outgoing = !anyNew && scope == "Complete" && deliveredContexts.ContainsKey(fact.Id)
+                    ? [] : supplied.AsReadOnly();
                 contexts.Add(new(TimelineFactReviewEvidence.PublicFact(fact), title, content, scope,
-                    anyNew ? "Delivered" : "AlreadyDelivered", contextId, supplied.AsReadOnly(), catalogue.Passages.Count, next < 0 ? null : next));
+                    anyNew ? "Delivered" : "AlreadyDelivered", contextId, outgoing, catalogue.Passages.Count, next < 0 ? null : next));
                 verified.Add((catalogue, scope));
             }
             operation.Cancellation.ThrowIfCancellationRequested();
@@ -349,7 +377,7 @@ public sealed class TimelineFactReviewTools
         await operation.Gate.WaitAsync(operation.Cancellation);
         try
         {
-            operation.Cancellation.ThrowIfCancellationRequested(); operation.CountRead();
+            operation.Cancellation.ThrowIfCancellationRequested(); operation.ThrowIfBudgetExceeded(); operation.CountRead();
             var result = await read();
             operation.Cancellation.ThrowIfCancellationRequested();
             return result;

@@ -88,9 +88,10 @@ public sealed class TimelineFactApiTests
     public async Task Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(string outcome)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: outcome == "mixed");
+        // The original eight-component mixed input is covered by the separate exact budget/no-effects test.
+        var targets = outcome == "mixed" ? await TimelineFactMinimalMixedFixture.SeedAsync(f) : await ConflictReviewHttp.SeedAsync(f);
         using var handler = new ConflictReviewHttp(targets);
-        if (outcome != "resolved") handler.UnresolvedTargets.Add(targets.Single(x => x.EntityKey == "legacy").Id);
+        if (outcome != "resolved") handler.UnresolvedTargets.Add(targets.Single(x => x.EntityKey == (outcome == "mixed" ? "aa" : "legacy")).Id);
         using var http = new HttpClient(handler);
         var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));
         var factsBefore = JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync());
@@ -111,7 +112,8 @@ public sealed class TimelineFactApiTests
         {
             var cause = review.Additions[intent.InvalidatingAdditionIndex!.Value];
             Assert.Equal(cause.Claim, intent.InvalidatingClaim);
-            Assert.Equal(150, cause.SourceQuote.Length);
+            if (outcome == "mixed") Assert.Equal(cause.Claim, cause.SourceQuote);
+            else Assert.Equal(150, cause.SourceQuote.Length);
             var stored = await f.Db.TimelineFactAdditions.AsNoTracking().SingleAsync(x => x.Id == intent.InvalidatingAdditionId);
             Assert.Equal(cause.SourceQuote, stored.SourceQuote); Assert.Equal("Entry", stored.SourceKind);
         }
@@ -194,7 +196,7 @@ public sealed class TimelineFactApiTests
             new(previous!.ProposalId, [new(previous.Questions.Count - 1, "Confirmed.")]));
         Assert.Equal(1, answerBodyCount);
         Assert.Equal(55, inputs.Count);
-        Assert.Equal(106536, inputs.Max()); // Installed recipe's measured peak after all 55 projections round-trip.
+        Assert.Equal(106536 - 1734, inputs.Max()); // Counter-verified budget-policy prompt/tool delta; retain exact peak.
         Assert.True(ready.Ready);
         Assert.Equal(54, ready.Questions.Count);
         Assert.Equal(54, await f.Db.TimelineFactProposals.CountAsync(x => x.Status == "Superseded"));
@@ -406,7 +408,7 @@ public sealed class TimelineFactApiTests
         Assert.Equal(correctionClaim, laterState.Facts.Single(x => x.Id == additionId.GetGuid()).Claim);
         Assert.False(laterState.Facts.Single(x => x.Id == additionId.GetGuid()).Valid);
         Assert.Equal(2, inputs.Count);
-        Assert.Equal(109488, inputs.Max()); // Installed recipe's measured peak includes the shared multi-fact correction scope.
+        Assert.Equal(109488 - 1734, inputs.Max()); // Counter-verified budget-policy prompt/tool delta; retain exact peak.
     }
 
     [Fact]

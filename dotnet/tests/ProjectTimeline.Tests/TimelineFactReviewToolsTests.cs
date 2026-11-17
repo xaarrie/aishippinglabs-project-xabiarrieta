@@ -20,18 +20,22 @@ public sealed class TimelineFactReviewToolsTests
         await f.NewSourceAsync();
         await f.AcceptAsync("Bob owns testing.", "bob");
         var tools = new TimelineFactReviewTools(f.Search);
-        var queries = new[] { "ALICE", "bob", "  alice  ", "ALIC", "alice delivery" };
+        var queries = new[] { "ALICE", "bob", "  alice  ", "ALIC" };
         var groups = await tools.search_facts_batch(queries, 1);
         Assert.Equal(queries, groups.Select(x => x.Query));
         for (var i = 0; i < queries.Length; i++)
             Assert.Equal(await f.Search.SearchAsync(queries[i], 1), groups[i].Hits);
         Assert.Same(groups[0].Hits, groups[2].Hits);
-        Assert.Same(groups[0].Hits, await tools.search_facts("Alice", 1));
-        Assert.Same(groups[4].Hits, await tools.search_facts(" Alice\tDELIVERY\n", 1));
-        Assert.NotSame(groups[0].Hits, groups[4].Hits); // Overlapping terms are not duplicate queries.
-        Assert.NotSame(groups[0].Hits, await tools.search_facts("alice", 2));
-        Assert.NotSame(groups[0].Hits, await new TimelineFactReviewTools(f.Search).search_facts("alice", 1));
         Assert.Empty(groups[3].Hits);
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.search_facts("Alice", 1));
+        var fresh = new TimelineFactReviewTools(f.Search);
+        var first = await fresh.search_facts("alice", 1);
+        Assert.Same(first, await fresh.search_facts("Alice", 1));
+        var overlap = await fresh.search_facts("alice delivery", 1);
+        Assert.Same(overlap, await fresh.search_facts(" Alice\tDELIVERY\n", 1));
+        Assert.NotSame(first, overlap); // Overlapping terms are not duplicate queries.
+        Assert.NotSame(first, await new TimelineFactReviewTools(f.Search).search_facts("alice", 2));
+        Assert.NotSame(first, await new TimelineFactReviewTools(f.Search).search_facts("alice", 1));
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
@@ -42,21 +46,22 @@ public sealed class TimelineFactReviewToolsTests
         var tools = new TimelineFactReviewTools(f.Search);
         Assert.Equal(60, tools.RemainingReads);
         Assert.Equal(20, TimelineFactReviewTools.MaximumBatchQueries);
-        for (var i = 0; i < 7; i++)
-            await tools.search_facts_batch(Enumerable.Range(i * 8, 8).Select(x => "query " + x).ToArray());
-        await tools.fetch_facts([]); // 57 actual backend calls.
-        Assert.Equal(3, tools.RemainingReads);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.search_facts_batch(["one", "two", "three", "four"]));
-        Assert.Equal(3, tools.RemainingReads);
-        // Rejection must leave all three remaining reads available, not cache a partial batch.
-        var groups = await tools.search_facts_batch(["one", "two", "three", "ONE"]);
-        Assert.Same(groups[0].Hits, groups[3].Hits);
+        for (var i = 0; i < 57; i++) await tools.fetch_facts([]);
+        var groups = await tools.search_facts_batch(["one", "two", "ONE"]);
+        Assert.Same(groups[0].Hits, groups[2].Hits);
+        Assert.Equal(1, tools.RemainingReads);
         Assert.Same(groups[0].Hits, await tools.search_facts("one"));
-        await tools.search_facts_batch(["one", "two", "three"]);
+        Assert.Equal(1, tools.RemainingReads); // Cached attempt still counts as a search, not a read.
+        await tools.fetch_facts([]);
         Assert.Equal(0, tools.RemainingReads);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.search_facts("four"));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.search_facts("one", 1));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_facts([]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.search_facts("four"));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_facts([]));
+
+        var preflight = new TimelineFactReviewTools(f.Search);
+        for (var i = 0; i < 58; i++) await preflight.fetch_facts([]);
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => preflight.search_facts_batch(["one", "two", "three"]));
+        Assert.Equal(2, preflight.RemainingReads); // No partial backend reads or cache release.
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => preflight.search_facts("one"));
     }
 
     [Theory]
@@ -80,7 +85,7 @@ public sealed class TimelineFactReviewToolsTests
         var limit = kind == "zeroLimit" ? 0 : kind == "largeLimit" ? 51 : 20;
         await Assert.ThrowsAnyAsync<ArgumentException>(() => tools.search_facts_batch(queries, limit));
         for (var i = 0; i < TimelineFactReviewTools.MaximumCalls; i++) await tools.fetch_facts([]);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_facts([]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_facts([]));
     }
 
     [Fact]
@@ -110,8 +115,9 @@ public sealed class TimelineFactReviewToolsTests
         await f.Db.SaveChangesAsync();
         Assert.Equal(accepted.Id, Assert.Single(await tools.search_facts("alice")).Id);
         for (var i = 2; i < TimelineFactReviewTools.MaximumCalls; i++) await tools.fetch_facts([]);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_facts([]));
-        Assert.Single(await tools.search_facts("ALICE"));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_facts([]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.search_facts("ALICE"));
+        Assert.Equal(accepted.Id, Assert.Single(await new TimelineFactReviewTools(f.Search).search_facts("ALICE")).Id);
     }
 
     [Theory]
@@ -273,7 +279,7 @@ public sealed class TimelineFactReviewToolsTests
         f.Actor.IsActive = true;
         await f.Db.SaveChangesAsync();
         for (var i = 4; i < TimelineFactReviewTools.MaximumCalls; i++) await tools.fetch_facts([]);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_fact_contexts([fact.Id]));
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_fact_contexts([fact.Id]));
         cts.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => tools.fetch_fact_contexts([fact.Id]));
         Assert.False(f.Db.ChangeTracker.HasChanges());
@@ -412,7 +418,7 @@ public sealed class TimelineFactReviewToolsTests
         await (Task)TimelineFactReviewAdjudicationTests.Call(tools, "ActivateSeedsAsync");
         Assert.Equal(58, operation.RemainingReads);
         for (var i = 0; i < 58; i++) await prior.fetch_facts([]);
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_facts([]));
+        var failure = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_facts([]));
         Assert.Same(failure, Record.Exception(operation.CreateConversation().ThrowIfFailed));
         Assert.Same(failure, Record.Exception(prior.ThrowIfFailed));
     }

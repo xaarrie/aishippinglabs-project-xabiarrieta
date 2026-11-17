@@ -170,6 +170,9 @@ public sealed class SearchEntriesAgent(ProjectTimelineDbContext db, TimelineFact
                 }
                 finally
                 {
+                    // The SDK may swallow a control reply, return a refusal, or fail afterward.
+                    // No final or exceptional path may replace the operation's budget cause.
+                    tools.ThrowIfBudgetExceeded();
                     var emitted = tools.EmittedCatalog;
                     if (!ReferenceEquals(emitted, initialCatalog)) citationCapture?.Available(emitted);
                 }
@@ -212,6 +215,8 @@ public sealed class SearchEntriesAgent(ProjectTimelineDbContext db, TimelineFact
         catch (TimelineFactResearchException e) when (e.Code is "FactRevisionChanged" or "EvidenceChanged" or "SourceContextUnavailable")
         { throw AtStage(new TimelineFactConflictException("Fact evidence changed. Refresh and search again.", e)); }
         catch (ArgumentException e) when (!questionValidated) { AtStage(e); throw; }
+        catch (TimelineFactBudgetExceededException e) { AtStage(e); throw; }
+        catch (TimelineFactResearchException e) when (e.Code == "BudgetExceeded") { throw AtStage(new TimelineFactBudgetExceededException()); }
         catch (TimelineFactInformationSynthesisException e) { AtStage(e); throw; }
         catch (Exception e) when (e is not UnauthorizedAccessException and not KeyNotFoundException
             and not TimelineFactConflictException and not System.Data.Common.DbException
