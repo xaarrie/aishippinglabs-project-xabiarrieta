@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
-import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, validFactExplanation, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
+import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, validFactExplanation, validClarificationResult, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
 
 const client = createFactReviewClient(api);
 const lifecycleText = {
@@ -112,8 +112,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
     try {
       const result = await client.clarify(entry.id, fact.id, draft.text, { signal: request.signal });
       if (!fence.isCurrent(request)) return;
-      if (result?.factId !== fact.id || !['Accepted', 'Conflict'].includes(result.status)
-        || typeof result.changed !== 'boolean' || !result.attemptId) throw new Error('Unconfirmed result');
+      if (!validClarificationResult(result, fact.id)) throw new Error('Unconfirmed result');
       confirmed = true; setConflict(false);
       setClarificationMessage(!result.changed ? 'Clarification audited; the fact and its revision are unchanged.'
         : result.status === 'Accepted' ? 'Clarification saved; the fact was accepted.' : 'Clarification saved; the fact remains in conflict.');

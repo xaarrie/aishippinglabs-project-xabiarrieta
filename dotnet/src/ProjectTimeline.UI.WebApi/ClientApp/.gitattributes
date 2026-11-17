@@ -1,0 +1,8 @@
+# Keep UI source and fixtures byte-stable across platforms; do not classify binaries as text.
+.gitattributes text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf

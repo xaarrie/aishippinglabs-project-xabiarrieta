@@ -25,7 +25,11 @@ try {
   let nextEntry = 0, nextGeneration = 0, nextProposal = 0, failGeneration = false, emptyGeneration = false, readOnly = false;
   let releaseRead, delayedRead, releaseSave, delayedSave, notifySaved;
   let delayDraftRead, notifyDraftRead, notifyDraftSettled;
-  let clarifyOutcome = 'unchanged', delayClarify, notifyClarify, releaseClarify;
+  let clarifyOutcome = 'unchanged', clarifyResponse, delayClarify, notifyClarify, releaseClarify;
+  const conflictId = '30000000-0000-4000-8000-000000000001';
+  const auditId = '40000000-0000-4000-8000-000000000001';
+  const revisionId = '50000000-0000-4000-8000-000000000001';
+  const factVersion = '60000000-0000-4000-8000-000000000001';
   const entryId = number => `10000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
   const generationId = number => `20000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
   const coverage = { currentExtractionState: 'Completed', entriesWithoutCompletedExtraction: 0 };
@@ -100,10 +104,11 @@ try {
       lifecycleState: state.lifecycleState, current: [], history: [], truncated: false, canAnswer: false, canResume: false,
       refreshRequired: state.refreshRequired });
     if (clarificationOnly && method === 'POST' && /^\/fact-reconciliation\/[^/]+\/clarify$/.test(tail)) {
-      assert.equal(id, 'draft-a'); assert.equal(tail, '/fact-reconciliation/fact%20%2F%3F/clarify');
+      assert.equal(id, 'draft-a'); assert.equal(tail, `/fact-reconciliation/${conflictId}/clarify`);
       const body = request.postDataJSON(); assert.deepEqual(Object.keys(body), ['explanation']);
       if (delayClarify) { const wait = delayClarify; delayClarify = null; notifyClarify(); await wait; }
       if (typeof clarifyOutcome === 'number') return respond({ detail: 'untrusted provider secret' }, clarifyOutcome);
+      if (clarifyResponse) return respond(clarifyResponse);
       const fact = state.pendingFacts[0];
       if (clarifyOutcome === 'conflict') Object.assign(fact, { claim: 'Refreshed <b>conflict</b>', conflictReason: 'Refreshed <script>reason</script>' });
       if (clarifyOutcome === 'accepted') {
@@ -111,7 +116,9 @@ try {
         state.lifecycleState = 'Reconciled'; state.canEdit = false; priorFact.valid = false;
       }
       return respond({ factId: fact.id, status: clarifyOutcome === 'accepted' ? 'Accepted' : 'Conflict',
-        changed: clarifyOutcome !== 'unchanged', attemptId: 'audit', revisionId: clarifyOutcome === 'unchanged' ? null : 'revision' });
+        reason: clarifyOutcome === 'accepted' ? null : fact.conflictReason, relatedIds: [], attemptId: auditId,
+        revisionId: clarifyOutcome === 'unchanged' ? null : revisionId, changed: clarifyOutcome !== 'unchanged',
+        factVersion, timelineRevision: 1 });
     }
     if (tail === '/fact-generation') {
       const body = request.postDataJSON();
@@ -197,14 +204,14 @@ try {
       status: 'Draft', artifacts: [], author: { displayName: 'Offline user' } });
     for (const [id, number] of [['draft-a', 1], ['draft-b', 2]]) entries.set(id, entry(id, number));
     const a = { ...baseState(), source: sourceFor('draft-a'), lifecycleState: 'Pending', generationId: 'g-draft', canEdit: false,
-      pendingFacts: [{ id: 'fact /?', entryId: 'draft-a', status: 'Conflict', valid: true, creationReviewId: 'g-draft',
+      pendingFacts: [{ id: conflictId, entryId: 'draft-a', status: 'Conflict', valid: true, creationReviewId: 'g-draft',
         claim: 'Original conflict', sourceQuote: 'Saved quote', sourceKind: 'Entry', conflictReason: 'Original reason', relatedFacts: [], relatedFactsIncomplete: false }] };
     a.proposals = [draft('g-draft', 'Generated', [candidate('Original conflict')], { sourceFingerprint: a.source.fingerprint })];
     states.set('draft-a', a);
     states.set('draft-b', { ...baseState(), source: sourceFor('draft-b'), lifecycleState: 'Pending',
       pendingFacts: [{ id: 'b', entryId: 'draft-b', status: 'Draft', claim: 'Entry B draft', sourceQuote: '', sourceKind: 'Entry' }] });
     const section = page.getByRole('region', { name: 'Persisted draft facts', exact: true });
-    const input = () => page.getByLabel('Explanation for conflict fact /?', { exact: true });
+    const input = () => page.getByLabel(`Explanation for conflict ${conflictId}`, { exact: true });
     const submit = () => button('Clarify conflict');
     const posts = () => calls.filter(c => c.method === 'POST' && c.path.includes('/fact-reconciliation/'));
     const refresh = async () => {
@@ -212,16 +219,36 @@ try {
       await button('Refresh fact state').click(); await response;
     };
     await page.goto(`${origin}${sourcePath('draft-a')}`); await section.waitFor();
+    const invalidReceipts = [
+      { factId: conflictId, status: 'Accepted', changed: true, attemptId: { bogus: 'not an audit ID' } },
+      { factId: conflictId, status: 'Accepted', reason: null, relatedIds: [], changed: true, attemptId: auditId, revisionId, timelineRevision: 1 },
+      { factId: conflictId, status: 'Conflict', reason: 'Original reason', relatedIds: ['bad-id'], changed: true, attemptId: auditId, revisionId, factVersion, timelineRevision: 1 }
+    ];
+    for (const receipt of invalidReceipts) {
+      clarifyResponse = receipt; const text = '  Retain malformed receipt evidence  ', before = posts().length;
+      await input().fill(text);
+      const recovered = page.waitForResponse(r => new URL(r.url()).pathname === '/api/entries/draft-a/facts');
+      await submit().click(); await recovered;
+      await page.waitForFunction(() => document.querySelector('section[aria-label="Fact review"]')?.getAttribute('aria-busy') === 'false');
+      assert.equal(await page.getByText('Clarification saved; the fact was accepted.', { exact: true }).count(), 0);
+      assert.equal(await page.getByText('Clarification saved; the fact remains in conflict.', { exact: true }).count(), 0);
+      await page.getByRole('alert').filter({ hasText: 'No clarification result was confirmed' }).waitFor();
+      await page.getByRole('region', { name: 'Retained clarification drafts' }).getByText(text, { exact: true }).waitFor();
+      assert.equal(posts().length, before + 1); assert.deepEqual(JSON.parse(posts().at(-1).body), { explanation: text });
+      assert.equal(a.pendingFacts[0].status, 'Conflict'); assert.equal(priorFact.valid, true);
+      await refresh(); await section.waitFor(); assert.equal(await input().inputValue(), text); assert.equal(posts().length, before + 1);
+    }
+    clarifyResponse = null; await input().fill('');
     assert.equal(await submit().isDisabled(), true);
-    await input().fill('  \n '); assert.equal(await submit().isDisabled(), true); assert.equal(posts().length, 0);
-    await input().fill('x'.repeat(4001)); assert.equal(await submit().isDisabled(), true); assert.equal(posts().length, 0);
+    await input().fill('  \n '); assert.equal(await submit().isDisabled(), true); assert.equal(posts().length, invalidReceipts.length);
+    await input().fill('x'.repeat(4001)); assert.equal(await submit().isDisabled(), true); assert.equal(posts().length, invalidReceipts.length);
     const literal = '  <script>literal</script>😀' + 'x'.repeat(3970) + '  ';
     assert.equal(literal.length, 4000); await input().fill(literal); assert.equal(await submit().isDisabled(), false);
     const readsBefore = calls.filter(c => c.path === '/api/entries/draft-a/facts').length;
     const entered = new Promise(resolve => { notifyClarify = resolve; });
     delayClarify = new Promise(resolve => { releaseClarify = resolve; });
     await submit().evaluate(element => { element.click(); element.click(); }); await entered;
-    assert.equal(posts().length, 1); assert.deepEqual(JSON.parse(posts()[0].body), { explanation: literal });
+    assert.equal(posts().length, invalidReceipts.length + 1); assert.deepEqual(JSON.parse(posts().at(-1).body), { explanation: literal });
     assert.equal(await button('Reconcile current generation').isDisabled(), true);
     releaseClarify();
     await page.getByText('Clarification audited; the fact and its revision are unchanged.', { exact: true }).waitFor();
@@ -245,7 +272,7 @@ try {
     a.canEdit = true; // Exercise an editor already open before the authoritative source lock.
     await page.goto(`${origin}${sourcePath('draft-a')}/edit`); await section.waitFor();
     await page.locator('#edit-entry-content').fill('Unsaved content');
-    assert.equal(await section.count(), 0); assert.equal(posts().length, 4);
+    assert.equal(await section.count(), 0); assert.equal(posts().length, invalidReceipts.length + 4);
     await page.locator('#edit-entry-content').fill(entries.get('draft-a').content); await section.waitFor();
     a.refreshRequired = true; await refresh(); await section.waitFor({ state: 'hidden' }); assert.equal(await section.count(), 0);
     a.refreshRequired = false; await refresh(); await section.waitFor();
@@ -266,7 +293,7 @@ try {
     await page.getByText('Reconciled', { exact: true }).first().waitFor();
     await page.getByText('Stored facts (1)', { exact: true }).click();
     await page.getByText('Active: Authoritative accepted fact', { exact: false }).waitFor();
-    assert.equal(priorFact.valid, false); assert.equal(posts().length, 6); assert.deepEqual(errors, []);
+    assert.equal(priorFact.valid, false); assert.equal(posts().length, invalidReceipts.length + 6); assert.deepEqual(errors, []);
     console.log('PASS clarification validation, literal body, double-click, outcomes, authoritative refresh, failures and navigation');
   } else if (persistedOnly) {
     const entry = (id, number) => ({ id, timelineId: 't', entryNumber: number, title: `Saved ${id}`, content: `Content ${id}`,

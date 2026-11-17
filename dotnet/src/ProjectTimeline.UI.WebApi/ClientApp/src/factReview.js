@@ -55,6 +55,22 @@ export function validFactExplanation(value) {
   return typeof value === 'string' && value.length <= 4000
     && !/^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u.test(value);
 }
+// Validate the complete public receipt before claiming success; the later GET remains authoritative.
+export function validClarificationResult(value, expectedFactId) {
+  const guid = id => typeof id === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+  const generatedId = id => guid(id) && !/^0{8}(-0{4}){3}-0{12}$/.test(id);
+  if (!value || !guid(expectedFactId) || !guid(value.factId) || value.factId.toLowerCase() !== expectedFactId.toLowerCase()
+    || !['Accepted', 'Conflict'].includes(value.status) || typeof value.changed !== 'boolean'
+    || !generatedId(value.attemptId) || !guid(value.factVersion)
+    || !(value.revisionId === null || generatedId(value.revisionId)) || (value.changed && value.revisionId === null)
+    || !Array.isArray(value.relatedIds) || value.relatedIds.length > 200 || value.relatedIds.some(id => !guid(id))
+    || !Number.isInteger(value.timelineRevision) || value.timelineRevision < -(2 ** 63) || value.timelineRevision > 2 ** 63) return false;
+  const related = value.relatedIds.map(id => id.toLowerCase());
+  if (new Set(related).size !== related.length || related.includes(value.factId.toLowerCase())) return false;
+  return value.status === 'Accepted'
+    ? value.changed && value.reason === null && related.length === 0
+    : validFactExplanation(value.reason);
+}
 // These are display/action preconditions, not proof of the server's provenance checks.
 export function canClarifyPersistedFact(state, entry, fact, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {
   const source = savedFactSource(state, entry?.id);

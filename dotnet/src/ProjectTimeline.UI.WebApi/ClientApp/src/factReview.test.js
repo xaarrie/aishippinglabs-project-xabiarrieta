@@ -397,6 +397,29 @@ test('clarification posts only the literal explanation to encoded entry and fact
   assert.deepEqual(JSON.parse(calls[0][1].body), { explanation });
 });
 
+test('clarification receipt requires every server-owned field and coherent outcomes', () => {
+  const factId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const attemptId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const revisionId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const factVersion = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const conflict = { factId, status: 'Conflict', reason: 'Still conflicting', relatedIds: [], attemptId,
+    revisionId: null, changed: false, factVersion, timelineRevision: 0 };
+  const accepted = { ...conflict, status: 'Accepted', reason: null, revisionId, changed: true, timelineRevision: 1 };
+  for (const result of [conflict, { ...conflict, revisionId }, { ...conflict, revisionId, changed: true }, accepted])
+    assert.equal(review.validClarificationResult(result, factId), true);
+  for (const field of Object.keys(conflict)) {
+    const result = { ...conflict }; delete result[field];
+    assert.equal(review.validClarificationResult(result, factId), false, `missing ${field}`);
+  }
+  for (const result of [null, { ...accepted, attemptId: { bogus: 'not an audit ID' } },
+    { ...accepted, factId: revisionId }, { ...accepted, status: 'Draft' }, { ...accepted, changed: 'true' },
+    { ...accepted, revisionId: null }, { ...accepted, factVersion: 'not-a-guid' },
+    { ...accepted, timelineRevision: 1.5 }, { ...accepted, timelineRevision: 1e30 },
+    { ...accepted, reason: 'unexpected' }, { ...accepted, relatedIds: [revisionId] },
+    { ...conflict, reason: null }, { ...conflict, relatedIds: [null] }, { ...conflict, relatedIds: [factId] }])
+    assert.equal(review.validClarificationResult(result, factId), false);
+});
+
 test('clarification validation accepts literal 4000 UTF-16 units and rejects blank or overlong input', () => {
   for (const value of ['', ' \n\u0085', 'x'.repeat(4001), '😀'.repeat(2001)])
     assert.equal(review.validFactExplanation(value), false);
