@@ -14,3 +14,4 @@ dotnet/**/obj/
 dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/node_modules/
 **/launchSettings.json
 /.vs
+/odd/verification/code-only-QCLFJh/
