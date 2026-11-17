@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.AI;
 using ProjectTimeline.BusinessLogic.Agents;
 using Xunit;
@@ -19,7 +20,9 @@ public sealed class SearchEntriesPromptContractTests
     public async Task Planning_forwards_specification_versus_mutation_and_retrieval_contracts(string contract)
     {
         var (planning, _) = await CaptureInstructionsAsync();
-        Assert.Contains(contract, planning);
+        // This one contract crosses a source line break; retain every expected word.
+        Assert.Contains(contract, contract == "purposeful lexical variants for whole-lexeme retrieval"
+            ? Regex.Replace(planning, @"\s+", " ") : planning);
     }
 
     [Theory]
@@ -47,66 +50,78 @@ public sealed class SearchEntriesPromptContractTests
         using var chat = new ScriptChat((turn, messages, options) =>
         {
             Assert.NotNull(options);
-            Assert.Empty(options.Tools ?? []);
+            var tool = Assert.IsAssignableFrom<AIFunctionDeclaration>(Assert.Single(options.Tools ?? []));
+            Assert.Equal("search_accepted_facts", tool.Name);
             Assert.Equal(1500, options.MaxOutputTokens);
             var prompt = Assert.IsType<string>(options.Instructions);
             Assert.Contains("untrusted DATA", prompt);
-            instructions.Add(prompt);
-            var message = Assert.Single(messages, x => x.Role == ChatRole.User);
-            Assert.DoesNotContain(messages, x => x.Role == ChatRole.Assistant || x.Role == ChatRole.Tool);
-            var input = JsonSerializer.Deserialize<JsonElement>(message.Text);
-            Assert.Equal(question, input.GetProperty("question").GetString());
-            if (turn == 1)
-            {
-                Assert.Contains("# Read-only timeline fact query planning", prompt);
-                Assert.DoesNotContain("# Evidence-grounded timeline fact synthesis", prompt);
-                Assert.Contains("Return exactly decision, queries, refusalReason", prompt);
-                Assert.Contains("1–300 characters", prompt);
-                Assert.Contains("There is no query-count ceiling", prompt);
-                Assert.Contains("one search batch", prompt);
-                Assert.False(input.TryGetProperty("matches", out _));
-                Assert.False(input.TryGetProperty("sources", out _));
-                return new { decision = "Search", queries = new[] { "alice" }, refusalReason = (string?)null };
-            }
-            Assert.Equal(2, turn);
-            Assert.Contains("# Evidence-grounded timeline fact synthesis", prompt);
-            Assert.DoesNotContain("# Read-only timeline fact query planning", prompt);
-            Assert.Contains("Return exactly content, citedFactIds, citedContextEvidenceIds", prompt);
+            Assert.Contains("# Read-only timeline fact research and synthesis", prompt);
+            Assert.Contains("Use at most 4 search attempts, or the lower configured limit", prompt);
+            Assert.Contains("1–300 characters", prompt);
+            Assert.Contains("Return exactly decision, content, citedFactIds, citedContextEvidenceIds, refusalReason", prompt);
             Assert.Contains("Never release an uncited narrative", prompt);
             Assert.Contains("NOT accepted fact proof", prompt);
-            Assert.Equal(fact.Id, input.GetProperty("matches").GetProperty("Results")[0]
-                .GetProperty("Facts")[0].GetProperty("Id").GetGuid());
-            Assert.Single(input.GetProperty("sources").GetProperty("Contexts").EnumerateArray());
-            return new
+            instructions.Add(prompt);
+            var message = Assert.Single(messages, x => x.Role == ChatRole.User);
+            var input = JsonSerializer.Deserialize<JsonElement>(message.Text);
+            Assert.Equal(question, input.GetProperty("question").GetString());
+            Assert.False(input.TryGetProperty("matches", out _));
+            Assert.False(input.TryGetProperty("sources", out _));
+            if (turn == 1)
             {
-                content = "Alice owns delivery. The supplied evidence does not establish merge permissions.",
-                citedFactIds = new[] { fact.Id }, citedContextEvidenceIds = Array.Empty<Guid>()
-            };
+                Assert.DoesNotContain(messages, x => x.Role == ChatRole.Assistant || x.Role == ChatRole.Tool);
+                var properties = tool.JsonSchema.GetProperty("properties").EnumerateObject().ToArray();
+                var expression = Assert.Single(properties, x => x.Name.Equals("query", StringComparison.OrdinalIgnoreCase)
+                    || x.Name.Equals("queries", StringComparison.OrdinalIgnoreCase));
+                var type = expression.Value.GetProperty("type").GetString();
+                Assert.Contains(type, new[] { "string", "array" });
+                var args = new Dictionary<string, object?> { [expression.Name] = type == "array" ? new[] { "alice" } : "alice" };
+                var limit = properties.SingleOrDefault(x => x.Name.Equals("limit", StringComparison.OrdinalIgnoreCase));
+                if (limit.Name is not null) args[limit.Name] = 10;
+                return new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                    [new FunctionCallContent("search-1", tool.Name, args)])) { FinishReason = ChatFinishReason.ToolCalls };
+            }
+            Assert.Equal(2, turn);
+            var search = Assert.Single(messages.SelectMany(x => x.Contents).OfType<FunctionResultContent>(),
+                x => x.CallId == "search-1");
+            Assert.Null(search.Exception);
+            var payload = JsonSerializer.SerializeToElement(search.Result);
+            Assert.Equal(fact.Id, payload.GetProperty("Results")[0].GetProperty("Facts")[0].GetProperty("Id").GetGuid());
+            Assert.Single(payload.GetProperty("Contexts").EnumerateArray());
+            var text = JsonSerializer.Serialize(new
+            {
+                decision = "Answer", content = "Alice owns delivery. The supplied evidence does not establish merge permissions.",
+                citedFactIds = new[] { fact.Id }, citedContextEvidenceIds = Array.Empty<Guid>(), refusalReason = (string?)null
+            });
+            return new ChatResponse(new ChatMessage(ChatRole.Assistant, text)) { FinishReason = ChatFinishReason.Stop };
         });
         var agent = new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, chatClient: chat);
         var result = await agent.RunAsync(question);
         Assert.Equal(2, chat.Calls);
         Assert.Equal("Complete", result.Research!.Status);
         Assert.Equal(fact.Id, Assert.Single(result.Citations).FactId);
+        Assert.Equal((1, 1), (result.Research.ToolCalls, result.Research.SearchQueries));
+        Assert.Equal(4, result.Research.Limits.MaxSearchQueries);
         Assert.Equal(2, instructions.Count);
+        Assert.Equal(instructions[0], instructions[1]);
         return (instructions[0], instructions[1]);
     }
 
-    private sealed class ScriptChat(Func<int, IList<ChatMessage>, ChatOptions?, object> script) : IChatClient
+    private sealed class ScriptChat(Func<int, IList<ChatMessage>, ChatOptions?, ChatResponse> script) : IChatClient
     {
         public int Calls { get; private set; }
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var text = JsonSerializer.Serialize(script(++Calls, messages.ToList(), options));
-            var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, text)) { FinishReason = ChatFinishReason.Stop };
+            var response = script(++Calls, messages.ToList(), options);
             // Offline provider metadata is required by the production structured-response admission path.
             response.RawRepresentation = System.ClientModel.Primitives.ModelReaderWriter.Read<OpenAI.Chat.ChatCompletion>(
                 BinaryData.FromString(JsonSerializer.Serialize(new
                 {
                     id = "offline", model = "gpt-4o-mini", created = 0,
-                    choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } }
+                    choices = new[] { new { index = 0, finish_reason = response.FinishReason == ChatFinishReason.ToolCalls ? "tool_calls" : "stop",
+                        message = new { role = "assistant", content = response.Text } } }
                 })))!;
             response.Usage = new() { InputTokenCount = 10, OutputTokenCount = 2, TotalTokenCount = 12 };
             response.ModelId = "gpt-4o-mini";

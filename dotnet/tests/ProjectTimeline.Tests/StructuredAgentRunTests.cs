@@ -565,8 +565,12 @@ public sealed class StructuredAgentRunTests
         Assert.Empty(handler.Requests);
         Assert.Equal(0, operation.ProviderCallCount);
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
-        // Measured empty-envelope static cost for this installed SDK, not exact provider tokens.
-        Assert.Equal(81696, Assert.Single(counter.Costs));
+        // Empty-envelope calibration for this SDK, not exact provider tokens. F1 changed
+        // the CRLF limits prompt and four tool descriptions by -289 serialized UTF-8 bytes;
+        // the request counter charges six units per byte (including JSON escaping).
+        const long preF1Cost = 81696;
+        const long f1SerializedByteDelta = -289;
+        Assert.Equal(preF1Cost + f1SerializedByteDelta * 6, Assert.Single(counter.Costs));
         Assert.True(counter.Costs[0] + 4096 + 2048 > 32768);
     }
 
