@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
-import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, validFactExplanation, validClarificationResult, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
+import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, canReconcilePersistedFact, validFactReconciliationResult, validFactExplanation, validClarificationResult, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
 
 const client = createFactReviewClient(api);
 const lifecycleText = {
@@ -11,7 +11,7 @@ const lifecycleText = {
   NeedsCorrection: 'Semantic verification rejected this generation. No automatic correction or retry will run. Explicitly regenerate to use feedback, or edit the source first.',
   Failed: 'Generation failed. The saved entry is retained; explicitly regenerate to try again.',
   Empty: 'Generation completed with no candidates. Nothing has been activated. Reconcile explicitly even for empty evidence.',
-  Pending: 'Pending candidates. Nothing is active until you reconcile and explicitly accept.',
+  Pending: 'Pending candidates or unresolved facts. Check the current saved facts and reconcile explicitly.',
   Reconciled: 'Reconciliation accepted. Source editing is locked, including empty accepted evidence. Corrections require a new entry.'
 };
 
@@ -28,6 +28,8 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
   const [conflict, setConflict] = useState(false);
   const lock = useRef(false), reads = useRef(null), externallyBlocked = useRef(blocked);
   externallyBlocked.current = blocked;
+  const live = useRef(null);
+  live.current = { entry, canWrite, dirty, blocked };
   const [fence] = useState(createFactRequestFence);
   const callbacks = useRef({ onActiveChange, onStateChange, onRefreshClarifications });
   callbacks.current = { onActiveChange, onStateChange, onRefreshClarifications };
@@ -67,6 +69,49 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
   const answers = Object.fromEntries(activeDrafts.map(draft => [draft.questionIndex, draft.answer]));
   const retainedDrafts = drafts.filter(draft => !activeDrafts.includes(draft));
   const actions = factReviewActions(state, { canWrite, dirty, busy, blocked, conflict });
+  const persistedFactsExist = !!(state?.facts?.length || state?.pendingFacts?.length);
+  const eligibleDraft = state?.pendingFacts?.some(fact => canReconcilePersistedFact(state, entry, fact, { canWrite, dirty, busy, blocked, conflict }));
+  const reconcileDrafts = async () => {
+    if (lock.current || !eligibleDraft) return;
+    const request = fence.begin(), queue = reads.current, generationId = state.generationId, fingerprint = state.source.fingerprint;
+    const attempted = new Set(); let current = state;
+    lock.current = true; queue.hold(true); setBusy(true); callbacks.current.onActiveChange(true); setError('');
+    try {
+      while (fence.isCurrent(request)) {
+        const now = live.current;
+        if (!now.canWrite || now.dirty || now.blocked || !entryMatchesFactSource(now.entry, current.source)
+          || current.generationId !== generationId || current.source?.fingerprint !== fingerprint || !factGenerationMatchesSource(current)) throw new Error('Stale state');
+        const next = current.pendingFacts?.find(fact => !attempted.has(fact.id)
+          && canReconcilePersistedFact(current, now.entry, fact, { canWrite: now.canWrite }));
+        if (!next) break;
+        attempted.add(next.id);
+        const result = await client.reconcileFact(entry.id, next.id, { signal: request.signal });
+        if (!fence.isCurrent(request)) return;
+        if (!validFactReconciliationResult(result, next.id)) throw new Error('Unconfirmed receipt');
+        const fresh = await client.read(entry.id, { signal: request.signal });
+        if (!fence.isCurrent(request)) return;
+        const source = savedFactSource(fresh, entry.id);
+        if (!source || fresh.refreshRequired || fresh.generationId !== generationId || source.fingerprint !== fingerprint
+          || !factGenerationMatchesSource(fresh) || !Array.isArray(fresh.pendingFacts) || !Array.isArray(fresh.facts)) throw new Error('Stale read');
+        const observed = result.status === 'Conflict' ? fresh.pendingFacts.find(fact => fact.id === next.id)
+          : fresh.facts.find(fact => fact.id === next.id);
+        if (observed?.status !== result.status || fresh.pendingFacts.some(fact => fact.id === next.id && fact.status === 'Draft')) throw new Error('Unconfirmed read');
+        current = fresh; applyState(fresh);
+        if (fresh.lifecycleState === 'Reconciled') break;
+      }
+      setConflict(false);
+    } catch (e) {
+      if (fence.isCurrent(request)) { setError('Reconciliation stopped. Refresh fact state before deciding whether to try again; no request is replayed automatically.'); setConflict(true); }
+    } finally {
+      if (fence.isCurrent(request)) {
+        queue.hold(false); await queue.refresh();
+        if (fence.isCurrent(request)) {
+          lock.current = false; setBusy(false); callbacks.current.onActiveChange(false);
+          queue.hold(externallyBlocked.current); callbacks.current.onRefreshClarifications();
+        }
+      }
+    }
+  };
   const run = async action => {
     if (!['reconcile', 'answers', 'accept'].includes(action) || lock.current || !canWrite || dirty || blocked) return;
     if (action === 'accept' ? !actions.reconcile || !canAcceptCurrentFactProposal(state, proposal)
@@ -142,7 +187,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
   const feedback = currentExtractionFeedback(state);
   return <section className="card" aria-label="Fact review" aria-busy={busy}>
     <h3>Review entry facts</h3>
-    <p>Generated candidates are proposals, not active facts. Reconcile the current generation, answer questions, review additions and invalidations, then explicitly accept. Original title and content are never rewritten by fact review.</p>
+    <p>Generated candidates are not active facts. Explicitly reconcile current persisted drafts one at a time; conflicts need clarification. Older proposal workflows remain available when no persisted facts exist. Original title and content are never rewritten by fact review.</p>
     <details><summary>Original saved source</summary>{source ? <><h4>{source.title}</h4><pre className="entry-content">{source.content}</pre><small>Source identity: {source.fingerprint}</small></> : <p>Loading authoritative saved source...</p>}</details>
     {dirty && <p role="status">Save or discard editor changes before reviewing the saved source. Your unsaved draft is retained.</p>}
     {!canWrite && <p role="status">Read-only fact access.</p>}
@@ -157,7 +202,8 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
       <p>{feedback.disposition === 'Rejected' ? 'Open extraction to explicitly regenerate with predecessor feedback. Nothing runs automatically.' : 'Open extraction to save genuine missing-information answers, then explicitly continue.'}</p>
     </section>}
     <div className="action-bar">
-      <button type="button" className="secondary" disabled={!actions.reconcile} onClick={() => run('reconcile')}>Reconcile current generation</button>
+      <button type="button" className="secondary" disabled={persistedFactsExist ? !eligibleDraft : !actions.reconcile}
+        onClick={() => persistedFactsExist ? reconcileDrafts() : run('reconcile')}>Reconcile current generation</button>
       <button type="button" className="secondary" disabled={busy} onClick={() => refresh(true)}>Refresh fact state</button>
     </div>
     <p className="muted">Generation and reconciliation may incur model billing. Regeneration supersedes the current draft; it never activates facts.</p>

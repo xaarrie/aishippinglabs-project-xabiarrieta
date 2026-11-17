@@ -16,6 +16,7 @@ const server = await createServer({ root, configFile: false, envFile: false, plu
 let browser, releaseDraftRead, testFailure, testFailed = false;
 const persistedOnly = process.argv[4] === '--persisted-drafts-only';
 const clarificationOnly = process.argv[4] === '--clarification-only';
+const reconciliationOnly = process.argv[4] === '--persisted-reconciliation-only';
 try {
   await server.listen();
   browser = await chromium.launch({ executablePath: process.argv[3], headless: true });
@@ -26,6 +27,9 @@ try {
   let releaseRead, delayedRead, releaseSave, delayedSave, notifySaved;
   let delayDraftRead, notifyDraftRead, notifyDraftSettled;
   let clarifyOutcome = 'unchanged', clarifyResponse, delayClarify, notifyClarify, releaseClarify;
+  let reconcileOutcomes = [], delayReconcile, notifyReconcile, releaseReconcile, failReconcileRead = false;
+  let delayGeneration, notifyGeneration, releaseGeneration;
+  const reconFacts = ['30000000-0000-4000-8000-000000000011', '30000000-0000-4000-8000-000000000012'];
   const conflictId = '30000000-0000-4000-8000-000000000001';
   const auditId = '40000000-0000-4000-8000-000000000001';
   const revisionId = '50000000-0000-4000-8000-000000000001';
@@ -83,6 +87,7 @@ try {
       return respond(entries.get(id));
     }
     if (tail === '/facts') {
+      if (reconciliationOnly && failReconcileRead) { failReconcileRead = false; return respond({}, 502); }
       const snapshot = structuredClone(state);
       if (snapshot.proposals.length > 50) {
         const generated = snapshot.proposals.find(p => p.proposalId === snapshot.generationId && p.state === 'Generated');
@@ -120,7 +125,28 @@ try {
         revisionId: clarifyOutcome === 'unchanged' ? null : revisionId, changed: clarifyOutcome !== 'unchanged',
         factVersion, timelineRevision: 1 });
     }
+    if (reconciliationOnly && method === 'POST' && /^\/fact-reconciliation\/[^/]+$/.test(tail)) {
+      assert.equal(request.postData(), null); const factId = tail.split('/').at(-1);
+      const fact = state.pendingFacts.find(item => item.id === factId); assert.ok(fact);
+      if (delayReconcile) { const wait = delayReconcile; delayReconcile = null; notifyReconcile(); await wait; }
+      const outcome = reconcileOutcomes.shift() ?? 'Accepted';
+      if (typeof outcome === 'number') return respond({}, outcome);
+      if (outcome === 'malformed') return respond({ factId, status: 'Accepted' });
+      if (outcome === 'read-failure') failReconcileRead = true;
+      if (outcome === 'stale-generation') state.generationId = generationId(99);
+      if (outcome === 'stale-source') state.source.fingerprint = 'F'.repeat(64);
+      const status = outcome === 'Conflict' ? 'Conflict' : 'Accepted';
+      if (outcome !== 'unchanged') {
+        fact.status = status;
+        if (status === 'Accepted') { state.pendingFacts = state.pendingFacts.filter(item => item !== fact); state.facts.push(fact); }
+        else Object.assign(fact, { conflictReason: 'Conflict reason', relatedFacts: [], relatedFactsIncomplete: false });
+        if (!state.pendingFacts.length && outcome !== 'truncated') { state.lifecycleState = 'Reconciled'; entries.get(id).status = 'Accepted'; state.source.status = 'Accepted'; }
+      }
+      return respond({ factId, status, reason: status === 'Conflict' ? 'Conflict reason' : null, relatedIds: [],
+        coverage: { ...coverage, entries: 1, searchStatus: 'BoundedLexicalSearchNotExhaustive' } });
+    }
     if (tail === '/fact-generation') {
+      if (delayGeneration) { const wait = delayGeneration; delayGeneration = null; notifyGeneration(); await wait; }
       const body = request.postDataJSON();
       if (body.regenerate) assert.deepEqual(body, { regenerate: true, expectedGenerationId: state.generationId });
       else assert.deepEqual(body, {});
@@ -199,7 +225,85 @@ try {
     await page.getByRole('form', { name: 'Create timeline entry', exact: true }).evaluate(form => { form.requestSubmit(); form.requestSubmit(); });
     await page.waitForURL(`${origin}${sourcePath(`e${expectedEntry}`)}`);
   };
-  if (clarificationOnly) {
+  if (reconciliationOnly) {
+    const id = entryId(1), gen = generationId(1);
+    const entry = { id, timelineId: 't', entryNumber: 1, title: 'Persisted source', content: 'Two facts', status: 'Draft', artifacts: [], author: { displayName: 'Offline user' } };
+    entries.set(id, entry);
+    const fact = (factId, status = 'Draft') => ({ id: factId, entryId: id, status, valid: status !== 'Invalidated', creationReviewId: gen,
+      claim: `Fact ${factId}`, sourceQuote: 'Two facts', sourceKind: 'Entry', conflictReason: status === 'Conflict' ? 'Conflict reason' : null,
+      relatedFacts: [], relatedFactsIncomplete: false });
+    const posts = () => calls.filter(call => call.method === 'POST' && call.path.includes('/fact-reconciliation/'));
+    const reset = async (pending = reconFacts.map(x => fact(x)), resolved = []) => {
+      entry.status = 'Draft'; const state = { ...baseState(), source: sourceFor(id), lifecycleState: 'Pending', generationId: gen,
+        canEdit: false, pendingFacts: pending, facts: resolved };
+      state.proposals = [draft(gen, 'Generated', pending.map(x => candidate(x.claim)), { sourceFingerprint: state.source.fingerprint })];
+      states.set(id, state); reconcileOutcomes = []; failReconcileRead = false;
+      await page.goto(`${origin}${sourcePath('e1')}`); await visible('Pending');
+      return state;
+    };
+    const action = () => button('Reconcile current generation');
+    const idle = () => page.waitForFunction(() => document.querySelector('section[aria-label="Fact review"]')?.getAttribute('aria-busy') === 'false');
+    let state = await reset();
+    assert.equal(posts().length, 0, 'mount must not reconcile');
+    await page.reload(); await visible('Pending'); assert.equal(posts().length, 0, 'reload must not reconcile');
+    assert.equal(await action().isEnabled(), true, 'persisted Drafts remain actionable despite canEdit=false');
+    reconcileOutcomes = ['Conflict', 'Accepted'];
+    const entered = new Promise(resolve => { notifyReconcile = resolve; });
+    delayReconcile = new Promise(resolve => { releaseReconcile = resolve; });
+    await action().evaluate(element => { element.click(); element.click(); }); await entered;
+    assert.equal(posts().length, 1); assert.equal(await action().isDisabled(), true);
+    releaseReconcile(); await idle();
+    assert.equal(posts().length, 2); assert.deepEqual(posts().map(p => p.path.split('/').at(-1)), reconFacts);
+    const firstPost = calls.indexOf(posts()[0]), secondPost = calls.indexOf(posts()[1]);
+    assert.ok(calls.slice(firstPost + 1, secondPost).some(c => c.method === 'GET' && c.path.endsWith('/facts')), 'fresh GET precedes second POST');
+    assert.equal(state.pendingFacts[0].status, 'Conflict'); assert.equal(entry.status, 'Draft');
+    assert.equal(calls.filter(c => c.path.endsWith('/fact-proposals')).length, 0);
+    for (const resolved of [[], [fact('30000000-0000-4000-8000-000000000013', 'Invalidated')]]) {
+      state = await reset(reconFacts.map(x => fact(x)), resolved); const before = posts().length;
+      await action().click(); await idle(); assert.equal(posts().length, before + 2);
+      assert.equal(state.lifecycleState, 'Reconciled'); assert.equal(entry.status, 'Accepted');
+      await visible('Reconciled');
+    }
+    state = await reset([fact(reconFacts[0], 'Conflict')]);
+    const zero = posts().length; assert.equal(await action().isDisabled(), true); assert.equal(posts().length, zero);
+    state = await reset([], [fact(reconFacts[0], 'Accepted')]);
+    assert.equal(await action().isDisabled(), true); assert.equal(posts().length, zero, 'no Draft means no POST');
+    state = await reset([fact(reconFacts[0])]); state.truncated = true;
+    await button('Refresh fact state').click(); await visible('Fact/proposal/processing lists are truncated.');
+    reconcileOutcomes = ['truncated']; await action().click(); await idle();
+    assert.equal(posts().length, zero + 1); assert.equal(state.lifecycleState, 'Pending'); assert.equal(entry.status, 'Draft');
+    assert.equal(await page.getByText('Reconciled', { exact: true }).count(), 0, 'truncated absence does not imply completion');
+    for (const outcome of [409, 502, 'malformed', 'read-failure', 'unchanged', 'stale-generation', 'stale-source']) {
+      state = await reset(); const before = posts().length; reconcileOutcomes = [outcome, 'Accepted'];
+      await action().click(); await idle(); assert.equal(posts().length, before + 1, `${outcome}: stop without next POST`);
+      await page.reload(); await visible('Pending'); assert.equal(posts().length, before + 1, `${outcome}: reload does not replay`);
+    }
+    state = await reset(); const beforeNavigation = posts().length;
+    const delayed = new Promise(resolve => { notifyReconcile = resolve; });
+    delayReconcile = new Promise(resolve => { releaseReconcile = resolve; });
+    await action().click(); await delayed;
+    await page.goto(`${origin}/projects/p/timelines/t/entries/new`); releaseReconcile();
+    await page.waitForTimeout(100); assert.equal(posts().length, beforeNavigation + 1, 'navigation stops loop');
+    state = await reset(); state.refreshRequired = true; await button('Refresh fact state').click();
+    await page.getByText('Saved source or fact evidence changed during the read. Refresh before reconciling.', { exact: true }).waitFor();
+    assert.equal(await action().isDisabled(), true);
+    readOnly = true; await page.reload(); await visible('Read-only fact access.'); assert.equal(await action().isDisabled(), true); readOnly = false;
+    state = await reset(); state.source.fingerprint = 'F'.repeat(64);
+    await button('Refresh fact state').click();
+    await page.getByText('Current generation does not match the saved source identity. Refresh fact state before reconciling.', { exact: true }).waitFor();
+    assert.equal(await action().isDisabled(), true);
+    state = await reset(); state.canEdit = true; state.canRegenerate = true;
+    await page.goto(`${origin}${sourcePath('e1')}/edit`); await visible('Pending');
+    await page.locator('#edit-entry-content').fill('Unsaved source'); assert.equal(await action().isDisabled(), true);
+    await page.locator('#edit-entry-content').fill(entry.content); assert.equal(await action().isEnabled(), true);
+    const generating = new Promise(resolve => { notifyGeneration = resolve; });
+    delayGeneration = new Promise(resolve => { releaseGeneration = resolve; });
+    await button('Extract (model run)').click(); await generating;
+    assert.equal(await action().isDisabled(), true, 'extraction activity blocks reconciliation');
+    releaseGeneration(); await page.getByText('Generation:', { exact: false }).first().waitFor();
+    assert.deepEqual(errors, []);
+    console.log('PASS persisted reconciliation sequential mocked outcomes, freshness, failures and no replay');
+  } else if (clarificationOnly) {
     const entry = (id, number) => ({ id, timelineId: 't', entryNumber: number, title: `Saved ${id}`, content: `Content ${id}`,
       status: 'Draft', artifacts: [], author: { displayName: 'Offline user' } });
     for (const [id, number] of [['draft-a', 1], ['draft-b', 2]]) entries.set(id, entry(id, number));

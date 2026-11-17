@@ -12,6 +12,10 @@ The historical delivery path remains separate from the verified isolated operati
 
 For a later historical review, each applicable clarification explanation is delivered as literal Answer passages, separately from the original extraction answers. The ordinary passage's `AnswerReference` labels the same fact, original generation and addition, audit attempt and its revision (`none` for an attempt against the original version); its enclosing context identifies the entry and source fingerprint. Guided historical passages also carry these values in `clarificationOrigin`. Complete historical scope requires all passages in the same conversation. The origin is authenticated against the immutable revision chain and is not an extraction-answer or Accepted-review identity; existing byte and request limits still apply.
 
+## Explicit persisted Draft reconciliation
+
+In fact review, **Reconcile current generation** explicitly processes eligible current persisted Draft facts one at a time using bodyless `POST /api/entries/{entryId}/fact-reconciliation/{factId}`. Source edit locking is separate from write permission. Each successful receipt (`factId`, `status`, `reason`, `relatedIds`, `coverage`) is validated and followed by a fresh GET before another Draft is selected. A confirmed Conflict does not prevent evaluating another Draft. An uncertain response, failed read, stale source or generation, or cancellation stops the run without automatic replay; refresh and inspect before another explicit action. A truncated list does not establish completion, which is displayed only from server state. Accepted or Invalidated facts are resolved; Draft and Conflict remain pending. Each server invocation searches bounded current Accepted evidence, without a shared conversation or automatic retroactive invalidation.
+
 ## Responses and verification scope
 
 Independent native-wire tests with InMemory persistence verify the isolated draft/clarification flow. They do not establish PostgreSQL behavior, live-model quality or completion of the conflict UI. Skipped checks remain unverified.
