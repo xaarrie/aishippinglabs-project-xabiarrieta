@@ -322,9 +322,9 @@ public sealed class TimelineFactReviewTools
                 }
                 var next = Enumerable.Range(0, catalogue.Passages.Count).FirstOrDefault(i => !pending.Contains(catalogue.Passages[i].Id), -1);
                 var scope = next < 0 ? "Complete" : "Partial";
-                // A fully delivered scope is already in this conversation. Repeat its identity,
-                // not the long list of passage identifiers, while retaining the server proof ledger.
-                IReadOnlyList<TimelineFactReviewPassage> outgoing = !anyNew && scope == "Complete" && deliveredContexts.ContainsKey(fact.Id)
+                // Native review can omit repeated identifiers from its bounded conversation reply;
+                // direct shared-tool callers retain the established passage-reference contract.
+                IReadOnlyList<TimelineFactReviewPassage> outgoing = NativeReviewInvocation && !anyNew && scope == "Complete" && deliveredContexts.ContainsKey(fact.Id)
                     ? [] : supplied.AsReadOnly();
                 contexts.Add(new(TimelineFactReviewEvidence.PublicFact(fact), title, content, scope,
                     anyNew ? "Delivered" : "AlreadyDelivered", contextId, outgoing, catalogue.Passages.Count, next < 0 ? null : next));
