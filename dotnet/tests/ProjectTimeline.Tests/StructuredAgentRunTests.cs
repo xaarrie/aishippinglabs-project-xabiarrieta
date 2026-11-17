@@ -570,7 +570,9 @@ public sealed class StructuredAgentRunTests
         // the request counter charges six units per byte (including JSON escaping).
         const long preF1Cost = 81696;
         const long f1SerializedByteDelta = -289;
-        Assert.Equal(preF1Cost + f1SerializedByteDelta * 6, Assert.Single(counter.Costs));
+        // LF removes escaped CRs at 37 instruction and 4 limits-prompt boundaries.
+        Assert.Equal(preF1Cost + f1SerializedByteDelta * 6 - (37 + 4) * 2 * 6,
+            Assert.Single(counter.Costs));
         Assert.True(counter.Costs[0] + 4096 + 2048 > 32768);
     }
 

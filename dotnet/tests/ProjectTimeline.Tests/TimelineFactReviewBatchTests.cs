@@ -251,7 +251,7 @@ public sealed class TimelineFactReviewBatchTests
         const string previousLf = "Search in batches of up to 20 queries.\nThe shared budget is 60 counted backend-read attempts total, with 60 remaining at model start.\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
         var previousCrlf = previousLf.Replace("\n", "\r\n", StringComparison.Ordinal);
         Assert.Contains(current, request.Instructions, StringComparison.Ordinal);
-        Assert.Contains("## Effective server limits for this execution\r\n", request.Instructions, StringComparison.Ordinal);
+        Assert.Contains("## Effective server limits for this execution\n", request.Instructions, StringComparison.Ordinal);
         Assert.Equal(6, JsonSerializer.SerializeToUtf8Bytes(previousCrlf).Length - JsonSerializer.SerializeToUtf8Bytes(previousLf).Length);
         var counter = new AgentRequestTokenCounter();
         ChatMessage[] messages = [new(ChatRole.User, request.Payload)];
@@ -353,7 +353,8 @@ public sealed class TimelineFactReviewBatchTests
             const string before = "Search in batches of up to 20 queries.\r\nThe shared budget is 60 counted backend-read attempts total, with 59 remaining at model start.\r\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\r\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
             const string after = "At most 20 queries per batch; 60 shared reads (59 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.";
             var delta = 6 * (JsonSerializer.SerializeToUtf8Bytes(after).Length - JsonSerializer.SerializeToUtf8Bytes(before).Length);
-            Assert.Equal((historicalAnswer ? 106656 : 106650) + delta, inputs.Max());
+            // LF removes escaped CRs at 37 instruction and 4 limits-prompt boundaries.
+            Assert.Equal((historicalAnswer ? 106656 : 106650) + delta - (37 + 4) * 2 * 6, inputs.Max());
         }
         Assert.All(facts, x => Assert.True(x.Valid));
         Assert.False(f.Db.ChangeTracker.HasChanges());

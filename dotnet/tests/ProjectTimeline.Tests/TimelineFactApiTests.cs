@@ -196,7 +196,8 @@ public sealed class TimelineFactApiTests
             new(previous!.ProposalId, [new(previous.Questions.Count - 1, "Confirmed.")]));
         Assert.Equal(1, answerBodyCount);
         Assert.Equal(55, inputs.Count);
-        Assert.Equal(106536 - 1734, inputs.Max()); // Counter-verified budget-policy prompt/tool delta; retain exact peak.
+        // Policy delta plus LF normalization: 37 instruction and 4 limits boundaries, two escaped bytes each.
+        Assert.Equal(106536 - 1734 - (37 + 4) * 2 * 6, inputs.Max());
         Assert.True(ready.Ready);
         Assert.Equal(54, ready.Questions.Count);
         Assert.Equal(54, await f.Db.TimelineFactProposals.CountAsync(x => x.Status == "Superseded"));
@@ -408,7 +409,8 @@ public sealed class TimelineFactApiTests
         Assert.Equal(correctionClaim, laterState.Facts.Single(x => x.Id == additionId.GetGuid()).Claim);
         Assert.False(laterState.Facts.Single(x => x.Id == additionId.GetGuid()).Valid);
         Assert.Equal(2, inputs.Count);
-        Assert.Equal(109488 - 1734, inputs.Max()); // Counter-verified budget-policy prompt/tool delta; retain exact peak.
+        // Policy delta plus LF normalization: 37 instruction and 4 limits boundaries, two escaped bytes each.
+        Assert.Equal(109488 - 1734 - (37 + 4) * 2 * 6, inputs.Max());
     }
 
     [Fact]

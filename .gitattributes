@@ -1,0 +1,9 @@
+# Keep public .NET source and compiler inputs byte-stable across platforms.
+/.editorconfig text eol=lf
+/.gitattributes text eol=lf
+dotnet/**/*.cs text eol=lf
+dotnet/**/*.csproj text eol=lf
+dotnet/**/*.props text eol=lf
+dotnet/**/*.targets text eol=lf
+dotnet/**/*.sln text eol=lf
+dotnet/**/*.slnx text eol=lf

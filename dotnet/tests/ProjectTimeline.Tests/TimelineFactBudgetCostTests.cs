@@ -18,8 +18,8 @@ public sealed class TimelineFactBudgetCostTests
         var current = request.Options.ChatOptions.Clone();
         current.Instructions = request.Instructions;
         current.Tools = request.Tools;
-        const string currentLimits = "At most 20 queries per batch; 60 shared reads (60 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.\r\nAt most four search attempts across the entire operation, including seeds, cached and invalid searches. BudgetExceeded is terminal and supplies no evidence.";
-        const string previousLimits = "Search in batches of up to 20 queries.\r\nThe shared budget is 60 counted backend-read attempts total, with 60 remaining at model start.\r\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\r\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
+        const string currentLimits = "At most 20 queries per batch; 60 shared reads (60 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.\nAt most four search attempts across the entire operation, including seeds, cached and invalid searches. BudgetExceeded is terminal and supplies no evidence.";
+        const string previousLimits = "Search in batches of up to 20 queries.\nThe shared budget is 60 counted backend-read attempts total, with 60 remaining at model start.\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
         Assert.Contains(currentLimits, request.Instructions, StringComparison.Ordinal);
         var previous = current.Clone();
         previous.Instructions = request.Instructions.Replace(currentLimits, previousLimits, StringComparison.Ordinal);
@@ -46,6 +46,7 @@ public sealed class TimelineFactBudgetCostTests
         var oldAll = counter.CountTokens(messages, previous, default);
         Assert.NotEqual(now, oldPrompt);
         Assert.NotEqual(oldPrompt, oldAll);
-        Assert.Equal(1734, oldAll - now);
+        // Old limits had two more line breaks; LF removes two escaped CR bytes per break.
+        Assert.Equal(1734 - 2 * 2 * 6, oldAll - now);
     }
 }
