@@ -13,6 +13,9 @@ export function createFactReviewClient(api) {
       ...options, method: 'POST', body: JSON.stringify({ previousProposalId, answers })
     }),
     accept: (id, proposalId, options = {}) => api(`${root(id)}/fact-proposals/${encodeURIComponent(proposalId)}/accept`, { ...options, method: 'POST' }),
+    reconcileFact: (id, factId, { body, ...options } = {}) => api(`${root(id)}/fact-reconciliation/${encodeURIComponent(factId)}`, {
+      ...options, method: 'POST'
+    }),
     clarify: (id, factId, explanation, options = {}) => api(`${root(id)}/fact-reconciliation/${encodeURIComponent(factId)}/clarify`, {
       ...options, method: 'POST', body: JSON.stringify({ explanation })
     })
@@ -70,6 +73,30 @@ export function validClarificationResult(value, expectedFactId) {
   return value.status === 'Accepted'
     ? value.changed && value.reason === null && related.length === 0
     : validFactExplanation(value.reason);
+}
+// Validate only the actual per-fact receipt; a fresh GET still owns the displayed state.
+export function validFactReconciliationResult(value, expectedFactId) {
+  const guid = id => typeof id === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+  if (!value || !guid(expectedFactId) || !guid(value.factId) || value.factId.toLowerCase() !== expectedFactId.toLowerCase()
+    || !['Accepted', 'Conflict'].includes(value.status) || !Array.isArray(value.relatedIds) || value.relatedIds.length > 200
+    || value.relatedIds.some(id => !guid(id))) return false;
+  const related = value.relatedIds.map(id => id.toLowerCase()), coverage = value.coverage;
+  if (new Set(related).size !== related.length || related.includes(value.factId.toLowerCase()) || !coverage
+    || !Number.isInteger(coverage.entries) || coverage.entries < 0 || coverage.entries > 2147483647
+    || !Number.isInteger(coverage.entriesWithoutCompletedExtraction) || coverage.entriesWithoutCompletedExtraction < 0
+    || coverage.entriesWithoutCompletedExtraction > coverage.entries
+    || typeof coverage.currentExtractionState !== 'string' || !coverage.currentExtractionState
+    || coverage.searchStatus !== 'BoundedLexicalSearchNotExhaustive') return false;
+  return value.status === 'Accepted' ? value.reason === null && related.length === 0 : validFactExplanation(value.reason);
+}
+// A visible Draft is an action hint, not server authorization or proof that a truncated list is complete.
+export function canReconcilePersistedFact(state, entry, fact, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {
+  const source = savedFactSource(state, entry?.id);
+  const current = state?.pendingFacts?.find(item => item.id === fact?.id && item.entryId === entry?.id);
+  return !!(canWrite && !dirty && !busy && !blocked && !conflict && source && source.status !== 'Accepted'
+    && entryMatchesFactSource(entry, source) && state.lifecycleState === 'Pending' && factGenerationMatchesSource(state)
+    && fact?.status === 'Draft' && current?.status === 'Draft' && current.valid === true
+    && current.creationReviewId && current.creationReviewId === state.generationId);
 }
 // These are display/action preconditions, not proof of the server's provenance checks.
 export function canClarifyPersistedFact(state, entry, fact, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {

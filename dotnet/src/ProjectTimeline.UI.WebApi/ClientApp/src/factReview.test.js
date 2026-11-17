@@ -458,6 +458,69 @@ test('clarification eligibility uses current persisted conflict provenance, not 
   assert.equal(review.canClarifyPersistedFact(state, { ...entry, content: 'changed' }, fact, allowed), false);
 });
 
+test('per-fact reconciliation sends a bodyless POST to encoded IDs and forwards cancellation', async () => {
+  const calls = [], signal = new AbortController().signal;
+  const client = createFactReviewClient(async (...args) => { calls.push(args); return { status: 'Accepted' }; });
+  assert.deepEqual(await client.reconcileFact('entry /?', 'fact /?', { signal, body: 'ignored' }), { status: 'Accepted' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], '/api/entries/entry%20%2F%3F/fact-reconciliation/fact%20%2F%3F');
+  assert.equal(calls[0][1].method, 'POST'); assert.equal(calls[0][1].signal, signal);
+  assert.equal(calls[0][1].body, undefined);
+});
+
+test('per-fact receipt requires the complete coherent server result and coverage', () => {
+  const factId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', related = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const coverage = { entries: 2, entriesWithoutCompletedExtraction: 1, currentExtractionState: 'Completed',
+    searchStatus: 'BoundedLexicalSearchNotExhaustive' };
+  const accepted = { factId, status: 'Accepted', reason: null, relatedIds: [], coverage };
+  const conflict = { ...accepted, status: 'Conflict', reason: 'Conflicting evidence', relatedIds: [related] };
+  for (const value of [accepted, conflict, { ...conflict, relatedIds: [] }])
+    assert.equal(review.validFactReconciliationResult(value, factId.toUpperCase()), true);
+  for (const field of Object.keys(accepted)) {
+    const value = { ...accepted }; delete value[field];
+    assert.equal(review.validFactReconciliationResult(value, factId), false, `missing ${field}`);
+  }
+  for (const field of Object.keys(coverage)) {
+    const value = { ...coverage }; delete value[field];
+    assert.equal(review.validFactReconciliationResult({ ...accepted, coverage: value }, factId), false, `missing coverage.${field}`);
+  }
+  for (const value of [null, { ...accepted, factId: related }, { ...accepted, factId: {} },
+    { ...accepted, status: 'Draft' }, { ...accepted, reason: 'unexpected' }, { ...accepted, relatedIds: [related] },
+    { ...conflict, reason: null }, { ...conflict, reason: ' '.repeat(2) }, { ...conflict, reason: 'x'.repeat(4001) },
+    { ...conflict, relatedIds: [factId] }, { ...conflict, relatedIds: [related, related.toUpperCase()] },
+    { ...conflict, relatedIds: [null] }, { ...conflict, relatedIds: Array(201).fill(related) },
+    { ...accepted, coverage: null }, { ...accepted, coverage: { ...coverage, entries: -1 } },
+    { ...accepted, coverage: { ...coverage, entries: 1.5 } },
+    { ...accepted, coverage: { ...coverage, entriesWithoutCompletedExtraction: 3 } },
+    { ...accepted, coverage: { ...coverage, currentExtractionState: null } },
+    { ...accepted, coverage: { ...coverage, searchStatus: 'Complete' } }])
+    assert.equal(review.validFactReconciliationResult(value, factId), false);
+  assert.equal(review.validFactReconciliationResult(accepted, 'not-a-guid'), false);
+});
+
+test('per-fact Draft eligibility is independent of source edit lock and fenced to current visible generation', () => {
+  const source = { entryId: 'e', timelineId: 't', title: 'Saved', content: 'Source', status: 'Draft', fingerprint: 'a'.repeat(64) };
+  const entry = { id: 'e', timelineId: 't', title: source.title, content: source.content, status: source.status };
+  const fact = { id: 'f', entryId: 'e', status: 'Draft', valid: true, creationReviewId: 'g' };
+  const generated = { proposalId: 'g', state: 'Generated', sourceFingerprint: source.fingerprint };
+  const state = { source, lifecycleState: 'Pending', generationId: 'g', canEdit: false, pendingFacts: [fact], proposals: [generated] };
+  const allowed = { canWrite: true };
+  assert.equal(review.canReconcilePersistedFact(state, entry, fact, allowed), true);
+  assert.equal(review.canReconcilePersistedFact({ ...state, truncated: true }, entry, fact, allowed), true, 'visible fact can be evaluated without assuming the whole list was loaded');
+  for (const flags of [{}, { canWrite: true, dirty: true }, { canWrite: true, busy: true },
+    { canWrite: true, blocked: true }, { canWrite: true, conflict: true }])
+    assert.equal(review.canReconcilePersistedFact(state, entry, fact, flags), false);
+  for (const invalid of [{ ...fact, status: 'Conflict' }, { ...fact, valid: false },
+    { ...fact, creationReviewId: 'old' }, { ...fact, entryId: 'other' }])
+    assert.equal(review.canReconcilePersistedFact({ ...state, pendingFacts: [invalid] }, entry, invalid, allowed), false);
+  for (const invalid of [{ ...state, refreshRequired: true }, { ...state, source: { ...source, status: 'Accepted' } },
+    { ...state, lifecycleState: 'Empty' }, { ...state, proposals: [] }, { ...state, pendingFacts: [] },
+    { ...state, proposals: [{ ...generated, sourceFingerprint: 'b'.repeat(64) }] }])
+    assert.equal(review.canReconcilePersistedFact(invalid, entry, fact, allowed), false);
+  assert.equal(review.canReconcilePersistedFact(state, { ...entry, content: 'changed' }, fact, allowed), false);
+  assert.equal(review.canReconcilePersistedFact(state, { ...entry, timelineId: 'other' }, fact, allowed), false);
+});
+
 test('main entry screen uses fact review, not legacy review-to-PUT application', () => {
   const app = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
   const component = readFileSync(new URL('./FactReview.jsx', import.meta.url), 'utf8');
