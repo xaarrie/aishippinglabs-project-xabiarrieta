@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.AspNetCore.Builder;
@@ -690,6 +691,160 @@ public sealed class TimelineFactHttpTests
             Assert.Equal(entryId, (await owner.TimelineEntries.SingleAsync()).Id);
         }
         finally { await owner.Database.EnsureDeletedAsync(); }
+    }
+
+    private sealed class ThreeOverlappingFacts : ITimelineFactProvider
+    {
+        public string ExtractionModel => "offline";
+        public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([
+                new("Alice owns delivery.", "alice", "Person", "Alice owns delivery."),
+                new("Alice coordinates delivery.", "alice", "Person", "Alice coordinates delivery."),
+                new("Alice verifies delivery.", "alice", "Person", "Alice verifies delivery.")]);
+        public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException("No embedding execution");
+    }
+
+    private static async Task<Guid[]> GenerateThreeAsync(TimelineFactHttpHost h)
+    {
+        h.Entry.Content = "Alice owns delivery. Alice coordinates delivery. Alice verifies delivery.";
+        await h.Db.SaveChangesAsync();
+        using var response = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-generation", "{}");
+        var result = await JsonAsync(response);
+        Assert.Equal("Pending", result.GetProperty("lifecycleState").GetString());
+        var facts = result.GetProperty("pendingFacts").EnumerateArray().ToArray();
+        Assert.Equal(3, facts.Length);
+        Assert.All(facts, x => Assert.Equal("Draft", x.GetProperty("status").GetString()));
+        Assert.Empty(result.GetProperty("facts").EnumerateArray());
+        return facts.OrderBy(x => x.GetProperty("claim").GetString()).Select(x => x.GetProperty("id").GetGuid()).ToArray();
+    }
+
+    private static async Task ReconcileHttpAsync(TimelineFactHttpHost h, Guid id, string status)
+    {
+        using var response = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-reconciliation/{id}");
+        var result = await JsonAsync(response);
+        Assert.Equal(id, result.GetProperty("factId").GetGuid());
+        Assert.Equal(status, result.GetProperty("status").GetString());
+        Assert.Equal(status == "Accepted" ? JsonValueKind.Null : JsonValueKind.String, result.GetProperty("reason").ValueKind);
+        if (status == "Conflict") Assert.Equal("Claims conflict.", result.GetProperty("reason").GetString());
+        Assert.Empty(result.GetProperty("relatedIds").EnumerateArray());
+        Assert.Equal("BoundedLexicalSearchNotExhaustive", result.GetProperty("coverage").GetProperty("searchStatus").GetString());
+    }
+
+    private static Guid[] AssertFreshFrame(TimelineFactHttpHost h, int start, Guid expectedCandidate, out string inputId)
+    {
+        var first = h.ReconciliationRequests[start]["messages"]!.AsArray();
+        var second = h.ReconciliationRequests[start + 1]["messages"]!.AsArray();
+        Assert.Equal(new[] { "system", "user" }, first.Select(x => x!["role"]!.GetValue<string>()));
+        Assert.Equal(new[] { "system", "user", "assistant", "tool" }, second.Select(x => x!["role"]!.GetValue<string>()));
+        var input = JsonNode.Parse(first[1]!["content"]!.GetValue<string>())!;
+        Assert.Equal(expectedCandidate, Guid.Parse(input["candidate"]!["id"]!.GetValue<string>()));
+        Assert.False(input["clarification"]!.GetValue<bool>());
+        Assert.Null(input["explanation"]);
+        inputId = input["inputId"]!.GetValue<string>();
+        Assert.Equal(first[1]!["content"]!.GetValue<string>(), second[1]!["content"]!.GetValue<string>());
+        var tool = JsonNode.Parse(second[3]!["content"]!.GetValue<string>())!;
+        Assert.Equal("Available", tool["status"]!.GetValue<string>());
+        return tool["facts"]!.AsArray().Select(x => Guid.Parse(x!["id"]!.GetValue<string>())).ToArray();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Reconcile_multiple_public_drafts_uses_fresh_accepted_search_and_pending_aggregation(bool conflict)
+    {
+        await using var h = await TimelineFactHttpHost.CreateAsync(provider: new ThreeOverlappingFacts());
+        var ids = await GenerateThreeAsync(h);
+        var initial = await h.Db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == h.Entry.Id).ToDictionaryAsync(x => x.Id);
+        var revision = await h.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        var content = h.Entry.Content; var title = h.Entry.Title;
+        var inputs = new List<string>();
+        for (var i = 0; i < ids.Length; i++)
+        {
+            h.ReconciliationState = conflict && i == 1 ? "Conflict" : "Accepted";
+            await ReconcileHttpAsync(h, ids[i], h.ReconciliationState);
+            var returned = AssertFreshFrame(h, i * 2, ids[i], out var inputId); inputs.Add(inputId);
+            Assert.Equal((i == 0 ? Array.Empty<Guid>() : i == 1 || conflict ? [ids[0]] : new[] { ids[0], ids[1] }).Order(), returned.Order());
+            Assert.DoesNotContain(ids[i], returned);
+            if (i < 2) Assert.DoesNotContain(ids[2], returned);
+            using var read = await h.Client.GetAsync(h.Facts);
+            var state = await JsonAsync(read);
+            Assert.False(state.GetProperty("refreshRequired").GetBoolean());
+            Assert.Equal(i == 2 && !conflict ? "Reconciled" : "Pending", state.GetProperty("lifecycleState").GetString());
+            Assert.Equal(i == 2 && !conflict ? "Accepted" : "Draft", state.GetProperty("source").GetProperty("status").GetString());
+            var publicFacts = state.GetProperty("facts").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).Order().ToArray();
+            var pending = state.GetProperty("pendingFacts").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).Order().ToArray();
+            Assert.Equal(ids.Take(i + 1).Where((_, n) => !conflict || n != 1).Order(), publicFacts);
+            Assert.Equal(ids.Skip(i + 1).Concat(conflict && i >= 1 ? [ids[1]] : Array.Empty<Guid>()).Order(), pending);
+            var options = (DbContextOptions<ProjectTimelineDbContext>)h.Db.GetService<IDbContextOptions>();
+            await using var fresh = new ProjectTimelineDbContext(options);
+            var persisted = await fresh.TimelineFacts.AsNoTracking().Where(x => x.EntryId == h.Entry.Id).ToDictionaryAsync(x => x.Id);
+            foreach (var (id, index) in ids.Select((id, index) => (id, index)))
+            {
+                Assert.Equal(index > i ? "Draft" : conflict && index == 1 ? "Conflict" : "Accepted", persisted[id].Status);
+                Assert.True(persisted[id].Valid); Assert.Null(persisted[id].InvalidatedAtUtc); Assert.Null(persisted[id].InvalidatedByFactId);
+                if (index <= i) Assert.NotEqual(initial[id].Version, persisted[id].Version);
+                else Assert.Equal(initial[id].Version, persisted[id].Version);
+            }
+            Assert.Equal(revision + i + 1, await fresh.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
+            var source = await fresh.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == h.Entry.Id);
+            Assert.Equal(title, source.Title); Assert.Equal(content, source.Content);
+            Assert.Equal(i == 2 && !conflict ? "Accepted" : "Draft", source.Status);
+            var jobs = await fresh.TimelineFactJobs.AsNoTracking().Where(x => x.EntryId == h.Entry.Id && x.Kind == "Embedding").ToArrayAsync();
+            Assert.Equal(publicFacts, jobs.Select(x => x.FactId!.Value).Order());
+            Assert.All(jobs, x => Assert.Equal($"embedding:{x.FactId:N}", x.WorkKey));
+            Assert.Empty(await fresh.TimelineFactInvalidations.ToListAsync());
+        }
+        Assert.Equal(3, inputs.Distinct().Count());
+        Assert.Equal(3, h.ReconciliationClientConstructions); Assert.Equal(6, h.ReconciliationCalls);
+        var before = await ReconciliationStoreSnapshotAsync(h);
+        using var repeat = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-reconciliation/{ids[0]}");
+        Assert.Equal(HttpStatusCode.Conflict, repeat.StatusCode);
+        Assert.Equal(before, await ReconciliationStoreSnapshotAsync(h));
+        Assert.Equal(6, h.ReconciliationCalls);
+    }
+
+    [Fact]
+    public async Task Last_draft_accepts_entry_with_genuinely_clarification_invalidated_sibling()
+    {
+        await using var h = await TimelineFactHttpHost.CreateAsync(provider: new ThreeOverlappingFacts());
+        var ids = await GenerateThreeAsync(h);
+        var revision = await h.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        await ReconcileHttpAsync(h, ids[0], "Accepted");
+        h.ReconciliationState = "Conflict";
+        await ReconcileHttpAsync(h, ids[1], "Conflict");
+        h.EnableClarificationFixture = true; h.ReconciliationState = "Accepted"; h.ClarificationInvalidationId = ids[0];
+        using var clarify = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-reconciliation/{ids[1]}/clarify",
+            JsonSerializer.Serialize(new { explanation = "The later statement supersedes the earlier one." }));
+        var result = await JsonAsync(clarify);
+        Assert.Equal(ids[1], result.GetProperty("factId").GetGuid());
+        Assert.Equal("Accepted", result.GetProperty("status").GetString());
+        Assert.True(result.GetProperty("changed").GetBoolean());
+        var revisionId = result.GetProperty("revisionId").GetGuid();
+        var options = (DbContextOptions<ProjectTimelineDbContext>)h.Db.GetService<IDbContextOptions>();
+        await using (var fresh = new ProjectTimelineDbContext(options))
+        {
+            var invalid = await fresh.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == ids[0]);
+            Assert.Equal("Invalidated", invalid.Status); Assert.False(invalid.Valid); Assert.NotNull(invalid.InvalidatedAtUtc);
+            Assert.Equal(ids[1], invalid.InvalidatedByFactId); Assert.Equal(revisionId, invalid.InvalidationClarificationRevisionId);
+            Assert.Equal("Draft", (await fresh.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == h.Entry.Id)).Status);
+            Assert.Equal(revision + 3, await fresh.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
+        }
+        var start = h.ReconciliationRequests.Count;
+        await ReconcileHttpAsync(h, ids[2], "Accepted");
+        var returned = AssertFreshFrame(h, start, ids[2], out _);
+        Assert.Equal(ids[1], Assert.Single(returned)); Assert.DoesNotContain(ids[0], returned);
+        using var read = await h.Client.GetAsync(h.Facts);
+        var state = await JsonAsync(read);
+        Assert.Equal("Reconciled", state.GetProperty("lifecycleState").GetString());
+        Assert.Equal("Accepted", state.GetProperty("source").GetProperty("status").GetString());
+        Assert.Empty(state.GetProperty("pendingFacts").EnumerateArray());
+        var statuses = state.GetProperty("facts").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetGuid(), x => x.GetProperty("status").GetString());
+        Assert.Equal("Invalidated", statuses[ids[0]]); Assert.Equal("Accepted", statuses[ids[1]]); Assert.Equal("Accepted", statuses[ids[2]]);
+        await using var final = new ProjectTimelineDbContext(options);
+        Assert.Equal(revision + 4, await final.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
+        Assert.Equal(h.Entry.Content, (await final.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == h.Entry.Id)).Content);
+        Assert.Equal(3, await final.TimelineFactJobs.CountAsync(x => x.EntryId == h.Entry.Id && x.Kind == "Embedding"));
+        Assert.Empty(await final.TimelineFactInvalidations.ToListAsync()); // Clarification revision is the actual cause, not a legacy proposal invalidation.
     }
 
     [Fact]

@@ -38,6 +38,9 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
     public string ReconciliationState { get; set; } = "Accepted";
     public Guid? ReconciliationRelatedId { get; set; }
     public bool FailReconciliation { get; set; }
+    public bool EnableClarificationFixture { get; set; }
+    public Guid? ClarificationInvalidationId { get; set; }
+    public List<JsonNode> ReconciliationRequests { get; } = [];
     private readonly HttpClient reconciliationTransport;
     public List<string> Logs { get; } = [];
     public string Facts => $"/api/entries/{Entry.Id}/facts";
@@ -133,6 +136,18 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
             var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!;
             var messages = body["messages"]!.AsArray();
             var input = JsonNode.Parse(messages[1]!["content"]!.GetValue<string>())!;
+            host.ReconciliationRequests.Add(body.DeepClone());
+            if (host.EnableClarificationFixture && input["explanation"] is not null)
+            {
+                var regeneration = new JsonObject { ["inputId"] = input["inputId"]!.DeepClone(),
+                    ["candidateId"] = input["candidate"]!["id"]!.DeepClone(), ["fact"] = new JsonObject {
+                        ["claim"] = input["candidate"]!["claim"]!.DeepClone(), ["entityKey"] = input["candidate"]!["entityKey"]!.DeepClone(),
+                        ["entityType"] = input["candidate"]!["entityType"]!.DeepClone(), ["sourceQuote"] = input["candidate"]!["sourceQuote"]!.DeepClone(),
+                        ["sourceKind"] = input["candidate"]!["sourceKind"]!.DeepClone() } };
+                var generated = new { id = "offline", model = "gpt-4o-mini", created = 0,
+                    choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = regeneration.ToJsonString() } } } };
+                return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(generated), Encoding.UTF8, "application/json") };
+            }
             if (!messages.Any(x => x!["role"]!.GetValue<string>() == "tool"))
             {
                 var query = input["candidate"]!["claim"]!.GetValue<string>();
@@ -150,7 +165,8 @@ internal sealed class TimelineFactHttpHost : IAsyncDisposable
                 ["state"] = host.ReconciliationState,
                 ["reason"] = host.ReconciliationState == "Conflict" ? "Claims conflict." : null,
                 ["relatedIds"] = host.ReconciliationRelatedId is Guid id ? new JsonArray(id.ToString("D")) : new JsonArray(),
-                ["invalidations"] = new JsonArray()
+                ["invalidations"] = host.EnableClarificationFixture && input["clarification"]!.GetValue<bool>() && host.ClarificationInvalidationId is Guid invalidated
+                    ? new JsonArray(new JsonObject { ["factId"] = invalidated.ToString("D"), ["reason"] = "Explicit clarification supersedes this fact." }) : new JsonArray()
             };
             var envelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
                 choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = reply.ToJsonString() } } } };
