@@ -14,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.DataAccessLogic;
 using ProjectTimeline.UI.WebApi;
 using Xunit;
@@ -54,6 +55,8 @@ public sealed class TimelineEntryClarificationApiTests
         public WebApplication App = null!;
         public HttpClient Client = null!;
         public int Calls;
+        public int ReconciliationCalls;
+        private HttpClient reconciliationTransport = null!;
         public TimelineFactExtraction? Seen;
         public Func<TimelineFactExtraction, TimelineFactExtractionOutcome>? OnExtract;
         public FactReviewFakeAgent Agent = new();
@@ -68,6 +71,7 @@ public sealed class TimelineEntryClarificationApiTests
         public static async Task<Host> Create()
         {
             var h = new Host();
+            h.reconciliationTransport = new HttpClient(new ReconciliationHandler(h));
             await using (var db = h.Db())
             {
                 h.Project.OwnerId = h.Actor.Id; h.Timeline.ProjectId = h.Project.Id;
@@ -82,7 +86,8 @@ public sealed class TimelineEntryClarificationApiTests
             b.Services.AddTimelineFacts(new ConfigurationBuilder().Build());
             b.Services.AddScoped<ITimelineFactProvider>(_ => new Provider(h));
             b.Services.AddScoped(sp => new TimelineFactApplication(sp.GetRequiredService<ProjectTimelineDbContext>(), () => h.Agent,
-                sp.GetRequiredService<TimelineFactProcessing>()));
+                sp.GetRequiredService<TimelineFactProcessing>(),
+                () => new CustomOpenAIClient("offline-test", h.reconciliationTransport)));
             h.App = b.Build();
             h.App.UseRouting(); h.App.UseAuthentication(); h.App.UseAuthorization();
             h.App.UseTimelineFactBodyBounds(); h.App.MapTimelineFacts(); await h.App.StartAsync();
@@ -111,7 +116,39 @@ public sealed class TimelineEntryClarificationApiTests
         }
         public Task<HttpResponseMessage> Answer(Guid generation, Guid question, string answer) =>
             Post(Path + $"/{question}/answer", new { expectedGenerationId = generation, answer });
-        public async ValueTask DisposeAsync() { Client.Dispose(); await App.DisposeAsync(); }
+        public async ValueTask DisposeAsync() { Client.Dispose(); await App.DisposeAsync(); reconciliationTransport.Dispose(); }
+    }
+
+    private sealed class ReconciliationHandler(Host host) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            host.ReconciliationCalls++;
+            using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
+            var messages = body.RootElement.GetProperty("messages");
+            using var input = JsonDocument.Parse(messages[1].GetProperty("content").GetString()!);
+            var candidate = input.RootElement.GetProperty("candidate");
+            object envelope;
+            if (!messages.EnumerateArray().Any(x => x.GetProperty("role").GetString() == "tool"))
+            {
+                var call = new { id = "search-1", type = "function", function = new {
+                    name = "search_accepted_facts", arguments = JsonSerializer.Serialize(new {
+                        query = candidate.GetProperty("claim").GetString(), limit = 10 }) } };
+                envelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
+                    choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new {
+                        role = "assistant", content = (string?)null, tool_calls = new[] { call } } } } };
+            }
+            else
+            {
+                var reply = new { inputId = input.RootElement.GetProperty("inputId"),
+                    candidateId = candidate.GetProperty("id"), state = "Accepted", reason = (string?)null,
+                    relatedIds = Array.Empty<Guid>(), invalidations = Array.Empty<object>() };
+                envelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
+                    choices = new[] { new { index = 0, finish_reason = "stop", message = new {
+                        role = "assistant", content = JsonSerializer.Serialize(reply) } } } };
+            }
+            return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(envelope), Encoding.UTF8, "application/json") };
+        }
     }
     // Do not register the disposable host itself as a scoped provider: scope disposal would abort its HTTP client.
     private sealed class Provider(Host host) : ITimelineFactProvider
@@ -334,10 +371,18 @@ public sealed class TimelineEntryClarificationApiTests
         };
         using (var resume = await h.Post(h.Path + "/resume", new { expectedGenerationId = generation }))
             Assert.Equal("Pending", (await Json(resume)).GetProperty("lifecycleState").GetString());
-        h.Agent.Result = new() { Additions = [new("Alice owns delivery.", "alice", "Person", "Alice owns delivery.", "Clarification")] };
-        using var plan = await h.Post($"/api/entries/{h.Entry.Id}/fact-proposals", new { });
-        var proposal = (await Json(plan)).GetProperty("proposalId").GetGuid();
-        using var accept = await h.Client.PostAsync($"/api/entries/{h.Entry.Id}/fact-proposals/{proposal}/accept", null); await Json(accept);
+        using var stateResponse = await h.Client.GetAsync($"/api/entries/{h.Entry.Id}/facts");
+        var draft = Assert.Single((await Json(stateResponse)).GetProperty("pendingFacts").EnumerateArray());
+        Assert.Equal("Draft", draft.GetProperty("status").GetString());
+        var factId = draft.GetProperty("id").GetGuid();
+        using var accept = await h.Client.PostAsync($"/api/entries/{h.Entry.Id}/fact-reconciliation/{factId}", null);
+        var receipt = await Json(accept);
+        Assert.Equal(factId, receipt.GetProperty("factId").GetGuid());
+        Assert.Equal("Accepted", receipt.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, receipt.GetProperty("reason").ValueKind);
+        Assert.Empty(receipt.GetProperty("relatedIds").EnumerateArray());
+        Assert.Equal("BoundedLexicalSearchNotExhaustive", receipt.GetProperty("coverage").GetProperty("searchStatus").GetString());
+        Assert.Equal(2, h.ReconciliationCalls);
         var read = await h.Read(); Assert.Equal("Reconciled", read.GetProperty("lifecycleState").GetString());
         Assert.Equal(2, read.GetProperty("current").GetArrayLength());
         Assert.All(read.GetProperty("current").EnumerateArray(), x =>
@@ -346,6 +391,9 @@ public sealed class TimelineEntryClarificationApiTests
         using var locked = await h.Answer(generation, questions[0], "Changed"); Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
         await using var db = h.Db(); var fact = await db.TimelineFacts.SingleAsync();
         Assert.True(fact.Valid); Assert.Equal("Clarification", fact.SourceKind);
+        Assert.Equal(factId, fact.Id); Assert.Equal("Accepted", fact.Status);
+        Assert.Null(fact.Embedding); Assert.Null(fact.EmbeddedAtUtc);
+        Assert.Equal(questions.Order(), read.GetProperty("current").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).Order());
         Assert.Equal(h.Entry.Content, (await db.TimelineEntries.SingleAsync()).Content);
     }
 
