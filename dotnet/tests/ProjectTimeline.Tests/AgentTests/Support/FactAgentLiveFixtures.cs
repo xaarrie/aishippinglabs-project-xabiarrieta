@@ -110,8 +110,23 @@ internal sealed class FactAgentLiveDatabase : IAsyncDisposable
         var id = await worker.RequestGenerationAsync(Scope(entry), Actor.Id, false);
         Assert.Equal("Completed", await worker.ProcessAsync(id, "synthetic-live-test-seed"));
         await Db.Entry(Timeline).ReloadAsync();
-        Assert.Equal("Generated", (await Db.TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == id)).Status);
-        Assert.Empty(await Db.TimelineFacts.Where(x => x.EntryId == entry.Id).ToArrayAsync());
+        var proposal = await Db.TimelineFactProposals.AsNoTracking().Include(x => x.Additions).SingleAsync(x => x.Id == id);
+        Assert.Equal("Generated", proposal.Status);
+        var drafts = await Db.TimelineFacts.AsNoTracking().Where(x => x.EntryId == entry.Id).ToArrayAsync();
+        Assert.Equal(proposal.Additions.Count, drafts.Length);
+        Assert.Equal(proposal.Additions.Select(x => x.Id).Order(), drafts.Select(x => x.AdditionId!.Value).Order());
+        foreach (var draft in drafts)
+        {
+            var addition = Assert.Single(proposal.Additions, x => x.Id == draft.AdditionId);
+            Assert.Equal("Draft", draft.Status);
+            Assert.Equal(id, draft.CreationReviewId);
+            Assert.Null(draft.ExtractionJobId); Assert.Null(draft.CandidateKey);
+            Assert.Equal(addition.Id, draft.Id);
+            Assert.Equal(addition.Claim, draft.Claim); Assert.Equal(addition.SourceKind, draft.SourceKind);
+            Assert.Equal(addition.SourceQuote, draft.SourceQuote);
+            Assert.Null(draft.Embedding); Assert.Null(draft.EmbeddedAtUtc);
+        }
+        Assert.Empty(await Db.TimelineFactJobs.Where(x => x.EntryId == entry.Id && x.Kind == "Embedding").ToArrayAsync());
     }
 
     private sealed class SeedProvider(TimelineFactCandidate[] candidates) : ITimelineFactProvider
