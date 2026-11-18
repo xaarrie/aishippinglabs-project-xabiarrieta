@@ -12,7 +12,11 @@ public sealed class LiveModelCoverageTests
         [typeof(SearchEntriesAgent)] = "SearchEntriesLiveModelTests",
         [typeof(TimelineFactExtractionAgent)] = "TimelineFactExtractionLiveModelTests",
         [typeof(TimelineFactOptimizationAgent)] = "TimelineFactOptimizationLiveModelTests",
-        [typeof(TimelineFactSemanticVerifierAgent)] = "TimelineFactSemanticVerifierLiveModelTests"
+        [typeof(TimelineFactSemanticVerifierAgent)] = "TimelineFactSemanticVerifierLiveModelTests",
+        [typeof(TimelineFactReconciliationAgent)] = "TimelineFactReconciliationLiveModelTests",
+        [typeof(TimelineFactIsolatedReconciliationAgent)] = "TimelineFactIsolatedReconciliationLiveModelTests",
+        [typeof(TimelineFactGuidedPairJudgmentAgent)] = "TimelineFactGuidedPairJudgmentLiveModelTests",
+        [typeof(TimelineFactGuidedCandidateDecisionAgent)] = "TimelineFactGuidedCandidateDecisionLiveModelTests"
     };
 
     [Theory]
@@ -152,6 +156,10 @@ public sealed class LiveModelCoverageTests
                 "TimelineFactExtractionLiveModelTests" => 7,
                 "TimelineFactOptimizationLiveModelTests" => 1,
                 "TimelineFactSemanticVerifierLiveModelTests" => 6,
+                "TimelineFactReconciliationLiveModelTests" => 1,
+                "TimelineFactIsolatedReconciliationLiveModelTests" => 2,
+                "TimelineFactGuidedPairJudgmentLiveModelTests" => 1,
+                "TimelineFactGuidedCandidateDecisionLiveModelTests" => 1,
                 _ => throw new InvalidOperationException("Missing expected case count.")
             };
             Assert.Equal(expectedCases, methods.Length);
