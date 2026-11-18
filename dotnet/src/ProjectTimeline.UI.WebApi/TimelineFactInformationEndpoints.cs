@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using ProjectTimeline.BusinessLogic;
@@ -13,6 +14,21 @@ public sealed class TimelineFactInformationApplication(ProjectTimelineDbContext 
     Microsoft.Extensions.AI.IChatClient? chatClient = null, TimelineFactResearchOptions? options = null,
     AgentTelemetryOptions? telemetryOptions = null)
 {
+    public async Task<TimelineFactInformationResponse> SearchConversationAsync(Guid timelineId, Guid actorId,
+        string question, JsonElement history, CancellationToken ct = default)
+    {
+        // Resolve authorization afresh; history cannot supply scope, role or evidence authority.
+        var actor = await db.Users.AsNoTracking().Include(x => x.UserRole)
+            .SingleOrDefaultAsync(x => x.Id == actorId && x.IsActive, ct);
+        if (actor is null) throw new UnauthorizedAccessException();
+        var project = await db.Timelines.AsNoTracking().Where(x => x.Id == timelineId)
+            .Select(x => (Guid?)x.ProjectId).SingleOrDefaultAsync(ct) ?? throw new KeyNotFoundException();
+        var admin = actor.UserRole?.RoleName == "Admin";
+        if (!await new ProjectAuthorization(db).CanReadAsync(project, actorId, admin, ct)) throw new UnauthorizedAccessException();
+        return await new SearchEntriesAgent(db, new(project, timelineId), actorId, admin, agentFactory,
+            options: options, chatClient: chatClient, telemetryOptions: telemetryOptions).RunConversationAsync(question, history, ct);
+    }
+
     public async Task<TimelineFactInformationResponse> SearchAsync(Guid timelineId, Guid actorId, string question, CancellationToken ct = default)
     {
         // Current persisted role and active state, never caller/model supplied project/admin/entry-author scope.
@@ -49,6 +65,7 @@ public static class TimelineFactInformationEndpoints
             catch (TimelineFactBudgetExceededException) { return Results.Json(new { code = "BudgetExceeded", error = "Fact evidence budget exceeded." }, statusCode: 502); }
             catch (TimelineFactInformationSynthesisException) { return Results.Json(new { code = "InvalidResearchAnswer", error = "Fact answer unavailable. Retry later." }, statusCode: 502); }
         }).RequireAuthorization();
+        app.MapTimelineFactConversation();
         return app;
     }
 }
