@@ -2,6 +2,16 @@
 
 Use authenticated `POST /api/timelines/{id}/entry-search` for follow-up questions. The existing `GET /api/timelines/{id}/entry-search?text=…` remains available without conversation history.
 
+## Browser conversation
+
+Open **Project conversation** in the main navigation (`/search`), choose a project, and resolve its primary timeline if prompted. The existing timeline sidebar remains a separate single-question search.
+
+- Ask a question, then submit follow-ups. Only completed, verified user/assistant pairs become context; each answer keeps its own current-operation citations and coverage.
+- Failed requests can be retried without duplicating history. Cancel stops the current request; Reset clears context. Changing project cancels and clears the previous conversation, including late responses.
+- Empty, refused or withheld answers remain visible as outcomes but do not become invented assistant history. An answer that cannot fit the context limits remains visible; reset is required before continuing, rather than silently truncating it.
+- Cited fact and source-context links open their original entries. Source context is identified separately and is not fact proof.
+- History is memory-only and is lost on navigation away or reload. No voice controls or automatic model calls are added.
+
 ## Request
 
 Send `Content-Type: application/json` with exactly these two properties:
