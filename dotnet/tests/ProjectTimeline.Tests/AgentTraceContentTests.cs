@@ -51,7 +51,7 @@ public sealed class AgentTraceContentTests
     [InlineData(null)]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Search_application_propagates_host_policy_through_two_isolated_harness_stages(bool? capture)
+    public async Task Search_application_propagates_host_policy_through_scoped_tool_loop(bool? capture)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var role = new UserRole { RoleName = "User" };
@@ -64,9 +64,13 @@ public sealed class AgentTraceContentTests
         var policy = wire.Services.GetRequiredService<AgentTelemetryOptions>();
         var chat = new Chat(turn =>
         {
-            var text = turn == 1
-                ? JsonSerializer.Serialize(new { decision = "Search", queries = new[] { "alice" }, refusalReason = (string?)null })
-                : JsonSerializer.Serialize(new { content = "SYNTHESIS_SENTINEL", citedFactIds = new[] { fact.Id }, citedContextEvidenceIds = Array.Empty<Guid>() });
+            if (turn == 1)
+                return new ChatResponse(new ChatMessage(ChatRole.Assistant, new List<AIContent>
+                { new FunctionCallContent("search-alice", "search_accepted_facts", new Dictionary<string, object?> { ["query"] = "alice" }) }))
+                { FinishReason = ChatFinishReason.ToolCalls, ModelId = "gpt-4o-mini",
+                    Usage = new() { InputTokenCount = 100, OutputTokenCount = 20 } };
+            var text = JsonSerializer.Serialize(new { decision = "Answer", content = "SYNTHESIS_SENTINEL",
+                citedFactIds = new[] { fact.Id }, citedContextEvidenceIds = Array.Empty<Guid>(), refusalReason = (string?)null });
             var raw = System.ClientModel.Primitives.ModelReaderWriter.Read<OpenAI.Chat.ChatCompletion>(BinaryData.FromString(JsonSerializer.Serialize(new
             {
                 id = "offline", model = "gpt-4o-mini", created = 0,
@@ -82,17 +86,17 @@ public sealed class AgentTraceContentTests
             var result = await app.SearchAsync(f.Timeline.Id, f.Actor.Id, "QUESTION_CAPTURE_SENTINEL");
             Assert.Equal("SYNTHESIS_SENTINEL", result.Content);
             Assert.Equal(2, result.Research!.ModelCalls);
-            Assert.Equal(2, result.Research.ToolCalls);
+            Assert.Equal(1, result.Research.ToolCalls);
         }
         Assert.Equal(2, chat.Calls);
         Assert.Equal(2, session.GetSnapshot().Totals.CallCount);
         var spans = wire.Flush();
-        Assert.Equal(7, spans.Length); // Session + two wrapper/invocation/chat groups, no model tool execution.
+        Assert.Equal(6, spans.Length); // Session, wrapper, invocation, two provider turns and one scoped tool.
         var payload = string.Join("\n", wire.Transport.Requests.Select(request => Encoding.UTF8.GetString(request.Body)));
         foreach (var expected in new[] { "QUESTION_CAPTURE_SENTINEL", "SYNTHESIS_SENTINEL", "Alice owns delivery." })
             if (capture != false) Assert.Contains(expected, payload);
             else Assert.DoesNotContain(expected, payload);
-        Assert.DoesNotContain(spans, span => Text(span, 5) == "execute_tool");
+        Assert.Single(spans, span => Text(span, 5) == "execute_tool");
     }
 
     [Fact]
@@ -108,7 +112,7 @@ public sealed class AgentTraceContentTests
         Assert.Contains("new LocalCustomHarnessAgent(CustomOpenAIClient.CreateReviewClient(\n" +
             "                Environment.GetEnvironmentVariable(\"OPENAI_API_KEY\") ?? \"\",\n" +
             "                telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>()))", hosting.ReplaceLineEndings("\n"));
-        Assert.Equal(2, hosting.Split("telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>()").Length - 1);
+        Assert.Equal(3, hosting.Split("telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>()").Length - 1);
         Assert.Contains("app.MapTimelineFactInformation();", program);
     }
 
