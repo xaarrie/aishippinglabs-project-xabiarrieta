@@ -196,6 +196,8 @@ internal static class TimelineFactStructuredResponse
         CustomOpenAIClient.RequireSearchResponseAdmission(leaf.ChatOptions, response =>
         {
             if (response.FinishReason == Microsoft.Extensions.AI.ChatFinishReason.ToolCalls) return;
+            // Native refusal/truncation diagnostics precede the text-only final-answer guard.
+            ValidateEnvelope(response);
             if (response.Messages.Count != 1 || response.Messages[0].Role != ChatRole.Assistant
                 || response.Messages[0].Contents.Count != 1 || response.Messages[0].Contents[0] is not TextContent)
                 throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");

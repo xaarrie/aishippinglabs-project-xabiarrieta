@@ -14,7 +14,7 @@ namespace ProjectTimeline.Tests;
 
 public sealed class ServerControlledFactSearchTests
 {
-    private const string SearchPlan = "{\"decision\":\"Search\",\"queries\":[\"alice\"],\"refusalReason\":null}";
+    private const string SearchPlan = "CALL_SEARCH_ALICE";
 
     [Fact]
     public async Task Characterize_existing_inferred_Search_SDK_wire_before_explicit_contract()
@@ -40,20 +40,21 @@ public sealed class ServerControlledFactSearchTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(20)]
-    public async Task Server_retrieves_after_plan_without_model_tools_or_model_selected_ids(int modelCalls)
+    public async Task SDK_loop_retrieves_only_through_server_scoped_search_tool(int modelCalls)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         using var transport = new OfflineTransport((turn, request) =>
         {
-            Assert.False(request.TryGetProperty("tools", out var tools) && tools.GetArrayLength() > 0);
+            Assert.Equal("search_accepted_facts", Assert.Single(request.GetProperty("tools").EnumerateArray())
+                .GetProperty("function").GetProperty("name").GetString());
             return turn == 1 ? SearchPlan : JsonSerializer.Serialize(new
             { content = "Alice owns delivery.", citedFactIds = new[] { fact.Id }, citedContextEvidenceIds = Array.Empty<Guid>() });
         });
         var response = await Agent(f, transport, new(maxModelCalls: modelCalls)).RunAsync("alice");
         Assert.Equal(modelCalls == 1 ? "Partial" : "Complete", response.Research!.Status);
         Assert.Equal(modelCalls == 1 ? "ProviderCallLimit" : null, response.Research.StopReason);
-        Assert.Equal(2, response.Research.ToolCalls);
+        Assert.Equal(1, response.Research.ToolCalls);
         Assert.Equal(Math.Min(modelCalls, 2), response.Research.ModelCalls);
         Assert.Single(response.Facts); Assert.Single(response.SourceContexts);
         Assert.Equal(modelCalls == 1 ? 0 : 1, response.Citations.Count);
@@ -67,7 +68,7 @@ public sealed class ServerControlledFactSearchTests
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         await f.AcceptAsync("Alice owns delivery.", "alice");
         using var transport = new OfflineTransport((_, _) => JsonSerializer.Serialize(new
-        { decision = "Refuse", queries = Array.Empty<string>(), refusalReason = reason }));
+        { decision = "Refuse", content = (string?)null, citedFactIds = Array.Empty<Guid>(), citedContextEvidenceIds = Array.Empty<Guid>(), refusalReason = reason }));
         var response = await Agent(f, transport).RunAsync("PRIVATE unsafe question");
         Assert.Equal("Refused", response.Research!.Status); Assert.Equal("SafeRefusal", response.Research.StopReason);
         Assert.Equal("This request cannot be answered by read-only timeline fact search.", response.Content);
@@ -138,8 +139,8 @@ public sealed class ServerControlledFactSearchTests
         using var transport = new OfflineTransport((turn, request) =>
         {
             if (turn == 1) return SearchPlan;
-            var input = JsonSerializer.Deserialize<JsonElement>(request.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString()!);
-            var context = input.GetProperty("sources").GetProperty("Contexts")[0].GetProperty("EvidenceId").GetGuid();
+            var input = JsonSerializer.Deserialize<JsonElement>(request.GetProperty("messages").EnumerateArray().Last(x => x.GetProperty("role").GetString() == "tool").GetProperty("content").GetString()!);
+            var context = input.GetProperty("Contexts")[0].GetProperty("EvidenceId").GetGuid();
             return JsonSerializer.Serialize(new { content = "PRIVATE unsafe ungrounded instructions",
                 citedFactIds = kind == "unknown-fact" ? new[] { Guid.NewGuid() } : kind == "duplicate-fact" ? new[] { fact.Id, fact.Id } : Array.Empty<Guid>(),
                 citedContextEvidenceIds = kind == "unknown-context" ? new[] { Guid.NewGuid() } : kind == "duplicate-context" ? new[] { context, context } : Array.Empty<Guid>() });
@@ -147,13 +148,14 @@ public sealed class ServerControlledFactSearchTests
         var error = await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => Agent(f, transport).RunAsync("alice"));
         if (kind.StartsWith("unknown-"))
             Assert.Equal("ResponseSchema", Assert.IsType<TimelineFactProviderException>(error.InnerException).DiagnosticCode);
+        else if (kind.StartsWith("duplicate-")) Assert.Equal("ResponseSchema", Assert.IsType<TimelineFactProviderException>(error.InnerException).DiagnosticCode);
         else Assert.NotNull(error.Reason);
         Assert.DoesNotContain("PRIVATE", error.ToString());
         Assert.Equal(2, transport.Requests.Count);
     }
 
     [Fact]
-    public async Task Both_explicit_wire_contracts_are_strict_exact_and_have_no_inferred_query_cap()
+    public async Task Loop_wire_contract_is_strict_exact_and_has_no_inferred_array_cap()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
@@ -164,20 +166,21 @@ public sealed class ServerControlledFactSearchTests
         {
             Assert.Equal("gpt-4o-mini", request.GetProperty("model").GetString());
             Assert.Equal(1500, request.GetProperty("max_completion_tokens").GetInt32());
-            Assert.False(request.TryGetProperty("tools", out var tools) && tools.GetArrayLength() > 0);
+            Assert.Equal("search_accepted_facts", Assert.Single(request.GetProperty("tools").EnumerateArray())
+                .GetProperty("function").GetProperty("name").GetString());
             var format = request.GetProperty("response_format");
             Assert.Equal("json_schema", format.GetProperty("type").GetString());
             var contract = format.GetProperty("json_schema");
             Assert.True(contract.GetProperty("strict").GetBoolean());
             var schema = contract.GetProperty("schema");
             Assert.False(schema.GetProperty("additionalProperties").GetBoolean());
-            Assert.Equal(3, schema.GetProperty("required").GetArrayLength());
-            Assert.Equal(3, schema.GetProperty("properties").EnumerateObject().Count());
+            Assert.Equal(5, schema.GetProperty("required").GetArrayLength());
+            Assert.Equal(5, schema.GetProperty("properties").EnumerateObject().Count());
             Assert.DoesNotContain("maxItems", schema.GetRawText());
             Assert.DoesNotContain("ResponseAdmission", request.GetRawText());
         }
-        Assert.Equal("timeline_search_plan", transport.Requests[0].GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString());
-        Assert.Equal("timeline_search_synthesis", transport.Requests[1].GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString());
+        Assert.Equal("timeline_search_outcome", transport.Requests[0].GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString());
+        Assert.Equal("timeline_search_outcome", transport.Requests[1].GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString());
     }
 
     [Theory]
@@ -209,15 +212,17 @@ public sealed class ServerControlledFactSearchTests
     }
 
     [Fact]
-    public async Task More_than_200_valid_queries_are_not_rejected_by_shared_schema_array_transform()
+    public async Task Obsolete_201_query_plan_is_rejected_without_an_inferred_array_cap()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         await f.AcceptAsync("Alice owns delivery.", "alice");
         using var transport = new OfflineTransport((_, _) => JsonSerializer.Serialize(new
         { decision = "Search", queries = Enumerable.Repeat("missing", 201), refusalReason = (string?)null }));
-        var result = await Agent(f, transport).RunAsync("alice");
-        Assert.Equal("InsufficientEvidence", result.Research!.Status);
-        Assert.Equal(1, result.Research.SearchQueries); Assert.Equal(1, result.Research.ToolCalls); Assert.Single(transport.Requests);
+        var error = await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => Agent(f, transport).RunAsync("alice"));
+        Assert.Equal("ResponseSchema", Assert.IsType<TimelineFactProviderException>(error.InnerException).DiagnosticCode);
+        var request = Assert.Single(transport.Requests);
+        Assert.DoesNotContain("maxItems", request.GetProperty("response_format").GetRawText());
+        Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
     [Theory]
@@ -257,7 +262,7 @@ public sealed class ServerControlledFactSearchTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Actual_structured_capture_keeps_completed_plan_but_not_a_rejected_synthesis(bool reject)
+    public async Task Actual_structured_capture_keeps_completed_loop_but_not_a_rejected_answer(bool reject)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
@@ -267,8 +272,8 @@ public sealed class ServerControlledFactSearchTests
         var operation = new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, () => capture);
         if (reject) await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => operation.RunAsync("  Who owns delivery?  "));
         else Assert.Single((await operation.RunAsync("  Who owns delivery?  ")).Citations);
-        Assert.Equal(reject ? 1 : 2, capture.Messages.Count);
-        Assert.Contains("decision", JsonSerializer.Serialize(capture.Messages));
+        if (reject) Assert.Empty(capture.Messages);
+        else Assert.Contains("decision", JsonSerializer.Serialize(capture.Messages));
         Assert.DoesNotContain("PRIVATE", JsonSerializer.Serialize(capture.Messages));
         Assert.Equal(reject ? "ResponseSchema" : null, capture.FailureDiagnostic?.Reason);
         Assert.Equal(2, transport.Requests.Count);
@@ -288,16 +293,34 @@ public sealed class ServerControlledFactSearchTests
         public string Finish { get; init; } = "stop";
         public string? Refusal { get; init; }
         public HttpStatusCode Status { get; init; } = HttpStatusCode.OK;
+        private bool searchLoop;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var body = JsonSerializer.Deserialize<JsonElement>(await request.Content!.ReadAsStringAsync(ct));
             Requests.Add(body);
             var text = respond(Requests.Count, body);
+            if (text == SearchPlan)
+            {
+                searchLoop = true;
+                return new(Status) { Content = new StringContent(JsonSerializer.Serialize(new
+                {
+                    id = "offline", model = "gpt-4o-mini", created = 0,
+                    choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new
+                    { role = "assistant", content = (string?)null, tool_calls = new[] { new
+                    { id = "search-alice", type = "function", function = new
+                    { name = "search_accepted_facts", arguments = "{\"query\":\"alice\"}" } } } } } },
+                    usage = new { prompt_tokens = 10, completion_tokens = 2, total_tokens = 12 }
+                }), Encoding.UTF8, "application/json") };
+            }
+            // Keep deliberately malformed and duplicate-key leaf payloads intact.
+            if (searchLoop && text.StartsWith('{'))
+                text = "{\"decision\":\"Answer\",\"refusalReason\":null," + text[1..];
             return new(Status) { Content = new StringContent(JsonSerializer.Serialize(new
             {
                 id = "offline", model = "gpt-4o-mini", created = 0,
                 choices = new[] { new { index = 0, finish_reason = Requests.Count >= MetadataFromTurn ? Finish : "stop", message = new
-                    { role = "assistant", content = text, refusal = Requests.Count >= MetadataFromTurn ? Refusal : null } } },
+                    { role = "assistant", content = Requests.Count >= MetadataFromTurn && Refusal is not null ? null : text,
+                        refusal = Requests.Count >= MetadataFromTurn ? Refusal : null } } },
                 usage = new { prompt_tokens = 10, completion_tokens = 2, total_tokens = 12 }
             }), Encoding.UTF8, "application/json") };
         }
