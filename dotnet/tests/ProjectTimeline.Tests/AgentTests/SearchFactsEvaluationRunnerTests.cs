@@ -482,7 +482,7 @@ public sealed class SearchFactsEvaluationRunnerTests
 
     [Theory]
     [InlineData("lazy", "ResultParsing", "JsonSchemaParse", null)]
-    [InlineData("ledger", "Revalidation", "Research", "ToolCallBudgetExhausted")]
+    [InlineData("ledger", "ResultParsing", "StructuredResponse", "Other")]
     [InlineData("revision", "Revalidation", "Research", "FactRevisionChanged")]
     [InlineData("citation", "Synthesis", "Synthesis", "UnknownFactCitation")]
     [InlineData("context", "Synthesis", "Synthesis", "UnknownContextCitation")]
@@ -495,6 +495,12 @@ public sealed class SearchFactsEvaluationRunnerTests
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         var fake = new InformationFakeAgent { Result = new() { Content = "Answer", CitedFactIds = [fact.Id] } };
+        if (kind == "ledger") fake.Script = async () =>
+        {
+            var searchTool = Assert.IsAssignableFrom<AIFunction>(Assert.Single(fake.Tools));
+            var control = Assert.IsType<JsonElement>(await searchTool.InvokeAsync(new AIFunctionArguments { ["query"] = "Alice" }));
+            Assert.Equal("{\"Status\":\"BudgetExceeded\"}", control.GetRawText());
+        };
         if (kind == "lazy") fake.Json = "PRIVATE_INVALID_JSON";
         if (kind == "null") fake.Json = "null";
         if (kind == "citation") fake.Result.CitedFactIds = [Guid.NewGuid()];
@@ -525,7 +531,13 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain(DiagnosticSecret, line);
         // Returned raw model text remains captured; exception payloads do not.
         if (kind == "lazy") Assert.Contains("PRIVATE_INVALID_JSON", line);
-        Assert.Equal(kind switch { "revision" => "EvidenceChanged", "coverage" => "AccessDenied", _ => "SynthesisUnavailable" },
+        if (kind == "ledger")
+        {
+            Assert.Equal("Failed", row.RootElement.GetProperty("outcome").GetString());
+            Assert.Equal(JsonValueKind.Null, row.RootElement.GetProperty("response").ValueKind);
+            Assert.Equal("Execution", row.RootElement.GetProperty("error").GetProperty("type").GetString());
+        }
+        Assert.Equal(kind switch { "ledger" => "ExecutionFailed", "revision" => "EvidenceChanged", "coverage" => "AccessDenied", _ => "SynthesisUnavailable" },
             row.RootElement.GetProperty("error").GetProperty("code").GetString());
     }
 
