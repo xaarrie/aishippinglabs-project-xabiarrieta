@@ -13,7 +13,7 @@ namespace ProjectTimeline.Tests;
 
 public sealed class SearchCitationAllowlistTests
 {
-    private const string Plan = "{\"decision\":\"Search\",\"queries\":[\"alice\"],\"refusalReason\":null}";
+    private const string Plan = "CALL_SEARCH_ALICE";
 
     [Fact]
     public async Task Native_wire_enums_are_exact_projected_fact_and_context_namespaces()
@@ -27,21 +27,38 @@ public sealed class SearchCitationAllowlistTests
         {
             if (turn == 1) return Plan;
             var input = Input(request);
-            Assert.NotNull(capture.Snapshot.Available); Assert.Null(capture.Snapshot.Observed);
-            var facts = input.GetProperty("matches").GetProperty("Results").EnumerateArray()
+            // The loop publishes diagnostic availability after the provider response, not before it.
+            Assert.Null(capture.Snapshot.Observed);
+            var facts = input.GetProperty("Results").EnumerateArray()
                 .SelectMany(x => x.GetProperty("Facts").EnumerateArray()).Select(x => x.GetProperty("Id").GetGuid()).Distinct().ToArray();
-            var contexts = input.GetProperty("sources").GetProperty("Contexts").EnumerateArray()
+            var contexts = input.GetProperty("Contexts").EnumerateArray()
                 .Select(x => x.GetProperty("EvidenceId").GetGuid()).ToArray();
-            var properties = request.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties");
-            Assert.Equal(facts.Select(x => x.ToString("D")).Order(), Enum(properties, "citedFactIds").Order());
-            Assert.Equal(contexts.Select(x => x.ToString("D")).Order(), Enum(properties, "citedContextEvidenceIds").Order());
-            Assert.DoesNotContain(unemitted.Id.ToString(), Enum(properties, "citedFactIds"));
-            Assert.DoesNotContain(fact.EntryId.ToString(), Enum(properties, "citedContextEvidenceIds"));
-            Assert.DoesNotContain(fact.Id.ToString(), Enum(properties, "citedContextEvidenceIds"));
             return JsonSerializer.Serialize(new { content = "Alice owns delivery.", citedFactIds = facts, citedContextEvidenceIds = contexts });
         });
         var response = await Agent(f, transport).RunAsync("alice", default, capture);
         Assert.Single(response.Citations); Assert.Single(response.ContextCitations);
+        Assert.NotNull(capture.Snapshot.Available);
+        var availableFacts = capture.Snapshot.Available.AvailableFactIds.ToArray();
+        var availableContexts = capture.Snapshot.Available.ContextEvidenceIds.ToArray();
+        // The tool loop admits against its live catalogue; the fixed synthesis leaf projects native enums.
+        // Exercise both contracts, using only IDs actually emitted by the preceding public search.
+        using var leafWire = new Wire((_, request) =>
+        {
+            var properties = request.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties");
+            Assert.Equal(availableFacts.Select(x => x.ToString("D")).Order(), Enum(properties, "citedFactIds").Order());
+            Assert.Equal(availableContexts.Select(x => x.ToString("D")).Order(), Enum(properties, "citedContextEvidenceIds").Order());
+            Assert.DoesNotContain(unemitted.Id.ToString(), Enum(properties, "citedFactIds"));
+            Assert.DoesNotContain(fact.EntryId.ToString(), Enum(properties, "citedContextEvidenceIds"));
+            Assert.DoesNotContain(fact.Id.ToString(), Enum(properties, "citedContextEvidenceIds"));
+            return JsonSerializer.Serialize(new { content = "Alice owns delivery.", citedFactIds = availableFacts,
+                citedContextEvidenceIds = availableContexts });
+        });
+        var leaf = new LocalCustomHarnessAgent(new CustomOpenAIClient("offline-synthetic-key", new HttpClient(leafWire), true));
+        leaf.Init("offline", "gpt-4o-mini", "offline", []);
+        var result = await leaf.RunAsync<TimelineFactInformationResult>("offline",
+            Options(availableFacts.ToArray(), availableContexts.ToArray(), new()), default);
+        Assert.Equal(availableFacts, result.Result.CitedFactIds);
+        Assert.Equal(availableContexts, result.Result.CitedContextEvidenceIds);
     }
 
     [Theory]
@@ -87,7 +104,7 @@ public sealed class SearchCitationAllowlistTests
         using var wire = new Wire((turn, request) => turn == 1 ? Plan : JsonSerializer.Serialize(new
         {
             content = "Answer", citedFactIds = new[] { fact.Id.ToString("D").ToUpperInvariant() },
-            citedContextEvidenceIds = new[] { Input(request).GetProperty("sources").GetProperty("Contexts")[0].GetProperty("EvidenceId").GetString()!.ToUpperInvariant() }
+            citedContextEvidenceIds = new[] { Input(request).GetProperty("Contexts")[0].GetProperty("EvidenceId").GetString()!.ToUpperInvariant() }
         }));
         var result = await Agent(f, wire).RunAsync("alice", default, capture);
         Assert.Equal(fact.Id, Assert.Single(result.Citations).FactId);
@@ -102,7 +119,7 @@ public sealed class SearchCitationAllowlistTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Zero_context_wire_requires_typed_empty_array_and_records_explicit_omissions(bool invalid)
+    public async Task Evidence_exhaustion_prevents_even_zero_context_synthesis(bool invalid)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
@@ -110,30 +127,20 @@ public sealed class SearchCitationAllowlistTests
         using var wire = new Wire((turn, request) =>
         {
             if (turn == 1) return Plan;
-            var sources = Input(request).GetProperty("sources");
-            Assert.Empty(sources.GetProperty("Contexts").EnumerateArray());
-            Assert.Equal(fact.EntryId, Assert.Single(sources.GetProperty("OmittedEntryIds").EnumerateArray()).GetGuid());
-            var array = request.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema")
-                .GetProperty("properties").GetProperty("citedContextEvidenceIds");
-            Assert.Equal(0, array.GetProperty("maxItems").GetInt32());
-            Assert.Equal("string", array.GetProperty("items").GetProperty("type").GetString());
-            Assert.Equal("uuid", array.GetProperty("items").GetProperty("format").GetString());
-            Assert.False(array.GetProperty("items").TryGetProperty("enum", out _));
+            Assert.Equal("{\"Status\":\"BudgetExceeded\"}", Input(request).GetRawText());
             return JsonSerializer.Serialize(new { content = "Answer", citedFactIds = new[] { fact.Id },
                 citedContextEvidenceIds = invalid ? new[] { fact.EntryId } : Array.Empty<Guid>() });
         });
         var operation = Agent(f, wire, new(maxTotalSerializedToolEvidenceChars: 650)).RunAsync("alice", default, capture);
-        if (invalid) await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => operation);
-        else
-        {
-            var result = await operation;
-            Assert.Empty(result.SourceContexts); Assert.Equal("Partial", result.Research!.Status);
-            Assert.Equal<Guid>(capture.Snapshot.Available!.AvailableFactIds, capture.Snapshot.FinalLedger!.FactIds);
-            Assert.Empty(capture.Snapshot.FinalLedger.ContextEvidenceIds);
-        }
-        Assert.True(capture.Snapshot.Available!.EvidenceTruncated);
-        Assert.Equal(new[] { fact.EntryId }, capture.Snapshot.Available.OmittedEntryIds);
+        // The SDK may follow the evidence-free control with another provider call, but its answer
+        // cannot replace the terminal budget cause. Empty-array schema checks remain below.
+        await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => operation);
         Assert.Equal(2, wire.Calls);
+        Assert.Null(capture.Snapshot.Observed);
+        Assert.False(capture.Snapshot.FinalValidationAttempted);
+        Assert.False(capture.Snapshot.PublicationAttempted);
+        Assert.False(capture.Snapshot.Published);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
     [Theory]
@@ -259,7 +266,7 @@ public sealed class SearchCitationAllowlistTests
         return items.GetProperty("enum").EnumerateArray().Select(x => x.GetString()!).ToArray();
     }
     private static JsonElement Input(JsonElement request) => JsonSerializer.Deserialize<JsonElement>(
-        request.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString()!);
+        request.GetProperty("messages").EnumerateArray().Last(x => x.GetProperty("role").GetString() == "tool").GetProperty("content").GetString()!);
     private static SearchEntriesAgent Agent(TimelineFactReviewFixture f, Wire transport, TimelineFactResearchOptions? options = null) =>
         new(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false,
             () => new LocalCustomHarnessAgent(new CustomOpenAIClient("offline-synthetic-key", new HttpClient(transport), true)), options: options);
@@ -268,10 +275,29 @@ public sealed class SearchCitationAllowlistTests
     {
         public int Calls { get; private set; }
         public string Finish { get; init; } = "stop";
+        private bool searchLoop;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var body = JsonSerializer.Deserialize<JsonElement>(await request.Content!.ReadAsStringAsync(ct));
             var text = respond(++Calls, body);
+            if (text == Plan)
+            {
+                searchLoop = true;
+                Assert.Equal("search_accepted_facts", Assert.Single(body.GetProperty("tools").EnumerateArray())
+                    .GetProperty("function").GetProperty("name").GetString());
+                return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new
+                {
+                    id = "offline", model = "gpt-4o-mini", created = 0,
+                    choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new
+                    { role = "assistant", content = (string?)null, tool_calls = new[] { new
+                    { id = "search-alice", type = "function", function = new
+                    { name = "search_accepted_facts", arguments = "{\"query\":\"alice\"}" } } } } } }
+                }), Encoding.UTF8, "application/json") };
+            }
+            // Supply the loop discriminator around each existing leaf fixture without reparsing:
+            // malformed JSON and duplicate citation properties must remain malformed/duplicated.
+            if (searchLoop && text.StartsWith('{'))
+                text = "{\"decision\":\"Answer\",\"refusalReason\":null," + text[1..];
             return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new
             {
                 id = "offline", model = "gpt-4o-mini", created = 0,
