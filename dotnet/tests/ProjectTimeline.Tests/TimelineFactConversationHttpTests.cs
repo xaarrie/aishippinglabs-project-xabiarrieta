@@ -116,6 +116,38 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(valid ? 1 : 0, h.Calls);
     }
 
+    [Theory]
+    [InlineData(false, "FF")]
+    [InlineData(true, "FF")]
+    [InlineData(false, "D800")]
+    [InlineData(true, "D800")]
+    [InlineData(false, "DC00")]
+    [InlineData(true, "DC00")]
+    public async Task Malformed_string_encoding_returns_safe_error_without_provider_or_fact_changes(bool inHistory, string encoding)
+    {
+        await using var h = await Host.Create();
+        var body = inHistory
+            ? Request([new { role = "user", content = "~" }, new { role = "assistant", content = "Previous answer" }])
+            : JsonSerializer.Serialize(new { question = "~", history = Array.Empty<object>() });
+        byte[] bytes;
+        if (encoding == "FF")
+        {
+            bytes = Encoding.UTF8.GetBytes(body);
+            bytes[Array.IndexOf(bytes, (byte)'~')] = 0xff;
+        }
+        else bytes = Encoding.UTF8.GetBytes(body.Replace("~", ((char)92).ToString() + "u" + encoding));
+        using var content = new ByteArrayContent(bytes);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        using var response = await h.Client.PostAsync(h.Url, content);
+        await Error(response, HttpStatusCode.BadRequest, "InvalidRequest");
+        Assert.Equal(0, h.Calls); Assert.Null(h.Agent.Message);
+        using var readback = await h.Client.GetAsync(h.Url + "?text=Alice");
+        Assert.Equal(HttpStatusCode.OK, readback.StatusCode);
+        using var result = JsonDocument.Parse(await readback.Content.ReadAsStringAsync());
+        Assert.Equal("Alice owns delivery.", result.RootElement.GetProperty("content").GetString());
+        Assert.Equal(h.Agent.Result.CitedFactIds[0], Assert.Single(result.RootElement.GetProperty("citations").EnumerateArray()).GetProperty("factId").GetGuid());
+    }
+
     [Fact]
     public async Task Non_JSON_body_is_rejected_without_provider_use()
     {

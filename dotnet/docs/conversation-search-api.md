@@ -30,7 +30,7 @@ These are engineering limits, not truncation rules; exceeding them rejects the r
 | Each message | Exactly `role` and `content`; nonblank content, at most 4,000 UTF-16 units |
 | Total decoded history content | At most 32,000 UTF-8 bytes |
 
-Duplicate, unknown, missing or wrongly typed request properties are rejected. History cannot include system roles, extra turn properties or an unfinished user turn. JSON escaping counts toward the wire limit; decoded content counts toward the separate history limits.
+Duplicate, unknown, missing or wrongly typed request properties are rejected. Malformed UTF-8 and lone surrogate escapes in request strings return `400 InvalidRequest` before provider use. History cannot include system roles, extra turn properties or an unfinished user turn. JSON escaping counts toward the wire limit; decoded content counts toward the separate history limits.
 
 The authenticated identity and current persisted active-user/role/project permissions determine access. Do not supply actor, project or administrator fields. Cancellation is forwarded to authorization and search. Clients should discard/cancel history when changing project scope; the endpoint does not store a conversation.
 

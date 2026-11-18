@@ -40,15 +40,24 @@ internal static class TimelineFactConversationEndpoints
                 length += read;
             }
             if (length > MaxBodyBytes) return TooLarge();
-            using var document = JsonDocument.Parse(buffer.AsMemory(0, length));
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object) return InvalidRequest();
-            var properties = root.EnumerateObject().ToArray();
-            if (properties.Length != 2 || properties.Count(x => x.Name == "question") != 1
-                || properties.Count(x => x.Name == "history") != 1
-                || root.GetProperty("question").ValueKind != JsonValueKind.String) return InvalidRequest();
-            var history = TimelineFactConversation.ValidateAndCopy(root.GetProperty("history"));
-            return Results.Ok(await service.SearchConversationAsync(id, actor, root.GetProperty("question").GetString()!, history, ct));
+            string question;
+            JsonElement history;
+            try
+            {
+                using var document = JsonDocument.Parse(buffer.AsMemory(0, length));
+                var root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) return InvalidRequest();
+                var properties = root.EnumerateObject().ToArray();
+                if (properties.Length != 2 || properties.Count(x => x.Name == "question") != 1
+                    || properties.Count(x => x.Name == "history") != 1
+                    || root.GetProperty("question").ValueKind != JsonValueKind.String) return InvalidRequest();
+                history = TimelineFactConversation.ValidateAndCopy(root.GetProperty("history"));
+                question = root.GetProperty("question").GetString()!;
+            }
+            // JsonDocument decodes strings lazily: malformed UTF-8 or lone surrogate escapes
+            // can throw here after parsing succeeded. Never normalize service/provider failures.
+            catch (InvalidOperationException) { return InvalidRequest(); }
+            return Results.Ok(await service.SearchConversationAsync(id, actor, question, history, ct));
         }
         catch (JsonException) { return InvalidRequest(); }
         catch (UnauthorizedAccessException) { return Results.Forbid(); }
