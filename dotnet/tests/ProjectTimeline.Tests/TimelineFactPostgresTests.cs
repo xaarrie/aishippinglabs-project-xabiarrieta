@@ -390,6 +390,72 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         { Embeddings++; return Task.FromResult(Enumerable.Repeat(0.25f, 1536).ToArray()); }
     }
 
+    private sealed class HybridQueryEmbedding : ProjectTimeline.BusinessLogic.Agents.Framework.ICustomEmbeddingClient
+    {
+        public int Calls;
+        public Task<float[]> EmbedAsync(string input, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            Calls++;
+            return Task.FromResult(Enumerable.Repeat(0.25f, 1536).ToArray());
+        }
+    }
+
+    [TimelineFactPostgresFact]
+    public Task Hybrid_postgres_cosine_coverage_and_immutability() => RunAsync(async database =>
+    {
+        var seed = await SeedAsync(database);
+        var proposal = await PrepareAsync(database, seed, new([
+            new("Alice owns delivery", "validkey", "Person", "Alice owns delivery."),
+            new("Bob owns testing", "zerokey", "Person", "Bob owns testing."),
+            new("Delivery", "missingkey", "Person", "Alice owns delivery."),
+            new("Testing", "otherkey", "Person", "Bob owns testing.")
+        ], [], []));
+        Guid valid, zero, other;
+        await using (var db = database.Context())
+        {
+            await new TimelineFactService(db).AcceptAsync(seed.Scope, proposal, seed.Actor, false);
+            var facts = await db.TimelineFacts.ToDictionaryAsync(x => x.EntityKey);
+            valid = facts["validkey"].Id; zero = facts["zerokey"].Id; other = facts["otherkey"].Id;
+        }
+        Guid job;
+        await using (var db = database.Context())
+            job = await db.TimelineFactJobs.Where(x => x.FactId == valid).Select(x => x.Id).SingleAsync();
+        var provider = new FakeProvider();
+        Assert.Equal("Completed", await new TimelineFactProcessing(() => database.Context(), provider)
+            .ProcessAsync(job, "hybrid-setup"));
+        Assert.Equal(1, provider.Embeddings);
+
+        // Simulate unusable historical vectors only inside this owned disposable database.
+        var zeros = "[" + string.Join(",", Enumerable.Repeat("0", 1536)) + "]";
+        var ones = "[" + string.Join(",", Enumerable.Repeat("1", 1536)) + "]";
+        await using (var db = database.Context())
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE \"TimelineEntryFacts\" SET \"Embedding\" = CAST({zeros} AS vector), \"EmbeddedAtUtc\" = now() WHERE \"Id\" = {zero}");
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE \"TimelineEntryFacts\" SET \"Embedding\" = CAST({ones} AS vector), \"EmbeddingModel\" = {"incompatible"}, \"EmbeddedAtUtc\" = now() WHERE \"Id\" = {other}");
+        }
+        var before = await ReconciliationSnapshotAsync(database);
+        var embeddings = new HybridQueryEmbedding();
+        await using (var db = database.Context())
+        {
+            var search = new TimelineFactInformationSearch(db,
+                new(seed.Scope.ProjectId, seed.Scope.TimelineId), seed.Actor, false);
+            var semantic = await search.SearchHybridAsync("quasar", embeddings);
+            Assert.Equal(valid, Assert.Single(semantic.Facts).Id);
+            Assert.Equal(4, semantic.Coverage.AcceptedValidFacts);
+            Assert.False(semantic.Coverage.Truncated);
+            Assert.Contains(semantic.Coverage.Warnings, x => x.StartsWith("Partial vector coverage:", StringComparison.Ordinal));
+            var lexical = await search.SearchHybridAsync("bob", embeddings);
+            Assert.Contains(lexical.Facts, x => x.Id == zero);
+            Assert.Contains(lexical.Facts, x => x.Id == valid);
+            Assert.Equal(semantic.Revision, lexical.Revision);
+        }
+        Assert.Equal(2, embeddings.Calls);
+        Assert.Equal(before, await ReconciliationSnapshotAsync(database));
+    });
+
     // Keep only the first sanitized observation from each interceptor; absence is not proof of no exception.
     private sealed class VectorFailureProbe : DbCommandInterceptor, ISaveChangesInterceptor
     {

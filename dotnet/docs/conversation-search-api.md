@@ -24,7 +24,7 @@ The hosted user-search agent uses lexical and semantic retrieval for both GET an
 - The existing four-search-attempt maximum remains; malformed attempts count, and denied attempts cannot request another embedding. Query embedding calls occur only within admitted searches with compatible, usable stored vectors. Credentials use the existing `OPENAI_API_KEY` convention and are resolved lazily.
 - Retrieval warnings accompany tool evidence and final response coverage. Initial and final coverage describe the configured retrieval mode; hybrid responses do not retain lexical-only limitations. Bounded retrieval is not exhaustive, and source-entry context remains separate from fact proof.
 
-Verification uses fake embeddings, an explicit test-only vector mapping and disconnected SQL translation. These do not establish live model quality or PostgreSQL execution; isolated database tests remain a separate prerequisite.
+Offline verification uses fake embeddings, an explicit test-only vector mapping and disconnected SQL translation. The opt-in `Hybrid_postgres_cosine_coverage_and_immutability` test additionally executes PostgreSQL cosine retrieval in an owned disposable database, checks valid/zero/missing/incompatible vectors, lexical retention and partial-coverage warnings, and compares persisted state before and after retrieval. This establishes the tested relational behavior, not live model quality, production query-plan performance or baseline equivalence. See [PostgreSQL test prerequisites](timeline-facts.md#opt-in-disposable-postgresql-tests).
 
 ## Request
 
