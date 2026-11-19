@@ -1,13 +1,15 @@
 # Deploy and operate timeline facts
 
-**Local pgvector files installed; database activation and relational execution remain pending.** Official pgvector v0.8.7 was compiled with Visual Studio C++ x64 tools and installed for PostgreSQL 18.6 through user-confirmed UAC. Independent verification matched all 47 installed files by SHA-256 and size; the PostgreSQL service remains running. No database connection, `CREATE EXTENSION`, application migration, runtime vector check or paid call was performed. Do not start the application against the incomplete database schema. Offline verification needs no database reset or paid call.
+**Current verification:** disposable PostgreSQL persistence/rollback and hybrid retrieval checks passed; live-model quality, production startup and fresh installation remain unverified. Preserve existing regenerated facts; these checks do not authorize an application-database reset. See [current evidence](#evidence-boundary).
+
+**Historical installation-only checkpoint (superseded for disposable relational execution):** Official pgvector v0.8.7 was compiled with Visual Studio C++ x64 tools and installed for PostgreSQL 18.6 through user-confirmed UAC. Independent verification matched all 47 installed files by SHA-256 and size; the PostgreSQL service remains running. No database connection, `CREATE EXTENSION`, application migration, runtime vector check or paid call was performed. Do not start the application against the incomplete database schema. Offline verification needs no database reset or paid call.
 
 ## What the feature does
 
 - Initial extraction saves source-grounded facts **directly**, effective immediately, anchored to a durable extraction job/fingerprint/candidate key. It creates no review proposal and invokes no acceptance. Atomic completion saves facts, completion evidence, timeline revision and queued embedding jobs; it does not execute embeddings.
 - Original entry text is not rewritten by extraction or acceptance. Persisted extraction/review evidence protects source edits/deletions; later review corrections add facts and invalidate prior facts, retaining quotes, fingerprints and origin/history.
 - Review proposals remain separate and pending until explicitly accepted. Pending additions are not effective search results. Acceptance rechecks access, scope, evidence, unanswered questions and timeline revision; it applies additions/invalidations atomically and is idempotent by stored proposal ID. A stale proposal requires refresh/regeneration, not a forced retry with client content.
-- General timeline information search uses the **effective, still-valid facts across the timeline** (direct extraction or accepted review origin), not original entry content. Review-specific retrieval remains anchored to the reviewed entry number and bounds source/review chronology by that anchor. Both use authorized bounded lexical/entity matching, **not vector similarity search**: at most 12 tokens, 300 search characters, default 20/max 50 results. No GraphRAG, graph database, exhaustive conflict guarantee, or raw-entry fallback is implemented.
+- General timeline information search uses the **effective, still-valid facts across the timeline** (direct extraction or accepted review origin), not original entry content. Review-specific retrieval remains anchored to the reviewed entry number and bounds source/review chronology by that anchor. Hosted user search combines authorized bounded lexical/entity matching with existing compatible vectors using equal-weight reciprocal rank fusion (100 candidates per channel). Legacy batch and reconciliation retrieval remain lexical. Lexical matching considers at most 12 tokens; tool queries allow 300 characters and default 20/max 50 results. See [hybrid retrieval](conversation-search-api.md#hybrid-retrieval). No GraphRAG, graph database, exhaustive conflict guarantee, or raw-entry fallback is implemented.
 - Both direct extraction and accepted-review facts are eligible for `text-embedding-3-small` embeddings with 1536 dimensions (`vector(1536)`) while still valid. Missing/failed embeddings do not disable lexical retrieval. Extraction completion does not mean a review was accepted or that history is exhaustive. The initializer queues embeddings only; it never drains them. See [initializer safety and extraction limits](facts-initializer.md).
 
 ## Self-contained facts and correction history
@@ -22,7 +24,7 @@ Fact Review displays the actual stored cause ID and its claim only when that fac
 
 ## Search answers and evidence
 
-Submit a question through **Search accepted facts** in the timeline workspace (legacy UI wording; effective direct facts also qualify). Chronological entries, original text and CRUD remain unchanged. Queries are limited to 300 characters. The UI requires structured evidence; a legacy content-only response is not treated as a grounded answer.
+Submit a question through **Search accepted facts** in the timeline workspace (legacy UI wording; effective direct facts also qualify). Chronological entries, original text and CRUD remain unchanged. Single-question queries are limited to 300 characters. **Project conversation** adds POST follow-ups with bounded, memory-only history and fresh citations; see its [request and limits](conversation-search-api.md). The UI requires structured evidence; a legacy content-only response is not treated as a grounded answer.
 
 `GET /api/timelines/{timelineId}/entry-search?text=...` returns:
 
@@ -35,7 +37,7 @@ Submit a question through **Search accepted facts** in the timeline workspace (l
 
 Direct facts have extraction provenance and no creation-review ID; do not fabricate a review citation for them. Source links open the existing entry detail route. **Clarification** quotes come from review answers, not original entry text; stored question/answer evidence is displayed separately. Generated narrative is not proof that every sentence is supported. Coverage counters and warnings remain visible, including incomplete extraction, pending acceptance, non-exhaustive bounded matching and truncated output. No facts/no accepted matches is an explicit empty state, never a fallback to chronology or raw content.
 
-**Empty retrieval does not construct the model/provider and incurs no synthesis billing.** Searches with matching facts may invoke the existing model and incur billing even when background processing is disabled. No paid provider, database deployment or relational execution is implied by offline UI/API tests. Mounted-browser regression and deployment checks remain separate verification steps.
+**When no eligible facts exist, the agent returns before constructing the synthesis provider.** Otherwise, the research loop can incur model calls even if a tool finds no matches. Admitted hybrid searches may also request query embeddings; no stored-vector backfill occurs. These calls can incur billing even when background processing is disabled. No paid provider, database deployment or relational execution is implied by offline UI/API tests. Mounted-browser regression and deployment checks remain separate verification steps.
 
 ## Administrator handoff: official Windows pgvector
 
@@ -141,6 +143,23 @@ dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no
 A future approved relational run uses the same built tests filtered to `FullyQualifiedName~TimelineFactPostgresTests`, with both dedicated environment values injected. **Do not enable or execute that path during deferred setup.**
 
 ## Evidence boundary
+
+### Current bounded verification
+
+| Check | Observed result and limitation |
+| --- | --- |
+| Offline regression after hybrid warning fixes | 5,632 passed, 47 skipped; no live provider evidence |
+| Independent hybrid candidate checks | 67 passed: 66 applicable offline cases and one non-production dimension fixture; both reproduced warning defects resolved |
+| Disposable PostgreSQL persistence/rollback | 24 relational cases plus 16 offline classifier cases passed in the existing suite |
+| Hybrid PostgreSQL execution | One additional relational case passed: cosine retrieval, zero/missing/incompatible coverage, lexical retention and persisted-state equality; fake query embeddings |
+| Application database | Not migrated, reset or regenerated by these test runs; no global leftover-database inventory claimed |
+| Remaining proof | Baseline differential, fresh installation, production startup/JWT/DI and live-model quality remain unverified |
+
+Evidence and commit boundaries: [feature tracker](../../odd/tasks/global-agentic-search.md). Passing disposable tests does not establish current application schema or authorize replaying historical migration/reset operations.
+
+### Historical checkpoints
+
+The following records describe earlier checkpoints, not current relational status. Their original pending/skipped observations are retained for traceability.
 
 | Check | Status |
 | --- | --- |

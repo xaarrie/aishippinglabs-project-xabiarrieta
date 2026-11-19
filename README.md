@@ -4,11 +4,13 @@ The Web API hosts the production React bundle and the layered .NET 10 applicatio
 
 ## Quick path
 
-1. Install the .NET 10 SDK and PostgreSQL. Before startup, follow the [timeline facts deployment guide](dotnet/docs/timeline-facts.md) for official pgvector setup and safe migration preparation; local administrator installation is currently deferred.
-2. Set `ConnectionStrings__ProjectTimeline` and a 32-character `Authentication__SigningKey` in the shell. Never commit either value.
+These are operator instructions for a new development setup, not evidence of a verified fresh installation. Do not run them against an existing application database merely to check the build.
+
+1. Install the .NET 10 SDK, Node.js/npm, PostgreSQL and official pgvector server files. Follow the [timeline facts deployment guide](dotnet/docs/timeline-facts.md) for extension permissions and migration review.
+2. Explicitly select a new empty development database, or obtain backup and migration approval for an existing database. Inject `ConnectionStrings__ProjectTimeline` and an `Authentication__SigningKey` of at least 32 characters privately. Never commit either value. Preserve existing facts; no reset or regeneration is a setup step.
 3. On the first empty database only, set `PROJECT_TIMELINE_ADMIN_PASSWORD` to create `x.arrieta@ibernova.com`. There is no password fallback. A missing value logs an explicit initialization error and creates no administrator.
-4. Run `dotnet restore dotnet/ProjectTimeline.sln`, then `dotnet run --project dotnet/src/ProjectTimeline.UI.WebApi`.
-5. Open the URL printed by ASP.NET Core.
+4. Run `npm ci --prefix dotnet/src/ProjectTimeline.UI.WebApi/ClientApp`, then `dotnet restore dotnet/ProjectTimeline.sln`. These commands require dependency access; normal Web API builds regenerate `wwwroot` assets.
+5. Only after schema/deployment approval, run `dotnet run --project dotnet/src/ProjectTimeline.UI.WebApi` and open the URL printed by ASP.NET Core. Startup migrates and seeds the selected database; it is not a read-only installation check.
 
 ## API and authorization
 
@@ -33,6 +35,10 @@ Development seeding is separate and secret-gated. No credentials are stored in s
 ## Hosted UI workflows
 
 `dotnet/src/ProjectTimeline.UI.WebApi/ClientApp` is the React source project. Run `npm ci --prefix dotnet/src/ProjectTimeline.UI.WebApi/ClientApp` followed by `npm run build --prefix dotnet/src/ProjectTimeline.UI.WebApi/ClientApp` to reproduce the committed `wwwroot` assets. The Web API project also runs this build before a normal .NET build; `dotnet run --project dotnet/src/ProjectTimeline.UI.WebApi` serves the committed bundle without a separate frontend server. The hosted UI contains sign-in, recovery request/reset, profile name/password maintenance, administrator user CRUD/deactivation, project creation/listing, participant add/update/remove, timeline and entry CRUD, and artifact upload/list/download controls. All calls use the Web API and the bearer token.
+
+Use **Project conversation** (`/search`) for follow-up questions on a project's canonical timeline; the timeline sidebar remains available for single-question search. See the [conversation and hybrid retrieval contract](dotnet/docs/conversation-search-api.md).
+
+For cached-dependency backend verification without rebuilding UI assets, use `dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true`. This does not prove a fresh installation or application startup.
 
 ## AI/RAG and merge review foundation
 
