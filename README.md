@@ -4,7 +4,7 @@ The Web API hosts the production React bundle and the layered .NET 10 applicatio
 
 ## Quick path
 
-These are operator instructions for a new development setup, not evidence of a verified fresh installation. Do not run them against an existing application database merely to check the build.
+These are operator instructions for a new development setup. An isolated source copy with empty dependency caches passed installation, Release build and authenticated startup on the existing Windows development host; SDK/PostgreSQL installation on a new machine remains unverified. Do not run these steps against an existing application database merely to check the build.
 
 1. Install the .NET 10 SDK, Node.js/npm, PostgreSQL and official pgvector server files. Follow the [timeline facts deployment guide](dotnet/docs/timeline-facts.md) for extension permissions and migration review.
 2. Explicitly select a new empty development database, or obtain backup and migration approval for an existing database. Inject `ConnectionStrings__ProjectTimeline` and an `Authentication__SigningKey` of at least 32 characters privately. Never commit either value. Preserve existing facts; no reset or regeneration is a setup step.
