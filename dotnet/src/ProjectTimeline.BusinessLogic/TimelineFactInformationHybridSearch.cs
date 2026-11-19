@@ -23,11 +23,22 @@ public sealed partial class TimelineFactInformationSearch
         var eligible = Effective().Where(x => x.Fact.Embedding != null && x.Fact.EmbeddingModel == HybridEmbeddingModel);
         var effectiveCount = await Effective().CountAsync(ct);
         var vectorMapped = db.Model.FindEntityType(typeof(TimelineFact))?.FindProperty(nameof(TimelineFact.Embedding)) is not null;
-        var eligibleCount = vectorMapped ? await eligible.CountAsync(ct) : 0;
+        var eligibleCount = 0;
+        if (vectorMapped)
+        {
+            if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
+            {
+                var rows = await eligible.ToListAsync(ct);
+                eligibleCount = rows.Count(x => double.IsFinite(
+                    CosineDistance(x.Fact.Embedding!.ToArray(), x.Fact.Embedding!.ToArray())));
+            }
+            else
+                eligibleCount = await UsableHybridVectors().CountAsync(ct);
+        }
         if (!vectorMapped)
             warnings.Add("Vector retrieval is unsupported by this storage provider; lexical fallback was used.");
         if (eligibleCount < effectiveCount)
-            warnings.Add("Partial vector coverage: some effective facts have missing or incompatible embeddings; those facts remain eligible for lexical matching.");
+            warnings.Add("Partial vector coverage: some effective facts have missing, incompatible or unusable embeddings; those facts remain eligible for lexical matching.");
 
         float[]? vector = null;
         if (embeddings is null)
@@ -74,6 +85,12 @@ public sealed partial class TimelineFactInformationSearch
         return new(ids.Select(id => candidates[id]).ToArray(),
             coverage with { Warnings = coverage.Warnings.Concat(warnings).ToArray() }, revision);
     }
+
+    private IQueryable<Row> UsableHybridVectors() => Effective()
+        .Where(x => x.Fact.Embedding != null && x.Fact.EmbeddingModel == HybridEmbeddingModel)
+        // A zero vector has undefined cosine distance, including to itself.
+        .Where(x => x.Fact.Embedding!.CosineDistance(x.Fact.Embedding!) >= 0
+            && x.Fact.Embedding!.CosineDistance(x.Fact.Embedding!) <= 2);
 
     private IQueryable<TimelineFactSearchHit> HybridVectorQuery(Vector vector, int take) => Effective()
         .Where(x => x.Fact.Embedding != null && x.Fact.EmbeddingModel == HybridEmbeddingModel)

@@ -101,7 +101,7 @@ public sealed class SearchEntriesAgent(ProjectTimelineDbContext db, TimelineFact
         try
         {
             var search = new TimelineFactInformationSearch(db, scope, actorId, administrator);
-            var initial = await search.CaptureCoverageAsync(question, budget.Token);
+            var initial = await search.CaptureCoverageAsync(question, budget.Token, hybrid: embeddingClient is not null);
             questionValidated = true;
             if (initial.Coverage.AcceptedValidFacts == 0)
             {

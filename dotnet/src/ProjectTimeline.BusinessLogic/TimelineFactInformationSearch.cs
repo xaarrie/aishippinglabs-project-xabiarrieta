@@ -34,11 +34,11 @@ public sealed partial class TimelineFactInformationSearch(ProjectTimelineDbConte
     }
 
     /// <summary>Coverage only: no lexical search outside the operation's counted tools.</summary>
-    public async Task<TimelineFactInformationEvidence> CaptureCoverageAsync(string question, CancellationToken ct = default)
+    public async Task<TimelineFactInformationEvidence> CaptureCoverageAsync(string question, CancellationToken ct = default, bool hybrid = false)
     {
         var revision = await AuthorizeAsync(ct);
         ValidateQuestion(question);
-        var coverage = await CoverageAsync(false, ct);
+        var coverage = await CoverageAsync(false, ct, hybrid);
         await EnsureRevisionAsync(revision, ct);
         return new([], coverage, revision);
     }

@@ -157,6 +157,18 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Contains("Completed", sql);
         Assert.Contains("ORDER BY", sql);
         Assert.Contains("LIMIT", sql);
+        var eligibleMethod = typeof(TimelineFactInformationSearch).GetMethod("UsableHybridVectors",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var eligible = (IQueryable)eligibleMethod.Invoke(search, null)!;
+        var eligibleSql = eligible.ToQueryString();
+        Assert.Contains("<=>", eligibleSql);
+        Assert.Contains(">= 0", eligibleSql);
+        Assert.Contains("<= 2", eligibleSql);
+        Assert.Contains("text-embedding-3-small", eligibleSql);
+        Assert.Contains(project.ToString(), eligibleSql);
+        Assert.Contains(timeline.ToString(), eligibleSql);
+        Assert.Contains("Accepted", eligibleSql);
+        Assert.Contains("Completed", eligibleSql);
     }
 
     [Theory]
@@ -276,6 +288,52 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Contains("BudgetExceeded", denied.GetRawText());
         Assert.DoesNotContain(fact.Id.ToString(), denied.GetRawText());
         Assert.Equal(allowed, client.Calls);
+    }
+
+    [Fact]
+    public async Task StoredZeroVectorReportsPartialCoverageWithoutChangingFacts()
+    {
+        await using var f = await HybridFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        await using (var raw = f.Unguarded())
+        {
+            var stored = await raw.Set<TimelineFact>().SingleAsync();
+            stored.Embedding = new Vector(new float[1536]);
+            stored.EmbeddingModel = "text-embedding-3-small";
+            await raw.SaveChangesAsync();
+        }
+        var revision = await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync();
+        var client = new Embeddings(_ => Task.FromResult(Vector()));
+        var result = await Search(f).SearchHybridAsync("Alice", client);
+        Assert.Equal(fact.Id, Assert.Single(result.Facts).Id);
+        Assert.Contains(result.Coverage.Warnings, x => x.Contains("Partial vector coverage"));
+        Assert.Empty((await Search(f).SearchHybridAsync("shipping accountability", client)).Facts);
+        Assert.Equal(0, client.Calls);
+        Assert.Equal(revision, await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync());
+        await using var check = f.Unguarded();
+        Assert.Equal(new float[1536], (await check.Set<TimelineFact>().SingleAsync()).Embedding!.ToArray());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ApplicationCoverageMatchesConfiguredRetrieval(bool hybrid)
+    {
+        await using var f = await HybridFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        await Embed(f, fact.Id);
+        var client = new Embeddings(_ => Task.FromResult(Vector()));
+        var agent = new InformationFakeAgent { Result = new() { Content = "Alice owns delivery.", CitedFactIds = [fact.Id] } };
+        var app = new ProjectTimeline.UI.WebApi.TimelineFactInformationApplication(f.Db, () => agent,
+            embeddingClient: hybrid ? client : null);
+        var result = await app.SearchAsync(f.Timeline.Id, f.Actor.Id, "Alice");
+        Assert.Equal(fact.Id, Assert.Single(result.Citations).FactId);
+        Assert.Equal(hybrid ? 1 : 0, client.Calls);
+        Assert.Equal(hybrid, result.Coverage.Warnings.Any(x => x.Contains("Hybrid retrieval")));
+        Assert.Equal(!hybrid, result.Coverage.Warnings.Any(x => x.Contains("lexical/entity matching")));
+        Assert.Equal(!hybrid, result.Coverage.Warnings.Any(x => x.Contains("no stemming, typo tolerance, synonyms")));
+        Assert.Contains((await Search(f).CaptureCoverageAsync("Alice")).Coverage.Warnings,
+            x => x.Contains("lexical/entity matching"));
     }
 
     [Fact]

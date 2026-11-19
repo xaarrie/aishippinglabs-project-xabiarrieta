@@ -19,10 +19,10 @@ The hosted user-search agent uses lexical and semantic retrieval for both GET an
 - Both channels filter current effective facts by the authorized project/timeline before ranking. Semantic similarity never grants evidence authority.
 - Lexical ranking uses the existing PostgreSQL `simple` full-text search. Semantic ranking uses cosine distance over existing `text-embedding-3-small` vectors (1536 dimensions).
 - Each channel contributes at most 100 candidates. Equal-weight reciprocal rank fusion sums `1 / (60 + rank)` per distinct fact; stable fact IDs break ties, then the requested result limit applies. These are engineering defaults, not measured relevance guarantees.
-- Missing or incompatible stored embeddings produce a partial-vector-coverage warning; lexical matches remain eligible. This change does not generate or backfill stored vectors.
+- Missing, incompatible or unusable stored embeddings (including zero vectors) produce a partial-vector-coverage warning; lexical matches remain eligible. This change does not generate or backfill stored vectors.
 - Unavailable or invalid query embeddings produce an explicit lexical-fallback warning without provider diagnostics. Authorization, revision, cancellation and database failures are not silently converted into fallback.
-- The existing four-search-attempt maximum remains; malformed attempts count, and denied attempts cannot request another embedding. Query embedding calls occur only within admitted searches with compatible stored vectors. Credentials use the existing `OPENAI_API_KEY` convention and are resolved lazily.
-- Retrieval warnings accompany tool evidence and final response coverage. Bounded retrieval is not exhaustive, and source-entry context remains separate from fact proof.
+- The existing four-search-attempt maximum remains; malformed attempts count, and denied attempts cannot request another embedding. Query embedding calls occur only within admitted searches with compatible, usable stored vectors. Credentials use the existing `OPENAI_API_KEY` convention and are resolved lazily.
+- Retrieval warnings accompany tool evidence and final response coverage. Initial and final coverage describe the configured retrieval mode; hybrid responses do not retain lexical-only limitations. Bounded retrieval is not exhaustive, and source-entry context remains separate from fact proof.
 
 Verification uses fake embeddings, an explicit test-only vector mapping and disconnected SQL translation. These do not establish live model quality or PostgreSQL execution; isolated database tests remain a separate prerequisite.
 
