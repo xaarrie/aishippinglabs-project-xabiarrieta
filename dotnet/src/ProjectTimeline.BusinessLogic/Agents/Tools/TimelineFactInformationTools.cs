@@ -21,6 +21,8 @@ public sealed class TimelineFactInformationTools : IDisposable
             inner.ReturnJsonSchema is { } returns ? returns.Clone() : null));
 
     private readonly TimelineFactInformationSearch search;
+    private readonly ProjectTimeline.BusinessLogic.Agents.Framework.ICustomEmbeddingClient? embeddingClient;
+    private readonly HashSet<string> retrievalWarnings = [];
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly CancellationTokenSource lifetime;
     private readonly CancellationTokenSource loopStop = new();
@@ -50,8 +52,10 @@ public sealed class TimelineFactInformationTools : IDisposable
         """;
 
     private TimelineFactInformationTools(TimelineFactInformationSearch search, long revision,
-        TimelineFactResearchOptions options, CancellationTokenSource lifetime)
+        TimelineFactResearchOptions options, CancellationTokenSource lifetime,
+        ProjectTimeline.BusinessLogic.Agents.Framework.ICustomEmbeddingClient? embeddingClient)
     {
+        this.embeddingClient = embeddingClient;
         this.search = search; this.revision = revision; Options = options; this.lifetime = lifetime;
         AIFunction Bind(Delegate method, string name, string description, bool closeSearchSchema = false)
         {
@@ -86,7 +90,8 @@ public sealed class TimelineFactInformationTools : IDisposable
 
     public static async Task<TimelineFactInformationTools> CreateAsync(ProjectTimelineDbContext db,
         TimelineFactInformationScope scope, Guid actorId, bool administrator,
-        TimelineFactResearchOptions? options = null, CancellationToken cancellationToken = default)
+        TimelineFactResearchOptions? options = null, CancellationToken cancellationToken = default,
+        ProjectTimeline.BusinessLogic.Agents.Framework.ICustomEmbeddingClient? embeddingClient = null)
     {
         options ??= new();
         var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -95,7 +100,7 @@ public sealed class TimelineFactInformationTools : IDisposable
         {
             var search = new TimelineFactInformationSearch(db, scope, actorId, administrator);
             var revision = await SafeAsync(() => search.AuthorizeAsync(lifetime.Token));
-            return new(search, revision, options, lifetime);
+            return new(search, revision, options, lifetime, embeddingClient);
         }
         catch { lifetime.Dispose(); throw; }
     }
@@ -124,7 +129,8 @@ public sealed class TimelineFactInformationTools : IDisposable
     private sealed record SourceBatch(string Status, ImmutableArray<TimelineFactResearchContext> Contexts,
         ImmutableArray<Guid> OmittedEntryIds, bool Truncated);
     private sealed record StandaloneBatch(string Status, List<SearchGroup> Results, int? RemainingSearchQueries,
-        bool Truncated, List<TimelineFactResearchContext> Contexts, List<Guid> OmittedEntryIds);
+        bool Truncated, List<TimelineFactResearchContext> Contexts, List<Guid> OmittedEntryIds,
+        string[]? RetrievalWarnings = null);
 
     private Task<JsonElement> StandaloneSearchCoreAsync(string query, int limit = 10, CancellationToken cancellationToken = default)
     {
@@ -140,9 +146,15 @@ public sealed class TimelineFactInformationTools : IDisposable
         if (limit < 1) throw new TimelineFactResearchException("InvalidQueryBatch");
         await CheckAsync(ct);
         queries++;
-        var hits = await search.ResearchSearchAsync(query, Math.Min(limit, Options.MaxHitsPerSearch) + 1, ct);
         var hitLimit = Math.Min(limit, Options.MaxHitsPerSearch);
-        var clipped = hits.Count > hitLimit;
+        TimelineFactInformationEvidence? hybrid = null;
+        if (embeddingClient is not null)
+        {
+            hybrid = await search.SearchHybridAsync(query, embeddingClient, hitLimit, ct);
+            foreach (var warning in hybrid.Coverage.Warnings) retrievalWarnings.Add(warning);
+        }
+        var hits = hybrid is null ? await search.ResearchSearchAsync(query, hitLimit + 1, ct) : hybrid.Facts.ToList();
+        var clipped = hits.Count > hitLimit || hybrid?.Coverage.Truncated == true;
         var selected = new List<TimelineFactSearchHit>();
         var selectedContexts = new List<TimelineFactResearchContext>();
         var omitted = new List<Guid>();
@@ -150,7 +162,8 @@ public sealed class TimelineFactInformationTools : IDisposable
         StandaloneBatch Envelope()
         {
             var partial = exhausted || truncated || clipped || omitted.Count > 0 || selectedContexts.Any(x => x.Truncated);
-            return new(partial ? "Partial" : "Available", groups, null, partial, selectedContexts, omitted);
+            return new(partial ? "Partial" : "Available", groups, null, partial, selectedContexts, omitted,
+                embeddingClient is null ? null : retrievalWarnings.Order().ToArray());
         }
         if (!Fits(Envelope())) { exhausted = true; return EmitBudgetControl(); }
         await ValidateFactsAsync(hits.Take(hitLimit), ct);
@@ -374,7 +387,7 @@ public sealed class TimelineFactInformationTools : IDisposable
                 await CheckAsync(ct);
                 return new TimelineFactResearchEvidence(revision, facts.Values.OrderBy(x => x.Id).ToImmutableArray(),
                     contexts.Values.OrderBy(x => x.EvidenceId).ToImmutableArray(), Volatile.Read(ref calls), queries,
-                    emittedChars, contextChars, exhausted, truncated);
+                    emittedChars, contextChars, exhausted, truncated) { RetrievalWarnings = retrievalWarnings.Order().ToImmutableArray() };
             });
         }
         finally { gate.Release(); }
@@ -502,6 +515,14 @@ public sealed class TimelineFactInformationTools : IDisposable
     // Only EntryId is added to the model fact projection. Sensitive provenance stays in the ledger.
     private sealed record ModelFact(Guid Id, Guid EntryId, int EntryNumber, string Claim, string EntityKey, string EntityType,
         string SourceQuote, string SourceKind, string ClarificationEvidence);
+    private static JsonElement WithRetrievalWarnings(JsonElement payload, string[]? warnings)
+    {
+        if (warnings is null) return payload;
+        var node = System.Text.Json.Nodes.JsonNode.Parse(payload.GetRawText())!.AsObject();
+        node["RetrievalWarnings"] = JsonSerializer.SerializeToNode(warnings);
+        return JsonSerializer.SerializeToElement(node);
+    }
+
     private sealed record ModelContext(Guid EvidenceId, int EntryNumber, ImmutableArray<Guid> AnchorFactIds,
         string Text, bool Truncated, string EvidenceKind);
     private static ModelFact Project(TimelineFactSearchHit fact) => new(fact.Id, fact.EntryId, fact.EntryNumber, fact.Claim,
@@ -520,13 +541,13 @@ public sealed class TimelineFactInformationTools : IDisposable
             batch.Status, Results = batch.Results.Select(g => new { g.Query, Facts = g.Facts.Select(Project), g.Truncated }),
             batch.RemainingSearchQueries, batch.Truncated
         }),
-        StandaloneBatch batch => JsonSerializer.SerializeToElement(new
+        StandaloneBatch batch => WithRetrievalWarnings(JsonSerializer.SerializeToElement(new
         {
             batch.Status, Results = batch.Results.Select(g => new { g.Query, Facts = g.Facts.Select(Project), g.Truncated }),
             batch.RemainingSearchQueries, batch.Truncated,
             Contexts = batch.Contexts.Select(c => new ModelContext(c.EvidenceId, c.EntryNumber,
                 c.AnchorFactIds, c.Text, c.Truncated, c.EvidenceKind)), batch.OmittedEntryIds
-        }),
+        }), batch.RetrievalWarnings),
         _ => throw new InvalidOperationException("Unexpected research tool envelope.")
     };
 

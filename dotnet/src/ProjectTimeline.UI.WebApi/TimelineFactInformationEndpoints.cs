@@ -12,7 +12,7 @@ namespace ProjectTimeline.UI.WebApi;
 
 public sealed class TimelineFactInformationApplication(ProjectTimelineDbContext db, Func<ICustomAgent>? agentFactory = null,
     Microsoft.Extensions.AI.IChatClient? chatClient = null, TimelineFactResearchOptions? options = null,
-    AgentTelemetryOptions? telemetryOptions = null)
+    AgentTelemetryOptions? telemetryOptions = null, ICustomEmbeddingClient? embeddingClient = null)
 {
     public async Task<TimelineFactInformationResponse> SearchConversationAsync(Guid timelineId, Guid actorId,
         string question, JsonElement history, CancellationToken ct = default)
@@ -26,7 +26,7 @@ public sealed class TimelineFactInformationApplication(ProjectTimelineDbContext 
         var admin = actor.UserRole?.RoleName == "Admin";
         if (!await new ProjectAuthorization(db).CanReadAsync(project, actorId, admin, ct)) throw new UnauthorizedAccessException();
         return await new SearchEntriesAgent(db, new(project, timelineId), actorId, admin, agentFactory,
-            options: options, chatClient: chatClient, telemetryOptions: telemetryOptions).RunConversationAsync(question, history, ct);
+            options: options, chatClient: chatClient, telemetryOptions: telemetryOptions, embeddingClient: embeddingClient).RunConversationAsync(question, history, ct);
     }
 
     public async Task<TimelineFactInformationResponse> SearchAsync(Guid timelineId, Guid actorId, string question, CancellationToken ct = default)
@@ -39,7 +39,7 @@ public sealed class TimelineFactInformationApplication(ProjectTimelineDbContext 
             .Select(x => (Guid?)x.ProjectId).SingleOrDefaultAsync(ct) ?? throw new KeyNotFoundException();
         var admin = actor.UserRole?.RoleName == "Admin";
         if (!await new ProjectAuthorization(db).CanReadAsync(project, actorId, admin, ct)) throw new UnauthorizedAccessException();
-        return await new SearchEntriesAgent(db, new(project, timelineId), actorId, admin, agentFactory, options: options, chatClient: chatClient, telemetryOptions: telemetryOptions).RunAsync(question, ct);
+        return await new SearchEntriesAgent(db, new(project, timelineId), actorId, admin, agentFactory, options: options, chatClient: chatClient, telemetryOptions: telemetryOptions, embeddingClient: embeddingClient).RunAsync(question, ct);
     }
 }
 

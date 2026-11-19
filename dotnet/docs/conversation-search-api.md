@@ -12,6 +12,20 @@ Open **Project conversation** in the main navigation (`/search`), choose a proje
 - Cited fact and source-context links open their original entries. Source context is identified separately and is not fact proof.
 - History is memory-only and is lost on navigation away or reload. No voice controls or automatic model calls are added.
 
+## Hybrid retrieval
+
+The hosted user-search agent uses lexical and semantic retrieval for both GET and POST. Reconciliation and the legacy batch tool keep their lexical behavior.
+
+- Both channels filter current effective facts by the authorized project/timeline before ranking. Semantic similarity never grants evidence authority.
+- Lexical ranking uses the existing PostgreSQL `simple` full-text search. Semantic ranking uses cosine distance over existing `text-embedding-3-small` vectors (1536 dimensions).
+- Each channel contributes at most 100 candidates. Equal-weight reciprocal rank fusion sums `1 / (60 + rank)` per distinct fact; stable fact IDs break ties, then the requested result limit applies. These are engineering defaults, not measured relevance guarantees.
+- Missing or incompatible stored embeddings produce a partial-vector-coverage warning; lexical matches remain eligible. This change does not generate or backfill stored vectors.
+- Unavailable or invalid query embeddings produce an explicit lexical-fallback warning without provider diagnostics. Authorization, revision, cancellation and database failures are not silently converted into fallback.
+- The existing four-search-attempt maximum remains; malformed attempts count, and denied attempts cannot request another embedding. Query embedding calls occur only within admitted searches with compatible stored vectors. Credentials use the existing `OPENAI_API_KEY` convention and are resolved lazily.
+- Retrieval warnings accompany tool evidence and final response coverage. Bounded retrieval is not exhaustive, and source-entry context remains separate from fact proof.
+
+Verification uses fake embeddings, an explicit test-only vector mapping and disconnected SQL translation. These do not establish live model quality or PostgreSQL execution; isolated database tests remain a separate prerequisite.
+
 ## Request
 
 Send `Content-Type: application/json` with exactly these two properties:

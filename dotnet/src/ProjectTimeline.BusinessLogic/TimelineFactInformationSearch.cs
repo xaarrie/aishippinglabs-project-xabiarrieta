@@ -12,7 +12,7 @@ public sealed record TimelineFactInformationEvidence(IReadOnlyList<TimelineFactS
     TimelineFactInformationCoverage Coverage, long Revision);
 
 /// <summary>Latest valid extracted or accepted-review state across the timeline. Fact-only lexical full-text search.</summary>
-public sealed class TimelineFactInformationSearch(ProjectTimelineDbContext db, TimelineFactInformationScope scope,
+public sealed partial class TimelineFactInformationSearch(ProjectTimelineDbContext db, TimelineFactInformationScope scope,
     Guid actorId, bool administrator)
 {
     public const int MaximumResults = 50;
@@ -43,7 +43,7 @@ public sealed class TimelineFactInformationSearch(ProjectTimelineDbContext db, T
         return new([], coverage, revision);
     }
 
-    private async Task<TimelineFactInformationCoverage> CoverageAsync(bool truncated, CancellationToken ct)
+    private async Task<TimelineFactInformationCoverage> CoverageAsync(bool truncated, CancellationToken ct, bool hybrid = false)
     {
         var entries = db.TimelineEntries.AsNoTracking().Where(x => x.TimelineId == scope.TimelineId);
         // Latest extraction job, not any historical completion, determines coverage.
@@ -53,8 +53,10 @@ public sealed class TimelineFactInformationSearch(ProjectTimelineDbContext db, T
             join entry in entries on review.EntryId equals entry.Id
             where review.Status == "Pending" select review.Id).CountAsync(ct);
         var warnings = new List<string> {
-            "Timeline-wide latest-valid extracted or accepted-review facts only; lexical/entity matching is not exhaustive or contradiction detection.",
-            "Matching uses PostgreSQL simple whole lexemes from any of the first 12 distinct searchable terms (at least two characters each), ranked by relevance; no stemming, typo tolerance, synonyms or accent folding.",
+            hybrid ? "Timeline-wide latest-valid extracted or accepted-review facts only; hybrid matching is not exhaustive or contradiction detection."
+                : "Timeline-wide latest-valid extracted or accepted-review facts only; lexical/entity matching is not exhaustive or contradiction detection.",
+            hybrid ? "Hybrid retrieval combines up to 100 lexical and 100 compatible cosine-ranked candidates with equal-weight reciprocal rank fusion; semantic similarity is not fact proof."
+                : "Matching uses PostgreSQL simple whole lexemes from any of the first 12 distinct searchable terms (at least two characters each), ranked by relevance; no stemming, typo tolerance, synonyms or accent folding.",
             "Grounded direct extraction is effective immediately. Pending reviews are excluded. Fact search is facts-only; separately verified source-entry context is not fact proof."
         };
         if (missing > 0) warnings.Add("Extraction is absent, pending or failed for some entries; explicit processing/backfill may be required.");

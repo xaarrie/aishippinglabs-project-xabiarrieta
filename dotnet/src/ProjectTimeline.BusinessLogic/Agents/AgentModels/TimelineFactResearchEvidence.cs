@@ -17,4 +17,7 @@ public sealed record TimelineFactResearchToolResult(string Status, ImmutableArra
 /// Character counters measure .NET strings/JSON, not input tokens or provider calls.</summary>
 public sealed record TimelineFactResearchEvidence(long InitialFactRevision, ImmutableArray<TimelineFactSearchHit> Facts,
     ImmutableArray<TimelineFactResearchContext> Contexts, int ToolCalls, int SearchQueries,
-    int EmittedEvidenceChars, int SourceContextChars, bool BudgetExhausted, bool Truncated = false);
+    int EmittedEvidenceChars, int SourceContextChars, bool BudgetExhausted, bool Truncated = false)
+{
+    public ImmutableArray<string> RetrievalWarnings { get; init; } = [];
+}

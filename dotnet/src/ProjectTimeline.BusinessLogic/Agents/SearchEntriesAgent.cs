@@ -26,7 +26,8 @@ public sealed class TimelineFactInformationSynthesisException : Exception
 /// <summary>Read-only SDK research loop. Only a finally revalidated ledger can ground an answer.</summary>
 public sealed class SearchEntriesAgent(ProjectTimelineDbContext db, TimelineFactInformationScope scope,
     Guid actorId, bool administrator, Func<ICustomAgent>? agentFactory = null, IFunctionCallTracker? callTracker = null,
-    TimelineFactResearchOptions? options = null, IChatClient? chatClient = null, AgentTelemetryOptions? telemetryOptions = null)
+    TimelineFactResearchOptions? options = null, IChatClient? chatClient = null, AgentTelemetryOptions? telemetryOptions = null,
+    ICustomEmbeddingClient? embeddingClient = null)
 {
     private static readonly ConditionalWeakTable<ICustomAgent, SemaphoreSlim> Gates = new();
     private const string DataInstructions = """
@@ -128,7 +129,7 @@ public sealed class SearchEntriesAgent(ProjectTimelineDbContext db, TimelineFact
             {
                 // Hold the reused instance gate across the SDK loop and final validation.
                 await search.EnsureRevisionAsync(initial.Revision, budget.Token);
-                using var tools = await TimelineFactInformationTools.CreateAsync(db, scope, actorId, administrator, limits, budget.Token);
+                using var tools = await TimelineFactInformationTools.CreateAsync(db, scope, actorId, administrator, limits, budget.Token, embeddingClient: embeddingClient);
                 await search.EnsureRevisionAsync(initial.Revision, budget.Token);
                 if (callTracker is not null)
                 {
@@ -298,6 +299,7 @@ public sealed class SearchEntriesAgent(ProjectTimelineDbContext db, TimelineFact
         AgentExecutionBudget budget, TimelineFactResearchOptions limits)
     {
         var warnings = new List<string>();
+        if (ledger is not null) warnings.AddRange(ledger.RetrievalWarnings);
         if (reason == "ProviderCallLimit") warnings.Add("Model-call limit reached; no final model narrative is released.");
         if (ledger?.BudgetExhausted == true) warnings.Add("A tool or evidence budget was exhausted; available evidence is incomplete.");
         if (ledger?.Truncated == true) warnings.Add("Tool evidence was truncated; findings may be incomplete.");

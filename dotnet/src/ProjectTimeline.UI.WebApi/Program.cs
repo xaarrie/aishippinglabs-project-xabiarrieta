@@ -22,7 +22,9 @@ builder.Services.AddDbContext<ProjectTimelineDbContext>(o => o.UseNpgsql(connect
 builder.Services.AddScoped<TimelineService>();
 builder.Services.AddTimelineFacts(builder.Configuration);
 builder.Services.AddScoped<TimelineFactInformationApplication>(sp => new(sp.GetRequiredService<ProjectTimelineDbContext>(),
-    telemetryOptions: sp.GetRequiredService<ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions>()));
+    telemetryOptions: sp.GetRequiredService<ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions>(),
+    embeddingClient: TimelineFactSearchEmbeddingClient.Create(builder.Configuration,
+        sp.GetRequiredService<ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions>())));
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<ProjectTimelineProvisioning>();
 builder.Services.AddScoped<RecoveryService>();
