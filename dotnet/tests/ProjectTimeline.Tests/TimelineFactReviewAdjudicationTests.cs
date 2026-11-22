@@ -136,7 +136,7 @@ public sealed class TimelineFactReviewAdjudicationTests
     }
     private static IAgentRequestTokenCounter Counter() => (IAgentRequestTokenCounter)Activator.CreateInstance(Internal("TimelineFactReviewRequestCounter"), nonPublic: true)!;
     private static AgentExecutionBudget Budget(IAgentRequestTokenCounter counter, CancellationToken ct = default) =>
-        AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5)) { InputBudget = new(128000, 2048) { Counter = counter } }, ct);
+        AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5)) { InputBudget = AgentModelPolicy.InputBudget() with { Counter = counter } }, ct);
     private static async Task Consume(CustomOpenAIClient client, AgentExecutionBudget budget, int count)
     {
         var leaf = (IChatClient)typeof(CustomOpenAIClient).GetMethod("GetTrackedChatClient", Instance)!.Invoke(client, ["gpt-4o-mini"])!;
@@ -254,7 +254,7 @@ public sealed class TimelineFactReviewAdjudicationTests
     public async Task Attempted_input_admission_or_seed_activation_failure_has_zero_sends_and_no_question_fallback(bool activation)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        if (!activation) { f.Entry.Content += new string('x', 30000); await f.Db.SaveChangesAsync(); }
+        if (!activation) { f.Entry.Content += new string('x', 180000); await f.Db.SaveChangesAsync(); }
         var target = await f.AcceptAsync("Alice owns delivery.", "alice"); await f.NewSourceAsync();
         var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
         var batches = new List<object>();
@@ -278,7 +278,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         else
         {
             Assert.True(error is AgentInputBudgetException or TimelineFactConflictException);
-            Assert.True((long)counter.GetType().GetProperty("LastInputCost", Instance)!.GetValue(counter)! + 4096 + 2048 + 12288 > 128000);
+            Assert.True((long)counter.GetType().GetProperty("LastInputCost", Instance)!.GetValue(counter)! + 12288 > 922000);
         }
         Assert.Empty(handler.Requests); Assert.Equal(0, budget.ProviderCallCount); Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
     }

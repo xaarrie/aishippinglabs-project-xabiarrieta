@@ -9,7 +9,7 @@ namespace ProjectTimeline.SearchFactsJudge;
 /// <summary>One isolated, tool-free structured call per answer. Injected clients remain caller-owned.</summary>
 public sealed class SearchResponseJudge : IDisposable
 {
-    public const string DefaultModel = "gpt-4o-mini";
+    public const string DefaultModel = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
     private readonly IChatClient client;
     private readonly string instructions;
     private readonly TimeSpan timeout;

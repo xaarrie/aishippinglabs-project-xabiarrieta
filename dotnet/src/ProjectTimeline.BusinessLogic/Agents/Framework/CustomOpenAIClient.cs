@@ -405,12 +405,41 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             }
         }
 
+        // Provider-specific options belong at the SDK leaf, after application admission.
+        // Keep the existing small output limits useful by opting out of reasoning for this migration.
+        private sealed class LunaChatClient(IChatClient inner, string model) : DelegatingChatClient(inner)
+        {
+            public override Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null, CancellationToken cancellationToken = default)
+            {
+                if ((options?.ModelId ?? model) != AgentModelPolicy.ChatModel)
+                    return base.GetResponseAsync(messages, options, cancellationToken);
+                var mapped = options?.Clone() ?? new ChatOptions();
+                mapped.Temperature = null;
+                mapped.TopP = null;
+                var factory = mapped.RawRepresentationFactory;
+                mapped.RawRepresentationFactory = client =>
+                {
+                    var native = factory?.Invoke(client) as ChatCompletionOptions ?? new ChatCompletionOptions();
+                    // OpenAI 2.14 marks this documented provider option experimental.
+#pragma warning disable OPENAI001
+                    native.ReasoningEffortLevel = new ChatReasoningEffortLevel("none");
+#pragma warning restore OPENAI001
+                    native.Temperature = null;
+                    native.TopP = null;
+                    return native; // Preserve the caller's exact strict response format.
+                };
+                return base.GetResponseAsync(messages, mapped, cancellationToken);
+            }
+        }
+
         public IChatClient GetChatClient(string model)
         {
             if (injectedClient is not null)
                 return injectedClient;
             var client = sdkClient ?? new OpenAIClient(openaikey!);
-            return client.GetChatClient(model).AsIChatClient();
+            var chat = client.GetChatClient(model).AsIChatClient();
+            return model == AgentModelPolicy.ChatModel ? new LunaChatClient(chat, model) : chat;
         }
     }
 }

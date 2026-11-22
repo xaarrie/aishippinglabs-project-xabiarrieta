@@ -62,7 +62,7 @@ internal sealed class LogfireAgentPrivacyProcessor(AgentTelemetryOptions options
                     break;
                 case "gen_ai.request.model":
                 case "gen_ai.response.model":
-                    activity.SetTag(tag.Key, tag.Value is "gpt-4o-mini" ? "gpt-4o-mini" : "other");
+                    activity.SetTag(tag.Key, tag.Value is "gpt-4o-mini" or ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel ? tag.Value : "other");
                     break;
                 case "gen_ai.provider.name":
                     activity.SetTag(tag.Key, tag.Value is "openai" ? "openai" : "other");

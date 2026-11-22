@@ -8,7 +8,7 @@ namespace ProjectTimeline.BusinessLogic.Agents;
 /// <summary>Tool-free typed extraction with bounded structured response admission.</summary>
 public sealed class TimelineFactExtractionAgent(ICustomChatClient client, string model, Func<ICustomAgent>? agentFactory)
 {
-    public TimelineFactExtractionAgent(ICustomChatClient client, string model = "gpt-4o-mini") : this(client, model, null) { }
+    public TimelineFactExtractionAgent(ICustomChatClient client, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel) : this(client, model, null) { }
 
     public string Model { get; } = !string.IsNullOrWhiteSpace(model) && model.Length <= 100
         ? model : throw new ArgumentException("Invalid extraction model.");

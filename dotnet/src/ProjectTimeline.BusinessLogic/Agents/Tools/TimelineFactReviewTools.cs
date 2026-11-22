@@ -26,8 +26,7 @@ public sealed class TimelineFactReviewTools
 
     internal void SetContinuationAllowance(long measuredInput)
     {
-        var remaining = TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens
-            - TimelineFactReviewOptions.SafetyTokens - measuredInput - TimelineFactReviewOptions.ContinuationReserveUnits;
+        var remaining = TimelineFactReviewOptions.AvailableInputTokens - measuredInput - TimelineFactReviewOptions.ContinuationReserveUnits;
         // The installed policy charges six units per serialized JSON byte (including its escaping allowance).
         // Assistant/function args/raw metadata have a SEPARATE reserve; the actual next leaf is always recounted.
         continuationReplyBytes = (int)Math.Min(operation.Options.MaximumToolReplyBytes, Math.Max(0, remaining / 6));

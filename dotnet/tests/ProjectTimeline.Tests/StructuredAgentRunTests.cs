@@ -177,13 +177,13 @@ public sealed class StructuredAgentRunTests
         if (verifier)
         {
             var agent = new TimelineFactSemanticVerifierAgent(client);
-            Assert.Equal("gpt-4o-mini", agent.Model);
+            Assert.Equal("gpt-5.6-luna", agent.Model);
             Assert.Single((await agent.VerifyAsync(Source, Candidates, default)).Assessments);
         }
         else
         {
             var agent = new TimelineFactExtractionAgent(client);
-            Assert.Equal("gpt-4o-mini", agent.Model);
+            Assert.Equal("gpt-5.6-luna", agent.Model);
             Assert.Empty(await agent.ExtractAsync(Source, default));
         }
     }
@@ -1020,7 +1020,7 @@ public sealed class StructuredAgentRunTests
     public async Task Native_planner_preflights_all_batches_without_usage_and_executes_fresh_Harness_histories()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+        var candidates = Enumerable.Range(0, 60).Select(i => new TimelineFactCandidate("claim" + i,
             "shared-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
         f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
         await f.Db.SaveChangesAsync();
@@ -1052,7 +1052,7 @@ public sealed class StructuredAgentRunTests
     public async Task Native_later_batch_JSON_or_cancel_failure_is_not_repacked_or_published(bool cancel)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+        var candidates = Enumerable.Range(0, 60).Select(i => new TimelineFactCandidate("claim" + i,
             "shared-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
         f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
         await f.Db.SaveChangesAsync(); await TimelineFactReviewBatchTests.GenerateAsync(f, candidates);
@@ -1139,7 +1139,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(measured, last);
         Assert.Equal(1, budget.ProviderCallCount);
         Assert.Equal(1, usage.GetSnapshot().Totals.CallCount);
-        Assert.Equal("gpt-4o-mini", wire.GetProperty("model").GetString());
+        Assert.Equal("gpt-5.6-luna", wire.GetProperty("model").GetString());
         Assert.Equal(4096, wire.GetProperty("max_completion_tokens").GetInt32());
         Assert.False(wire.TryGetProperty("tools", out var tools) && tools.GetArrayLength() != 0);
         var properties = request.GetType();

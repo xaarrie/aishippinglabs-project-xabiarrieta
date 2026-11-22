@@ -18,9 +18,11 @@ public sealed class TimelineFactReviewBatchTests
     public async Task Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+        var candidates = Enumerable.Range(0, 60).Select(i => new TimelineFactCandidate("claim" + i,
             "same-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
         f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
+        await f.Db.SaveChangesAsync();
+        f.Entry.Content += new string('z', 180000); // Unselected source remains outside each bounded batch.
         await f.Db.SaveChangesAsync();
         var ids = await GenerateAsync(f, candidates);
         var assigned = new List<Guid>();
@@ -37,7 +39,8 @@ public sealed class TimelineFactReviewBatchTests
             Assert.Equal(32, budget.Options.MaxProviderCalls);
             Assert.Equal(TimeSpan.FromMinutes(5), budget.Options.Timeout);
             Assert.Equal(4096, budget.Options.MaxOutputTokens);
-            Assert.Equal(128000, budget.Options.InputBudget!.ContextWindowTokens);
+            Assert.Equal(1050000, budget.Options.InputBudget!.ContextWindowTokens);
+            Assert.Equal(922000, budget.Options.InputBudget.MaximumInputTokens);
             var envelope = JsonDocument.Parse(fake.Message!).RootElement;
             Assert.False(envelope.GetProperty("original_entry").TryGetProperty("Content", out _));
             Assert.False(envelope.GetProperty("current_source").GetProperty("complete").GetBoolean());
@@ -47,7 +50,7 @@ public sealed class TimelineFactReviewBatchTests
             var expansion = fake.Tools.Single(x => x.Name == "expand_current_source");
             Assert.DoesNotContain(expansion, toolsSeen);
             toolsSeen.Add(expansion);
-            Assert.True(fake.Message!.Length < f.Entry.Content.Length);
+            Assert.True(fake.Message!.Length < f.Entry.Content.Length, $"Prompt={fake.Message.Length}; source={f.Entry.Content.Length}");
             return Task.CompletedTask;
         };
         var plan = await Planner(f, fake).PlanAsync();
@@ -92,7 +95,7 @@ public sealed class TimelineFactReviewBatchTests
     public async Task Oversized_atomic_candidate_fails_before_injected_agent_behavior()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var quote = new string('q', 18000);
+        var quote = new string('q', 180000);
         f.Entry.Content += quote;
         await f.Db.SaveChangesAsync();
         await GenerateAsync(f, [new("atomic", "x", "Requirement", quote)]);
@@ -105,7 +108,7 @@ public sealed class TimelineFactReviewBatchTests
     public async Task Oversized_legacy_source_fails_explicitly_before_agent_not_as_no_changes()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        f.Entry.Content = new string('x', 30000);
+        f.Entry.Content = new string('x', 180000);
         await f.Db.SaveChangesAsync();
         var fake = new FactReviewFakeAgent();
         await Assert.ThrowsAnyAsync<Exception>(() => Planner(f, fake).PlanAsync());
@@ -121,7 +124,7 @@ public sealed class TimelineFactReviewBatchTests
     public async Task Later_batch_failure_or_mutation_never_publishes_a_partial_plan(string failure)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var candidates = Enumerable.Range(0, 6).Select(i => new TimelineFactCandidate("claim" + i,
+        var candidates = Enumerable.Range(0, 60).Select(i => new TimelineFactCandidate("claim" + i,
             "same-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
         f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
         await f.Db.SaveChangesAsync();
@@ -270,7 +273,7 @@ public sealed class TimelineFactReviewBatchTests
     [InlineData(1, true)]
     [InlineData(2, false)]
     [InlineData(2, true)]
-    public async Task Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(int factCount, bool historicalAnswer)
+    public async Task Shared_seed_passages_round_trip_each_complete_fact_context_within_Luna_capacity(int factCount, bool historicalAnswer)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var service = new TimelineFactService(f.Db);
@@ -332,14 +335,6 @@ public sealed class TimelineFactReviewBatchTests
                 inputs.Add(AssertCapacity());
                 return Task.CompletedTask;
             };
-            if (factCount == 2 && historicalAnswer)
-            {
-                // Extra attributed historical answers may still exceed this conservative window. No lossy fallback is allowed.
-                var error = await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => Planner(f, fake).PlanAsync());
-                Assert.Equal("BudgetExceeded", error.Code);
-                Assert.Null(fake.Message);
-                continue;
-            }
             var plan = await Planner(f, fake).PlanAsync();
             Assert.Equal(factCount, plan.Draft.Invalidations.Count);
             Assert.All(plan.Draft.Invalidations, x => Assert.Equal(replacements[Array.FindIndex(facts, f => f.Id == x.FactId)].Claim,
@@ -354,7 +349,9 @@ public sealed class TimelineFactReviewBatchTests
             const string after = "At most 20 queries per batch; 60 shared reads (59 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.";
             var delta = 6 * (JsonSerializer.SerializeToUtf8Bytes(after).Length - JsonSerializer.SerializeToUtf8Bytes(before).Length);
             // LF removes escaped CRs at 37 instruction and 4 limits-prompt boundaries.
-            Assert.Equal((historicalAnswer ? 106656 : 106650) + delta - (37 + 4) * 2 * 6, inputs.Max());
+            if (factCount == 2 && historicalAnswer)
+                Assert.True(inputs.Max() > 128000 - 4096 - 2048 - 12288); // Now fits Luna without dropping complete historical answers.
+            else Assert.Equal((historicalAnswer ? 106656 : 106650) + delta - (37 + 4) * 2 * 6, inputs.Max());
         }
         Assert.All(facts, x => Assert.True(x.Valid));
         Assert.False(f.Db.ChangeTracker.HasChanges());
@@ -405,7 +402,7 @@ public sealed class TimelineFactReviewBatchTests
         var counter = budget.Options.InputBudget!.Counter;
         var measured = (long)counter.GetType().GetProperty("LastInputCost",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(counter)!;
-        Assert.True(measured + 4096 + 2048 + 12288 <= 128000, $"Measured input {measured}");
+        Assert.True(measured + 12288 <= 922000, $"Measured input {measured}");
         return measured;
     }
 
@@ -467,7 +464,7 @@ internal sealed class ConflictReviewHttp(IReadOnlyList<TimelineFact> targets) : 
     internal static TimelineFactCandidate[] Choices(string key) => Enumerable.Range(0, 4)
         .Select(i => new TimelineFactCandidate(key + i, key, "Requirement", key + i + "|" + new string((char)('a' + i), 150 - key.Length - 2))).ToArray();
 
-    internal static async Task<TimelineFact[]> SeedAsync(TimelineFactReviewFixture f, bool mixed = false, bool compact = false)
+    internal static async Task<TimelineFact[]> SeedAsync(TimelineFactReviewFixture f, bool mixed = false, bool compact = false, bool oversizedAtomic = false)
     {
         var keys = compact ? new[] { "aa" } : mixed ? new[] { "legacy", "stable" } : new[] { "legacy" };
         f.Entry.Title = ""; f.Entry.Content = string.Join(' ', keys);
@@ -478,7 +475,14 @@ internal sealed class ConflictReviewHttp(IReadOnlyList<TimelineFact> targets) : 
         await service.AcceptAsync(f.Scope, prior.Id, f.Actor.Id, false);
         var facts = await f.Db.TimelineFacts.ToArrayAsync();
         await f.NewSourceAsync();
-        var choices = keys.SelectMany(Choices).Take(compact ? 3 : 8).ToArray();
+        // Larger model capacity needs more independent candidates to retain real multi-batch conflicts.
+        IEnumerable<TimelineFactCandidate> LargeChoices(string key) => Enumerable.Range(0, mixed ? 90 : 190).Select(i =>
+        {
+            var prefix = key + i + "|";
+            return new TimelineFactCandidate(key + i + (mixed && key == "legacy" && i == 0 ? " stable " : "")
+                + (mixed ? new string('x', 1000) : ""), key, "Requirement", prefix + new string((char)('a' + i % 26), 150 - prefix.Length));
+        });
+        var choices = compact ? keys.SelectMany(Choices).Take(3).ToArray() : keys.SelectMany(LargeChoices).ToArray();
         if (compact)
         {
             choices[0] = choices[0] with { SourceQuote = choices[0].SourceQuote[..50] };
@@ -490,6 +494,9 @@ internal sealed class ConflictReviewHttp(IReadOnlyList<TimelineFact> targets) : 
             ? choices[0].SourceQuote + " unaffected Alice owns delivery." + new string('z', 1454) + choices[2].SourceQuote
             : new string('z', 256) + string.Join(new string('z', 1386), choices.Select(x => x.SourceQuote));
         await f.Db.SaveChangesAsync();
+        if (oversizedAtomic)
+            choices = Enumerable.Range(0, 190).Select(i => new TimelineFactCandidate("legacy stable " + i + new string('x', 1000),
+                i % 2 == 0 ? "legacy" : "stable", "Requirement", "unaffected")).ToArray();
         await TimelineFactReviewBatchTests.GenerateAsync(f, choices);
         return facts;
     }
@@ -503,7 +510,8 @@ internal sealed class ConflictReviewHttp(IReadOnlyList<TimelineFact> targets) : 
         Budget ??= budget; Assert.Same(Budget, budget);
         Assert.Equal(32, budget.Options.MaxProviderCalls); Assert.Equal(4096, budget.Options.MaxOutputTokens);
         Assert.Equal(TimeSpan.FromMinutes(5), budget.Options.Timeout);
-        Assert.Equal(128000, budget.Options.InputBudget!.ContextWindowTokens);
+        Assert.Equal(1050000, budget.Options.InputBudget!.ContextWindowTokens);
+            Assert.Equal(922000, budget.Options.InputBudget.MaximumInputTokens);
         Assert.Equal(2048, budget.Options.InputBudget.SafetyMarginTokens);
         Assert.Equal(4096, body.GetProperty("max_completion_tokens").GetInt32());
         string text;

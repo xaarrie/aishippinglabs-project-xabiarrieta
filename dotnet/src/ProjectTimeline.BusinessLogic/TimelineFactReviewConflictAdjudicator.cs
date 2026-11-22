@@ -106,7 +106,8 @@ internal static class TimelineFactReviewConflictAdjudicator
         if (input is null || !ReferenceEquals(AgentExecutionBudget.Current, budget) || !ReferenceEquals(input.Counter, counter)
             || budget.Options.MaxProviderCalls != TimelineFactReviewOptions.MaximumProviderRequests || budget.Options.MaxOutputTokens != TimelineFactReviewOptions.OutputTokens
             || budget.Options.Timeout != TimeSpan.FromMinutes(5) || input.ContextWindowTokens != TimelineFactReviewOptions.ContextTokens
-            || input.SafetyMarginTokens != TimelineFactReviewOptions.SafetyTokens)
+            || input.SafetyMarginTokens != TimelineFactReviewOptions.SafetyTokens
+            || input.MaximumInputTokens != AgentModelPolicy.MaximumInputTokens)
             throw new InvalidOperationException("Adjudication requires the active shared review budget and counter.");
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, budget.Token);
         void Stop() { ct.ThrowIfCancellationRequested(); budget.ThrowIfStopped(); evidence.ThrowIfFailed(); }

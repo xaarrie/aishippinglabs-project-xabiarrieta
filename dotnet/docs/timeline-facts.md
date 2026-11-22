@@ -99,7 +99,7 @@ Each chat call uses the OpenAI SDK with response-size bounds, cancellation, a 90
 | --- | --- |
 | `TimelineFacts__ProcessingEnabled` | `false`; no background queue drain or automatic legacy scan |
 | `OPENAI_API_KEY` | Existing provider credential convention; inject privately |
-| `TimelineFacts__ExtractionModel` | `gpt-4o-mini` for background extraction |
+| `TimelineFacts__ExtractionModel` | `gpt-5.6-luna` for background extraction; [model migration and old-job drain](gpt56-luna-migration.md) |
 | `TimelineFacts__MaxJobsPerCycle` | 10, clamped to 1–100 |
 | `TimelineFacts__PollSeconds` | 15, clamped to 1–300 seconds |
 

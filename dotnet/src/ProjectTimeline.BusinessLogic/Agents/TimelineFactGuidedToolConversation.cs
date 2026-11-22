@@ -107,7 +107,7 @@ internal sealed class TimelineFactGuidedToolConversation
             if (input is null || Volatile.Read(ref started) != 0 || AgentExecutionBudget.Current is not null) throw Invalid();
             using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct, operation!.Lifetime);
             using var step = AgentExecutionBudget.Start(new(12, 4096, TimeSpan.FromSeconds(90))
-                { InputBudget = new(128000, 2048) { Counter = requestCounter } }, lifetime.Token);
+                { InputBudget = AgentModelPolicy.InputBudget() with { Counter = requestCounter } }, lifetime.Token);
             await RunCoreAsync(providerFactory, envelope, requestCounter, step.Token);
             // The strict leaf/aggregate already parsed this text. Preserve its complete original JSON,
             // including property order/escaping/formatting, rather than serializing a typed recapture.
@@ -1311,7 +1311,8 @@ internal sealed class TimelineFactGuidedToolConversation
             if (!ReferenceEquals(budget.Options.InputBudget?.Counter, counter) || counter.Conversation is not null
                 || budget.Options.MaxOutputTokens > TimelineFactReviewOptions.OutputTokens
                 || budget.Options.InputBudget.ContextWindowTokens > TimelineFactReviewOptions.ContextTokens
-                || budget.Options.InputBudget.SafetyMarginTokens < TimelineFactReviewOptions.SafetyTokens) throw Invalid();
+                || budget.Options.InputBudget.SafetyMarginTokens < TimelineFactReviewOptions.SafetyTokens
+                || budget.Options.InputBudget.AvailableTokens(TimelineFactReviewOptions.OutputTokens) > TimelineFactReviewOptions.AvailableInputTokens) throw Invalid();
             previous = counter.ActualRequest;
             installedHook = (messages, options, count, token) => Guard(() =>
             {
@@ -1346,12 +1347,12 @@ internal sealed class TimelineFactGuidedToolConversation
             // SAME payload/options/declarations/guards in native no-send measurement and actual send.
             MeasuredInputCost = await TimelineFactOptimizationAgent.MeasureGuidedAsync(
                 new(payload, instructions, tools, options), counter, ct);
-            if (MeasuredInputCost > budget.Options.InputBudget.ContextWindowTokens - TimelineFactReviewOptions.OutputTokens
-                - budget.Options.InputBudget.SafetyMarginTokens - TimelineFactReviewOptions.ContinuationReserveUnits)
+            if (MeasuredInputCost > budget.Options.InputBudget.AvailableTokens(TimelineFactReviewOptions.OutputTokens)
+                - TimelineFactReviewOptions.ContinuationReserveUnits)
                 throw new AgentInputBudgetException(AgentInputBudgetReason.InputLimit);
             await RevalidateAsync(ct);
             var runner = new LocalCustomHarnessAgent(providerFactory());
-            runner.Init("timelineFactGuidedVirtualProof", "gpt-4o-mini", instructions, tools);
+            runner.Init("timelineFactGuidedVirtualProof", AgentModelPolicy.ChatModel, instructions, tools);
             var response = await runner.RunAsync<TimelineFactGuidedReviewResult>(payload, options, ct);
             ThrowIfPoisoned();
             budget.ThrowIfStopped();
@@ -1565,8 +1566,8 @@ internal sealed class TimelineFactGuidedToolConversation
         }
         LastStagedReturnCount = returns.Count;
         pendingRetention = returns.Count; // Counting precedes input admission AND reservation. NOT success.
-        var available = budget!.Options.InputBudget!.ContextWindowTokens - TimelineFactReviewOptions.OutputTokens
-            - budget.Options.InputBudget.SafetyMarginTokens - count - TimelineFactReviewOptions.ContinuationReserveUnits;
+        var available = budget!.Options.InputBudget!.AvailableTokens(TimelineFactReviewOptions.OutputTokens)
+            - count - TimelineFactReviewOptions.ContinuationReserveUnits;
         replyBytes = (int)Math.Min(limits.MaximumToolReplyBytes, Math.Max(0, available / 6));
     }
 

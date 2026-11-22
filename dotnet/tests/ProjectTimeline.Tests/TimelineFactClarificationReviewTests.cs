@@ -103,8 +103,8 @@ public sealed class TimelineFactClarificationReviewTests
     public async Task Actual_review_answers_survive_unresolved_native_replan_with_distinct_unanswered_followups()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var targets = await ConflictReviewHttp.SeedAsync(f, compact: true);
-        using var handler = new ConflictReviewHttp(targets) { Compact = true, QuestionsOnly = true };
+        var targets = await ConflictReviewHttp.SeedAsync(f);
+        using var handler = new ConflictReviewHttp(targets) { QuestionsOnly = true };
         handler.UnresolvedTargets.Add(targets[0].Id);
         using var http = new HttpClient(handler);
         var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));

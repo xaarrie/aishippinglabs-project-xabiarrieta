@@ -16,7 +16,7 @@ public sealed record SearchJudgeCommand(string Input, string Labels, string Outp
         Comparison mode judges all captured Human answers (including unrated), replacing only LLM.
         It cannot be combined with --input, --labels, --output or --expected-sha256.
         SearchFactsJudge --help
-        Defaults: gpt-4o-mini; 60 seconds per row. Legacy: sibling .labels.csv and copied Prompts/SearchResponseJudge.md.
+        Defaults: gpt-5.6-luna; 60 seconds per row. Legacy: sibling .labels.csv and copied Prompts/SearchResponseJudge.md.
         Comparison: built-in captured-search rubric, or explicit --prompt; no answer generation/database access.
         Uses only launching-process OPENAI_API_KEY. Results are calibration, not held-out evaluation.
         """;

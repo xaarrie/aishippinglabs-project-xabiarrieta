@@ -19,7 +19,7 @@ public static class FactEvaluatorCommand
           validate      --input <CSV> --output <comparison.jsonl> [--report <new.json>]
           judge-extract --input <CSV> --comparison <existing.jsonl> --source-report <target.json> [--report <new.json>]
           judge-validate --input <CSV> --comparison <existing.jsonl> --source-report <target.json> [--report <new.json>]
-        Shared: --model <id> (default gpt-4o-mini), --timeout-seconds <1..600> (default 60).
+        Shared: --model <id> (default gpt-5.6-luna), --timeout-seconds <1..600> (default 60).
         --help or <mode> --help is fully offline. Reports are always new; parent directories must exist.
         Exit: 0 completed, 2 invalid/technical/publication failure, 130 caller cancellation.
         Complete attempt batches may publish successful rows while technical failures leave gaps (exit 2).
@@ -43,7 +43,7 @@ public static class FactEvaluatorCommand
         var seconds = 60;
         if (options.TryGetValue("--timeout-seconds", out var raw)
             && (!int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out seconds) || seconds is < 1 or > 600)) throw new ArgumentException("Invalid timeout.");
-        var model = options.GetValueOrDefault("--model", "gpt-4o-mini");
+        var model = options.GetValueOrDefault("--model", ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel);
         if (model.Any(char.IsControl) || model != model.Trim()) throw new ArgumentException("Invalid model.");
         return new(mode, input, settings?.ResolveCanonicalPath(comparison) ?? comparison,
             options.GetValueOrDefault("--source-report"), options.GetValueOrDefault("--report"), model, seconds);

@@ -26,7 +26,7 @@ public sealed class TimelineFactReviewEvidenceTests
         var spans = firstEnvelope.GetProperty("passages").Deserialize<TimelineFactReviewPassage[]>()!;
         Assert.Contains(candidate.SourceQuote, string.Concat(spans.Where(x => x.Field == "Content").OrderBy(x => x.Start).Select(x => x.Text)));
         var allowance = typeof(TimelineFactReviewTools).GetMethod("SetContinuationAllowance", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        allowance.Invoke(first, [101000L]); // (128000-4096-2048-101000-12288)/6 = 1428 reply bytes.
+        allowance.Invoke(first, [TimelineFactReviewOptions.AvailableInputTokens - 12288 - 1428 * 6]); // (128000-4096-2048-101000-12288)/6 = 1428 reply bytes.
         var next = spans.Count(x => x.Field == "Content") + 1; // Include the title catalogue slot; offsets need not be multiples of 256.
         var page = JsonSerializer.SerializeToElement(await first.expand_current_source(next, 16));
         Assert.True(JsonSerializer.SerializeToUtf8Bytes(page).Length <= 1428);

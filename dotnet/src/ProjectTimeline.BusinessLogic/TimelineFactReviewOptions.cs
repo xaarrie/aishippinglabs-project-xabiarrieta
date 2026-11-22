@@ -6,9 +6,10 @@ namespace ProjectTimeline.BusinessLogic;
 /// <summary>Server-side memory and serialized UTF-8 byte limits, NOT provider token admission.</summary>
 public sealed record TimelineFactReviewOptions
 {
-    // Review is pinned to gpt-4o-mini (128000 context); generic framework defaults stay unchanged.
-    internal const int ContextTokens = 128000;
+    // Provider capabilities are centralized; operation output/call limits remain unchanged.
+    internal const int ContextTokens = Agents.Framework.AgentModelPolicy.ContextWindowTokens;
     internal const int OutputTokens = 4096;
+    internal static long AvailableInputTokens => Agents.Framework.AgentModelPolicy.InputBudget().AvailableTokens(OutputTokens);
     internal const int SafetyTokens = 2048;
     internal const int MaximumProviderRequests = 32;
     internal const int ContinuationReserveUnits = 12288;

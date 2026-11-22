@@ -10,7 +10,7 @@ namespace ProjectTimeline.UI.WebApi;
 /// Deployment handoff: install official pgvector and apply migrations before starting this application.
 /// Startup schema failures are fatal. ProcessingEnabled defaults FALSE: no startup queue drain or legacy scan.
 /// After migration and explicit billing approval set TimelineFacts__ProcessingEnabled=true and OPENAI_API_KEY
-/// (existing credential convention). Optional TimelineFacts__ExtractionModel defaults gpt-4o-mini;
+/// (existing credential convention). Optional TimelineFacts__ExtractionModel defaults gpt-5.6-luna;
 /// MaxJobsPerCycle defaults 10 (1..100); PollSeconds defaults 15 (1..300). Backfill is explicit enqueue only.
 /// Review requests invoke the fact-only planner on demand, not the background gate. No whole-history fallback.
 /// </summary>
@@ -25,7 +25,7 @@ public static class TimelineFactHosting
             if (string.IsNullOrWhiteSpace(key)) throw new TimelineFactProviderException("Unavailable");
             var client = new CustomOpenAIClient(key, transport: null, isolateHarnessFacilities: false,
                 telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>());
-            var model = configuration["TimelineFacts:ExtractionModel"] ?? "gpt-4o-mini";
+            var model = configuration["TimelineFacts:ExtractionModel"] ?? ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
             return new TimelineFactOpenAIProvider(new TimelineFactExtractionAgent(client, model),
                 new TimelineFactSemanticVerifierAgent(client, model), client);
         });

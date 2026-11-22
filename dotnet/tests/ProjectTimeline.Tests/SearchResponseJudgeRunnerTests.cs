@@ -135,7 +135,7 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.Equal(Sha(source), provenance.RootElement.GetProperty("datasetSha256").GetString());
         Assert.Equal(Sha(labels), provenance.RootElement.GetProperty("labelsSha256").GetString());
         Assert.Equal(Sha(prompt), provenance.RootElement.GetProperty("promptSha256").GetString());
-        Assert.Equal("gpt-4o-mini", provenance.RootElement.GetProperty("model").GetString());
+        Assert.Equal("gpt-5.6-luna", provenance.RootElement.GetProperty("model").GetString());
         Assert.Equal("Completed", provenance.RootElement.GetProperty("status").GetString());
         Assert.Equal(prompt, File.ReadAllBytes(Path.Combine(f.Output, "rubric.md")));
         using var metrics = JsonDocument.Parse(File.ReadAllText(Path.Combine(f.Output, "metrics.json")));
@@ -259,7 +259,7 @@ public sealed class SearchResponseJudgeRunnerTests
     {
         var command = SearchJudgeCommand.Parse(["--input", "source.jsonl", "--output", "new-report"]);
         Assert.EndsWith("source.labels.csv", command.Labels);
-        Assert.Equal("gpt-4o-mini", command.Model);
+        Assert.Equal("gpt-5.6-luna", command.Model);
         Assert.Equal(60, command.TimeoutSeconds);
         var configured = SearchJudgeCommand.Parse(["--input", "source.jsonl", "--output", "new-report", "--labels", "human.csv",
             "--model", "chosen-model", "--prompt", "rubric.md", "--expected-sha256", new string('A', 64), "--timeout-seconds", "12"]);

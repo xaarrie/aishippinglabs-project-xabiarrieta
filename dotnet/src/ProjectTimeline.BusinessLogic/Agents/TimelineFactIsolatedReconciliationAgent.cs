@@ -54,7 +54,7 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
         return await TimelineFactProviderCall.RunAsync(async token =>
         {
             using var budget = AgentExecutionBudget.Start(new(1, TimelineFactReviewOptions.OutputTokens, TimeSpan.FromSeconds(90))
-                { InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) }, token);
+                { InputBudget = AgentModelPolicy.InputBudget() }, token);
             var chat = CustomOpenAIClient.StrictJsonSchemaOptions(RegenerationSchema, "timeline_fact_regeneration");
             chat.MaxOutputTokens = TimelineFactReviewOptions.OutputTokens;
             JsonElement? admitted = null;
@@ -77,8 +77,8 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
                 ChatOptions = chat, SerializerOptions = new(TimelineFactStructuredResponse.Json), InvalidResult = Invalid,
                 ValidateResponse = response => { ValidateFinal(response); using var doc = JsonDocument.Parse(response.Text); Parse(doc.RootElement); admitted = doc.RootElement.Clone(); }
             };
-            var agent = TimelineFactStructuredResponse.CreateAgent(client, "gpt-4o-mini");
-            agent.Init("timelineFactRegeneration", "gpt-4o-mini", RegenerationInstructions, []);
+            var agent = TimelineFactStructuredResponse.CreateAgent(client, ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel);
+            agent.Init("timelineFactRegeneration", ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, RegenerationInstructions, []);
             var response = await agent.RunAsync<JsonObject>(payload, options, budget.Token);
             budget.ThrowIfStopped();
             if (admitted is not { } value || response.Result is null || !JsonElement.DeepEquals(value, JsonSerializer.SerializeToElement(response.Result))) throw Invalid();
@@ -94,7 +94,7 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
         {
             var limits = new TimelineFactResearchOptions();
             using var budget = AgentExecutionBudget.Start(new(limits.MaxModelCalls, TimelineFactReviewOptions.OutputTokens, limits.Deadline)
-                { InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) }, token);
+                { InputBudget = AgentModelPolicy.InputBudget() }, token);
             var chat = CustomOpenAIClient.StrictJsonSchemaOptions(DecisionSchema, "timeline_fact_isolated_reconciliation");
             chat.MaxOutputTokens = TimelineFactReviewOptions.OutputTokens;
             chat.AllowMultipleToolCalls = false;
@@ -160,8 +160,8 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
                     if (pending.Count != 0) throw Invalid();
                 }
             };
-            var agent = TimelineFactStructuredResponse.CreateAgent(client, "gpt-4o-mini");
-            agent.Init("timelineFactIsolatedReconciliation", "gpt-4o-mini", ReconciliationInstructions, [tools.Function]);
+            var agent = TimelineFactStructuredResponse.CreateAgent(client, ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel);
+            agent.Init("timelineFactIsolatedReconciliation", ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, ReconciliationInstructions, [tools.Function]);
             var response = await agent.RunAsync<JsonObject>(payload, options, budget.Token);
             budget.ThrowIfStopped(); tools.RequireSuccess();
             if (admitted is not { } value || response.Result is null || !JsonElement.DeepEquals(value, JsonSerializer.SerializeToElement(response.Result))) throw Invalid();

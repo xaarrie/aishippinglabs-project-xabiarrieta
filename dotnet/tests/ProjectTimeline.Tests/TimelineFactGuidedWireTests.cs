@@ -914,7 +914,8 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Empty(request.Tools);
         Assert.IsType<NoneChatToolMode>(request.Options.ChatOptions.ToolMode);
         Assert.Equal(4096, request.Options.ChatOptions.MaxOutputTokens);
-        Assert.Equal(128000, TimelineFactReviewOptions.ContextTokens);
+        Assert.Equal(1050000, TimelineFactReviewOptions.ContextTokens);
+        Assert.Equal(922000, TimelineFactReviewOptions.AvailableInputTokens);
         Assert.Equal(2048, TimelineFactReviewOptions.SafetyTokens);
         Assert.Equal(12288, TimelineFactReviewOptions.ContinuationReserveUnits);
         var counter = new TimelineFactReviewRequestCounter();

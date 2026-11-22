@@ -164,7 +164,7 @@ public sealed class ServerControlledFactSearchTests
         await Agent(f, transport).RunAsync("alice");
         foreach (var request in transport.Requests)
         {
-            Assert.Equal("gpt-4o-mini", request.GetProperty("model").GetString());
+            Assert.Equal("gpt-5.6-luna", request.GetProperty("model").GetString());
             Assert.Equal(1500, request.GetProperty("max_completion_tokens").GetInt32());
             Assert.Equal("search_accepted_facts", Assert.Single(request.GetProperty("tools").EnumerateArray())
                 .GetProperty("function").GetProperty("name").GetString());

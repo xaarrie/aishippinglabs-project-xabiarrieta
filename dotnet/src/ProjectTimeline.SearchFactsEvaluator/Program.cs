@@ -74,7 +74,7 @@ public static class Program
             if (command.Preflight)
             {
                 await output.WriteLineAsync(JsonSerializer.Serialize(new { input!.Path, input.Sha256,
-                    ScenarioCount = input.Scenarios.Count, Scope = scope, Model = "gpt-4o-mini", Mode = "Preflight" }, EvaluationRunner.Json));
+                    ScenarioCount = input.Scenarios.Count, Scope = scope, Model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, Mode = "Preflight" }, EvaluationRunner.Json));
                 return 0;
             }
             var manifest = await EvaluationRunner.RunAsync(input!, scope, command.Output!, () => backend.CreateSession(command),

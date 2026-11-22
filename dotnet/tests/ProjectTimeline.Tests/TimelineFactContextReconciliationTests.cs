@@ -229,7 +229,7 @@ public sealed class TimelineFactContextReconciliationTests
     public async Task Oversized_required_historical_scope_fails_before_model_even_if_expansion_planned(bool expand)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        f.Entry.Content = "Alice owns delivery. " + new string('x', 12000);
+        f.Entry.Content = "Alice owns delivery. " + new string('x', 180000);
         await f.Db.SaveChangesAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         await f.NewSourceAsync();

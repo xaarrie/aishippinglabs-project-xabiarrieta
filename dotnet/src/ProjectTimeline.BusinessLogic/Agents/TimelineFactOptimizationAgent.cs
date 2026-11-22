@@ -17,7 +17,7 @@ public sealed class TimelineFactOptimizationAgent(ICustomAgent? customAgent = nu
         CustomOpenAIClient.CreateReviewClient(Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "")));
     private static readonly ConditionalWeakTable<ICustomAgent, SemaphoreSlim> Gates = new();
     private static readonly JsonElement ReviewSchema = CreateReviewSchema();
-    private const string ReviewModel = "gpt-4o-mini";
+    private const string ReviewModel = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
 
     private static JsonElement CreateReviewSchema()
     {

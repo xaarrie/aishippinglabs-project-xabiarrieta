@@ -16,7 +16,7 @@ Inject secrets privately through the environment or a secret manager. Never put 
 | --- | --- |
 | `ConnectionStrings__ProjectTimeline` | Required even for dry-run; explicit Host, Database and Username. No application/local database fallback. |
 | `OPENAI_API_KEY` | Required for `--apply`, not read for dry-run. |
-| `TimelineFacts__ExtractionModel` | Optional; existing provider default `gpt-4o-mini`. |
+| `TimelineFacts__ExtractionModel` | Optional; provider default `gpt-5.6-luna`. |
 
 Use an existing **active user ID** with normal project write access. Administrator status is read from the user's database role (`Admin`), never supplied by a CLI flag. Project owners, Creators and Contributors can write; Readers cannot. Authorization is rechecked per entry and immediately before and after extraction, before direct completion; source-author access is also enforced by the shared processor/guards. Choosing an actor ID is an operator responsibility; this utility does not authenticate an interactive login.
 
@@ -48,7 +48,7 @@ failed attempts retain its ID and increment its attempt count using the existing
 Pending, Running (even expired), terminal, future-due and competing jobs are not recovered here.
 Any physical fact (including invalid facts), or any pre-existing proposal, excludes the entry.
 
-Assigned model evidence must match `TimelineFacts__ExtractionModel` (default `gpt-4o-mini`);
+Assigned model evidence must match `TimelineFacts__ExtractionModel` (default `gpt-5.6-luna`); use an explicit old-model override to drain already assigned jobs before switching ([migration guide](gpt56-luna-migration.md));
 `unassigned` is assigned by the existing processor. No new prompt-version or other absent model
 criteria are inferred. Retry acquisition is bound to the selected job version and Retry state.
 Active-user status and the current database role/write permission, source, competing evidence and

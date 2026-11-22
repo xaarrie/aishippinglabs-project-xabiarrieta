@@ -15,7 +15,7 @@ public sealed class FactEvaluationAgents
     private readonly Func<ICustomAgent>? agentFactory;
     public string Model { get; }
 
-    public FactEvaluationAgents(ICustomChatClient client, string model = "gpt-4o-mini", Func<ICustomAgent>? agentFactory = null)
+    public FactEvaluationAgents(ICustomChatClient client, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, Func<ICustomAgent>? agentFactory = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         this.client = client;
@@ -23,7 +23,7 @@ public sealed class FactEvaluationAgents
         Model = new TimelineFactExtractionAgent(client, model).Model;
     }
 
-    public static FactEvaluationAgents CreateOpenAI(string apiKey, string model = "gpt-4o-mini", HttpClient? transport = null)
+    public static FactEvaluationAgents CreateOpenAI(string apiKey, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, HttpClient? transport = null)
         => new(new CustomOpenAIClient(apiKey, transport, isolateHarnessFacilities: true,
             telemetryOptions: new AgentTelemetryOptions(false)), model);
 

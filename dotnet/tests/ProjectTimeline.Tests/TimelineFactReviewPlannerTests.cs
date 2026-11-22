@@ -290,16 +290,14 @@ public sealed class TimelineFactReviewPlannerTests
     public async Task Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(string change)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        // Retain the real later-component failure guard on the measured fitting mixed case;
-        // the original eight-component case has its own budget/no-effects regression.
-        var targets = change == "second-component" ? await TimelineFactMinimalMixedFixture.SeedAsync(f)
-            : await ConflictReviewHttp.SeedAsync(f, compact: change == "previous-answer");
+        // Each historical target needs competing replacements across actual Luna-sized batches.
+        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: change == "second-component");
         var previous = change == "previous-answer" ? await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false,
             await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync(), new([], [], [new("Confirm?", "Actual answer")])) : null;
         var proposalCount = await f.Db.TimelineFactProposals.CountAsync();
         var factsBefore = JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().ToArrayAsync());
         using var cancel = new CancellationTokenSource();
-        using var handler = new ConflictReviewHttp(targets) { Fault = change, Compact = change == "previous-answer" };
+        using var handler = new ConflictReviewHttp(targets) { Fault = change };
         using var http = new HttpClient(handler);
         handler.DuringAdjudication = async () =>
         {
@@ -329,7 +327,12 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.NotNull(error);
         if (change is "cancel" or "deadline" or "reserve") Assert.IsAssignableFrom<OperationCanceledException>(error);
         else if (change == "permission") Assert.IsType<UnauthorizedAccessException>(error);
-        else if (change is "provider" or "second-component") Assert.IsType<TimelineFactProviderException>(error);
+        else if (change is "provider" or "second-component")
+        {
+            Assert.True(error is TimelineFactProviderException,
+                $"Initial={handler.InitialCalls}; adjudications={handler.AdjudicationCalls}; {error}");
+            Assert.IsType<TimelineFactProviderException>(error);
+        }
         else Assert.IsType<TimelineFactConflictException>(error);
         Assert.Equal(change == "second-component" ? 2 : 1, handler.AdjudicationCalls); // No retry or fabricated ambiguity after an attempted failure.
         Assert.Equal(proposalCount, await f.Db.TimelineFactProposals.CountAsync());
@@ -506,7 +509,8 @@ public sealed class TimelineFactReviewPlannerTests
         {
             var job = await raw.Set<TimelineFactJob>().SingleAsync();
             for (var i = 1; i < count; i++) raw.Add(new TimelineFactAddition { ProposalId = job.Id,
-                Claim = "Claim " + i, EntityKey = "alice", EntityType = "Person", SourceQuote = "Alice owns delivery." });
+                Claim = "Claim " + i + (count == 200 && !partialHash ? new string('x', 1000) : ""),
+                EntityKey = "alice", EntityType = "Person", SourceQuote = "Alice owns delivery." });
             await raw.SaveChangesAsync();
             var rows = await raw.Set<TimelineFactAddition>().OrderByDescending(x => x.Id).ToListAsync();
             job.ExtractionResultHash = TimelineFactEvidence.ResultHash(rows.Take(partialHash ? 1 : count)

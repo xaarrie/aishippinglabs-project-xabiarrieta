@@ -169,7 +169,7 @@ public sealed class TimelineFactPersistedReconciliationTests
     public async Task Large_history_is_not_preselected_and_provider_failure_preserves_durable_state()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var quotes = Enumerable.Range(0, 6)
+        var quotes = Enumerable.Range(0, 30)
             .Select(i => "Alice owns delivery " + new string((char)('a' + i), 3800)).ToArray();
         foreach (var quote in quotes)
         {
@@ -180,11 +180,11 @@ public sealed class TimelineFactPersistedReconciliationTests
         }
         var draft = await GenerateAsync(f);
         var hits = await f.Search.SearchAsync("alice owns delivery", 50);
-        Assert.Equal(6, hits.Count);
+        Assert.Equal(30, hits.Count);
         var history = hits.Select(x => new TimelineFactReconciliationAgent.Fact(x.Id, x.Claim, x.EntityKey, x.EntityType, x.SourceQuote)).ToArray();
         // The policy charges six units per JSON byte, before request/schema/protocol overhead.
         Assert.True((long)JsonSerializer.SerializeToUtf8Bytes(history).Length * 6 >
-            TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens);
+            TimelineFactReviewOptions.AvailableInputTokens);
         var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
         var before = await SerializationSnapshotAsync(options, includeClarificationAudit: true);
         using var handler = new RejectUnexpectedProviderCall();

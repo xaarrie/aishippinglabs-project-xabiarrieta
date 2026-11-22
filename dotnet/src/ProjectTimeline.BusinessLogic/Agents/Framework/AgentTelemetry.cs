@@ -61,7 +61,7 @@ public static class AgentTelemetry
             parentContext: default(ActivityContext), tags: new ActivityTagsCollection
             {
                 { "gen_ai.agent.name", SafeAgentName(agentName) },
-                { "gen_ai.request.model", model is null ? "unknown" : model == "gpt-4o-mini" ? model : "other" },
+                { "gen_ai.request.model", model is null ? "unknown" : model is "gpt-4o-mini" or AgentModelPolicy.ChatModel ? model : "other" },
                 { "agent.wrapper", harness ? "harness" : "local" },
                 { "agent.run.kind", runKind }
             });

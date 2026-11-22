@@ -7,7 +7,7 @@ namespace ProjectTimeline.BusinessLogic.Agents;
 /// <summary>One independent assessment of the entire nonempty batch. Scores remain transient.</summary>
 public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, string model, Func<ICustomAgent>? agentFactory)
 {
-    public TimelineFactSemanticVerifierAgent(ICustomChatClient client, string model = "gpt-4o-mini") : this(client, model, null) { }
+    public TimelineFactSemanticVerifierAgent(ICustomChatClient client, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel) : this(client, model, null) { }
 
     public string Model { get; } = !string.IsNullOrWhiteSpace(model) && model.Length <= 100
         ? model : throw new ArgumentException("Invalid verification model.");

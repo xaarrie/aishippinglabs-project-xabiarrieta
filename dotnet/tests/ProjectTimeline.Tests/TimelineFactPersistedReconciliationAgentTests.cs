@@ -76,7 +76,8 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
             Assert.Equal(1, budget.Options.MaxProviderCalls);
             Assert.Equal(4096, budget.Options.MaxOutputTokens);
             Assert.Equal(TimeSpan.FromSeconds(90), budget.Options.Timeout);
-            Assert.Equal(128000, budget.Options.InputBudget!.ContextWindowTokens);
+            Assert.Equal(1050000, budget.Options.InputBudget!.ContextWindowTokens);
+            Assert.Equal(922000, budget.Options.InputBudget.MaximumInputTokens);
             Assert.Equal(2048, budget.Options.InputBudget.SafetyMarginTokens);
             Assert.IsType<AgentRequestTokenCounter>(budget.Options.InputBudget.Counter);
             var reply = Reply(body, state == "Ambiguous" ? "Conflict" : state);
@@ -92,7 +93,7 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
         Assert.Equal(1, handler.Calls);
         var body = handler.Body!;
         Assert.Equal(Literal, Input(body)["candidate"]!["claim"]!.GetValue<string>());
-        Assert.Equal("gpt-4o-mini", body["model"]!.GetValue<string>());
+        Assert.Equal("gpt-5.6-luna", body["model"]!.GetValue<string>());
         Assert.Equal(4096, body["max_completion_tokens"]!.GetValue<int>());
         var schema = body["response_format"]!["json_schema"]!;
         Assert.True(schema["strict"]!.GetValue<bool>());
@@ -180,7 +181,7 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
     public async Task Input_budget_rejects_without_http()
     {
         var handler = new Handler(body => Completion(Reply(body).ToJsonString()));
-        await Assert.ThrowsAsync<TimelineFactProviderException>(() => Agent(handler).JudgeAsync(Candidate(new string('x', 30000)), [Related()], default));
+        await Assert.ThrowsAsync<TimelineFactProviderException>(() => Agent(handler).JudgeAsync(Candidate(new string('x', 180000)), [Related()], default));
         Assert.Equal(0, handler.Calls);
     }
 

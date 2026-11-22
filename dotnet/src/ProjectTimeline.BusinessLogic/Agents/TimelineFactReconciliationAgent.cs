@@ -12,7 +12,7 @@ namespace ProjectTimeline.BusinessLogic.Agents;
 internal sealed class TimelineFactReconciliationAgent(CustomOpenAIClient client, Func<ICustomAgent>? agentFactory = null)
 {
     private readonly CustomOpenAIClient client = client ?? throw new ArgumentNullException(nameof(client));
-    private const string Model = "gpt-4o-mini";
+    private const string Model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
     private const int CaptureLimit = 8 * 1024 * 1024;
     private const string Instructions = """
         # timelineFactReconciliation
@@ -82,7 +82,7 @@ internal sealed class TimelineFactReconciliationAgent(CustomOpenAIClient client,
         return await TimelineFactProviderCall.RunAsync(async token =>
         {
             using var budget = AgentExecutionBudget.Start(new(1, TimelineFactReviewOptions.OutputTokens, TimeSpan.FromSeconds(90))
-                { InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) }, token);
+                { InputBudget = AgentModelPolicy.InputBudget() }, token);
             var chat = CustomOpenAIClient.StrictJsonSchemaOptions(Schema, "timeline_fact_reconciliation");
             chat.MaxOutputTokens = TimelineFactReviewOptions.OutputTokens;
             AgentInputBudget.Admit([new(ChatRole.System, Instructions), new(ChatRole.User, payload)], chat, budget.Options.InputBudget, budget.Token);

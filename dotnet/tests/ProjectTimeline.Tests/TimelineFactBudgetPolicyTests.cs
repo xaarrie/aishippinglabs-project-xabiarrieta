@@ -15,10 +15,10 @@ namespace ProjectTimeline.Tests;
 public sealed class TimelineFactBudgetPolicyTests
 {
     [Fact]
-    public async Task Eight_component_mixed_plan_returns_public_budget_before_any_model_or_persistence()
+    public async Task Oversized_atomic_mixed_plan_returns_public_budget_before_any_model_or_persistence()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: true);
+        var targets = await ConflictReviewHttp.SeedAsync(f, mixed: true, oversizedAtomic: true);
         using var handler = new ConflictReviewHttp(targets);
         using var http = new HttpClient(handler);
         var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
@@ -139,7 +139,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(handler.Inner.InitialCalls + handler.Inner.AdjudicationCalls, handler.Inner.Budget!.ProviderCallCount);
         Assert.Equal(handler.Inner.InitialCalls, handler.InitialCosts.Count);
         Assert.Equal(handler.Inner.AdjudicationCalls, handler.AdjudicationCosts.Count);
-        Assert.All(handler.InitialCosts.Concat(handler.AdjudicationCosts), cost => Assert.InRange(cost, 1, 109568));
+        Assert.All(handler.InitialCosts.Concat(handler.AdjudicationCosts), cost => Assert.InRange(cost, 1, TimelineFactReviewOptions.AvailableInputTokens - TimelineFactReviewOptions.ContinuationReserveUnits));
         Assert.Equal(priorFacts, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()));
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
@@ -423,7 +423,8 @@ internal static class TimelineFactBudgetMixedFixture
         var facts = await f.Db.TimelineFacts.ToArrayAsync();
         await f.NewSourceAsync();
         var candidates = new[] { "legacy0", "b0", "legacy1", "b1" }
-            .Select(claim => new TimelineFactCandidate(claim, claim.StartsWith("legacy") ? "legacy" : "b", claim.StartsWith("legacy") ? "Requirement" : "Special", claim)).ToArray();
+            .Select(claim => new TimelineFactCandidate(claim + (claim == "legacy0" ? " " + new string('x', 132000) : ""),
+                claim.StartsWith("legacy") ? "legacy" : "b", claim.StartsWith("legacy") ? "Requirement" : "Special", claim)).ToArray();
         f.Entry.Title = "unaffected Alice owns delivery.";
         f.Entry.Content = "legacy0 b0 unaffected " + new string('z', 1300) + " legacy1 b1";
         await f.Db.SaveChangesAsync();
@@ -445,11 +446,15 @@ internal static class TimelineFactMinimalMixedFixture
         await service.AcceptAsync(f.Scope, prior.Id, f.Actor.Id, false);
         var facts = await f.Db.TimelineFacts.ToArrayAsync();
         await f.NewSourceAsync();
-        var candidates = new[] { "aa0", "bb0", "aa1", "bb1" }
-            .Select(claim => new TimelineFactCandidate(claim, claim[..2], "R", claim)).ToArray();
+        var candidates = Enumerable.Range(0, 190).Select(i =>
+        {
+            var key = keys[i % keys.Length];
+            var claim = key + i + (i == 0 ? " bb " : " ") + new string('x', 500);
+            return new TimelineFactCandidate(claim, key, "R", claim);
+        }).ToArray();
         f.Entry.Title = "";
-        // Keep each paired quote in its own 256-character span; neither pair loses literal support.
-        f.Entry.Content = "aa0 bb0 unaffected " + new string('z', 990) + " aa1 bb1";
+        // Keep literal alternatives separated and both historical keys present in the initial seed query.
+        f.Entry.Content = "unaffected " + string.Join(new string('z', 1500), candidates.Select(x => x.SourceQuote));
         await f.Db.SaveChangesAsync();
         await TimelineFactReviewBatchTests.GenerateAsync(f, candidates);
         return facts;
@@ -519,6 +524,9 @@ internal sealed class TimelineFactBudgetMixedTransport : HttpMessageHandler
         object call;
         if (results.Length == 0)
         {
+            var measured = TimelineFactReviewBatchTests.AssertCapacity();
+            // Calibrated through the real counter: 905172 units, leaving 756 reply bytes.
+            Assert.InRange(measured, 900000, TimelineFactReviewOptions.AvailableInputTokens - TimelineFactReviewOptions.ContinuationReserveUnits);
             var seeds = envelope.GetProperty("seed_facts").EnumerateArray().ToArray();
             var contexts = envelope.GetProperty("seed_contexts").EnumerateArray().ToArray();
             ObservedSeedWithoutMissingFact = seeds.Length == 1 && seeds[0].GetProperty("EntityKey").GetString() == "legacy"

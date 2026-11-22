@@ -129,7 +129,7 @@ public sealed class SearchResponseJudgeTests
     {
         var chat = Ready();
         using var judge = new SearchResponseJudge(chat);
-        Assert.Equal("gpt-4o-mini", judge.Model);
+        Assert.Equal("gpt-5.6-luna", judge.Model);
         Assert.Equal("good", (await judge.JudgeAsync(Input())).Label);
         Assert.Equal("good", (await judge.JudgeAsync(Input())).Label);
         Assert.Equal(2, chat.Requests.Count);
@@ -203,7 +203,7 @@ public sealed class SearchResponseJudgeTests
         using var judge = SearchResponseJudge.CreateOpenAI("offline-placeholder", transport: transport);
         Assert.Equal("good", (await judge.JudgeAsync(Input())).Label);
         using var body = JsonDocument.Parse(wire.Body!);
-        Assert.Equal("gpt-4o-mini", body.RootElement.GetProperty("model").GetString());
+        Assert.Equal("gpt-5.6-luna", body.RootElement.GetProperty("model").GetString());
         Assert.True(body.RootElement.GetProperty("response_format").GetProperty("json_schema").GetProperty("strict").GetBoolean());
         Assert.Contains("calibration", wire.Body);
         Assert.Contains("SOURCE_DOMAIN_CLARIFICATION", wire.Body);

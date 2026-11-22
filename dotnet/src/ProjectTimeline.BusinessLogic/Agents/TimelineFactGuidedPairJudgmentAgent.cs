@@ -73,7 +73,7 @@ internal sealed class TimelineFactGuidedPairJudgmentAgent(ICustomChatClient clie
             return await TimelineFactProviderCall.RunAsync(async token =>
             {
                 using var budget = AgentExecutionBudget.Start(new(1, 12000, TimeSpan.FromSeconds(90))
-                    { InputBudget = new(128000, 2048) }, token);
+                    { InputBudget = AgentModelPolicy.InputBudget(model) }, token);
                 var chat = CustomOpenAIClient.StrictJsonSchemaOptions(Schema, "guided_pair_judgment");
                 chat.MaxOutputTokens = 12000;
                 // Also admit before injected factories; the normal transport admits the actual native request again.

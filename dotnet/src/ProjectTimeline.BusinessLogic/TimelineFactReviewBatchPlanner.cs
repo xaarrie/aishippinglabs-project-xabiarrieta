@@ -193,8 +193,8 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         }).ToArray();
     }
 
-    internal static bool Fits(long cost) => cost + TimelineFactReviewOptions.OutputTokens
-        + TimelineFactReviewOptions.SafetyTokens + TimelineFactReviewOptions.ContinuationReserveUnits <= TimelineFactReviewOptions.ContextTokens;
+    internal static bool Fits(long cost) => cost <= TimelineFactReviewOptions.AvailableInputTokens
+        - TimelineFactReviewOptions.ContinuationReserveUnits;
     private static TimelineFactBudgetExceededException Oversized(long cost) => new();
 
     private string Seed(IReadOnlyList<TimelineFactReviewCandidate> candidates)

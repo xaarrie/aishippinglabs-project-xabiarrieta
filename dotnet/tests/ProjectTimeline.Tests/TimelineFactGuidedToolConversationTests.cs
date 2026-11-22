@@ -147,7 +147,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         Assert.Empty(result!.Additions); // Parsed, NOT admitted or installed.
         Assert.Equal(2, provider.Requests.Count);
         var packet = provider.Requests[1];
-        Assert.Equal("gpt-4o-mini", packet.GetProperty("model").GetString());
+        Assert.Equal("gpt-5.6-luna", packet.GetProperty("model").GetString());
         Assert.Single(packet.GetProperty("tools").EnumerateArray());
         Assert.True(packet.GetProperty("response_format").GetProperty("json_schema").GetProperty("strict").GetBoolean());
         var messages = packet.GetProperty("messages").EnumerateArray().ToArray();
@@ -1114,10 +1114,10 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         {
             var conversation = f.Conversation();
             using var provider = new Provider(turn => turn == 1 ? Message(Call(Args(f.Withdrawn),
-                failure == "continuation-overflow" ? new string('c', 5000) : "proof")) : FinalMessage());
+                failure == "continuation-overflow" ? new string('c', 180000) : "proof")) : FinalMessage());
             var beforeProvider = failure is "oversize-envelope" or "input-preflight";
             var error = await AssertAuthorizedSticky(f, conversation, provider, new(), beforeProvider ? 0 : 1,
-                new { data = new string('x', failure == "oversize-envelope" ? 8 * 1024 * 1024 + 1 : failure == "input-preflight" ? 20000 : 1) });
+                new { data = new string('x', failure == "oversize-envelope" ? 8 * 1024 * 1024 + 1 : failure == "input-preflight" ? 180000 : 1) });
             if (failure is "continuation-overflow" or "input-preflight") Assert.IsType<AgentInputBudgetException>(error);
             if (failure == "serialization") Assert.True(error is JsonException or InvalidOperationException, error.ToString());
             Assert.Equal(0, conversation.ConfirmedRetentionCount);

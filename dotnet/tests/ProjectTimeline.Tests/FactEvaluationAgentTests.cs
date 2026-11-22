@@ -72,7 +72,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Null(attempt.Failure);
         Assert.Equal(disposition, attempt.Outcome!.Disposition);
         AssertCanonical(attempt, text);
-        AssertRequest(handler, "gpt-4o-mini", "fact_semantic_assessments", "timelineFactSemanticVerifier");
+        AssertRequest(handler, "gpt-5.6-luna", "fact_semantic_assessments", "timelineFactSemanticVerifier");
     }
 
     [Fact]

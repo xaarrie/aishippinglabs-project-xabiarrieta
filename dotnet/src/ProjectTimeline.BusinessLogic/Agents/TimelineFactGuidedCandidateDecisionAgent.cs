@@ -88,7 +88,7 @@ internal sealed class TimelineFactGuidedCandidateDecisionAgent(ICustomChatClient
             {
                 var counter = new TimelineFactReviewRequestCounter();
                 using var budget = AgentExecutionBudget.Start(new(12, TimelineFactReviewOptions.OutputTokens, TimeSpan.FromSeconds(90))
-                    { InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) { Counter = counter } }, token);
+                    { InputBudget = AgentModelPolicy.InputBudget(model) with { Counter = counter } }, token);
                 var returned = new List<Return>();
                 var callIds = new HashSet<string>(StringComparer.Ordinal);
                 Call? pending = null;
@@ -167,8 +167,8 @@ internal sealed class TimelineFactGuidedCandidateDecisionAgent(ICustomChatClient
                             || json != prior.Payload.GetRawText()) throw Invalid();
                     }
                     staged = returned.Count;
-                    var available = budget.Options.InputBudget!.ContextWindowTokens - TimelineFactReviewOptions.OutputTokens
-                        - budget.Options.InputBudget.SafetyMarginTokens - count - TimelineFactReviewOptions.ContinuationReserveUnits;
+                    var available = budget.Options.InputBudget!.AvailableTokens(TimelineFactReviewOptions.OutputTokens)
+                        - count - TimelineFactReviewOptions.ContinuationReserveUnits;
                     replyBytes = (int)Math.Min(new TimelineFactReviewOptions().MaximumToolReplyBytes, Math.Max(0, available / 6));
                 };
                 CustomOpenAIClient.RequireSearchResponseAdmission(chat, response =>
@@ -279,7 +279,7 @@ internal sealed class TimelineFactGuidedCandidateDecisionAgent(ICustomChatClient
             return await TimelineFactProviderCall.RunAsync(async token =>
             {
                 using var budget = AgentExecutionBudget.Start(new(1, TimelineFactReviewOptions.OutputTokens, TimeSpan.FromSeconds(90))
-                    { InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) }, token);
+                    { InputBudget = AgentModelPolicy.InputBudget(model) }, token);
                 var chat = CustomOpenAIClient.StrictJsonSchemaOptions(Schema, "guided_candidate_decision");
                 chat.MaxOutputTokens = TimelineFactReviewOptions.OutputTokens;
                 AgentInputBudget.Admit([new(ChatRole.System, Instructions), new(ChatRole.User, payload)], chat, budget.Options.InputBudget!, budget.Token);

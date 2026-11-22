@@ -44,7 +44,7 @@ public sealed class RunManifest
     public required string InputPath { get; init; }
     public required string InputSha256 { get; init; }
     public required EvaluationScope Scope { get; init; }
-    public string Model { get; init; } = "gpt-4o-mini";
+    public string Model { get; init; } = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
     public required int ScenarioCount { get; init; }
     public DateTimeOffset StartedUtc { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? EndedUtc { get; set; }

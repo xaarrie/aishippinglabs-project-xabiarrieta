@@ -1517,8 +1517,8 @@ public sealed class TimelineFactGuidedOwnedInputTests
             foreach (var (callId, cost) in provider.RequestCostsByCall)
             {
                 Assert.True(provider.ReplyTextsByCall.TryGetValue(callId, out var text));
-                var available = TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens
-                    - TimelineFactReviewOptions.SafetyTokens - TimelineFactReviewOptions.ContinuationReserveUnits - cost;
+                var available = AgentModelPolicy.InputBudget("gpt-4o-mini").AvailableTokens(TimelineFactReviewOptions.OutputTokens)
+                    - TimelineFactReviewOptions.ContinuationReserveUnits - cost;
                 Assert.InRange(Encoding.UTF8.GetByteCount(text), 1,
                     Math.Min(new TimelineFactReviewOptions().MaximumToolReplyBytes, Math.Max(0, available / 6)));
             }
@@ -1656,7 +1656,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     }
 
     [Fact]
-    public async Task Owned_decision_valid_metadata_frame_can_exceed_native_admission_without_dispatch()
+    public async Task Owned_decision_valid_metadata_frame_exceeds_explicit_legacy_model_admission_without_dispatch()
     {
         await using var f = await Fixture.CreateAsync(metadata: 1);
         using var native = new Native(f, await f.CreateOwnedAsync());
@@ -1674,7 +1674,8 @@ public sealed class TimelineFactGuidedOwnedInputTests
             candidate = frame.Candidate, view = frame.View, evidence = frame.Evidence });
         var lowerBound = new AgentRequestTokenCounter().CountTokens([new(Microsoft.Extensions.AI.ChatRole.User, payload)],
             new() { MaxOutputTokens = TimelineFactReviewOptions.OutputTokens }, default);
-        var available = TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens;
+        // DecisionJudge deliberately selects the legacy model; it must not inherit Luna's capacity.
+        var available = AgentModelPolicy.InputBudget("gpt-4o-mini").AvailableTokens(TimelineFactReviewOptions.OutputTokens);
         Console.WriteLine($"B2 owned metadata frame-only lowerBound={lowerBound} available={available}");
         Assert.True(lowerBound > available); // Even before the real instructions and schema.
         var provider = new SharedDecisionProvider();
@@ -1926,11 +1927,11 @@ public sealed class TimelineFactGuidedOwnedInputTests
             Assert.True(JsonElement.DeepEquals(capability.Evidence, firstProvider.Input.GetProperty("evidence")));
         var responseRequest = firstProvider.RequestedSections.FindIndex(x => x == $"compact-response:{firstFrame.ResponseId:D}");
         var allowance = responseRequest < 0 ? -1 : Math.Max(0,
-            (TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens
+            (AgentModelPolicy.InputBudget("gpt-4o-mini").AvailableTokens(TimelineFactReviewOptions.OutputTokens)
                 - TimelineFactReviewOptions.ContinuationReserveUnits - firstProvider.ActualInputCosts[responseRequest]) / 6);
         var originalRequest = firstProvider.RequestedSections.FindIndex(x => x == "original");
         var originalAllowance = originalRequest < 0 ? -1 : Math.Max(0,
-            (TimelineFactReviewOptions.ContextTokens - TimelineFactReviewOptions.OutputTokens - TimelineFactReviewOptions.SafetyTokens
+            (AgentModelPolicy.InputBudget("gpt-4o-mini").AvailableTokens(TimelineFactReviewOptions.OutputTokens)
                 - TimelineFactReviewOptions.ContinuationReserveUnits - firstProvider.ActualInputCosts[originalRequest]) / 6);
         var baseText = firstProvider.ActualToolReplyTexts.GetValueOrDefault("base");
         var baseStringBytes = baseText is null ? -1 : JsonSerializer.SerializeToUtf8Bytes(baseText).Length;

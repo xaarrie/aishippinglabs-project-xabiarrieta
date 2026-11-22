@@ -14,7 +14,7 @@ namespace ProjectTimeline.EvaluationAgents;
 /// </summary>
 public sealed class StructuredComparisonJudge : IDisposable
 {
-    public const string DefaultModel = "gpt-4o-mini";
+    public const string DefaultModel = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
     private readonly IChatClient client;
     private readonly string instructions;
     private readonly TimeSpan timeout;

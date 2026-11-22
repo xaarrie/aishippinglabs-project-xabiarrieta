@@ -54,7 +54,7 @@ public sealed class SdkMetadataContractTests
         }
         else
         {
-            using var chat = client.GetChatClient("gpt-4o-mini");
+            using var chat = client.GetChatClient(AgentModelPolicy.ChatModel);
             error = await Record.ExceptionAsync(async () =>
             {
                 var result = await new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false,
@@ -102,7 +102,36 @@ public sealed class SdkMetadataContractTests
         Assert.True(Count(4096) - Count(0) >= 4096);
     }
 
-    private sealed class Provider(bool reconciliation, bool metadata, Guid factId) : HttpMessageHandler
+    [Theory]
+    [InlineData(30000, true)]
+    [InlineData(180000, false)]
+    public async Task Search_continuation_uses_Luna_capacity_and_rejects_before_another_accounted_call(int padding, bool allowed)
+    {
+        await using var f = await FactAgentLiveDatabase.CreateAsync();
+        var accepted = await f.AcceptAsync("Alice owns Atlas delivery.");
+        var before = JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync());
+        using var handler = new Provider(false, true, accepted.Id, padding);
+        using var http = new HttpClient(handler);
+        using var chat = new CustomOpenAIClient("offline", http, true).GetChatClient(AgentModelPolicy.ChatModel);
+        using var session = AgentCostSession.Start();
+        var error = await Record.ExceptionAsync(async () =>
+        {
+            var result = await new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false,
+                chatClient: chat, telemetryOptions: new(CaptureAgentContent: false)).RunAsync("Who owns Atlas delivery?");
+            Assert.Equal(accepted.Id, Assert.Single(result.Citations).FactId);
+        });
+        if (allowed) Assert.Null(error);
+        else
+        {
+            var failure = Assert.IsType<TimelineFactInformationSynthesisException>(error);
+            Assert.Equal(AgentInputBudgetReason.InputLimit, Assert.IsType<AgentInputBudgetException>(failure.InnerException).Reason);
+        }
+        Assert.Equal(allowed ? 2 : 1, handler.Calls);
+        Assert.Equal(handler.Calls, session.GetSnapshot().Totals.CallCount);
+        Assert.Equal(before, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()));
+    }
+
+    private sealed class Provider(bool reconciliation, bool metadata, Guid factId, int padding = 0) : HttpMessageHandler
     {
         public int Calls { get; private set; }
         private JsonNode? input;
@@ -111,6 +140,9 @@ public sealed class SdkMetadataContractTests
             Calls++;
             var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!;
             Assert.True(body["response_format"]!["json_schema"]!["strict"]!.GetValue<bool>());
+            Assert.Equal(AgentModelPolicy.ChatModel, body["model"]!.GetValue<string>());
+            Assert.Equal("none", body["reasoning_effort"]!.GetValue<string>());
+            Assert.Equal(reconciliation ? 4096 : 1500, body["max_completion_tokens"]!.GetValue<int>());
             if (reconciliation && input is null)
                 input = JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>());
             JsonObject message;
@@ -128,6 +160,7 @@ public sealed class SdkMetadataContractTests
                     // SDK-owned opaque metadata, not additions to our business/tool contracts.
                     message["sdk_extension"] = new JsonObject { ["version"] = 1 };
                     message["tool_calls"]![0]!["sdk_extension"] = "synthetic";
+                    if (padding > 0) message["sdk_padding"] = new string('x', padding);
                 }
             }
             else

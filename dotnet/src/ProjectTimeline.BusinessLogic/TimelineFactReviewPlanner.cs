@@ -34,7 +34,7 @@ public sealed class TimelineFactReviewPlanner(ProjectTimelineDbContext db, Timel
         using var budget = AgentExecutionBudget.Start(new(TimelineFactReviewOptions.MaximumProviderRequests,
             TimelineFactReviewOptions.OutputTokens, TimeSpan.FromMinutes(5))
         {
-            InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) { Counter = counter }
+            InputBudget = AgentModelPolicy.InputBudget() with { Counter = counter }
         }, ct);
         var token = budget.Token;
         var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(db, search, previousProposalId, answers, options, token);

@@ -54,7 +54,7 @@ public static class Program
         try
         {
             var dbOptions = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseNpgsql(connection).Options;
-            var model = environment("TimelineFacts__ExtractionModel") ?? "gpt-4o-mini";
+            var model = environment("TimelineFacts__ExtractionModel") ?? ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
             ITimelineFactProvider CreateProvider()
             {
                 var client = new CustomOpenAIClient(environment("OPENAI_API_KEY")!);
