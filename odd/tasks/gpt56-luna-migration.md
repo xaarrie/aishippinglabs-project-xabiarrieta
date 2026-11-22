@@ -9,9 +9,9 @@ S2: "gpt-5.6-luna debe ser el identificador del modelo de open ai, habria que ac
 S3: "si, adelante" — accepts migration of models, limits and cost calculation, preserving existing call and time limits.
 
 ## Tasks
-T1 [in_progress] S1-S3 — inline centralized chat defaults and separate model context/input capabilities; keep explicit overrides, embedding and call/time caps; commit pending.
+T1 [done] S1-S3 — centralized chat defaults, separate input ceiling, SDK wire policy and preserved overrides/caps; commits 96ee916, a8a673e.
 T2 [done] S2-S3 — per-request pricing, cache-write usage validity and legacy tariffs verified; commit 96ee916.
-T3 [pending] S1-S3 — offline wire compatibility, regression suite, independent verification and documentation; commit pending.
+T3 [done] S1-S3 — offline wire/continuation/accounting checks, full 5674PASS49SKIP suite, independent scoped review and documentation; commit a8a673e.
 
 ## Log
 L1: "quiero que en todos menos en el de embeddings metas gpt-luna-5.6 y que en la busqueda aumentes el budget de entrada"
@@ -35,3 +35,5 @@ L14: Larger valid historical set, literal mixed alternatives, exact page allowan
 
 L15: Job1222PASS measured905172 admission units and756 reply bytes; all public error/counter/immutability assertions retained. Job123 final full offline suite exit0:5674PASS49SKIP0FAIL (5723total); live/SQL/paid gates disabled. Independent final scoped recheck mwroezwz S1/S2MET and no production blocker; remaining operator reference corrected. No live capability, quality or historical-baseline equivalence claim.
 L16: Work-unit boundary: 96ee916 contains only model capability/input-policy foundation and per-request tariffs (8files,186insertions/16deletions), with pricing tests/docs. Next slice contains chat-default/wire integration and its regression fixtures. The branch predates this migration and contains earlier large work; this boundary neither rewrites that history nor authorizes publishing. Unrelated local edits, deleted README and untracked evaluation documentation remain outside migration commits.
+
+L17: Integration work-unit boundary a8a673e: chat-default/wire integration, model-specific bounds, calibrated regression fixtures and migration guide (50files,417insertions/122deletions). Final source candidate is the one checked by job123; only tracking/documentation changed afterward. T1-T3 complete for authorized offline scope. Existing untracked dotnet/docs/evaluation-comparison.md received only three current-default wording corrections and remains untracked rather than committing its unrelated preexisting content. No push or paid run. Risk: item2(sharedguards), item3(sharedaccounting/defaultcontracts); independent scoped reviews and full offline suite complete. Historical UI/hybrid baseline, human/LLM evaluation, and labeler incident remain separate open items.
