@@ -1,0 +1,236 @@
+using ProjectTimeline.Evaluation;
+using Xunit;
+
+namespace ProjectTimeline.Tests;
+
+public sealed class EvaluationTestRunTests
+{
+    private static string Root()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "evaluation-test-runs", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        foreach (var name in EvaluationTestRun.CorpusFiles.Values)
+            File.WriteAllText(Path.Combine(root, name), "Number,Question\n1,Original\n");
+        return root;
+    }
+
+    private static EvaluationEntry Entry(int n, JudgeType role = JudgeType.Human, string answer = "answer") =>
+        EvaluationEntry.FromText(DateTimeOffset.UtcNow, n, "Question", "category", "scenario", role, answer,
+            rating: role == JudgeType.LLM ? EvaluationRating.Good : null);
+
+    [Fact]
+    public async Task FirstOpenFreezesAllCorporaAndReopenNeverCopiesNewSource()
+    {
+        var root = Root();
+        var first = await EvaluationTestRun.OpenAsync(root, "release-1", "search");
+        Assert.Equal(Path.Combine(root, "release-1", "search"), first.DirectoryPath);
+        Assert.Equal(3, Directory.GetFiles(Path.Combine(root, "release-1"), "*.csv").Length);
+        File.WriteAllText(Path.Combine(root, EvaluationTestRun.CorpusFiles["search"]), "changed");
+        var reopened = await EvaluationTestRun.OpenAsync(root, "release-1", "search");
+        Assert.Contains("Original", await File.ReadAllTextAsync(reopened.CsvPath));
+        Assert.Empty((await reopened.ReadAsync()).Entries);
+        Assert.Equal(new[] { "comparison.jsonl", "human.jsonl", "llm.jsonl" },
+            Directory.GetFiles(first.DirectoryPath, "*.jsonl").Select(Path.GetFileName).Order().ToArray());
+    }
+
+    [Theory]
+    [InlineData("../escape")]
+    [InlineData(".")]
+    [InlineData("CON")]
+    [InlineData("test\n")]
+    [InlineData("test/name")]
+    [InlineData("test\\name")]
+    public async Task InvalidIdentifiersLeaveRootUnchanged(string id)
+    {
+        var root = Root();
+        var before = Directory.GetFileSystemEntries(root).Order().ToArray();
+        await Assert.ThrowsAsync<ArgumentException>(() => EvaluationTestRun.OpenAsync(root, id, "search"));
+        Assert.Equal(before, Directory.GetFileSystemEntries(root).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task IncrementalRolesAndSuitesStayIndependentAndAnnotationsSurviveRegeneration()
+    {
+        var root = Root();
+        var search = await EvaluationTestRun.OpenAsync(root, "test", "search");
+        await search.PublishCaseAsync(Entry(1));
+        var store = new EvaluationFileStore(search.ComparisonPath);
+        var snapshot = await store.ReadAsync();
+        await store.EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "human note"), snapshot.Version);
+        await search.PublishCaseAsync(Entry(1, JudgeType.LLM));
+        await search.PublishCaseAsync(Entry(2));
+        var human = EvaluationJsonl.DeserializeFile(await File.ReadAllTextAsync(search.HumanPath));
+        Assert.Equal(2, human.Count);
+        Assert.Equal(EvaluationRating.Bad, human.Single(e => e.Number == 1).Rating);
+        Assert.Equal("human note", human.Single(e => e.Number == 1).Explanation);
+        File.Delete(search.ComparisonPath); // disposable derived fixture, deliberately simulate lost projection
+        Assert.Equal(3, (await store.ReadAsync()).Entries.Count);
+        var extraction = await EvaluationTestRun.OpenAsync(root, "test", "extraction");
+        await extraction.PublishCaseAsync(Entry(1, answer: "different suite"));
+        Assert.Single((await extraction.ReadAsync()).Entries);
+        Assert.Equal(3, (await search.ReadAsync()).Entries.Count);
+    }
+
+    [Fact]
+    public async Task RerunCannotReplaceCompletedResponsesOrEraseAnnotations()
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        var entry = Entry(1);
+        await run.PublishCaseAsync(entry);
+        var rated = await new EvaluationFileStore(run.ComparisonPath).EditAnnotationAsync(
+            new HumanRatingEdit(1, EvaluationRating.Good, "keep"), (await run.ReadAsync()).Version);
+        await run.PublishCaseAsync(entry);
+        Assert.Equal(rated.Version, (await run.ReadAsync()).Version);
+        var before = await File.ReadAllBytesAsync(run.HumanPath);
+        await Assert.ThrowsAsync<EvaluationConcurrencyException>(() => run.PublishCaseAsync(Entry(1, answer: "different")));
+        Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
+        Assert.Equal(rated.Version, (await run.ReadAsync()).Version);
+    }
+
+    [Fact]
+    public async Task ConcurrentRolesPreserveBothAndStaleWebEditsHaveNoEffects()
+    {
+        var root = Root();
+        var run = await EvaluationTestRun.OpenAsync(root, "test", "search");
+        await run.PublishCaseAsync(Entry(1));
+        var stale = await run.ReadAsync();
+        var other = await EvaluationTestRun.OpenAsync(root, "test", "search");
+        await Task.WhenAll(run.PublishCaseAsync(Entry(2)), other.PublishCaseAsync(Entry(1, JudgeType.LLM)));
+        var before = await File.ReadAllBytesAsync(run.HumanPath);
+        await Assert.ThrowsAsync<EvaluationConcurrencyException>(() => new EvaluationFileStore(run.ComparisonPath)
+            .EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "stale"), stale.Version));
+        Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
+        Assert.Equal(3, (await run.ReadAsync()).Entries.Count);
+    }
+
+    [Fact]
+    public async Task PublicationReportsNativeFailureAndRecoversAfterOwnedReaderCloses()
+    {
+        var root = Root();
+        var run = await EvaluationTestRun.OpenAsync(root, "held-reader", "extraction");
+        var before = await File.ReadAllBytesAsync(run.HumanPath);
+        using (var reader = new FileStream(run.HumanPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            var failure = await Record.ExceptionAsync(() => run.PublishCaseWithEvidenceAsync(Entry(1), new { Attempt = "held-reader" }));
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.NotNull(failure);
+                Assert.True(failure is IOException or UnauthorizedAccessException);
+                Assert.Equal("AtomicReplace", failure.Data["Operation"]);
+                Assert.Equal("human.jsonl", failure.Data["TargetFile"]);
+                Assert.Equal(failure.HResult & 0xffff, failure.Data["NativeCode"]);
+                Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
+            }
+            else Assert.Null(failure); // Unix permits replacing a name held by an open reader.
+        }
+        var reopened = await EvaluationTestRun.OpenAsync(root, "held-reader", "extraction");
+        Assert.Single((await reopened.ReadAsync()).Entries);
+        var evidence = await reopened.ReadLogSectionAsync<System.Text.Json.JsonElement>(EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, 1));
+        Assert.Equal("held-reader", evidence.GetProperty("Attempt").GetString());
+    }
+
+    [Fact]
+    public async Task CaseProvenanceIsCommittedWithResponseAndCannotBeReassigned()
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "extraction");
+        var entry = Entry(1);
+        await run.PublishCaseWithEvidenceAsync(entry, new { Attempt = "first", Digest = "original" });
+        var key = EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, 1);
+        var evidence = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>(key);
+        Assert.Equal("first", evidence.GetProperty("Attempt").GetString());
+        var snapshot = await run.ReadAsync();
+        await run.PublishCaseWithEvidenceAsync(entry, new { Attempt = "second", Digest = "other" });
+        Assert.Equal(snapshot.Version, (await run.ReadAsync()).Version);
+        Assert.Equal("first", (await run.ReadLogSectionAsync<System.Text.Json.JsonElement>(key)).GetProperty("Attempt").GetString());
+        await Assert.ThrowsAsync<ArgumentException>(() => run.WriteLogSectionAsync(key, new { Attempt = "overwrite" }));
+        Assert.Equal("first", (await run.ReadLogSectionAsync<System.Text.Json.JsonElement>(key)).GetProperty("Attempt").GetString());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Role_seals_cover_original_bytes_including_encoding(bool utf16)
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        await run.PublishCaseAsync(Entry(1));
+        var content = await File.ReadAllTextAsync(run.HumanPath);
+        var encoding = utf16 ? (System.Text.Encoding)new System.Text.UnicodeEncoding(false, true) : new System.Text.UTF8Encoding(true);
+        await File.WriteAllBytesAsync(run.HumanPath, encoding.GetPreamble().Concat(encoding.GetBytes(content)).ToArray());
+        var comparison = await File.ReadAllBytesAsync(run.ComparisonPath);
+        Assert.NotNull(await Record.ExceptionAsync(() => run.ReadAsync()));
+        Assert.Equal(comparison, await File.ReadAllBytesAsync(run.ComparisonPath));
+    }
+
+    [Fact]
+    public async Task ComparisonRecoversFromInvalidUtf8()
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        var expected = await run.PublishCaseAsync(Entry(1));
+        await File.WriteAllBytesAsync(run.ComparisonPath, [0xff]);
+        Assert.Equal(expected.Version, (await run.ReadAsync()).Version);
+    }
+
+    [Fact]
+    public async Task MissingLogDoesNotEnableLegacyBatchReplacement()
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        await run.PublishCaseAsync(Entry(1));
+        var store = new EvaluationFileStore(run.HumanPath);
+        var version = (await store.ReadAsync()).Version;
+        var before = await File.ReadAllBytesAsync(run.HumanPath);
+        File.Delete(run.LogPath);
+        Assert.NotNull(await Record.ExceptionAsync(() => store.ReplaceJudgeEntriesAsync(JudgeType.Human, [], version)));
+        Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("")]
+    public async Task CorruptPeerSourceDoesNotChangeOtherRoleOrLastGoodComparison(string corrupt)
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        await run.PublishCaseAsync(Entry(1, JudgeType.LLM));
+        var comparison = await File.ReadAllBytesAsync(run.ComparisonPath);
+        var human = await File.ReadAllBytesAsync(run.HumanPath);
+        await File.WriteAllTextAsync(run.LlmPath, corrupt);
+        Assert.NotNull(await Record.ExceptionAsync(() => run.PublishCaseAsync(Entry(1))));
+        Assert.Equal(human, await File.ReadAllBytesAsync(run.HumanPath));
+        Assert.Equal(comparison, await File.ReadAllBytesAsync(run.ComparisonPath));
+    }
+
+    [Fact]
+    public async Task FrozenCsvIsVerifiedBeforeItsSuitesFirstOpen()
+    {
+        var root = Root();
+        await EvaluationTestRun.OpenAsync(root, "test", "search");
+        await File.WriteAllTextAsync(Path.Combine(root, "test", EvaluationTestRun.CorpusFiles["extraction"]), "changed");
+        await Assert.ThrowsAsync<InvalidDataException>(() => EvaluationTestRun.OpenAsync(root, "test", "extraction"));
+    }
+
+    [Fact]
+    public async Task WindowsAliasesCannotBypassManagedStorage()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        await run.PublishCaseAsync(Entry(1));
+        var store = new EvaluationFileStore(Path.Combine(run.DirectoryPath.ToUpperInvariant(), "HUMAN.JSONL"));
+        var before = await File.ReadAllBytesAsync(run.HumanPath);
+        var version = (await run.ReadAsync()).Version;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReplaceJudgeEntriesAsync(JudgeType.Human, [], version));
+        Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
+    }
+
+    [Fact]
+    public async Task RoleFileWebEditsAlsoRefreshComparisonAndLegacyBatchCannotEraseManagedWork()
+    {
+        var run = await EvaluationTestRun.OpenAsync(Root(), "test", "search");
+        await run.PublishCaseAsync(Entry(1));
+        var role = new EvaluationFileStore(run.HumanPath);
+        await role.EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "role edit"), (await role.ReadAsync()).Version);
+        Assert.Equal("role edit", Assert.Single((await run.ReadAsync()).Entries).Explanation);
+        var comparison = new EvaluationFileStore(run.ComparisonPath);
+        var before = (await comparison.ReadAsync()).Version;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => comparison.ReplaceJudgeEntriesAsync(JudgeType.Human, [], before));
+        Assert.Equal(before, (await comparison.ReadAsync()).Version);
+    }
+}

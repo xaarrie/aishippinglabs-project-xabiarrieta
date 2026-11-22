@@ -28,6 +28,8 @@ public sealed class EvaluationFileStore
 
     public async Task<EvaluationSnapshot> ReadAsync(CancellationToken cancellationToken = default)
     {
+        if (EvaluationTestRun.ForFile(path) is { } run)
+            return await run.ReadFileAsync(path, cancellationToken);
         await using var held = await AcquireLockAsync(cancellationToken);
         return Snapshot(await ReadContentAsync(cancellationToken));
     }
@@ -35,6 +37,8 @@ public sealed class EvaluationFileStore
     public Task<EvaluationSnapshot> ReplaceJudgeEntriesAsync(JudgeType judgeType,
         IEnumerable<EvaluationEntry> entries, string expectedVersion, CancellationToken cancellationToken = default)
     {
+        if (EvaluationTestRun.ForFile(path) != null)
+            throw new InvalidOperationException("Managed test runs publish completed cases incrementally; batch replacement is not supported.");
         if (!Enum.IsDefined(judgeType)) throw new ArgumentException("Unknown judge type.", nameof(judgeType));
         var batch = EvaluationEntry.MaterializeUnique(entries);
         if (batch.Any(entry => entry.JudgeType != judgeType))
@@ -49,6 +53,8 @@ public sealed class EvaluationFileStore
     public Task<EvaluationSnapshot> EditAnnotationAsync(EvaluationAnnotationEdit edit,
         string expectedVersion, CancellationToken cancellationToken = default)
     {
+        if (EvaluationTestRun.ForFile(path) is { } run)
+            return run.EditAnnotationAsync(path, edit, expectedVersion, cancellationToken);
         ArgumentNullException.ThrowIfNull(edit);
         ArgumentNullException.ThrowIfNull(edit.Explanation);
         if (edit.Number <= 0) throw new ArgumentException("Number must be positive.", nameof(edit));
@@ -114,7 +120,10 @@ public sealed class EvaluationFileStore
         }
     }
 
-    private async Task<FileStream> AcquireLockAsync(CancellationToken cancellationToken)
+    private Task<FileStream> AcquireLockAsync(CancellationToken cancellationToken) =>
+        AcquirePathLockAsync(path, cancellationToken);
+
+    internal static async Task<FileStream> AcquirePathLockAsync(string path, CancellationToken cancellationToken)
     {
         while (true)
         {
