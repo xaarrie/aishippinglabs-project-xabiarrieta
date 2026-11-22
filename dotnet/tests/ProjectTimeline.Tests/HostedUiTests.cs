@@ -310,13 +310,15 @@ public sealed class HostedUiTests
         Assert.Contains("<legend>Select entries</legend>", workspace);
         Assert.Contains("onRetry={reload}", workspace);
         Assert.Contains("hasData={!!entries.length}", workspace);
-        Assert.Contains("dirty={reviewDirty} blocked={clarificationActive} onActiveChange={setReviewActive}", workspace);
+        Assert.Contains("dirty={reviewDirty}", workspace);
+        Assert.Contains("displayDirty={dirty}", workspace);
+        Assert.Contains("blocked={clarificationActive} onActiveChange={setReviewActive}", workspace);
         var factReview = File.ReadAllText(Path.Combine(client, "FactReview.jsx"));
         var factClient = File.ReadAllText(Path.Combine(client, "factReview.js"));
         Assert.Contains("import FactReview from \"./FactReview.jsx\";", source);
         var edit = workspace[workspace.IndexOf("function EntryEdit", StringComparison.Ordinal)..workspace.IndexOf("function SnapshotMaintenance", StringComparison.Ordinal)];
         var editReview = Assert.Single(Regex.Matches(edit, @"<FactReview\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;
-        foreach (var prop in new[] { "key={id}", "entry={entry}", "canWrite={canWrite && !saving}", "dirty={reviewDirty}",
+        foreach (var prop in new[] { "key={id}", "entry={entry}", "canWrite={canWrite && !saving}", "dirty={reviewDirty}", "displayDirty={dirty}",
             "blocked={clarificationActive}", "onActiveChange={setReviewActive}", "onStateChange={setFactState}", "refreshKey={factRefreshKey}" })
             Assert.Contains(prop, editReview);
         var editExtraction = Assert.Single(Regex.Matches(edit, @"<EntryExtractionWizard\b.*? />", RegexOptions.Singleline).Cast<Match>()).Value;

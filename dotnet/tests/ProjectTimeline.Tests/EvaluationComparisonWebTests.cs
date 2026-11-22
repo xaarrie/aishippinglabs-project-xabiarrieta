@@ -192,6 +192,49 @@ public sealed class EvaluationComparisonWebTests
     }
 
     [Fact]
+    public async Task ManagedRoleAnnotationsSurviveHttpConflictAndProjectionRebuild()
+    {
+        await using var host = await Host.Start();
+        host.Seed();
+        foreach (var csv in EvaluationTestRun.CorpusFiles.Values)
+            await File.WriteAllTextAsync(Path.Combine(host.Root, csv), "Number,Question\n1,Question\n");
+        var run = await EvaluationTestRun.OpenAsync(host.Root, "managed", "search");
+        foreach (var entry in EvaluationJsonl.DeserializeFile(await File.ReadAllTextAsync(host.FilePath)).Where(e => e.Number == 1))
+            await run.PublishCaseAsync(new EvaluationEntry(entry.Date, entry.Number, entry.Question, entry.Category,
+                entry.ScenarioType, entry.JudgeType == JudgeType.Human ? null : entry.Rating, null, "",
+                entry.JudgeType, entry.Response, entry.Input));
+        await host.Session();
+        const string url = "/api/snapshot?file=managed/search/comparison.jsonl";
+        var before = await host.Json(url);
+        var edit = host.Edit(before["version"]!.GetValue<string>());
+        edit["file"] = "managed/search/comparison.jsonl";
+        Assert.Equal(HttpStatusCode.OK, (await host.Post(edit)).StatusCode);
+        var human = await File.ReadAllBytesAsync(run.HumanPath);
+        var llm = await File.ReadAllBytesAsync(run.LlmPath);
+        Assert.Equal(HttpStatusCode.Conflict, (await host.Post(edit)).StatusCode);
+        Assert.Equal(human, await File.ReadAllBytesAsync(run.HumanPath));
+        Assert.Equal(llm, await File.ReadAllBytesAsync(run.LlmPath));
+        var saved = await host.Json(url);
+        edit["version"] = saved["version"]!.GetValue<string>();
+        edit["judgeType"] = "LLM";
+        edit.Remove("rating");
+        edit["correction"] = "Good";
+        Assert.Equal(HttpStatusCode.OK, (await host.Post(edit)).StatusCode);
+        var roles = EvaluationJsonl.DeserializeFile(await File.ReadAllTextAsync(run.HumanPath))
+            .Concat(EvaluationJsonl.DeserializeFile(await File.ReadAllTextAsync(run.LlmPath))).ToArray();
+        Assert.Equal(EvaluationRating.Good, roles.Single(e => e.JudgeType == JudgeType.Human).Rating);
+        Assert.Equal(EvaluationRating.Good, roles.Single(e => e.JudgeType == JudgeType.LLM).Correction);
+        Assert.Equal(EvaluationRating.Bad, roles.Single(e => e.JudgeType == JudgeType.LLM).Rating);
+        var expected = await host.Json(url);
+        File.Delete(run.ComparisonPath); // Only this disposable fixture's derived projection.
+        await run.ReadAsync();
+        var rebuilt = await host.Json(url);
+        Assert.True(JsonNode.DeepEquals(expected, rebuilt));
+        Assert.True(JsonNode.DeepEquals(before["entries"]![0]!["response"], rebuilt["entries"]![0]!["response"]));
+        Assert.True(JsonNode.DeepEquals(before["entries"]![1]!["response"], rebuilt["entries"]![1]!["response"]));
+    }
+
+    [Fact]
     public async Task ExternalChangesAndConcurrentRequestsDoNotSilentlyOverwrite()
     {
         await using var host = await Host.Start();
