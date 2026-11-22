@@ -1,6 +1,8 @@
 # Capture Search fact evaluation runs
 
-Run CSV questions sequentially through production `SearchEntriesAgent`, without correctness scoring, retries or corpus changes. Outputs contain sensitive facts and source text: keep them local, outside the repository, and never commit or upload them.
+For managed test-ID runs, use [SearchFactsJudge](../ProjectTimeline.SearchFactsJudge/README.md) with `--judge human` to capture unrated answers, or its default LLM mode to capture missing answers and judge them. Both use this evaluator's authorized read-only search backend.
+
+The explicit evaluator workflow below runs CSV questions sequentially through production `SearchEntriesAgent`, without correctness scoring, retries or corpus changes. Outputs contain sensitive facts and source text: keep them local, outside the repository, and never commit or upload them.
 
 ## Configuration
 

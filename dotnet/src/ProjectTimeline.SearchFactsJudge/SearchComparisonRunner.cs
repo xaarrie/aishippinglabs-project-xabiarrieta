@@ -18,6 +18,7 @@ public static class SearchComparisonRunner
     public static async Task<SearchComparisonBatch> PrepareAsync(string path, CancellationToken ct = default)
     {
         path = System.IO.Path.GetFullPath(path);
+        EvaluationTestRun.RejectLegacyDestination(path);
         if (!path.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase) || !File.Exists(path)
             || Directory.Exists(path + ".lock")) throw new ArgumentException("Invalid comparison file.");
         foreach (var candidate in new[] { path, path + ".lock" })
@@ -38,6 +39,7 @@ public static class SearchComparisonRunner
         Func<SearchComparisonInput, CancellationToken, Task<ComparisonJudgment>> judge, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(judge);
+        EvaluationTestRun.RejectLegacyDestination(batch.Path);
         var entries = new List<EvaluationEntry>();
         var failures = new List<SearchComparisonFailure>();
         foreach (var row in batch.Cases)

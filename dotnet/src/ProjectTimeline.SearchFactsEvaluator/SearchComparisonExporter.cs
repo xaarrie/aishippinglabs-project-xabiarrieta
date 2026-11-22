@@ -43,6 +43,7 @@ public sealed class SearchComparisonExporter
     public static async Task<SearchComparisonExporter> PrepareAsync(string path, ScenarioInput input,
         IReadOnlyList<EvaluationScenario> definitions, string legacyOutput, CancellationToken ct = default)
     {
+        EvaluationTestRun.RejectLegacyDestination(path);
         ValidatePath(path, input.Path, legacyOutput);
         if (definitions.Count != input.Scenarios.Count) throw new FormatException("Scenario metadata mismatch.");
         var mapped = new Dictionary<int, EvaluationScenario>();

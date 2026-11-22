@@ -2,6 +2,7 @@
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.SearchFactsEvaluator\ProjectTimeline.SearchFactsEvaluator.csproj" />
     <ProjectReference Include="..\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj" />
     <ProjectReference Include="..\ProjectTimeline.EvaluationLabeler\ProjectTimeline.EvaluationLabeler.csproj" />
     <!-- Share the labeler's internal reversible CSV codec without opening a writable LabelStore. -->

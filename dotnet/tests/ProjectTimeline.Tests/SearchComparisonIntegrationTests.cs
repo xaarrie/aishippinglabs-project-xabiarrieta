@@ -176,7 +176,10 @@ public sealed class SearchComparisonIntegrationTests
     [Fact]
     public void Common_input_accepts_the_unchanged_legacy_fifty_row_csv_and_cross_checks_metadata()
     {
-        var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../../evals/search_facts_evaluation_scenarios.csv"));
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "evals", "search_facts_evaluation_scenarios.csv"))) root = root.Parent;
+        Assert.NotNull(root);
+        var path = Path.Combine(root.FullName, "evals", "search_facts_evaluation_scenarios.csv");
         var bytes = File.ReadAllBytes(path);
         var parsed = SearchComparisonExporter.ParseInput(bytes, path);
         Assert.Equal(50, parsed.Definitions.Count);

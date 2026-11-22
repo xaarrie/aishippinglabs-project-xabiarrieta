@@ -6,7 +6,7 @@ public sealed record EvaluatorCommand(string? Input, string? Output, Guid ActorI
     Guid ExpectedProjectId, bool Preflight, bool ListScopes)
 {
     public string? ComparisonOutput { get; init; }
-    public const string Usage = "SearchFactsEvaluator --list-scopes | --input <csv> --actor-id <guid> --timeline-id <guid> --expected-project-id <guid> --output <new-adjacent.jsonl> [--comparison-output <canonical.jsonl>] [--preflight]";
+    public const string Usage = "SearchFactsEvaluator --list-scopes | --input <csv> --actor-id <guid> --timeline-id <guid> --expected-project-id <guid> --output <new-adjacent.jsonl> [--comparison-output <canonical.jsonl>] [--preflight]\nFor managed test-ID capture, use SearchFactsJudge --judge human; see its --help.";
     public static EvaluatorCommand Parse(string[] args, EvaluationDirectorySettings? settings = null)
     {
         if (args is ["--list-scopes"]) return new(null, null, Guid.Empty, Guid.Empty, Guid.Empty, false, true);
