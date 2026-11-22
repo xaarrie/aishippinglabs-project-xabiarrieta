@@ -7,6 +7,9 @@ namespace ProjectTimeline.FactsEvaluator;
 public sealed record FactCommandOptions(FactRunMode Mode, string Input, string Comparison,
     string? SourceReport, string? Report, string Model, int TimeoutSeconds)
 {
+    public bool Managed { get; init; }
+    public string? TestId { get; init; }
+    public string EvaluationsRoot { get; init; } = "Evaluations";
     public bool IsJudge => Mode is FactRunMode.JudgeExtract or FactRunMode.JudgeValidate;
     public bool IsValidation => Mode is FactRunMode.Validate or FactRunMode.JudgeValidate;
 }
@@ -15,12 +18,17 @@ public static class FactEvaluatorCommand
 {
     public const string Usage = """
         FactsEvaluator (launch-process OPENAI_API_KEY only; no database; application-local evaluation directory settings)
+          extract|validate|judge-extract|judge-validate [--test-id <id>] [--evaluations-root <directory>]
+        Managed mode prompts for a test ID when omitted; default root is ./Evaluations.
+        The first invocation freezes all CSVs; role files and comparison update incrementally.
+        Judge modes capture missing target responses first. Failed/interrupted attempts are not replayed.
+        Legacy explicit paths:
           extract       --input <CSV> --output <comparison.jsonl> [--report <new.json>]
           validate      --input <CSV> --output <comparison.jsonl> [--report <new.json>]
           judge-extract --input <CSV> --comparison <existing.jsonl> --source-report <target.json> [--report <new.json>]
           judge-validate --input <CSV> --comparison <existing.jsonl> --source-report <target.json> [--report <new.json>]
         Shared: --model <id> (default gpt-5.6-luna), --timeout-seconds <1..600> (default 60).
-        --help or <mode> --help is fully offline. Reports are always new; parent directories must exist.
+        --help or <mode> --help is fully offline. Legacy reports are always new; parent directories must exist.
         Exit: 0 completed, 2 invalid/technical/publication failure, 130 caller cancellation.
         Complete attempt batches may publish successful rows while technical failures leave gaps (exit 2).
         """;
@@ -33,20 +41,27 @@ public static class FactEvaluatorCommand
         for (var i = 1; i < args.Length; i += 2)
         {
             if (i + 1 >= args.Length || args[i] is not ("--input" or "--output" or "--comparison" or "--source-report"
-                or "--report" or "--model" or "--timeout-seconds") || string.IsNullOrWhiteSpace(args[i + 1])
+                or "--report" or "--model" or "--timeout-seconds" or "--test-id" or "--evaluations-root") || string.IsNullOrWhiteSpace(args[i + 1])
                 || args[i + 1].StartsWith("--", StringComparison.Ordinal) || !options.TryAdd(args[i], args[i + 1])) throw new ArgumentException("Invalid option.");
         }
         var judge = mode is FactRunMode.JudgeExtract or FactRunMode.JudgeValidate;
-        if (!options.TryGetValue("--input", out var input) || !options.TryGetValue(judge ? "--comparison" : "--output", out var comparison)
+        var legacy = options.Keys.Any(k => k is "--input" or "--output" or "--comparison" or "--source-report" or "--report");
+        if (legacy && (options.ContainsKey("--test-id") || options.ContainsKey("--evaluations-root"))) throw new ArgumentException("Invalid mode options.");
+        options.TryGetValue("--input", out var input);
+        options.TryGetValue(judge ? "--comparison" : "--output", out var comparison);
+        if (legacy && (input is null || comparison is null
             || (judge && (!options.ContainsKey("--source-report") || options.ContainsKey("--output")))
-            || (!judge && (options.ContainsKey("--comparison") || options.ContainsKey("--source-report")))) throw new ArgumentException("Invalid mode options.");
+            || (!judge && (options.ContainsKey("--comparison") || options.ContainsKey("--source-report"))))) throw new ArgumentException("Invalid mode options.");
         var seconds = 60;
         if (options.TryGetValue("--timeout-seconds", out var raw)
             && (!int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out seconds) || seconds is < 1 or > 600)) throw new ArgumentException("Invalid timeout.");
         var model = options.GetValueOrDefault("--model", ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel);
         if (model.Any(char.IsControl) || model != model.Trim()) throw new ArgumentException("Invalid model.");
-        return new(mode, input, settings?.ResolveCanonicalPath(comparison) ?? comparison,
-            options.GetValueOrDefault("--source-report"), options.GetValueOrDefault("--report"), model, seconds);
+        var id = options.GetValueOrDefault("--test-id");
+        if (id is not null) EvaluationTestRun.ValidateId(id);
+        return new(mode, input ?? "", legacy ? settings?.ResolveCanonicalPath(comparison!) ?? comparison! : "",
+            options.GetValueOrDefault("--source-report"), options.GetValueOrDefault("--report"), model, seconds)
+        { Managed = !legacy, TestId = id, EvaluationsRoot = options.GetValueOrDefault("--evaluations-root", "Evaluations") };
     }
     private static FactRunMode Mode(string mode) => mode switch
     {
@@ -59,13 +74,25 @@ public static class FactEvaluatorCommand
         Func<string, string?>? readEnvironment = null,
         Func<string, string, FactEvaluationAgents>? factFactory = null,
         Func<string, string, int, StructuredComparisonJudge>? judgeFactory = null,
-        CancellationToken ct = default, Func<EvaluationDirectorySettings>? loadSettings = null)
+        CancellationToken ct = default, Func<EvaluationDirectorySettings>? loadSettings = null, TextReader? input = null)
     {
         try
         {
             if (args is ["--help"] || (args.Length == 2 && args[1] == "--help" && Enum.IsDefined(Mode(args[0]))))
             { await output.WriteLineAsync(Usage); return 0; }
-            var command = Parse(args, loadSettings?.Invoke());
+            var command = Parse(args);
+            if (!command.Managed && loadSettings is not null) command = Parse(args, loadSettings());
+            if (command.Managed)
+            {
+                var id = command.TestId;
+                if (id is null)
+                {
+                    await output.WriteAsync("Test ID: ");
+                    id = await (input ?? Console.In).ReadLineAsync(ct);
+                    if (id is null) throw new ArgumentException("Test ID required.");
+                }
+                return await FactManagedRunner.RunAsync(command, id, output, error, readEnvironment, factFactory, judgeFactory, ct);
+            }
             using var suite = await FactSuitePreparation.PrepareAsync(command, ct);
             await output.WriteLineAsync("Report: " + suite.ReportPath);
             string Key()

@@ -41,6 +41,7 @@ public static class FactSuitePreparation
     public static async Task<FactPreparedSuite> PrepareAsync(FactCommandOptions command, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+        EvaluationTestRun.RejectLegacyDestination(command.Comparison);
         var input = SafePath(command.Input, ".csv", required: true);
         var comparison = SafePath(command.Comparison, ".jsonl", required: command.IsJudge);
         var sourceReport = command.SourceReport is null ? null : SafePath(command.SourceReport, ".json", required: true);
