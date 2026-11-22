@@ -263,26 +263,9 @@ public sealed class AgentRequestTokenCounter : IAgentRequestTokenCounter
         var data = System.ClientModel.Primitives.ModelReaderWriter.Write((OpenAI.Chat.ChatCompletion)raw);
         using var document = JsonDocument.Parse(data.ToMemory(), new JsonDocumentOptions { MaxDepth = 32 });
         var root = document.RootElement;
-        RequireKeys(root, "id", "object", "created", "model", "choices", "usage", "system_fingerprint", "service_tier");
-        foreach (var choice in root.GetProperty("choices").EnumerateArray())
-        {
-            ct.ThrowIfCancellationRequested();
-            RequireKeys(choice, "index", "finish_reason", "message", "logprobs");
-            var message = choice.GetProperty("message");
-            RequireKeys(message, "role", "content", "refusal", "tool_calls", "function_call");
-            foreach (var property in message.EnumerateObject())
-            {
-                if (property.Name == "tool_calls")
-                {
-                    if (property.Value.ValueKind == JsonValueKind.Null) continue;
-                    foreach (var tool in property.Value.EnumerateArray()) ValidateRawToolCall(tool);
-                }
-                else if (property.Name == "function_call" && property.Value.ValueKind != JsonValueKind.Null)
-                    ValidateRawFunction(property.Value);
-                else if (property.Value.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)) throw Unsupported();
-            }
-        }
-        SafeValue(root, ct); // Depth/cancellation check also covers metadata/log-probability arrays.
+        // The SDK type owns its transport contract. Bound and count the complete representation;
+        // do not reinterpret SDK metadata as our business-response or tool-argument schema.
+        SafeValue(root, ct);
         return root.Clone();
     }
 
@@ -292,29 +275,8 @@ public sealed class AgentRequestTokenCounter : IAgentRequestTokenCounter
         if (raw.GetType() != typeof(OpenAI.Chat.ChatToolCall)) throw Unsupported();
         var data = System.ClientModel.Primitives.ModelReaderWriter.Write((OpenAI.Chat.ChatToolCall)raw);
         using var document = JsonDocument.Parse(data.ToMemory(), new JsonDocumentOptions { MaxDepth = 32 });
-        ValidateRawToolCall(document.RootElement);
         SafeValue(document.RootElement, ct);
         return document.RootElement.Clone();
-    }
-
-    private static void ValidateRawToolCall(JsonElement tool)
-    {
-        RequireKeys(tool, "id", "type", "function");
-        if (tool.GetProperty("type").GetString() != "function" || tool.GetProperty("id").ValueKind != JsonValueKind.String) throw Unsupported();
-        ValidateRawFunction(tool.GetProperty("function"));
-    }
-
-    private static void ValidateRawFunction(JsonElement function)
-    {
-        RequireKeys(function, "name", "arguments");
-        if (function.GetProperty("name").ValueKind != JsonValueKind.String ||
-            function.GetProperty("arguments").ValueKind != JsonValueKind.String) throw Unsupported();
-    }
-
-    private static void RequireKeys(JsonElement value, params string[] names)
-    {
-        if (value.ValueKind != JsonValueKind.Object || value.EnumerateObject().Any(p => !names.Contains(p.Name, StringComparer.Ordinal)))
-            throw Unsupported();
     }
 
     private static object? MessageAttribution(ChatMessage message)

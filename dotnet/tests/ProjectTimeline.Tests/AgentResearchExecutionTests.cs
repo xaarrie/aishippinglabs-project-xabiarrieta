@@ -517,7 +517,7 @@ public sealed class AgentResearchExecutionTests
     [Theory]
     [InlineData("future_reference")]
     [InlineData("audio")]
-    public async Task Review_SDK_raw_completion_cannot_hide_unsupported_context_on_a_continuation(string rawField)
+    public async Task Review_SDK_metadata_is_counted_but_unsupported_audio_still_fails(string rawField)
     {
         using var handler = new ToolHttp(rawField);
         using var http = new HttpClient(handler);
@@ -527,6 +527,14 @@ public sealed class AgentResearchExecutionTests
         using var cost = AgentCostSession.Start();
         using var scope = AgentExecutionBudget.Start(new(4, 1500, TimeSpan.FromSeconds(60))
         { InputBudget = new(200000, 2000) });
+        if (rawField == "future_reference")
+        {
+            await agent.RunAsync("offline", CancellationToken.None);
+            Assert.Equal(2, handler.Calls);
+            Assert.Equal(2, cost.GetSnapshot().Totals.CallCount);
+            Assert.Equal(2, scope.ProviderCallCount);
+            return;
+        }
         var error = await Assert.ThrowsAsync<AgentInputBudgetException>(() => agent.RunAsync("offline", CancellationToken.None));
         Assert.Equal(AgentInputBudgetReason.UnsupportedRequest, error.Reason);
         Assert.Equal(1, handler.Calls);
