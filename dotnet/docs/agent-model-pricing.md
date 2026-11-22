@@ -4,19 +4,25 @@ Ordinary `LocalCustomAgent` and `LocalCustomHarnessAgent` runs automatically own
 
 ## Dated USD catalog
 
-Verified on **2026-10-25** against the official model pages; these are dated estimates, not live pricing or invoice guarantees. No network lookup occurs during accounting.
+Luna verified on **2026-11-22**; legacy rates retained from **2026-10-25** against the official model pages; these are dated estimates, not live pricing or invoice guarantees. No network lookup occurs during accounting.
 
 | Exact model ID | Input / 1M tokens | Cached input / 1M | Output / 1M |
 |---|---:|---:|---:|
+| `gpt-5.6-luna` (≤272,000 input) | $0.20 | $0.02 | $1.20 |
+| `gpt-5.6-luna` (>272,000 input) | $0.40 | $0.04 | $1.80 |
 | `gpt-4o-mini` | $0.15 | $0.075 | $0.60 |
 | `gpt-4o-mini-2024-07-18` (documented default snapshot) | $0.15 | $0.075 | $0.60 |
 | `text-embedding-3-small` | $0.02 | Not claimed | $0 (no generated text) |
 
-Sources: [GPT-4o mini](https://developers.openai.com/api/docs/models/gpt-4o-mini), [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small). The GPT-4o mini page marks the model deprecated; this feature does not upgrade models.
+Sources: [GPT-4o mini](https://developers.openai.com/api/docs/models/gpt-4o-mini), [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small). Chat defaults now use [GPT-5.6 Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna); explicit model overrides remain supported. [Standard pricing](https://developers.openai.com/api/docs/pricing) and [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) define the new tiers.
 
 ## Calculation and unknowns
 
-For discounted chat input, decimal cost is `((input - cached) × inputRate + cached × cachedRate + output × outputRate) / 1,000,000`. Cache and reasoning counts are subsets, never extra billable tokens. Embedding cost is `input × 0.02 / 1,000,000`; vectors are not text output tokens.
+For Luna, choose the tier **per request**, not from session totals. Default 30-minute cache writes cost $0.25/1M at or below 272,000 input tokens and $0.50/1M above it; these replace ordinary input charges, not an additive fee. Input cost is `((input - cachedReads - cacheWrites) × inputRate + cachedReads × cachedRate + cacheWrites × writeRate) / 1,000,000`. The entire request uses the long-context tier when input is strictly greater than 272,000. Output already includes reasoning tokens. The integration does not request Responses-only 12-hour writes. Nonstandard service tiers are not priced as standard.
+
+The installed SDK may retain `cache_write_tokens` only in its typed raw usage. Accounting extracts that numeric field without retaining payloads; omitted writes in a valid Chat Completions usage object mean zero, while missing or invalid breakdowns remain unknown.
+
+For legacy discounted chat input, decimal cost is `((input - cached) × inputRate + cached × cachedRate + output × outputRate) / 1,000,000`. Cache and reasoning counts are subsets, never extra billable tokens. Embedding cost is `input × 0.02 / 1,000,000`; vectors are not text output tokens.
 
 - Response model ID wins over requested/configured ID. Matching is ordinal and exact; unknown snapshots/prefixes are not inferred.
 - Missing or invalid discount-sensitive cache counts leave `EstimatedTotalCost` null. `KnownEstimatedCost` retains priceable components (for example, output), not a complete total.
@@ -34,4 +40,4 @@ All wrapper text/typed/structured overloads enter the central `AgentTelemetry.Ru
 
 Final fake OTLP tests decode numeric costs, currency, completeness and counters through the real registered processors/exporter for ordinary plain/harness loops without manual sessions. Missing cache counts preserve numeric known output cost but omit the full total; unknown models and failed provider calls remain visibly incomplete.
 
-Raw `GetChatClient` retains its identity and is untracked unless explicitly decorated. Direct `CreateAgent`/`CreateHarnessAgent` consumers, including JudgeAgent, require an explicit session for accounting; streaming remains untracked. These are not global invoice totals. Await all work before disposing explicit sessions; intentionally nested explicit sessions retain their existing independent attribution.
+Raw `GetChatClient` remains untracked unless explicitly decorated. Luna receives a provider-specific leaf adapter for nonreasoning output and compatible parameters; injected clients and explicit other models retain their existing path. Direct `CreateAgent`/`CreateHarnessAgent` consumers, including JudgeAgent, require an explicit session for accounting; streaming remains untracked. These are not global invoice totals. Await all work before disposing explicit sessions; intentionally nested explicit sessions retain their existing independent attribution.

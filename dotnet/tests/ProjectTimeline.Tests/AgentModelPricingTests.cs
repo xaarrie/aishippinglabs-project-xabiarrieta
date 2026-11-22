@@ -43,9 +43,9 @@ public sealed class AgentModelPricingTests
     [Fact]
     public void Catalog_is_immutable_dated_and_has_only_documented_exact_keys()
     {
-        Assert.Equal(new DateOnly(2026, 10, 25), AgentModelPricing.VerifiedOn);
-        Assert.Equal(new[] { "gpt-4o-mini", "gpt-4o-mini-2024-07-18", "text-embedding-3-small" }, AgentModelPricing.Usd.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal("https://developers.openai.com/api/docs/models/gpt-4o-mini", AgentModelPricing.ChatSource);
+        Assert.Equal(new DateOnly(2026, 11, 22), AgentModelPricing.VerifiedOn);
+        Assert.Equal(new[] { "gpt-4o-mini", "gpt-4o-mini-2024-07-18", "gpt-5.6-luna", "text-embedding-3-small" }, AgentModelPricing.Usd.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal("https://developers.openai.com/api/docs/models/gpt-5.6-luna", AgentModelPricing.ChatSource);
         Assert.Equal("https://developers.openai.com/api/docs/models/text-embedding-3-small", AgentModelPricing.EmbeddingSource);
         Assert.Throws<NotSupportedException>(() => ((IDictionary<string, AgentTokenPricing>)AgentModelPricing.Usd).Clear());
         Assert.Null(AgentModelPricing.Usd["text-embedding-3-small"].CachedInputPerMillionTokens);

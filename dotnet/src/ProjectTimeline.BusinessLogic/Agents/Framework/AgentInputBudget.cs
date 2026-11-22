@@ -9,6 +9,9 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework;
 public sealed record AgentInputBudgetOptions(int ContextWindowTokens = 32768, int SafetyMarginTokens = 2048)
 {
     public IAgentRequestTokenCounter Counter { get; init; } = new AgentRequestTokenCounter();
+    public int? MaximumInputTokens { get; init; }
+    public long AvailableTokens(int reservedOutputTokens) => Math.Min(
+        (long)ContextWindowTokens - SafetyMarginTokens - reservedOutputTokens, MaximumInputTokens ?? long.MaxValue);
 }
 
 internal static class AgentInputBudget
@@ -16,7 +19,7 @@ internal static class AgentInputBudget
     internal static void Validate(AgentExecutionBudgetOptions execution)
     {
         if (execution.InputBudget is not { } input) return;
-        if (input.Counter is null || input.ContextWindowTokens <= 0 || input.SafetyMarginTokens <= 0 ||
+        if (input.Counter is null || input.ContextWindowTokens <= 0 || input.SafetyMarginTokens <= 0 || input.MaximumInputTokens is <= 0 ||
             (long)execution.MaxOutputTokens + input.SafetyMarginTokens >= input.ContextWindowTokens)
             throw new ArgumentOutOfRangeException(nameof(execution), "Input limits must leave positive context after output and safety reserves.");
     }
@@ -39,7 +42,7 @@ internal static class AgentInputBudget
             var count = input.Counter.CountTokens(materialized, options, ct);
             ct.ThrowIfCancellationRequested();
             if (count < 0) throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest);
-            var available = (long)input.ContextWindowTokens - input.SafetyMarginTokens - options.MaxOutputTokens.Value;
+            var available = input.AvailableTokens(options.MaxOutputTokens.Value);
             if (count > available) throw new AgentInputBudgetException(AgentInputBudgetReason.InputLimit);
             return materialized;
         }

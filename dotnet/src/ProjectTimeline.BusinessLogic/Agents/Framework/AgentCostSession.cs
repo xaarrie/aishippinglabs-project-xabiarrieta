@@ -88,7 +88,7 @@ public sealed class AgentCostSession : IDisposable
     }
 
     internal void CompleteCall(string? requestedModel, ChatResponse? response) =>
-        CompleteCall(requestedModel, response?.ModelId, Counts.Read(response?.Usage));
+        CompleteCall(requestedModel, response?.ModelId, Counts.Read(response?.Usage), CacheWriteUsage.Read(response));
 
     internal void CompleteEmbeddingCall(string requestedModel, OpenAI.Embeddings.OpenAIEmbeddingCollection? response) =>
         CompleteCall(requestedModel, response?.Model, Counts.Read(response?.Usage is { } usage ? new UsageDetails
@@ -97,17 +97,22 @@ public sealed class AgentCostSession : IDisposable
             OutputTokenCount = 0 // Embedding vectors are not generated text tokens.
         } : null));
 
-    private void CompleteCall(string? requestedModel, string? responseModel, Counts counts)
+    private void CompleteCall(string? requestedModel, string? responseModel, Counts counts, CacheWriteUsage cacheWrite = default)
     {
         lock (gate)
         {
             if (disposed) return;
             var model = string.IsNullOrEmpty(responseModel) ? requestedModel : responseModel;
             prices.TryGetValue(model ?? "", out var price); // Exact response ID wins; no alias/fuzzy fallback.
+            if (cacheWrite.Invalid || (cacheWrite.Tokens is { } written && counts.Input is { } totalInput
+                && (decimal)written + (counts.Cached ?? 0) > totalInput)) counts = counts with { Complete = false };
+            if (price?.LongContextThresholdTokens is { } threshold)
+                price = counts.Input is not { } input || !cacheWrite.StandardTier ? null
+                    : input > threshold ? price.LongContextPricing : price;
             decimal? inputCost = null, outputCost = null;
             if (price is not null)
             {
-                inputCost = PriceInput(counts, price);
+                inputCost = PriceInput(counts, price, cacheWrite.Tokens);
                 outputCost = Multiply(counts.Output, price.OutputPerMillionTokens);
             }
             var knownCost = Add(inputCost ?? 0m, outputCost ?? 0m);
@@ -128,8 +133,15 @@ public sealed class AgentCostSession : IDisposable
         return value;
     }
 
-    private static decimal? PriceInput(Counts counts, AgentTokenPricing price)
+    private static decimal? PriceInput(Counts counts, AgentTokenPricing price, long? writes)
     {
+        if (price.CacheWritePerMillionTokens is { } writeRate)
+        {
+            if (counts.Input is not { } all || counts.Cached is not { } cachedRead || writes is not { } written
+                || written < 0 || cachedRead < 0 || (decimal)written + cachedRead > all) return null;
+            return Add(Add(Multiply(all - cachedRead - written, price.InputPerMillionTokens),
+                Multiply(cachedRead, price.CachedInputPerMillionTokens ?? price.InputPerMillionTokens)), Multiply(written, writeRate));
+        }
         if (price.CachedInputPerMillionTokens is not { } cachedRate || cachedRate == price.InputPerMillionTokens)
             return Multiply(counts.Input, price.InputPerMillionTokens);
         // Missing/invalid discount-sensitive cache counts are unknown, NOT assumed zero.
@@ -154,6 +166,31 @@ public sealed class AgentCostSession : IDisposable
     {
         try { return checked(a + b); }
         catch (OverflowException) { return null; }
+    }
+
+    // SDK versions can preserve new usage fields in their raw typed response before projecting them.
+    // Only primitive billing counters are extracted; no messages or provider payloads are retained.
+    private readonly record struct CacheWriteUsage(long? Tokens, bool StandardTier, bool Invalid = false)
+    {
+        public static CacheWriteUsage Read(ChatResponse? response)
+        {
+            if (response?.RawRepresentation is not OpenAI.Chat.ChatCompletion raw) return default;
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(System.ClientModel.Primitives.ModelReaderWriter.Write(raw).ToMemory());
+                var root = doc.RootElement;
+                var standard = !root.TryGetProperty("service_tier", out var tier) || tier.ValueKind == System.Text.Json.JsonValueKind.Null
+                    || tier.GetString() == "default";
+                if (!root.TryGetProperty("usage", out var usage) || usage.ValueKind != System.Text.Json.JsonValueKind.Object)
+                    return new(null, standard);
+                long? writes = 0; // Chat Completions documents an omitted cache_write_tokens as zero.
+                if (usage.TryGetProperty("prompt_tokens_details", out var details) && details.ValueKind == System.Text.Json.JsonValueKind.Object
+                    && details.TryGetProperty("cache_write_tokens", out var value))
+                    writes = value.TryGetInt64(out var tokens) && tokens >= 0 ? tokens : null;
+                return new(writes, standard, writes is null);
+            }
+            catch { return new(null, false, true); } // Invalid reported billing; never expose or retain provider data.
+        }
     }
 
     private readonly record struct Counts(long? Input, long? Output, long? Total, long? Cached, long? Reasoning, bool Complete)
