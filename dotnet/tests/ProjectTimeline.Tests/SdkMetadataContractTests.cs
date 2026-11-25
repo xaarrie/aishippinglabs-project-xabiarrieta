@@ -143,8 +143,14 @@ public sealed class SdkMetadataContractTests
             Assert.Equal(AgentModelPolicy.ChatModel, body["model"]!.GetValue<string>());
             Assert.Equal("none", body["reasoning_effort"]!.GetValue<string>());
             Assert.Equal(reconciliation ? 4096 : 1500, body["max_completion_tokens"]!.GetValue<int>());
-            if (reconciliation && input is null)
-                input = JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>());
+            if (reconciliation)
+            {
+                const string rule = "For Accepted, reason must be null and relatedIds must be empty. For Conflict, reason must be a nonblank specific explanation.";
+                Assert.Contains(rule, body["messages"]![0]!["content"]!.GetValue<string>());
+                Assert.Equal(rule, body["response_format"]!["json_schema"]!["schema"]!["properties"]!["reason"]!["description"]!.GetValue<string>());
+                if (input is null)
+                    input = JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>());
+            }
             JsonObject message;
             if (Calls == 1)
             {

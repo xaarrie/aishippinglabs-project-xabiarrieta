@@ -29,6 +29,7 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
         or an empty relatedIds array for genuine ambiguity. Technical failure is not semantic ambiguity.
         For clarification only, an Accepted result may identify actually returned facts superseded by the candidate,
         each with a specific reason. Never invalidate on Conflict. Draft reconciliation must not invalidate.
+        For Accepted, reason must be null and relatedIds must be empty. For Conflict, reason must be a nonblank specific explanation.
         Copy inputId and candidateId. Never invent IDs or authorization.
         """;
     private static readonly JsonElement RegenerationSchema = JsonSerializer.Deserialize<JsonElement>("""
@@ -41,7 +42,7 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
     private static readonly JsonElement DecisionSchema = JsonSerializer.Deserialize<JsonElement>("""
         {"type":"object","additionalProperties":false,"required":["inputId","candidateId","state","reason","relatedIds","invalidations"],"properties":{
         "inputId":{"type":"string"},"candidateId":{"type":"string"},"state":{"type":"string","enum":["Accepted","Conflict"]},
-        "reason":{"anyOf":[{"type":"string","minLength":1,"maxLength":4000},{"type":"null"}]},
+        "reason":{"description":"For Accepted, reason must be null and relatedIds must be empty. For Conflict, reason must be a nonblank specific explanation.","anyOf":[{"type":"string","minLength":1,"maxLength":4000},{"type":"null"}]},
         "relatedIds":{"type":"array","maxItems":200,"items":{"type":"string"}},
         "invalidations":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,
         "required":["factId","reason"],"properties":{"factId":{"type":"string"},"reason":{"type":"string"}}}}}}
