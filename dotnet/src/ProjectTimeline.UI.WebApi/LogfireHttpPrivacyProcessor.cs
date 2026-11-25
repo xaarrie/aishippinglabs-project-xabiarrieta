@@ -3,11 +3,13 @@ using OpenTelemetry;
 
 namespace ProjectTimeline.UI.WebApi;
 
-/// <summary>Allowlist only the host HTTP boundary, before the exporter can enqueue it.</summary>
+/// <summary>Restricts host HTTP server spans to allowlisted metadata before export.</summary>
 internal sealed class LogfireHttpPrivacyProcessor : BaseProcessor<Activity>
 {
+    /// <summary>Names the activity property holding the normalized request method.</summary>
     private const string MethodProperty = "ProjectTimeline.SafeHttpMethod";
 
+    /// <summary>Strips inherited trace state and captures an allowlisted method from the HTTP request.</summary>
     internal static void CaptureMethod(Activity activity, HttpRequest request)
     {
         // Strip the untrusted tracestate header after SDK extraction, before agent descendants.
@@ -20,16 +22,24 @@ internal sealed class LogfireHttpPrivacyProcessor : BaseProcessor<Activity>
         });
     }
 
-    private static bool IsHttpServer(Activity activity) => activity.Kind == ActivityKind.Server
+    /// <summary>Identifies the ASP.NET Core hosting activity for an incoming request.</summary>
+    private static bool IsHttpServer(Activity activity) =>
+        activity.Kind == ActivityKind.Server
         && activity.Source.Name == "Microsoft.AspNetCore"
         && activity.OperationName == "Microsoft.AspNetCore.Hosting.HttpRequestIn";
 
+    /// <summary>Replaces request span metadata with safe values and drops spans with events or links.</summary>
     public override void OnEnd(Activity activity)
     {
-        if (!IsHttpServer(activity)) return;
+        if (!IsHttpServer(activity))
+            return;
+
+        // Read the only candidate values before clearing all tags from the request activity.
         var method = activity.GetCustomProperty(MethodProperty) as string ?? "_OTHER";
         var status = activity.GetTagItem("http.response.status_code");
-        foreach (var tag in activity.TagObjects.ToArray()) activity.SetTag(tag.Key, null);
+        foreach (var tag in activity.TagObjects.ToArray())
+            activity.SetTag(tag.Key, null);
+
         activity.DisplayName = "HTTP request";
         activity.TraceStateString = null;
         activity.SetStatus(activity.Status); // Clear any exception/status description, preserving the code.

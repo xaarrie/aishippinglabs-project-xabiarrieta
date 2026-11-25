@@ -9,13 +9,16 @@ namespace ProjectTimeline.UI.WebApi;
 /// <summary>Opt-in, host-owned export of minimal HTTP roots and safe framework run spans.</summary>
 public static class LogfireTelemetry
 {
-    public static IServiceCollection AddLogfireTelemetry(this IServiceCollection services, IConfiguration configuration)
+    /// <summary>Registers the shared capture policy and enables OTLP tracing only with valid Logfire settings.</summary>
+    public static IServiceCollection AddLogfireTelemetry(
+        this IServiceCollection services, IConfiguration configuration)
     {
         var endpointSetting = configuration["Logfire:Endpoint"];
         var token = configuration["Logfire:Token"];
         var hasEndpoint = !string.IsNullOrWhiteSpace(endpointSetting);
         var hasToken = !string.IsNullOrWhiteSpace(token);
-        if (!hasEndpoint && !hasToken) return services.AddAgentTelemetryOptions(configuration);
+        if (!hasEndpoint && !hasToken)
+            return services.AddAgentTelemetryOptions(configuration);
         if (!hasEndpoint || !hasToken)
             throw new InvalidOperationException("Configure both Logfire:Endpoint and Logfire:Token to enable agent tracing.");
 
@@ -23,8 +26,11 @@ public static class LogfireTelemetry
         if (!Uri.TryCreate(endpointSetting, UriKind.Absolute, out var endpoint)
             || endpoint.Scheme != Uri.UriSchemeHttps
             || endpoint.Host is not ("logfire-eu.pydantic.dev" or "logfire-us.pydantic.dev")
-            || !endpoint.IsDefaultPort || endpoint.AbsolutePath != "/v1/traces"
-            || endpoint.UserInfo.Length != 0 || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0)
+            || !endpoint.IsDefaultPort
+            || endpoint.AbsolutePath != "/v1/traces"
+            || endpoint.UserInfo.Length != 0
+            || endpoint.Query.Length != 0
+            || endpoint.Fragment.Length != 0)
             throw new InvalidOperationException("Logfire:Endpoint must be an EU or US Logfire HTTPS endpoint ending in /v1/traces, without credentials, query or fragment.");
 
         // OTLP headers use comma-separated key=value syntax. Accept a raw write token only.
@@ -33,7 +39,9 @@ public static class LogfireTelemetry
 
         services.AddAgentTelemetryOptions(configuration);
         var serviceName = configuration["Logfire:ServiceName"];
-        if (string.IsNullOrWhiteSpace(serviceName)) serviceName = "ProjectTimeline.WebApi";
+        if (string.IsNullOrWhiteSpace(serviceName))
+            serviceName = "ProjectTimeline.WebApi";
+
         services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(serviceName))
             .WithTracing(tracing => tracing
@@ -58,10 +66,11 @@ public static class LogfireTelemetry
         return services;
     }
 
-    // One immutable host snapshot, shared by factory creation and the export boundary.
-    // Register even with export disabled; capture does not enable an exporter/listener.
-    internal static IServiceCollection AddAgentTelemetryOptions(this IServiceCollection services, IConfiguration configuration)
+    /// <summary>Registers one shared capture-policy snapshot without enabling an exporter or listener.</summary>
+    internal static IServiceCollection AddAgentTelemetryOptions(
+        this IServiceCollection services, IConfiguration configuration)
     {
+        // Preserve the first registration so agent factories and the export boundary share the same policy.
         services.TryAddSingleton(new AgentTelemetryOptions(configuration.GetValue("Logfire:CaptureAgentContent", true)));
         return services;
     }

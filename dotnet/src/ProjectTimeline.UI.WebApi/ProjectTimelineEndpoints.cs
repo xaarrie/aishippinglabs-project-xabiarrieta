@@ -5,9 +5,16 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.UI.WebApi;
 
+/// <summary>Supplies an optional explicit timeline when resolving the project's primary timeline.</summary>
+/// <param name="TimelineId">The selected timeline ID, or null to resolve without an explicit selection.</param>
 public sealed record ResolveProjectTimelineRequest(Guid? TimelineId);
+
+/// <summary>Identifies the timeline resolved for a project.</summary>
+/// <param name="ProjectId">The project whose primary timeline was resolved.</param>
+/// <param name="TimelineId">The resolved timeline ID.</param>
 public sealed record ResolvedProjectTimeline(Guid ProjectId, Guid TimelineId);
 
+/// <summary>Registers project timeline resolution and the project settings update route.</summary>
 public static class ProjectTimelineEndpoints
 {
     /// <summary>
@@ -24,12 +31,17 @@ public static class ProjectTimelineEndpoints
         app.MapPut("/api/projects/{id:guid}", UpdateAsync).RequireAuthorization();
     }
 
-    private static async Task<IResult> ResolveAsync(Guid projectId, ResolveProjectTimelineRequest? request,
+    /// <summary>Resolves a primary timeline and translates provisioning errors to the public response contract.</summary>
+    private static async Task<IResult> ResolveAsync(
+        Guid projectId, ResolveProjectTimelineRequest? request,
         ClaimsPrincipal principal, ProjectTimelineProvisioning service, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId)) return Results.Unauthorized();
+        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId))
+            return Results.Unauthorized();
+
         try
         {
+            // The provisioning service decides whether resolution needs a write or an explicit selection.
             var timeline = await service.ResolveAsync(projectId, actorId, request?.TimelineId, ct);
             return Results.Ok(new ResolvedProjectTimeline(projectId, timeline.Id));
         }
@@ -46,32 +58,46 @@ public static class ProjectTimelineEndpoints
                 ? Results.Json(new { error = ex.Error }, statusCode: status)
                 : Results.Json(new { error = ex.Error, candidates = ex.Candidates }, statusCode: status);
         }
-        catch (KeyNotFoundException) { return Results.NotFound(); }
+        catch (KeyNotFoundException)
+        {
+            return Results.NotFound();
+        }
     }
 
-    private static async Task<IResult> UpdateAsync(Guid id, UpdateProjectRequest r, ClaimsPrincipal p,
+    /// <summary>Updates managed project settings, permitting only administrators to change the owner.</summary>
+    private static async Task<IResult> UpdateAsync(
+        Guid id, UpdateProjectRequest r, ClaimsPrincipal p,
         ProjectTimelineDbContext db, ProjectAuthorization authorization)
     {
         var actorId = Guid.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var admin = p.IsInRole("Admin");
-        if (r.OwnerId.HasValue && !admin) return Results.Forbid();
-        if (!await authorization.CanManageAsync(id, actorId, admin)) return Results.Forbid();
+        if (r.OwnerId.HasValue && !admin)
+            return Results.Forbid();
+        if (!await authorization.CanManageAsync(id, actorId, admin))
+            return Results.Forbid();
+
         var project = await db.Projects.Include(x => x.Owner).SingleOrDefaultAsync(x => x.Id == id);
-        if (project is null) return Results.NotFound();
+        if (project is null)
+            return Results.NotFound();
+
         if (r.OwnerId.HasValue)
         {
             var owner = await db.Users.SingleOrDefaultAsync(u => u.Id == r.OwnerId.Value && u.IsActive);
-            if (owner is null) return Results.BadRequest(new { error = "The selected project owner is invalid." });
+            if (owner is null)
+                return Results.BadRequest(new { error = "The selected project owner is invalid." });
             project.OwnerId = owner.Id;
             project.Owner = owner;
         }
+
+        // Omitted/null primary means preserve, not clear. Legacy explicit manager selection still works.
         if (r.PrimaryTimelineId.HasValue)
         {
             var timeline = await db.Timelines.SingleOrDefaultAsync(t => t.Id == r.PrimaryTimelineId.Value && t.ProjectId == id);
-            if (timeline is null) return Results.BadRequest(new { error = "The selected primary timeline must belong to this project." });
+            if (timeline is null)
+                return Results.BadRequest(new { error = "The selected primary timeline must belong to this project." });
             project.PrimaryTimelineId = timeline.Id;
         }
-        // Omitted/null primary means preserve, not clear. Legacy explicit manager selection still works.
+
         project.Name = r.Name.Trim();
         project.Description = r.Description?.Trim();
         await db.SaveChangesAsync();
