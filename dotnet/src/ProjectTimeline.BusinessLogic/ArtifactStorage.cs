@@ -103,8 +103,7 @@ public sealed class ArtifactStorage(IConfiguration configuration)
         }
         catch
         {
-            if (File.Exists(path))
-                File.Delete(path);
+            if (File.Exists(path)) File.Delete(path);
             throw;
         }
     }
