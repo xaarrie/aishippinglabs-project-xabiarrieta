@@ -3,14 +3,18 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using ProjectTimeline.DataAccessLogic;
 
 #nullable disable
+
 namespace ProjectTimeline.Database.Migrations;
 
+/// <summary>Creates the original schema for users, projects, timelines, and their supporting records.</summary>
 [Migration("202610010001_InitialCreate")]
 [DbContext(typeof(ProjectTimelineDbContext))]
 public partial class InitialCreate : Migration
 {
+    /// <summary>Creates the original tables, their foreign keys, and their unique indexes.</summary>
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        // The batch creates each referenced table before the tables that depend on it.
         migrationBuilder.Sql("""
 CREATE TABLE "Users" ("Id" uuid NOT NULL PRIMARY KEY, "Email" varchar(320) NOT NULL, "DisplayName" varchar(160) NOT NULL, "PasswordHash" varchar(512) NOT NULL, "IsActive" boolean NOT NULL, "CreatedAtUtc" timestamp with time zone NOT NULL, "UpdatedAtUtc" timestamp with time zone NOT NULL);
 CREATE UNIQUE INDEX "IX_Users_Email" ON "Users" ("Email");
@@ -32,5 +36,9 @@ CREATE TABLE "PasswordRecoveryStates" ("Id" uuid NOT NULL PRIMARY KEY, "UserId" 
 CREATE UNIQUE INDEX "IX_PasswordRecoveryStates_TokenHash" ON "PasswordRecoveryStates" ("TokenHash");
 """);
     }
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("DROP TABLE IF EXISTS \"PasswordRecoveryStates\", \"MergeRequests\", \"TimelineArtifacts\", \"TimelineEntries\", \"Timelines\", \"ProjectRoles\", \"ProjectParticipants\", \"Projects\", \"UserRoles\", \"Users\";");
+
+    /// <summary>Drops the original schema tables if they exist.</summary>
+    protected override void Down(MigrationBuilder migrationBuilder) =>
+        // Drop the related tables together so their internal foreign keys do not block the rollback.
+        migrationBuilder.Sql("DROP TABLE IF EXISTS \"PasswordRecoveryStates\", \"MergeRequests\", \"TimelineArtifacts\", \"TimelineEntries\", \"Timelines\", \"ProjectRoles\", \"ProjectParticipants\", \"Projects\", \"UserRoles\", \"Users\";");
 }

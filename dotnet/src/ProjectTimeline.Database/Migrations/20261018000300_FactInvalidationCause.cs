@@ -3,14 +3,18 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using ProjectTimeline.DataAccessLogic;
 
 #nullable disable
+
 namespace ProjectTimeline.Database.Migrations;
 
+/// <summary>Records which fact or proposed addition caused an invalidation.</summary>
 [Migration("20261018000300_FactInvalidationCause")]
 [DbContext(typeof(ProjectTimelineDbContext))]
 public partial class FactInvalidationCause : DirectTimelineFactExtraction
 {
-    // Historical invalidations remain null: there is no trustworthy replacement to backfill.
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Adds nullable cause references and constrains when a fact can cite another fact as its cause.</summary>
+    protected override void Up(MigrationBuilder migrationBuilder) =>
+        // Historical invalidations have no trustworthy cause to backfill, so leave the new references null.
+        migrationBuilder.Sql("""
         ALTER TABLE "TimelineEntryFacts" ADD COLUMN "InvalidatedByFactId" uuid;
         ALTER TABLE "TimelineFactInvalidations" ADD COLUMN "InvalidatingAdditionId" uuid;
         CREATE INDEX "IX_TimelineEntryFacts_InvalidatedByFactId" ON "TimelineEntryFacts" ("InvalidatedByFactId");
@@ -24,7 +28,10 @@ public partial class FactInvalidationCause : DirectTimelineFactExtraction
                 AND "InvalidatedAtUtc" IS NOT NULL AND "InvalidationReviewId" IS NOT NULL));
         """);
 
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Removes the cause references only if no invalidations use them.</summary>
+    protected override void Down(MigrationBuilder migrationBuilder) =>
+        // Check both references before dropping either column, so rollback cannot erase recorded causality.
+        migrationBuilder.Sql("""
         DO $$ BEGIN
             IF EXISTS (SELECT 1 FROM "TimelineEntryFacts" WHERE "InvalidatedByFactId" IS NOT NULL)
                 OR EXISTS (SELECT 1 FROM "TimelineFactInvalidations" WHERE "InvalidatingAdditionId" IS NOT NULL) THEN

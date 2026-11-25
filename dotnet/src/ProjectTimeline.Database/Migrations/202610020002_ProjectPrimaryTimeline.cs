@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ProjectTimeline.Database.Migrations
 {
-    /// <inheritdoc />
+    /// <summary>Adds an optional primary timeline reference to projects.</summary>
     [Migration("202610020002_ProjectPrimaryTimeline")]
     public partial class ProjectPrimaryTimeline : Migration
     {
-        /// <inheritdoc />
+        /// <summary>Adds the nullable reference, its index, and its foreign key.</summary>
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Existing projects do not need a primary timeline when the column is introduced.
             migrationBuilder.AddColumn<Guid>(
                 name: "PrimaryTimelineId",
                 table: "Projects",
@@ -23,6 +24,7 @@ namespace ProjectTimeline.Database.Migrations
                 table: "Projects",
                 column: "PrimaryTimelineId");
 
+            // Deleting the referenced timeline clears the project's selection rather than deleting the project.
             migrationBuilder.AddForeignKey(
                 name: "FK_Projects_Timelines_PrimaryTimelineId",
                 table: "Projects",
@@ -32,9 +34,10 @@ namespace ProjectTimeline.Database.Migrations
                 onDelete: ReferentialAction.SetNull);
         }
 
-        /// <inheritdoc />
+        /// <summary>Removes the primary timeline reference from projects.</summary>
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // Remove the foreign key and index before dropping the column they use.
             migrationBuilder.DropForeignKey(
                 name: "FK_Projects_Timelines_PrimaryTimelineId",
                 table: "Projects");

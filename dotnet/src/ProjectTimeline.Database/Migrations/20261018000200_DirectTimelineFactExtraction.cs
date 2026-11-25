@@ -3,13 +3,18 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using ProjectTimeline.DataAccessLogic;
 
 #nullable disable
+
 namespace ProjectTimeline.Database.Migrations;
 
+/// <summary>Allows timeline facts to originate from a direct extraction job instead of a reviewed addition.</summary>
 [Migration("20261018000200_DirectTimelineFactExtraction")]
 [DbContext(typeof(ProjectTimelineDbContext))]
 public partial class DirectTimelineFactExtraction : TimelineEntrySnapshotsModel
 {
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Adds extraction result metadata and enforces the two supported fact origins.</summary>
+    protected override void Up(MigrationBuilder migrationBuilder) =>
+        // A direct fact must identify its job and candidate without retaining review or clarification evidence.
+        migrationBuilder.Sql("""
         ALTER TABLE "TimelineFactJobs" ADD COLUMN "ExtractionRevision" bigint;
         ALTER TABLE "TimelineFactJobs" ADD COLUMN "ExtractionResultHash" varchar(64);
         ALTER TABLE "TimelineEntryFacts" ALTER COLUMN "CreationReviewId" DROP NOT NULL;
@@ -26,8 +31,10 @@ public partial class DirectTimelineFactExtraction : TimelineEntrySnapshotsModel
                 AND "SourceKind" = 'Entry' AND "ClarificationEvidence" = ''));
         """);
 
-    // Rollback cannot silently discard direct facts or invent review evidence for them.
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Restores the review-only schema if no direct extraction facts exist.</summary>
+    protected override void Down(MigrationBuilder migrationBuilder) =>
+        // Rollback cannot silently discard direct facts or invent review evidence for them.
+        migrationBuilder.Sql("""
         DO $$ BEGIN
             IF EXISTS (SELECT 1 FROM "TimelineEntryFacts" WHERE "ExtractionJobId" IS NOT NULL) THEN
                 RAISE EXCEPTION 'Direct extraction facts require explicit preservation before rollback';

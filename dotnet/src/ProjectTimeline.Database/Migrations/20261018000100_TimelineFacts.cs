@@ -3,15 +3,22 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using ProjectTimeline.DataAccessLogic;
 
 #nullable disable
+
 namespace ProjectTimeline.Database.Migrations;
 
-// Inherit only the frozen preceding target model; both DDL directions are overridden here.
-// This avoids referencing the mutable current snapshot/runtime model from a historical migration.
+/// <summary>Introduces fact proposals, additions, invalidations, stored facts, and background jobs.</summary>
+/// <remarks>
+/// Inherits the frozen preceding target model rather than referencing the mutable current model.
+/// Both directions define their own schema operations.
+/// </remarks>
 [Migration("20261018000100_TimelineFacts")]
 [DbContext(typeof(ProjectTimelineDbContext))]
 public partial class TimelineFacts : TimelineEntrySnapshotsModel
 {
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Creates the fact schema and adds revision tracking to timelines.</summary>
+    protected override void Up(MigrationBuilder migrationBuilder) =>
+        // Install the vector extension before creating the column that stores embeddings.
+        migrationBuilder.Sql("""
         CREATE EXTENSION IF NOT EXISTS vector;
         ALTER TABLE "Timelines" ADD COLUMN "FactRevision" bigint NOT NULL DEFAULT 0;
         CREATE TABLE "TimelineFactProposals" (
@@ -75,7 +82,10 @@ public partial class TimelineFacts : TimelineEntrySnapshotsModel
         CREATE INDEX "IX_TimelineFactJobs_State_NextAttemptAtUtc_LeaseExpiresAtUtc" ON "TimelineFactJobs" ("State", "NextAttemptAtUtc", "LeaseExpiresAtUtc");
         """);
 
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Removes the fact schema and timeline revision column, leaving the shared vector extension installed.</summary>
+    protected override void Down(MigrationBuilder migrationBuilder) =>
+        // Drop dependent tables first so their foreign keys do not block the rollback.
+        migrationBuilder.Sql("""
         DROP TABLE "TimelineFactJobs";
         DROP TABLE "TimelineFactInvalidations";
         DROP TABLE "TimelineEntryFacts";

@@ -3,13 +3,18 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using ProjectTimeline.DataAccessLogic;
 
 #nullable disable
+
 namespace ProjectTimeline.Database.Migrations;
 
+/// <summary>Introduces an audit trail for fact clarification attempts and revisions.</summary>
 [Migration("20261026000400_FactClarificationAudit")]
 [DbContext(typeof(ProjectTimelineDbContext))]
 public partial class FactClarificationAudit : FactReconciliation
 {
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Creates the audit tables and lets invalidation causes cite a clarification revision.</summary>
+    protected override void Up(MigrationBuilder migrationBuilder) =>
+        // Keep attempts separate from revisions so an attempt can be recorded even if no revision is created.
+        migrationBuilder.Sql("""
         CREATE TABLE "TimelineFactClarificationRevisions" (
             "Id" uuid PRIMARY KEY, "FactId" uuid NOT NULL, "GenerationId" uuid NOT NULL, "AdditionId" uuid NOT NULL,
             "PriorVersion" uuid NOT NULL, "Version" uuid NOT NULL, "PriorRevisionId" uuid,
@@ -46,7 +51,9 @@ public partial class FactClarificationAudit : FactReconciliation
               OR ("InvalidationReviewId" IS NULL AND "InvalidationClarificationRevisionId" IS NOT NULL))));
         """);
 
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    /// <summary>Rejects an automatic downgrade to avoid losing clarification history.</summary>
+    protected override void Down(MigrationBuilder migrationBuilder) =>
+        migrationBuilder.Sql("""
         DO $migration$ BEGIN
           RAISE EXCEPTION 'Clarification history cannot be downgraded without losing information';
         END $migration$;
