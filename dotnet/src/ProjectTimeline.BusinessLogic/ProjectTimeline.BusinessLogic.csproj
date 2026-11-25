@@ -2,6 +2,7 @@
   <PropertyGroup><RootNamespace>ProjectTimeline.BusinessLogic</RootNamespace></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj" />
     <ProjectReference Include="..\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj" />
     <ProjectReference Include="..\DocumentConversion\DocumentConversion.csproj" />
   </ItemGroup>

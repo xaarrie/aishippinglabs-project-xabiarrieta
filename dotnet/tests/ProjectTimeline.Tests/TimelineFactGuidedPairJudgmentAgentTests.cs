@@ -14,6 +14,22 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
 {
     private const string Literal = "  A\r\ne\u0301 / é / 🧭 \"quoted\"  ";
 
+    [Fact]
+    public void Guided_pair_judge_is_owned_by_a_dedicated_neutral_assembly()
+    {
+        var assembly = System.Reflection.Assembly.Load("ProjectTimeline.Judges");
+        Assert.DoesNotContain(assembly.GetReferencedAssemblies(), reference => reference.Name == "ProjectTimeline.BusinessLogic");
+        Assert.Contains(assembly.GetTypes(), type => type.IsClass
+            && type.Namespace == "ProjectTimeline.Judges.GuidedPair"
+            && type.Name.Contains("Judge", StringComparison.Ordinal));
+        foreach (var name in new[] { "GuidedPairRequest", "GuidedPairResponse" })
+        {
+            var contract = Assert.Single(assembly.GetTypes(), type => type.Name == name);
+            Assert.DoesNotContain(contract.GetProperties(), property => property.PropertyType == typeof(JsonElement)
+                || typeof(JsonNode).IsAssignableFrom(property.PropertyType));
+        }
+    }
+
     // STRUCTURAL DATA only, not authentic native source or installed state.
     private static TimelineFactGuidedEffectiveState Data(string claim = Literal)
     {
@@ -67,6 +83,42 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
     private static TimelineFactGuidedPairJudgmentAgent Producer(Handler handler) => new(
         new CustomOpenAIClient("fake-offline-credential", new HttpClient(handler)), "gpt-4o-mini");
 
+    private sealed class TypedRunProbe(ICustomAgent inner) : ICustomAgent
+    {
+        internal Type? ResultType;
+        public event EventHandler<ProjectTimeline.BusinessLogic.Agents.Models.FunctionCallEventArgs>? FunctionCalled
+        {
+            add => inner.FunctionCalled += value;
+            remove => inner.FunctionCalled -= value;
+        }
+        public void Init(string name, string model, string instructions, List<Microsoft.Extensions.AI.AITool> tools) =>
+            inner.Init(name, model, instructions, tools);
+        public Task<Microsoft.Agents.AI.AgentResponse> RunAsync(string message) => inner.RunAsync(message);
+        public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
+        public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options,
+            CancellationToken ct) where T : class
+        {
+            ResultType = typeof(T);
+            return inner.RunAsync<T>(message, options, ct);
+        }
+    }
+
+    [Fact]
+    public async Task Guided_pair_execution_uses_the_typed_response_at_the_runtime_boundary()
+    {
+        var view = Data();
+        var handler = new Handler(body => Completion(Reply(body).ToJsonString()));
+        var client = new CustomOpenAIClient("fake-offline-credential", new HttpClient(handler));
+        var probe = new TypedRunProbe(new LocalCustomAgent(client));
+        var judge = new TimelineFactGuidedPairJudgmentAgent(client, "gpt-4o-mini", () => probe);
+
+        var result = await judge.JudgeAsync(view, Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs()), default);
+
+        Assert.Equal("ProjectTimeline.Judges.GuidedPair.GuidedPairResponse", probe.ResultType?.FullName);
+        Assert.Equal("Conflict", result.State);
+        Assert.Equal(1, handler.Calls);
+    }
+
     [Theory]
     [InlineData("Compatible")]
     [InlineData("Conflict")]
@@ -85,7 +137,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         var input = Input(body);
         Assert.Equal(Literal, input["left"]!["claim"]!.GetValue<string>());
         Assert.Equal(Literal, input["left"]!["sourceQuote"]!.GetValue<string>());
-        Assert.Equal(input.ToJsonString(), JsonNode.Parse(result.Input.GetRawText())!.ToJsonString());
+        Assert.Equal(input.ToJsonString(), JsonSerializer.SerializeToNode(result.Input, JsonSerializerOptions.Web)!.ToJsonString());
         Assert.Equal("gpt-4o-mini", body["model"]!.GetValue<string>());
         Assert.Equal(12000, body["max_completion_tokens"]!.GetValue<int>());
         var schema = body["response_format"]!["json_schema"]!;
@@ -205,10 +257,10 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         var producer = Producer(handler);
         var first = await producer.JudgeAsync(view, pair, default);
         var second = await producer.JudgeAsync(view, pair, default);
-        Assert.NotEqual(first.Input.GetProperty("inputId").GetString(), second.Input.GetProperty("inputId").GetString());
+        Assert.NotEqual(first.Input.InputId, second.Input.InputId);
         Assert.Equal(2, handler.Calls);
         var fields = first.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-        Assert.All(fields, field => Assert.True(field.FieldType == typeof(JsonElement)
+        Assert.All(fields, field => Assert.True(field.FieldType == typeof(ProjectTimeline.Judges.GuidedPair.GuidedPairRequest)
             || field.FieldType == typeof(TimelineFactGuidedSemanticPair) || field.FieldType == typeof(string)));
         Assert.Equal(first.Pair, second.Pair);
     }
