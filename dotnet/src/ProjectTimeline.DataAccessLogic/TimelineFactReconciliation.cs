@@ -5,27 +5,61 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ProjectTimeline.DataAccessLogic;
 
-// Trusted application code constructs verdicts only after semantic execution; this is not model-call proof.
+/// <summary>Represents the application verdict for a draft or conflicted fact.</summary>
+/// <remarks>Trusted application code constructs this after semantic evaluation; the verdict is not proof of a model call.</remarks>
 internal sealed record ReconciliationVerdict
 {
-    private ReconciliationVerdict(string status, string? reason, IReadOnlyList<Guid> relatedIds)
-        => (Status, Reason, RelatedIds) = (status, reason, relatedIds);
+    /// <summary>Stores the target workflow status and any conflict evidence.</summary>
+    private ReconciliationVerdict(string status, string? reason, IReadOnlyList<Guid> relatedIds) =>
+        (Status, Reason, RelatedIds) = (status, reason, relatedIds);
+
+    /// <summary>Gets the fact status to persist.</summary>
     internal string Status { get; }
+
+    /// <summary>Gets the conflict explanation, if any.</summary>
     internal string? Reason { get; }
+
+    /// <summary>Gets the set of related fact identifiers supplied for the verdict.</summary>
     internal IReadOnlyList<Guid> RelatedIds { get; }
+
+    /// <summary>Creates an acceptance with no conflict explanation or relations.</summary>
     internal static ReconciliationVerdict Accepted() => new("Accepted", null, Array.Empty<Guid>());
+
+    /// <summary>Creates a conflict verdict and captures its related identifiers in a read-only list.</summary>
     internal static ReconciliationVerdict Conflict(string reason, IEnumerable<Guid> relatedIds) =>
         new("Conflict", reason, Array.AsReadOnly(relatedIds.ToArray()));
 }
 
+/// <remarks>Reconciliation stages a single verdict against a persisted baseline.</remarks>
 public sealed partial class ProjectTimelineDbContext
 {
-    private sealed record ReconciliationStage(Guid FactId, Guid ActorId, bool Administrator, Guid Version,
+    /// <summary>Captures the baseline and permitted writes for one staged reconciliation.</summary>
+    /// <param name="FactId">The fact under review.</param>
+    /// <param name="ActorId">The account applying the verdict.</param>
+    /// <param name="Administrator">Whether the caller claims administrator access for the actor.</param>
+    /// <param name="Version">The expected persisted fact version.</param>
+    /// <param name="Revision">The expected timeline revision.</param>
+    /// <param name="Fingerprint">The expected source fingerprint.</param>
+    /// <param name="Verdict">The trusted application verdict.</param>
+    /// <param name="TransactionId">The transaction identity at staging, when present.</param>
+    /// <param name="BeforeJson">The serialized baseline fact.</param>
+    /// <param name="AfterJson">The serialized staged fact.</param>
+    /// <param name="ResultVersion">The version assigned to the staged fact.</param>
+    /// <param name="TimelineId">The containing timeline.</param>
+    /// <param name="EntryId">The source entry.</param>
+    /// <param name="AcceptEntry">Whether the entry must be accepted with the fact.</param>
+    /// <param name="BeforeRelations">The sorted baseline related fact identifiers.</param>
+    /// <param name="EmbeddingJob">The exact staged embedding job, if any.</param>
+    /// <param name="EmbeddingJobJson">The serialized staged embedding job, if any.</param>
+    private sealed record ReconciliationStage(
+        Guid FactId, Guid ActorId, bool Administrator, Guid Version,
         long Revision, string Fingerprint, ReconciliationVerdict Verdict, Guid? TransactionId,
         string BeforeJson, string AfterJson, Guid ResultVersion, Guid TimelineId, Guid EntryId, bool AcceptEntry,
         Guid[] BeforeRelations, TimelineFactJob? EmbeddingJob, string? EmbeddingJobJson);
+
     private ReconciliationStage? stagedReconciliation;
 
+    /// <summary>Requires an active serializable transaction when the provider is relational.</summary>
     private void RequireReconciliationTransaction()
     {
         if (Database.IsRelational() && (Database.CurrentTransaction is not { } transaction
@@ -33,7 +67,9 @@ public sealed partial class ProjectTimelineDbContext
             throw new TimelineFactConflictException("Reconciliation requires a serializable transaction.");
     }
 
-    internal async Task StageFactReconciliationAsync(Guid factId, Guid actorId, bool administrator,
+    /// <summary>Stages a verdict and its dependent writes against the expected source and fact versions.</summary>
+    internal async Task StageFactReconciliationAsync(
+        Guid factId, Guid actorId, bool administrator,
         Guid expectedFactVersion, long expectedTimelineRevision, string expectedSourceFingerprint,
         ReconciliationVerdict verdict, CancellationToken ct = default)
     {
@@ -56,29 +92,42 @@ public sealed partial class ProjectTimelineDbContext
         if (timeline is null || Entry(timeline).Property(x => x.FactRevision).OriginalValue != expectedTimelineRevision
             || JsonSerializer.Serialize(fact) != JsonSerializer.Serialize(baseline.Fact))
             throw new TimelineFactConflictException("Reconciliation snapshot changed.");
+
+        // Stage only the relation delta; keep links shared by the old and new sets.
         var oldRelations = await Set<TimelineFactRelation>().Where(x => x.FactId == factId).ToListAsync(ct);
         var before = oldRelations.Select(x => x.RelatedFactId).Order().ToArray();
         var desired = verdict.RelatedIds.ToHashSet();
         Set<TimelineFactRelation>().RemoveRange(oldRelations.Where(x => !desired.Contains(x.RelatedFactId)));
         Set<TimelineFactRelation>().AddRange(desired.Except(before).Select(x => new TimelineFactRelation { FactId = factId, RelatedFactId = x }));
+
         fact.Status = verdict.Status;
         fact.ConflictReason = verdict.Reason;
         fact.Version = Guid.NewGuid();
         if (baseline.AcceptEntry)
             (await TimelineEntries.FindAsync([baseline.Source.Id], ct))!.Status = "Accepted";
+
+        // Acceptance queues embedding in the same save as the verdict.
         TimelineFactJob? embedding = null;
         if (verdict.Status == "Accepted")
         {
-            embedding = new TimelineFactJob { EntryId = baseline.Source.Id, FactId = fact.Id, Kind = "Embedding",
-                WorkKey = $"embedding:{fact.Id:N}", SourceFingerprint = fact.SourceFingerprint };
+            embedding = new TimelineFactJob
+            {
+                EntryId = baseline.Source.Id,
+                FactId = fact.Id,
+                Kind = "Embedding",
+                WorkKey = $"embedding:{fact.Id:N}",
+                SourceFingerprint = fact.SourceFingerprint
+            };
             TimelineFactJobs.Add(embedding);
         }
+
         stagedReconciliation = new(factId, actorId, administrator, expectedFactVersion, expectedTimelineRevision,
             expectedSourceFingerprint, verdict, Database.CurrentTransaction?.TransactionId,
             JsonSerializer.Serialize(baseline.Fact), JsonSerializer.Serialize(fact), fact.Version, baseline.Source.TimelineId,
             baseline.Source.Id, baseline.AcceptEntry, before, embedding, embedding is null ? null : JsonSerializer.Serialize(embedding));
     }
 
+    /// <summary>Loads and validates persisted provenance, scope, permissions and entry readiness for a verdict.</summary>
     private async Task<(TimelineFact Fact, TimelineEntry Source, bool AcceptEntry)> LoadReconciliationAsync(
         Guid factId, Guid actorId, bool administrator, Guid version, long revision, string fingerprint,
         ReconciliationVerdict verdict, CancellationToken ct)
@@ -124,7 +173,9 @@ public sealed partial class ProjectTimelineDbContext
             var ids = verdict.RelatedIds.ToArray();
             var related = await TimelineFactEvidence.Effective(this, source.TimelineId, source.EntryNumber)
                 .AsNoTracking().Where(x => ids.Contains(x.Id)).ToListAsync(ct);
-            if (related.Count != ids.Length) throw new TimelineFactConflictException("Related facts must be effective and in scope.");
+            if (related.Count != ids.Length)
+                throw new TimelineFactConflictException("Related facts must be effective and in scope.");
+
             var sourceIds = related.Select(f => f.EntryId).Distinct().ToArray();
             var sources = await TimelineEntries.AsNoTracking().Where(x => sourceIds.Contains(x.Id)).ToListAsync(ct);
             if (related.Any(f => sources.All(s => s.Id != f.EntryId || TimelineFactEvidence.Fingerprint(s) != f.SourceFingerprint)))
@@ -135,12 +186,14 @@ public sealed partial class ProjectTimelineDbContext
         return (fact, source, acceptEntry);
     }
 
-    // Visibility may be within the caller's transaction; it is not proof of an external commit.
+    /// <summary>Tests whether the staged result and a newer timeline revision are visible to this context.</summary>
+    /// <remarks>Visibility may be inside the caller's transaction and does not prove an external commit.</remarks>
     private async Task<bool> ReconciliationResultVisibleAsync(ReconciliationStage stage, CancellationToken ct) =>
         await TimelineFacts.AsNoTracking().AnyAsync(x => x.Id == stage.FactId && x.Version == stage.ResultVersion
             && x.Status == stage.Verdict.Status, ct)
         && await Timelines.AsNoTracking().AnyAsync(x => x.Id == stage.TimelineId && x.FactRevision > stage.Revision, ct);
 
+    /// <summary>Checks that the current transaction, baseline and tracked writes match the staged verdict.</summary>
     private async Task ValidateFactReconciliationAsync(CancellationToken ct)
     {
         if (stagedReconciliation is { } prior && await ReconciliationResultVisibleAsync(prior, ct))
@@ -149,12 +202,15 @@ public sealed partial class ProjectTimelineDbContext
         var staged = stagedReconciliation;
         if (staged is null)
         {
-            if (changes.Length != 0 && stagedClarification is null) throw new TimelineFactConflictException("Relations require staged reconciliation.");
+            if (changes.Length != 0 && stagedClarification is null)
+                throw new TimelineFactConflictException("Relations require staged reconciliation.");
             return;
         }
         RequireReconciliationTransaction();
         if (Database.CurrentTransaction?.TransactionId != staged.TransactionId)
             throw new TimelineFactConflictException("Reconciliation transaction changed.");
+
+        // Re-read durable evidence before checking the precise tracked change set.
         var baseline = await LoadReconciliationAsync(staged.FactId, staged.ActorId, staged.Administrator,
             staged.Version, staged.Revision, staged.Fingerprint, staged.Verdict, ct);
         var fact = ChangeTracker.Entries<TimelineFact>().SingleOrDefault(x => x.Entity.Id == staged.FactId);

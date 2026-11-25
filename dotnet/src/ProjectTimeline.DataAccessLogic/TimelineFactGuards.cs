@@ -3,38 +3,66 @@ using System.Text.Json;
 
 namespace ProjectTimeline.DataAccessLogic;
 
+/// <summary>Signals that a fact workflow operation violated an evidence, state or concurrency rule.</summary>
 public sealed class TimelineFactConflictException : InvalidOperationException
 {
-    public TimelineFactConflictException(string message) : base(message) { }
-    public TimelineFactConflictException(string message, Exception innerException) : base(message, innerException) { }
+    /// <summary>Creates a conflict with a description of the rejected operation.</summary>
+    public TimelineFactConflictException(string message) : base(message)
+    {
+    }
+
+    /// <summary>Creates a conflict with a description and its underlying exception.</summary>
+    public TimelineFactConflictException(string message, Exception innerException) : base(message, innerException)
+    {
+    }
 }
 
-// A Generated addition and its Draft fact share the migration's durable identity and provenance.
+/// <summary>Builds draft facts from generated additions without changing their durable identity.</summary>
 public static class TimelineFactDraftCompletion
 {
+    /// <summary>Creates a draft using the addition's identifier and the originating proposal's evidence.</summary>
     public static TimelineFact Create(TimelineFactProposal proposal, TimelineFactAddition addition) => new()
     {
-        Id = addition.Id, EntryId = proposal.EntryId, CreationReviewId = proposal.Id, AdditionId = addition.Id,
-        Claim = addition.Claim, EntityKey = addition.EntityKey, EntityType = addition.EntityType,
-        SourceQuote = addition.SourceQuote, SourceKind = addition.SourceKind,
-        SourceFingerprint = proposal.SourceFingerprint, ClarificationEvidence = proposal.ClarificationEvidence
+        Id = addition.Id,
+        EntryId = proposal.EntryId,
+        CreationReviewId = proposal.Id,
+        AdditionId = addition.Id,
+        Claim = addition.Claim,
+        EntityKey = addition.EntityKey,
+        EntityType = addition.EntityType,
+        SourceQuote = addition.SourceQuote,
+        SourceKind = addition.SourceKind,
+        SourceFingerprint = proposal.SourceFingerprint,
+        ClarificationEvidence = proposal.ClarificationEvidence
     };
 }
 
+/// <remarks>Fact save guards enforce approved state transitions and reserve affected timeline revisions.</remarks>
 public sealed partial class ProjectTimelineDbContext
 {
+    /// <summary>Gets the timeline fact set.</summary>
     public DbSet<TimelineFact> TimelineFacts => Set<TimelineFact>();
+
+    /// <summary>Gets the review proposal and generated extraction ledger set.</summary>
     public DbSet<TimelineFactProposal> TimelineFactProposals => Set<TimelineFactProposal>();
+
+    /// <summary>Gets the proposed and generated fact addition set.</summary>
     public DbSet<TimelineFactAddition> TimelineFactAdditions => Set<TimelineFactAddition>();
+
+    /// <summary>Gets the proposed fact invalidation set.</summary>
     public DbSet<TimelineFactInvalidation> TimelineFactInvalidations => Set<TimelineFactInvalidation>();
+
+    /// <summary>Gets the extraction and embedding job set.</summary>
     public DbSet<TimelineFactJob> TimelineFactJobs => Set<TimelineFactJob>();
 
+    /// <summary>Requires the given proposal to be newly tracked in Pending or Generated state.</summary>
     private void RequireNewProposal(Guid id)
     {
         if (!ChangeTracker.Entries<TimelineFactProposal>().Any(x => x.Entity.Id == id && x.State == EntityState.Added && x.Entity.Status is "Pending" or "Generated"))
             throw new TimelineFactConflictException("Proposal changes must be persisted with a new pending proposal.");
     }
 
+    /// <summary>Rejects a source that already has fact rows, an accepted proposal or accepted entry status.</summary>
     public async Task RequireUnreconciledFactSourceAsync(Guid entryId, CancellationToken ct = default)
     {
         if (await TimelineFactProposals.AnyAsync(x => x.EntryId == entryId && x.Status == "Accepted", ct)
@@ -43,21 +71,41 @@ public sealed partial class ProjectTimelineDbContext
             throw new TimelineFactConflictException("Accepted reconciliation locks this source; corrections require a new entry.");
     }
 
-    private sealed record AcceptanceQuestion(string Question, string? Answer,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] Guid? ExtractionGenerationId = null,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] Guid? ExtractionAnswerId = null);
+    /// <summary>Describes a review question and its optional import from actual extraction evidence.</summary>
+    /// <param name="Question">The review question text.</param>
+    /// <param name="Answer">The recorded answer, if any.</param>
+    /// <param name="ExtractionGenerationId">The extraction generation referenced by an imported answer.</param>
+    /// <param name="ExtractionAnswerId">The clarification row referenced by an imported answer.</param>
+    private sealed record AcceptanceQuestion(
+        string Question,
+        string? Answer,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Guid? ExtractionGenerationId = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Guid? ExtractionAnswerId = null);
 
+    /// <summary>Checks the review question payload and authenticates any imported extraction answers.</summary>
     private async Task ValidateReviewQuestionsAsync(TimelineEntry source, string json, CancellationToken ct)
     {
         AcceptanceQuestion[] questions;
-        try { questions = JsonSerializer.Deserialize<AcceptanceQuestion[]>(json) ?? throw new JsonException(); }
-        catch (JsonException) { throw new TimelineFactConflictException("Invalid clarification evidence."); }
-        if (questions.Any(x => x is null)) throw new TimelineFactConflictException("Invalid clarification evidence.");
+        try
+        {
+            questions = JsonSerializer.Deserialize<AcceptanceQuestion[]>(json) ?? throw new JsonException();
+        }
+        catch (JsonException)
+        {
+            throw new TimelineFactConflictException("Invalid clarification evidence.");
+        }
+
+        if (questions.Any(x => x is null))
+            throw new TimelineFactConflictException("Invalid clarification evidence.");
+
+        // Resolve imports against durable extraction evidence rather than trusting the stored review text alone.
         await ValidateExtractionReviewReferencesAsync(source, questions.Select(x => new TimelineExtractionReviewReference(
             x.ExtractionGenerationId, x.ExtractionAnswerId, x.Question, x.Answer)), ct);
     }
 
-    // Validate the whole persisted proposal, not merely whichever changed facts the caller happened to attach.
+    /// <summary>Checks that accepting a pending proposal applies its complete, unchanged persisted changeset.</summary>
     private async Task ValidateAcceptanceAsync(TimelineFactProposal proposal, CancellationToken ct)
     {
         var stored = await TimelineFactProposals.AsNoTracking().SingleAsync(x => x.Id == proposal.Id, ct);
@@ -87,12 +135,20 @@ public sealed partial class ProjectTimelineDbContext
             throw new TimelineFactConflictException("Acceptance actor cannot write this project.");
 
         AcceptanceQuestion[] questions;
-        try { questions = JsonSerializer.Deserialize<AcceptanceQuestion[]>(stored.QuestionsJson) ?? throw new JsonException(); }
-        catch (JsonException) { throw new TimelineFactConflictException("Invalid clarification evidence."); }
+        try
+        {
+            questions = JsonSerializer.Deserialize<AcceptanceQuestion[]>(stored.QuestionsJson) ?? throw new JsonException();
+        }
+        catch (JsonException)
+        {
+            throw new TimelineFactConflictException("Invalid clarification evidence.");
+        }
+
         if (questions.Length > 100 || questions.Any(x => x is null || !FactText(x.Question, 2000) || !FactText(x.Answer, 4000))
             || stored.QuestionsJson.Length > 20000 || stored.ClarificationEvidence != JsonSerializer.Serialize(questions))
             throw new TimelineFactConflictException("Acceptance requires complete, unchanged clarification evidence.");
 
+        // Use persisted additions and invalidations as the ledger; the caller cannot choose a subset.
         await ValidateReviewQuestionsAsync(source, stored.QuestionsJson, ct);
         var additions = await TimelineFactAdditions.AsNoTracking().Where(x => x.ProposalId == stored.Id).ToListAsync(ct);
         var invalidations = await TimelineFactInvalidations.AsNoTracking().Where(x => x.ProposalId == stored.Id).ToListAsync(ct);
@@ -120,6 +176,8 @@ public sealed partial class ProjectTimelineDbContext
                 || fact.SourceFingerprint != stored.SourceFingerprint || fact.ClarificationEvidence != stored.ClarificationEvidence)
                 throw new TimelineFactConflictException("Acceptance addition provenance does not match its evidence.");
         }
+
+        // Require exactly one matching embedding job for each new accepted fact in this save.
         var queued = ChangeTracker.Entries<TimelineFactJob>().Where(x => x.State == EntityState.Added).Select(x => x.Entity).ToList();
         if (queued.Count != added.Count || added.Any(f => queued.Count(j => j.FactId == f.Id && j.EntryId == source.Id
             && j.Kind == "Embedding" && j.State == "Pending" && j.WorkKey == $"embedding:{f.Id:N}"
@@ -150,7 +208,8 @@ public sealed partial class ProjectTimelineDbContext
         }
     }
 
-    // Revocation is persisted, not inferred from fingerprints: restoring the same source never revives old work.
+    /// <summary>Stages supersession of pending proposals and, when requested, unreconciled extraction generations.</summary>
+    /// <remarks>Revocation is persisted so restoring identical source text cannot revive old work.</remarks>
     public async Task SupersedeFactProposalsAsync(Guid entryId, bool includeGeneration, CancellationToken ct = default)
     {
         var source = await TimelineEntries.AsNoTracking().SingleOrDefaultAsync(x => x.Id == entryId, ct)
@@ -162,17 +221,25 @@ public sealed partial class ProjectTimelineDbContext
             throw new TimelineFactConflictException("Accepted generated evidence cannot be superseded.");
         var proposals = await TimelineFactProposals.Where(x => x.EntryId == entryId
             && (x.Status == "Pending" || includeGeneration && x.Status == "Generated")).ToListAsync(ct);
-        foreach (var proposal in proposals) proposal.Status = "Superseded";
-        if (!includeGeneration) return;
+        foreach (var proposal in proposals)
+            proposal.Status = "Superseded";
+
+        if (!includeGeneration)
+            return;
+
         var jobs = await TimelineFactJobs.Where(x => x.EntryId == entryId && x.Kind == "Extraction" && x.State != "Superseded").ToListAsync(ct);
         foreach (var job in jobs)
         {
             if (await TimelineFacts.AnyAsync(x => x.ExtractionJobId == job.Id, ct))
                 throw new TimelineFactConflictException("Historical extraction evidence is immutable.");
-            job.State = "Superseded"; job.LeaseOwner = null; job.LeaseExpiresAtUtc = null;
+
+            job.State = "Superseded";
+            job.LeaseOwner = null;
+            job.LeaseExpiresAtUtc = null;
         }
     }
 
+    /// <summary>Requires one draft per addition. An empty result must move the source entry to Accepted; a nonempty result must leave the entry unchanged.</summary>
     private void ValidateCompletionDrafts(TimelineFactProposal proposal, IReadOnlyCollection<TimelineFactAddition> additions, TimelineEntry source)
     {
         var changes = ChangeTracker.Entries<TimelineFact>().Where(x => x.State != EntityState.Unchanged).ToArray();
@@ -199,6 +266,7 @@ public sealed partial class ProjectTimelineDbContext
             throw new TimelineFactConflictException("Only an empty completed extraction can accept its source.");
     }
 
+    /// <summary>Validates a leased extraction completion and its generated proposal, drafts and literal support.</summary>
     private async Task ValidateExtractionCompletionAsync(TimelineFactJob job, CancellationToken ct)
     {
         var stored = await TimelineFactJobs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == job.Id, ct)
@@ -244,6 +312,8 @@ public sealed partial class ProjectTimelineDbContext
             || ChangeTracker.Entries<TimelineFactInvalidation>().Any(x => x.State != EntityState.Unchanged))
             throw new TimelineFactConflictException("Extraction requires only its generated draft, with no effective facts or embeddings.");
         var additions = ChangeTracker.Entries<TimelineFactAddition>().Where(x => x.State == EntityState.Added).Select(x => x.Entity).ToList();
+
+        // First check tracked drafts against the ledger, then verify the candidate set's hash and literal support.
         ValidateCompletionDrafts(proposal, additions, source);
         var facts = additions.Select(TimelineFactEvidence.CandidateEvidence).ToList();
         if (additions.Any(x => x.ProposalId != job.Id) || facts.Count > 200
@@ -254,8 +324,16 @@ public sealed partial class ProjectTimelineDbContext
         {
             var snapshot = await ReadExtractionInputAsync(stored, source, ct);
             IReadOnlyList<TimelineExtractionSupport> support;
-            try { support = JsonSerializer.Deserialize<TimelineExtractionSupport[]>(job.ExtractionSupportJson ?? "[]") ?? throw new JsonException(); }
-            catch (JsonException) { throw new TimelineFactConflictException("Invalid extraction support."); }
+            try
+            {
+                support = JsonSerializer.Deserialize<TimelineExtractionSupport[]>(job.ExtractionSupportJson ?? "[]")
+                    ?? throw new JsonException();
+            }
+            catch (JsonException)
+            {
+                throw new TimelineFactConflictException("Invalid extraction support.");
+            }
+
             TimelineExtractionEvidence.Validate(source, snapshot.Input, facts, support);
             if (support.Any(x => x.AdditionId != additions[x.CandidateIndex].Id))
                 throw new TimelineFactConflictException("Supporting evidence addition identity changed.");
@@ -272,15 +350,20 @@ public sealed partial class ProjectTimelineDbContext
             throw new TimelineFactConflictException("Extraction scope is stale.");
     }
 
+    /// <summary>Tests whether a fact text field is nonblank and within its length limit.</summary>
     private static bool FactText(string? text, int max) => !string.IsNullOrWhiteSpace(text) && text.Length <= max;
 
+    /// <summary>Enforces fact workflow invariants for tracked changes and advances affected timeline revisions.</summary>
     private async Task ValidateFactsAsync(CancellationToken ct)
     {
+        // Refresh EF change flags before checking the exact writes staged by specialized workflows.
         ChangeTracker.DetectChanges();
         await ValidateFactReconciliationAsync(ct);
         await ValidateClarificationAsync(ct);
         await ValidateEntryClarificationsAsync(ct);
         await ValidateExtractionFeedbackAsync(ct);
+
+        // Authorize completion before applying the shared source and fact state rules.
         var completedExtractions = new HashSet<Guid>();
         foreach (var completion in ChangeTracker.Entries<TimelineFactJob>().Where(x => x.State == EntityState.Modified
             && x.Entity.Kind == "Extraction" && x.Entity.State == "Completed").ToList())
@@ -291,6 +374,7 @@ public sealed partial class ProjectTimelineDbContext
                 await ValidateExtractionCompletionAsync(completion.Entity, ct);
             completedExtractions.Add(completion.Entity.Id);
         }
+
         var changedEntries = ChangeTracker.Entries<TimelineEntry>()
             .Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted).ToList();
         var timelineIds = new HashSet<Guid>();
@@ -320,12 +404,14 @@ public sealed partial class ProjectTimelineDbContext
                 if (change.State == EntityState.Deleted && (await TimelineFactJobs.AnyAsync(x => x.EntryId == change.Entity.Id, ct)
                     || await TimelineFactProposals.AnyAsync(x => x.EntryId == change.Entity.Id, ct)))
                     throw new TimelineFactConflictException("Processing history cannot be deleted with its source.");
+                // Revoke old work explicitly instead of leaving stale generations available by fingerprint.
                 await SupersedeFactProposalsAsync(change.Entity.Id, includeGeneration: true, ct);
             }
             if (sourceChanged || change.State == EntityState.Added)
             {
                 timelineIds.Add(change.Entity.TimelineId);
-                if (change.State != EntityState.Added) timelineIds.Add(change.Property(x => x.TimelineId).OriginalValue);
+                if (change.State != EntityState.Added)
+                    timelineIds.Add(change.Property(x => x.TimelineId).OriginalValue);
             }
         }
         foreach (var change in ChangeTracker.Entries<Timeline>().ToList())
@@ -337,8 +423,10 @@ public sealed partial class ProjectTimelineDbContext
         {
             if (change.State is EntityState.Modified or EntityState.Deleted)
                 throw new TimelineFactConflictException("Proposal additions are immutable; create a replacement proposal.");
-            if (change.State == EntityState.Added) RequireNewProposal(change.Entity.ProposalId);
+            if (change.State == EntityState.Added)
+                RequireNewProposal(change.Entity.ProposalId);
         }
+
         foreach (var change in ChangeTracker.Entries<TimelineFactInvalidation>().ToList())
         {
             if (change.State is EntityState.Modified or EntityState.Deleted)
@@ -352,8 +440,12 @@ public sealed partial class ProjectTimelineDbContext
                     throw new TimelineFactConflictException("New invalidations require a replacement addition from the same new proposal.");
             }
         }
-        var accepting = ChangeTracker.Entries<TimelineFactProposal>().Where(x => x.State == EntityState.Modified && x.Entity.Status == "Accepted").ToList();
-        if (accepting.Count > 1) throw new TimelineFactConflictException("Accept one proposal per save.");
+
+        var accepting = ChangeTracker.Entries<TimelineFactProposal>()
+            .Where(x => x.State == EntityState.Modified && x.Entity.Status == "Accepted").ToList();
+        if (accepting.Count > 1)
+            throw new TimelineFactConflictException("Accept one proposal per save.");
+
         foreach (var change in ChangeTracker.Entries<TimelineFactProposal>().ToList())
         {
             if (change.State == EntityState.Added && (change.Entity.Status is not ("Pending" or "Generated") || change.Entity.AcceptedAtUtc is not null || change.Entity.AcceptedById is not null))
@@ -391,15 +483,20 @@ public sealed partial class ProjectTimelineDbContext
                 var source = await TimelineEntries.FindAsync([change.Entity.EntryId], ct)
                     ?? throw new TimelineFactConflictException("Proposal source missing.");
                 await Timelines.FindAsync([source.TimelineId], ct);
-                if (change.State == EntityState.Added) await RequireUnreconciledFactSourceAsync(source.Id, ct);
+                if (change.State == EntityState.Added)
+                    await RequireUnreconciledFactSourceAsync(source.Id, ct);
+
                 if (change.State == EntityState.Added && change.Entity.Status == "Pending")
                     await ValidateReviewQuestionsAsync(source, change.Entity.QuestionsJson, ct);
                 if (TimelineFactEvidence.Fingerprint(source) != change.Entity.SourceFingerprint)
                     throw new TimelineFactConflictException("Proposal source changed.");
-                if (change.State == EntityState.Modified) await ValidateAcceptanceAsync(change.Entity, ct);
+                if (change.State == EntityState.Modified)
+                    await ValidateAcceptanceAsync(change.Entity, ct);
+
                 timelineIds.Add(source.TimelineId);
             }
         }
+
         foreach (var change in ChangeTracker.Entries<TimelineFact>().ToList())
         {
             var reconciling = stagedReconciliation?.FactId == change.Entity.Id || stagedClarification?.FactId == change.Entity.Id;
@@ -468,13 +565,19 @@ public sealed partial class ProjectTimelineDbContext
                     ?? throw new TimelineFactConflictException("Fact source missing.");
                 if (TimelineFactEvidence.Fingerprint(source) != change.Entity.SourceFingerprint)
                     throw new TimelineFactConflictException("Fact source changed.");
-                if (reconciling || change.State == EntityState.Added || change.Property(x => x.Valid).IsModified) timelineIds.Add(source.TimelineId);
+                if (reconciling || change.State == EntityState.Added || change.Property(x => x.Valid).IsModified)
+                    timelineIds.Add(source.TimelineId);
             }
         }
+
         foreach (var change in ChangeTracker.Entries<TimelineFactJob>().ToList())
         {
-            if (change.State == EntityState.Deleted) throw new TimelineFactConflictException("Processing evidence cannot be deleted.");
-            if (change.State is not (EntityState.Added or EntityState.Modified)) continue;
+            if (change.State == EntityState.Deleted)
+                throw new TimelineFactConflictException("Processing evidence cannot be deleted.");
+
+            if (change.State is not (EntityState.Added or EntityState.Modified))
+                continue;
+
             if (change.Entity.Kind == "Extraction")
             {
                 var inputChanged = change.State == EntityState.Added || change.Property(x => x.ExtractionInputJson).IsModified
@@ -483,6 +586,7 @@ public sealed partial class ProjectTimelineDbContext
                 {
                     var source = await TimelineEntries.FindAsync([change.Entity.EntryId], ct)
                         ?? throw new TimelineFactConflictException("Job source missing.");
+                    // Freeze missing input through the server staging path; never trust an untracked payload.
                     if (change.State == EntityState.Added && change.Entity.ExtractionInputJson is null)
                         await StageExtractionInputAsync(change.Entity, source, ct: ct);
                     if (!stagedExtractionInputs.Contains(change.Entity.Id)
@@ -565,6 +669,7 @@ public sealed partial class ProjectTimelineDbContext
                 timelineIds.Add(source.TimelineId);
             }
         }
+
         // Every source/effective-state mutation CASes the same timeline row, even when no existing fact was touched.
         foreach (var id in timelineIds)
         {
