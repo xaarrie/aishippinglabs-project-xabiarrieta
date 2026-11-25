@@ -6,12 +6,14 @@ using System.ClientModel;
 
 namespace ProjectTimeline.BusinessLogic;
 
-/// <summary>Thin orchestration: question-free nonempty extraction incurs one independent verifier call.
-/// Final literal evidence is reconstructed from the original source, never verifier-written text.</summary>
+/// <summary>Independently verifies nonempty, question-free extractions and reconstructs quotes from the source.</summary>
 public sealed class TimelineFactOpenAIProvider(TimelineFactExtractionAgent extraction,
     TimelineFactSemanticVerifierAgent verifier, ICustomEmbeddingClient embeddings) : ITimelineFactProvider
 {
+    /// <summary>Model identifier reported by the extraction agent.</summary>
     public string ExtractionModel => extraction.Model;
+
+    /// <summary>Returns approved candidates through the legacy list-only interface.</summary>
     public async Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
     {
         var outcome = await ExtractOutcomeAsync(source, ct);
@@ -19,6 +21,8 @@ public sealed class TimelineFactOpenAIProvider(TimelineFactExtractionAgent extra
         if (outcome.Questions.Count > 0) throw new TimelineFactClarificationRequiredException(outcome);
         return outcome.Candidates;
     }
+
+    /// <summary>Returns grounded candidates or a non-completion outcome with questions or verifier feedback.</summary>
     public async Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
     {
         source = source.Freeze();
@@ -27,11 +31,14 @@ public sealed class TimelineFactOpenAIProvider(TimelineFactExtractionAgent extra
         ct.ThrowIfCancellationRequested();
         if (extracted.Questions.Count > 0) return new([], extracted.Questions, []);
         if (candidates.Count == 0) return extracted;
+
+        // The independent verifier sees the same frozen input as the extraction agent.
         var verification = await verifier.VerifyOutcomeAsync(source, candidates, ct);
         var assessment = verification.Result;
         if (verification.Disposition != TimelineFactVerificationDisposition.Approved)
         {
-            var findings = assessment.Assessments.OrderBy(x => x.CandidateIndex).Select(x => {
+            var findings = assessment.Assessments.OrderBy(x => x.CandidateIndex).Select(x =>
+            {
                 var candidate = candidates[x.CandidateIndex];
                 return new TimelineExtractionFinding(x.CandidateIndex, candidate.Claim, candidate.EntityKey, candidate.EntityType,
                     candidate.SourceQuote, x.Supported, x.SupportScore, x.Issues.Select(issue => issue.ToString()).ToArray(), x.EvidenceIds.ToArray());
@@ -41,6 +48,8 @@ public sealed class TimelineFactOpenAIProvider(TimelineFactExtractionAgent extra
                 assessment.Questions.Select(x => new TimelineExtractionFeedbackQuestion(x.Key, x.Text, x.Reason, x.EvidenceIds.ToArray())).ToArray());
             return new([], assessment.Questions.Select(x => new TimelineEntryQuestion(x.Key, x.Text)).ToArray(), [], feedback);
         }
+
+        // Resolve verified span IDs against the frozen source, not text supplied by the verifier.
         var spans = TimelineFactSourceEvidence.Create(source);
         var byIndex = assessment.Assessments.ToDictionary(x => x.CandidateIndex);
         var evidence = candidates.Select((_, index) =>
@@ -60,23 +69,52 @@ public sealed class TimelineFactOpenAIProvider(TimelineFactExtractionAgent extra
         ct.ThrowIfCancellationRequested();
         return new(Array.AsReadOnly(grounded), extracted.Questions, Array.AsReadOnly(evidence));
     }
+
+    /// <summary>Requests an embedding for the claim using the configured embedding client.</summary>
     public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => embeddings.EmbedAsync(claim, ct);
 }
 
+/// <summary>Applies a common timeout and failure contract to provider requests.</summary>
 internal static class TimelineFactProviderCall
 {
+    /// <summary>Runs a request with a linked deadline, preserving caller cancellation and normalizing provider failures.</summary>
     internal static async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> call, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(90));
-        try { return await call(timeout.Token); }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-        catch (OperationCanceledException) { throw new TimelineFactProviderException("Timeout"); }
-        catch (TimelineFactProviderException) { throw; }
-        catch (System.Text.Json.JsonException) { throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope"); }
-        catch (InvalidOperationException) { throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope"); }
-        catch (ClientResultException ex) { throw new TimelineFactProviderException(ex.Status == 429 ? "RateLimited" : "Unavailable"); }
-        catch { throw new TimelineFactProviderException("Unavailable"); }
+
+        try
+        {
+            return await call(timeout.Token);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (OperationCanceledException)
+        {
+            throw new TimelineFactProviderException("Timeout");
+        }
+        catch (TimelineFactProviderException)
+        {
+            throw;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+        }
+        catch (InvalidOperationException)
+        {
+            throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+        }
+        catch (ClientResultException ex)
+        {
+            throw new TimelineFactProviderException(ex.Status == 429 ? "RateLimited" : "Unavailable");
+        }
+        catch
+        {
+            throw new TimelineFactProviderException("Unavailable");
+        }
     }
 }

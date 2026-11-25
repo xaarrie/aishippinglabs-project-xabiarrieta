@@ -3,15 +3,33 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
 
-// Authentication supplies actorId/administrator. No client source, readiness, author or evidence flags.
-// Use a clean scoped context and discard it after any failed write. No provider or lifecycle calls here.
-public sealed record TimelineEntryClarificationState(Guid? GenerationId, string State,
-    IReadOnlyList<TimelineEntryClarification> Current, IReadOnlySet<Guid> CarriedIds,
-    IReadOnlyList<TimelineEntryClarification> History, bool Truncated, bool CanAnswer, bool CanResume);
+/// <summary>Current clarification evidence, bounded history and available actions for an entry.</summary>
+/// <param name="GenerationId">Current extraction job identifier, if one exists.</param>
+/// <param name="State">Current job state or a source-level state when reconciled or not generated.</param>
+/// <param name="Current">Current extraction questions and answers carried into its input.</param>
+/// <param name="CarriedIds">Identifiers of the answers carried forward in the current input.</param>
+/// <param name="History">Up to 100 newest rows outside the current set.</param>
+/// <param name="Truncated">Whether more history exists than was returned.</param>
+/// <param name="CanAnswer">Whether the actor can write while extraction is awaiting clarification.</param>
+/// <param name="CanResume">Whether answering is allowed and every current question is answered.</param>
+public sealed record TimelineEntryClarificationState(
+    Guid? GenerationId,
+    string State,
+    IReadOnlyList<TimelineEntryClarification> Current,
+    IReadOnlySet<Guid> CarriedIds,
+    IReadOnlyList<TimelineEntryClarification> History,
+    bool Truncated,
+    bool CanAnswer,
+    bool CanResume);
 
+/// <summary>Reads clarification evidence and records entry answers without triggering extraction.</summary>
+/// <remarks>
+/// Authentication supplies the actor and administrator flag. Source and evidence are loaded on the server.
+/// Use a clean scoped context and discard it after a failed write.
+/// </remarks>
 public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext db)
 {
-    // Current evidence comes from the current job, never from a source-hash search over history.
+    /// <summary>Builds a view from the current job and rechecks source, revision and job before returning it.</summary>
     public async Task<TimelineEntryClarificationState> ReadStateAsync(TimelineFactScope scope, Guid actorId,
         bool administrator, CancellationToken ct = default)
     {
@@ -27,6 +45,7 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
                 throw new TimelineFactConflictException("Current source proof changed; refresh.");
             if (job.ExtractionInputJson is not null)
             {
+                // Only IDs in the current input snapshot establish which answers were carried forward.
                 var snapshot = await db.ReadExtractionInputAsync(job, source, ct);
                 carriedIds.UnionWith(snapshot.Input.Answers.Select(x => x.Id));
                 current.AddRange(await db.TimelineEntryClarifications.AsNoTracking()
@@ -50,6 +69,8 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
                 || !TimelineEntryClarificationEvidence.Text(x.Question, 2000)
                 || x.Answer is null && (x.AnsweredById is not null || x.AnsweredAtUtc is not null)))
             throw new TimelineFactConflictException("Invalid current clarification evidence.");
+
+        // Check both the saved answer evidence and the authors' current project permissions.
         var actual = current.Where(x => x.Answer is not null).ToArray();
         TimelineEntryClarificationEvidence.Snapshot(source, actual.Select(x => new TimelineEntryAnswer(x.Id, x.EntryId,
             x.GenerationId, x.SourceFingerprint, x.QuestionKey, x.Question, x.Answer!, x.AnsweredById ?? Guid.Empty,
@@ -62,6 +83,8 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
             if (!active || !await new ProjectAuthorization(db).CanWriteAsync(scope.ProjectId, author, admin, ct))
                 throw new TimelineFactConflictException("Actual answering author is no longer authorized.");
         }
+
+        // Load one extra history row to detect truncation without counting the whole history.
         var ids = current.Select(x => x.Id).ToArray();
         var history = await db.TimelineEntryClarifications.AsNoTracking().Where(x => x.EntryId == source.Id && !ids.Contains(x.Id))
             .OrderByDescending(x => x.CreatedAtUtc).ThenByDescending(x => x.Id).Take(101).ToListAsync(ct);
@@ -83,6 +106,7 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
             writable && waiting && current.All(x => x.Answer is not null));
     }
 
+    /// <summary>Lists bounded clarification rows matching the current source and a non-superseded job.</summary>
     public async Task<IReadOnlyList<TimelineEntryClarification>> ReadAsync(TimelineFactScope scope, Guid actorId,
         bool administrator, CancellationToken ct = default)
     {
@@ -95,6 +119,7 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
         return rows.AsReadOnly();
     }
 
+    /// <summary>Builds a validated answer snapshot from answered rows matching the current entry.</summary>
     public async Task<IReadOnlyList<TimelineEntryAnswer>> AnswersAsync(TimelineFactScope scope, Guid actorId,
         bool administrator, CancellationToken ct = default)
     {
@@ -105,6 +130,7 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
                 x.Question, x.Answer!, x.AnsweredById!.Value, DateTime.SpecifyKind(x.AnsweredAtUtc!.Value, DateTimeKind.Utc))));
     }
 
+    /// <summary>Records an append-once answer for the specified clarification and generation.</summary>
     public async Task AnswerAsync(TimelineFactScope scope, Guid generationId, Guid clarificationId, Guid actorId,
         bool administrator, string answer, CancellationToken ct = default)
     {
@@ -116,6 +142,7 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
         var row = await db.TimelineEntryClarifications.SingleOrDefaultAsync(x => x.Id == clarificationId
             && x.EntryId == source.Id && x.GenerationId == generationId, ct)
             ?? throw new KeyNotFoundException("Clarification not found in this scope/generation.");
+        // Refresh tracked data before checking the generation and the append-once answer.
         await db.Entry(row).ReloadAsync(ct);
         var job = await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == generationId, ct);
         if (job.EntryId != source.Id || job.State != "AwaitingClarification" || row.SourceFingerprint != TimelineFactEvidence.Fingerprint(source)
@@ -129,11 +156,18 @@ public sealed class TimelineEntryClarificationService(ProjectTimelineDbContext d
             throw new TimelineFactConflictException("Actual answers are append-once.");
         }
         await db.StageEntryAnswerAsync(row.Id, actorId, answer, ct);
-        try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { throw new TimelineFactConflictException("Concurrent clarification change; reload."); }
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new TimelineFactConflictException("Concurrent clarification change; reload.");
+        }
         if (tx is not null) await tx.CommitAsync(ct);
     }
 
+    /// <summary>Checks active identity and scope permissions before loading the entry.</summary>
     private async Task<TimelineEntry> SourceAsync(TimelineFactScope scope, Guid actor, bool administrator, bool write, CancellationToken ct)
     {
         var auth = new ProjectAuthorization(db);

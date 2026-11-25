@@ -1,4 +1,4 @@
 namespace ProjectTimeline.BusinessLogic;
 
-/// <summary>Non-sensitive terminal signal; no evidence is carried by this exception.</summary>
+/// <summary>Signals a terminal budget violation without carrying source evidence.</summary>
 public sealed class TimelineFactBudgetExceededException() : TimelineFactProviderException("BudgetExceeded");
