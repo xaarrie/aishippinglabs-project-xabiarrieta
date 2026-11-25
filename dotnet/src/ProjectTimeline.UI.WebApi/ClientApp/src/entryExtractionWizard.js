@@ -1,7 +1,7 @@
 import { clarificationActions, normalizeClarifications } from './entryClarifications.js';
 import { currentCandidateContinuation, currentFactGeneration, factGenerationMatchesSource, factReviewActions, savedFactSource } from './factReview.js';
 
-// Keep only plain Tab navigation inside the modal; native Escape and browser shortcuts stay untouched.
+/** Keep ordinary Tab and Shift+Tab inside the dialog without intercepting browser shortcuts. */
 export function handleExtractionWizardTab(event) {
   if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
   const dialog = event.currentTarget, document = dialog.ownerDocument;
@@ -19,6 +19,7 @@ export function handleExtractionWizardTab(event) {
 const validAnswer = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 4000;
 const bound = view => !!(savedFactSource(view.facts, view.entryId) && !view.facts.refreshRequired
   && view.state && !view.state.refreshRequired && view.state.generationId === view.facts.generationId);
+/** Expose write actions only when the relevant server views and local permissions agree. */
 export function extractionWizardActions(view, canWrite = false) {
   const options = { canWrite, busy: view.busy || view.loading, conflict: view.conflict };
   const facts = factReviewActions(view.facts, options);
@@ -33,11 +34,15 @@ export function extractionWizardActions(view, canWrite = false) {
     continue: !!(bound(view) && facts.reconcile) };
 }
 
+// The confirmation shown to the user is valid only for this exact evidence snapshot.
 const continuationKey = facts => JSON.stringify([facts?.source, facts?.generationId, facts?.lifecycleState,
   facts?.canEdit, facts?.canDiscardUnsupported, facts?.refreshRequired, facts?.extractionFeedback]);
 
-// One mounted entry owns the lock and drafts. Visibility never cancels a paid write.
-// Only explicit event methods write; open and manual refresh are GET-only.
+/**
+ * Coordinate fact and clarification reads, drafts, and explicit writes for one entry.
+ * Opening or refreshing only reads. Closing hides the dialog without aborting its
+ * work; disposal fences responses when the entry is no longer mounted.
+ */
 export function createExtractionWizardSession(clients, { entryId, onChange = () => {}, onFacts = () => {}, onActiveChange = () => {} }) {
   let view = { entryId, facts: null, state: null, drafts: {}, open: false, busy: false, loading: false,
     conflict: false, error: '', message: '', discardConfirmation: null };

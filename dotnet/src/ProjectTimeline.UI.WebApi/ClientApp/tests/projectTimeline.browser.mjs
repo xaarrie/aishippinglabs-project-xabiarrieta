@@ -28,10 +28,12 @@ const until = async (check, message) => {
   }
   assert.fail(message);
 };
+// Exercise the route observer without a full page navigation or a sidebar click.
 const move = (page, path) => page.evaluate(path => {
   history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate'));
 }, path);
 
+/** Supply fresh canonical, alternate, and cross-project timeline metadata for each case. */
 function createStore() {
   const projects = {
     p: { id: 'p', code: 'P', name: 'Primary project', ownerId: 'owner', ownerDisplayName: 'Owner', primaryTimelineId: 'primary' },
@@ -46,6 +48,7 @@ function createStore() {
     mode: 'primary', resolved: false, readOnly: false, hold: null, release: null, failure: null };
 }
 
+/** Allow local app resources and serve project-setup API traffic from the case's store. */
 async function network(context, store) {
   await context.addInitScript(() => localStorage.setItem('projectTimelineToken', 'offline-synthetic-token'));
   context.on('requestfailed', request => store.aborted.push(new URL(request.url()).pathname));

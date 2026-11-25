@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { appendDocumentMarkdown, createDocumentImportDraft, createDocumentAttachmentSave, MAX_DOCUMENT_BYTES, MAX_ENTRY_CONTENT_LENGTH } from './entryDocumentImport.js';
 import { createEntrySaveAction } from './factReview.js';
 
-const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
+/** Control receipt settlement explicitly so overlap tests do not depend on timers. */
+const deferred = () => {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+};
 const file = (name = 'source.md', size = 10) => ({ name, size });
 const original = (id, name) => ({ id, file: file(name) });
 const converted = markdown => ({ markdown, documentType: 'Text' });

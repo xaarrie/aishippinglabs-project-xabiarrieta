@@ -1,5 +1,6 @@
 import React from 'react';
 
+/** Show search coverage and cited claims without rendering uncited source bodies. */
 export default function TimelineSearchResults({ result }) {
   const research = result.research;
   return <div className="search-answer">

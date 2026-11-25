@@ -5,6 +5,7 @@ import ConversationAnswer from './ConversationAnswer.jsx';
 import './globalSearch.css';
 import { createConversationSession } from './globalSearch.js';
 
+/** Keep the composer and transcript bound to one resolved timeline's conversation session. */
 function Conversation({ timeline }) {
   const [session] = useState(() => createConversationSession({ api, timelineId: timeline.id, onChange: next => setState(next) }));
   const [state, setState] = useState(() => session.snapshot());
@@ -51,6 +52,7 @@ function Conversation({ timeline }) {
   </section>;
 }
 
+/** Load accessible projects and mount a fresh conversation once a project timeline resolves. */
 export default function GlobalSearch() {
   const [projects, setProjects] = useState([]), [projectId, setProjectId] = useState('');
   const [status, setStatus] = useState('loading'), [revision, setRevision] = useState(0);

@@ -4,6 +4,7 @@ import './factStates.css';
 import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, canReconcilePersistedFact, validFactReconciliationResult, validFactExplanation, validClarificationResult, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
 
 const client = createFactReviewClient(api);
+// Labels describe the next safe action; actual eligibility is computed from saved state.
 const lifecycleText = {
   NotGenerated: 'Not generated. Save or explicitly generate pending candidates.',
   Loading: 'Generation in progress. Candidates are not active facts. No automatic refresh; use Refresh fact state to check saved progress.',
@@ -16,6 +17,11 @@ const lifecycleText = {
   Reconciled: 'Reconciliation accepted. Source editing is locked, including empty accepted evidence. Corrections require a new entry.'
 };
 
+/**
+ * Review persisted entry facts and conflict explanations for the saved source.
+ * Keep legacy proposals available when there are no persisted facts, and let
+ * the sibling extraction dialog block overlapping writes without losing drafts.
+ */
 export default function FactReview({ entry, canWrite, dirty = false, displayDirty = dirty, blocked = false, onActiveChange = () => {}, onStateChange = () => {}, onRefreshClarifications = () => {}, refreshKey = 0 }) {
   const [state, setState] = useState(null);
   const originalExtraction = useRef(null);
@@ -81,6 +87,7 @@ export default function FactReview({ entry, canWrite, dirty = false, displayDirt
   const actions = factReviewActions(state, { canWrite, dirty, busy, blocked, conflict });
   const persistedFactsExist = !!(state?.facts?.length || state?.pendingFacts?.length);
   const eligibleDraft = state?.pendingFacts?.some(fact => canReconcilePersistedFact(state, entry, fact, { canWrite, dirty, busy, blocked, conflict }));
+  // Each per-fact receipt needs a matching readback before advancing to another draft.
   const reconcileDrafts = async () => {
     if (lock.current || !eligibleDraft) return;
     const request = fence.begin(), queue = reads.current, generationId = state.generationId, fingerprint = state.source.fingerprint;

@@ -5,10 +5,11 @@ import { createProjectTimelineResolver } from './projectTimeline.js';
 const resolveTimeline = createProjectTimelineResolver();
 const initial = projectId => ({ projectId, status: 'loading', timeline: null, candidates: [], error: '' });
 
-// T4 reuse: useProjectTimeline(projectId) owns canonical resolution + verified metadata.
-// Returns status (loading/selection-required/resolved/error/cancelled), timeline,
-// candidates, error, select(id), retry(), cancel(). Scope changes and unmount abort
-// both requests and fence late responses. Retry always resolves afresh without a selection.
+/**
+ * Resolve a project's canonical timeline, then verify that the returned metadata
+ * belongs to that project. Scope changes cancel both requests; retry starts over
+ * without resubmitting a past selection.
+ */
 export function useProjectTimeline(projectId) {
   const [state, setState] = useState(() => initial(projectId));
   const [revision, setRevision] = useState(0);
@@ -63,8 +64,10 @@ export function useProjectTimeline(projectId) {
   return { ...visible, select: begin, retry: () => begin(), cancel };
 }
 
-// Shared setup UI: children(timeline) is rendered only after canonical resolution.
-// Mount with key={projectId}; choices are never preselected or retained across projects.
+/**
+ * Share the setup UI across workspace and search. Mount with the project ID as
+ * the key and call the render prop only after canonical resolution succeeds.
+ */
 export default function ProjectTimelineSetup({ projectId, children }) {
   const resolution = useProjectTimeline(projectId);
   const [selected, setSelected] = useState('');

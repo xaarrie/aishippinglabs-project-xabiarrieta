@@ -1,5 +1,12 @@
 .timeline-search { display: flex; flex-direction: column; height: clamp(380px, 70dvh, 720px); min-width: 0; }
 .timeline-search > h4, .timeline-search > form { flex-shrink: 0; }
-.timeline-search-response { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ui-space-1); }
+/* Scroll the response independently of the heading and search form. */
+.timeline-search-response {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ui-space-1);
+}
 .timeline-search > form { margin: 0; padding-top: var(--ui-space-3); border-top: var(--ui-size-border) solid var(--ui-border); }
 .timeline-search > form .muted { font-size: var(--ui-font-xs); margin-bottom: var(--ui-space-2); }

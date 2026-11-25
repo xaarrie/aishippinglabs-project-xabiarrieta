@@ -2,6 +2,10 @@ import React, { useId, useRef, useState } from 'react';
 import TimelineSearchResults from './TimelineSearchResults.jsx';
 import './conversationAnswer.css';
 
+/**
+ * Split the normalized search result into a summary and execution details.
+ * Both panels stay mounted; arrow keys and Home/End move focus with selection.
+ */
 export default function ConversationAnswer({ result }) {
   const [tab, setTab] = useState(0);
   const id = useId();

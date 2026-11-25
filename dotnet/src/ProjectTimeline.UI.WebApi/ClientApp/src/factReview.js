@@ -1,3 +1,4 @@
+/** Bind the shared API transport to entry-scoped fact read and write endpoints. */
 export function createFactReviewClient(api) {
   const root = id => `/api/entries/${encodeURIComponent(id)}`;
   return {
@@ -21,25 +22,27 @@ export function createFactReviewClient(api) {
     })
   };
 }
-// The server orders proposals newest first and supersedes old source/generation work.
-// Generated drafts and historical proposals must never become reconciliation actions.
+/** Find the Generated proposal pinned to the current generation ID, not a historical draft. */
 export function currentFactGeneration(state) {
   return state?.generationId ? state.proposals?.find(p => p.proposalId === state.generationId && p.state === 'Generated') ?? null : null;
 }
+/** Select the newest pending proposal, or the accepted proposal after reconciliation. */
 export function currentFactReconciliation(state) {
   return state?.proposals?.find(p => p.state === (state.lifecycleState === 'Reconciled' ? 'Accepted' : 'Pending')) ?? null;
 }
+/** Return the saved source identity, or null if missing, malformed, or for another entry. */
 export function savedFactSource(state, entryId = null) {
   const source = state?.source;
   return source && (!entryId || source.entryId === entryId) && source.entryId && source.timelineId
     && ['title', 'content', 'status'].every(key => typeof source[key] === 'string')
     && /^[a-f0-9]{64}$/i.test(source.fingerprint || '') ? source : null;
 }
+/** Compare entry scope and literal editable fields against the saved source. */
 export function entryMatchesFactSource(entry, source) {
   return !!(entry && source && entry.id === source.entryId && entry.timelineId === source.timelineId
     && ['title', 'content', 'status'].every(key => entry[key] === source[key]));
 }
-// Persisted draft facts are separate from generated proposal evidence.
+/** Project persisted Draft and Conflict rows; null means the view is not safe to display. */
 export function currentPersistedDrafts(state, entryId) {
   if (!entryId || !savedFactSource(state, entryId) || state.refreshRequired) return null;
   const facts = Array.isArray(state.pendingFacts) ? state.pendingFacts : [];
@@ -53,12 +56,12 @@ export function currentPersistedDrafts(state, entryId) {
         conflictReason: isConflict ? fact.conflictReason ?? null : null, relatedFacts, relatedFactsState };
     });
 }
-// Match .NET IsNullOrWhiteSpace and count UTF-16 code units without altering evidence.
+/** Match .NET whitespace and count UTF-16 code units without altering the explanation. */
 export function validFactExplanation(value) {
   return typeof value === 'string' && value.length <= 4000
     && !/^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u.test(value);
 }
-// Validate the complete public receipt before claiming success; the later GET remains authoritative.
+/** Validate a clarification receipt before reporting success; a fresh read still owns displayed state. */
 export function validClarificationResult(value, expectedFactId) {
   const guid = id => typeof id === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
   const generatedId = id => guid(id) && !/^0{8}(-0{4}){3}-0{12}$/.test(id);
@@ -74,7 +77,7 @@ export function validClarificationResult(value, expectedFactId) {
     ? value.changed && value.reason === null && related.length === 0
     : validFactExplanation(value.reason);
 }
-// Validate only the actual per-fact receipt; a fresh GET still owns the displayed state.
+/** Validate one reconciliation receipt, including bounded search coverage and a coherent outcome. */
 export function validFactReconciliationResult(value, expectedFactId) {
   const guid = id => typeof id === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
   if (!value || !guid(expectedFactId) || !guid(value.factId) || value.factId.toLowerCase() !== expectedFactId.toLowerCase()
@@ -89,7 +92,7 @@ export function validFactReconciliationResult(value, expectedFactId) {
     || coverage.searchStatus !== 'BoundedLexicalSearchNotExhaustive') return false;
   return value.status === 'Accepted' ? value.reason === null && related.length === 0 : validFactExplanation(value.reason);
 }
-// A visible Draft is an action hint, not server authorization or proof that a truncated list is complete.
+/** Offer reconciliation only for a current, source-matched Draft; the server still authorizes it. */
 export function canReconcilePersistedFact(state, entry, fact, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {
   const source = savedFactSource(state, entry?.id);
   const current = state?.pendingFacts?.find(item => item.id === fact?.id && item.entryId === entry?.id);
@@ -98,7 +101,7 @@ export function canReconcilePersistedFact(state, entry, fact, { canWrite = false
     && fact?.status === 'Draft' && current?.status === 'Draft' && current.valid === true
     && current.creationReviewId && current.creationReviewId === state.generationId);
 }
-// These are display/action preconditions, not proof of the server's provenance checks.
+/** Offer clarification only for a current, source-matched Conflict; the server checks provenance. */
 export function canClarifyPersistedFact(state, entry, fact, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {
   const source = savedFactSource(state, entry?.id);
   const current = state?.pendingFacts?.find(item => item.id === fact?.id && item.entryId === entry?.id);
@@ -107,10 +110,12 @@ export function canClarifyPersistedFact(state, entry, fact, { canWrite = false, 
     && fact?.status === 'Conflict' && current?.status === 'Conflict' && current.valid === true
     && current.creationReviewId && current.creationReviewId === state.generationId);
 }
+/** Check that the current generation uses the saved source fingerprint and requires no refresh. */
 export function factGenerationMatchesSource(state) {
   const source = savedFactSource(state), generated = currentFactGeneration(state);
   return !!(source && !state.refreshRequired && generated && generated.sourceFingerprint === source.fingerprint);
 }
+/** Derive edit and write controls from the saved lifecycle and local interaction state. */
 export function factReviewActions(state, { canWrite = false, dirty = false, busy = false, blocked = false, conflict = false } = {}) {
   const edit = !!(canWrite && state?.canEdit === true && savedFactSource(state) && !state.refreshRequired && state.lifecycleState !== 'Reconciled');
   const mutate = edit && !dirty && !busy && !blocked && !conflict;
@@ -122,7 +127,7 @@ export function factReviewActions(state, { canWrite = false, dirty = false, busy
     reconcile: !!(mutate && completed)
   };
 }
-// Display only the bounded server summary for the current, source-validated generation.
+/** Return bounded verification feedback only when it applies to the current saved source. */
 export function currentExtractionFeedback(state) {
   const value = state?.extractionFeedback;
   if (!savedFactSource(state) || state.refreshRequired || !value || value.generationId !== state.generationId
@@ -136,8 +141,11 @@ export function currentExtractionFeedback(state) {
     || value.issues.some(issue => !['Numeric', 'Date', 'Actor', 'Negation', 'Unsupported'].includes(issue))) return null;
   return value;
 }
-// Validate display/count coherence only. The server owns evidence validation and authorization.
-// Older bounded summaries still render, but cannot authorize a subset continuation.
+/**
+ * Partition complete, coherent candidate findings into supported and unsupported sets.
+ * An older summary can still be displayed, but it cannot supply a discard confirmation.
+ * The server still validates evidence and authorizes writes.
+ */
 export function currentCandidateContinuation(state) {
   const feedback = currentExtractionFeedback(state), findings = feedback?.findings;
   const codes = ['Numeric', 'Date', 'Actor', 'Negation', 'Unsupported'];
@@ -158,14 +166,17 @@ export function currentCandidateContinuation(state) {
     .map(finding => ({ ...finding, issues: finding.issues.length ? finding.issues : ['Unsupported'] }));
   return unsupported.length === feedback.unsupportedCount ? { feedback, kept, unsupported } : null;
 }
+/** Verify that a displayed ready proposal is still bound to the current generation and source. */
 export function canAcceptCurrentFactProposal(state, proposal) {
   return !!(state?.canEdit === true && ['Pending', 'Empty'].includes(state.lifecycleState)
     && factGenerationMatchesSource(state) && currentFactReconciliation(state)?.proposalId === proposal?.proposalId
     && proposal?.sourceFingerprint === state.source.fingerprint
     && canAcceptFactProposal(currentFactReconciliation(state)) && canAcceptFactProposal(proposal));
 }
-// Event-only save transaction: persistence failure propagates, generation failure
-// does not. A second submit cannot produce another entry or generation request.
+/**
+ * Serialize explicit saves, then request generation only after persistence succeeds.
+ * A generation failure is recorded on the saved receipt instead of masking the save.
+ */
 export function createEntrySaveAction(client) {
   let locked = false;
   return { async run(save, { signal, onSaved } = {}) {
@@ -182,6 +193,7 @@ export function createEntrySaveAction(client) {
     } finally { locked = false; }
   } };
 }
+/** Track which fact request may publish, even when a replaced request ignores abort. */
 export function createFactRequestFence() {
   let current;
   return {
@@ -190,8 +202,10 @@ export function createFactRequestFence() {
     cancel() { current?.abort(); current = null; }
   };
 }
-// Coalesce invalidations, but never let a pre-write snapshot win after a write.
-// A hold fences results without aborting transport; only navigation cancels it.
+/**
+ * Coalesce reads and discard pre-write snapshots when a write takes the queue's hold.
+ * Releasing the hold allows a fresh read; cancellation ends the queue's lifetime.
+ */
 export function createFactRefreshQueue({ read, onValue, onError, onExplicit = () => {} }) {
   const lifetime = new AbortController();
   let reading = null, held = false, pending = false, explicit = false, version = 0;
@@ -233,11 +247,11 @@ export function createFactRefreshQueue({ read, onValue, onError, onExplicit = ()
     cancel() { lifetime.abort(); pending = false; }
   };
 }
+/** Check a proposal's stored readiness; callers must separately verify that it is current. */
 export function canAcceptFactProposal(proposal) {
   return !!proposal?.proposalId && proposal.state === 'Pending' && proposal.ready === true;
 }
-// Only use the already-authorized bounded response; do not fetch causes or replace
-// the historical cause with a newer/valid fact when a later correction exists.
+/** Describe the recorded invalidating fact using only the available bounded history. */
 export function factInvalidationText(fact, facts = []) {
   if (fact.valid) return null;
   if (!fact.invalidatedByFactId) return 'Replacement fact was not recorded (legacy history).';
@@ -246,6 +260,7 @@ export function factInvalidationText(fact, facts = []) {
     ? `Invalidated by fact ${fact.invalidatedByFactId}: ${cause.claim}`
     : `Invalidated by fact ${fact.invalidatedByFactId}. Replacement claim is not loaded in this bounded view.`;
 }
+/** Describe the proposed replacement addition without implying that it was persisted. */
 export function proposalInvalidationText(invalidation) {
   if (!invalidation.invalidatingAdditionId) return 'Replacement addition was not recorded (legacy proposal).';
   const index = invalidation.invalidatingAdditionIndex;
@@ -255,6 +270,7 @@ export function proposalInvalidationText(invalidation) {
     ? `Intended replacement addition ${label}: ${invalidation.invalidatingClaim}`
     : `Intended replacement addition ${label}. Replacement claim is not loaded.`;
 }
+/** Map a failed fact request to recovery guidance without claiming acceptance. */
 export function factReviewError(error) {
   if (error?.status === 409) return 'Fact state is stale or clarification is incomplete. Refresh and regenerate before accepting.';
   if (error?.status === 502) return 'Fact provider unavailable. Retry later; no acceptance was confirmed.';

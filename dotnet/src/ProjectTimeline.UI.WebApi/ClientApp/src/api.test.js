@@ -8,6 +8,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }
 const { api } = await import('./api.js');
 const path = '/api/timelines/t/entry-search?text=alice';
 const privateText = 'PRIVATE_PROVIDER_SENTINEL';
+/** Render the real feedback component without mounting the authenticated shell. */
 function renderSearchError(error) {
   const require = createRequire(import.meta.url);
   const React = require('react');
@@ -20,6 +21,7 @@ function renderSearchError(error) {
   new Function('React', 'module', 'exports', code)(React, module, module.exports);
   return renderToStaticMarkup(React.createElement(module.exports.default, { action: { error: error.message } }));
 }
+/** Check that private response text is absent from both the error object and rendered feedback. */
 async function requestError(t, status, body, malformed = false) {
   t.mock.method(globalThis, 'fetch', async () => ({
     ok: false, status,

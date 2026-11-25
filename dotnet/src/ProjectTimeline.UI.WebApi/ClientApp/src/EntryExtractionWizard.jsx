@@ -7,6 +7,7 @@ import { createExtractionWizardSession, extractionWizardActions, handleExtractio
 
 const clients = { facts: createFactReviewClient(api), clarifications: createClarificationClient(api) };
 const candidateLabel = count => `${count} unsupported candidate${count === 1 ? '' : 's'}`;
+/** Show each candidate's claimed citation separately from its verified source evidence. */
 function CandidateFindings({ label, findings, unsupported = false }) {
   return <section aria-label={label}><h4>{label}</h4>
     <ul>{findings.map(finding => <li key={finding.candidateIndex} data-candidate-index={finding.candidateIndex}>
@@ -20,11 +21,16 @@ function CandidateFindings({ label, findings, unsupported = false }) {
     </li>)}</ul>
   </section>;
 }
+/**
+ * Present one entry's extraction session in a native dialog. Opening is read-only;
+ * model requests require explicit actions and continue if the dialog closes.
+ */
 export default function EntryExtractionWizard({ entryId, facts, canWrite, dirty = false, blocked = false,
   initialOpen = false, editSourceHref, onEditSource, onFacts, onActiveChange, onContinue }) {
   const [, setView] = useState(null);
   const dialog = useRef(null), opener = useRef(null), openButton = useRef(null), callbacks = useRef({});
   const cancelDiscard = useRef(null), discardButton = useRef(null), previousConfirmation = useRef(null);
+  // A stable session can call the latest parent callbacks without being recreated.
   callbacks.current = { onFacts, onActiveChange, onContinue };
   const titleId = useId(), helpId = useId();
   const [session] = useState(() => createExtractionWizardSession(clients, { entryId, onChange: setView,

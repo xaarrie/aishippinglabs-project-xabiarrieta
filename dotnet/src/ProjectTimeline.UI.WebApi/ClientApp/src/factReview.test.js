@@ -203,7 +203,12 @@ test('request fence rejects stale reads after edits, newer requests, and unmount
   const next = fence.begin(); assert.equal(fence.isCurrent(next), true);
 });
 
-const deferred = () => { let resolve; const promise = new Promise(done => resolve = done); return { promise, resolve }; };
+/** Hold a read at a known point while the test changes the write or navigation state. */
+const deferred = () => {
+  let resolve;
+  const promise = new Promise(done => resolve = done);
+  return { promise, resolve };
+};
 
 test('refresh joiners share a slow GET and preserve explicit conflict-clear intent', async () => {
   const response = deferred(), values = [], signals = []; let cleared = 0;

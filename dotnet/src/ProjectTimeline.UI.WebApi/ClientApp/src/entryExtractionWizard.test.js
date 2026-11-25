@@ -25,6 +25,7 @@ const facts = (lifecycleState = 'NotGenerated', generationId = null) => ({ sourc
 const clarifications = (generationId = null, current = []) => ({ entryId, generationId,
   lifecycleState: current.length ? 'AwaitingClarification' : 'Completed', current, history: [], truncated: false,
   canAnswer: current.length > 0, canResume: current.length > 0 && current.every(row => row.answer !== null), refreshRequired: false });
+/** Model independent fact and clarification endpoints and record what the wizard publishes. */
 function setup() {
   let f = facts(), c = clarifications(), failure = null, afterResume = null;
   const calls = [], active = [], publications = [];
@@ -60,6 +61,7 @@ function rejectedFacts(kept = 17, excluded = 1) {
       evidence: [{ source: 'entry.content', sourceKind: 'Entry', start: 0, length: 8, text: 'Original' }] })) };
   return value;
 }
+/** Add a discard receipt and readback without introducing a generation call. */
 function continuationSetup(kept = 17, excluded = 1) {
   const x = setup(); x.set(rejectedFacts(kept, excluded), clarifications(g1));
   x.clients.facts.discardUnsupported = async (id, generationId, options) => {
@@ -192,6 +194,7 @@ test('zero kept produces explicit Empty; late permission/source epochs and dispo
   }
 });
 
+/** Model focus and key events without starting a browser. */
 function keyboardFixture() {
   const document = { activeElement: null, defaultView: { getComputedStyle: node => ({ visibility: node.visibility }) } };
   const control = (tabIndex = 0) => ({ tabIndex, disabled: false, hidden: false, rendered: true, visibility: 'visible',

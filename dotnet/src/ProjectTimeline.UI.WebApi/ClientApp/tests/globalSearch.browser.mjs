@@ -20,6 +20,7 @@ try {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   await context.addInitScript(() => localStorage.setItem('projectTimelineToken', 'offline-conversation'));
   const calls = [], unexpected = [], errors = [];
+  // One-shot controls let a scenario fail or delay the next search without changing its evidence.
   let fail = false, hold = false, release;
   const projects = ['p', 'q'].map(id => ({ id, code: id.toUpperCase(), name: `Project ${id}` }));
   await context.route('**/*', async route => {

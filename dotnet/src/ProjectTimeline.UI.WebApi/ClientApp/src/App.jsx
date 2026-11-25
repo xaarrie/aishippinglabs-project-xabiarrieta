@@ -15,6 +15,7 @@ const factClient = createFactReviewClient(api);
 
 const formValues = event => Object.fromEntries(new FormData(event.currentTarget));
 const currentPath = () => location.pathname.replace(/\/$/, "") || "/";
+/** Classify a browser location and retain the scope identifiers and query for the selected page. */
 export function resolveRoute(source = location) {
   const path = (source.pathname || "/").replace(/\/$/, "") || "/";
   if (path === "/") return { path: "/projects", kind: "projects", params: {}, query: source.search || "" };
@@ -36,9 +37,31 @@ export function resolveRoute(source = location) {
   }
   return { path, kind: "not-found", params: {}, query: source.search || "" };
 }
+// pushState and replaceState do not emit popstate; internal navigation publishes its own event.
 const SPA_NAVIGATION_EVENT = "project-timeline:navigation";
-function useLocationState() { const [route, setRoute] = useState(() => resolveRoute()); useEffect(() => { const update = () => setRoute(resolveRoute()); addEventListener("popstate", update); addEventListener(SPA_NAVIGATION_EVENT, update); return () => { removeEventListener("popstate", update); removeEventListener(SPA_NAVIGATION_EVENT, update); }; }, []); return route; }
-function navigate(path, { replace = false, state = null } = {}) { (replace ? history.replaceState : history.pushState).call(history, state, "", path); window.dispatchEvent(new Event(SPA_NAVIGATION_EVENT)); }
+
+/** Observe both browser history traversal and in-app navigation. */
+function useLocationState() {
+  const [route, setRoute] = useState(() => resolveRoute());
+  useEffect(() => {
+    const update = () => setRoute(resolveRoute());
+    addEventListener("popstate", update);
+    addEventListener(SPA_NAVIGATION_EVENT, update);
+    return () => {
+      removeEventListener("popstate", update);
+      removeEventListener(SPA_NAVIGATION_EVENT, update);
+    };
+  }, []);
+  return route;
+}
+
+/** Update browser history without reloading the application. */
+function navigate(path, { replace = false, state = null } = {}) {
+  (replace ? history.replaceState : history.pushState).call(history, state, "", path);
+  window.dispatchEvent(new Event(SPA_NAVIGATION_EVENT));
+}
+
+/** Navigate within the SPA unless the link is disabled or its click handler cancels. */
 function Link({ href, children, className = "", onNavigate, onClick, ...props }) {
   const disabled = props["aria-disabled"] === true || props["aria-disabled"] === "true";
   return <a {...props} className={className} href={href} onClick={event => {
@@ -59,6 +82,7 @@ function FieldFeedback({ id, hint, error }) {
 function fieldDescription(id, hint, error, describedBy) {
   return [describedBy, hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 }
+/** Pair an uncontrolled input with its accessible name, hint, and error. */
 function Field({ name, label, type = "text", required = true, value, hint, error, id: suppliedId, ...props }) {
   const generatedId = useId(); const id = suppliedId || generatedId;
   return <label htmlFor={id} className="field"><span id={`${id}-label`}>{label}</span>
@@ -68,6 +92,7 @@ function Field({ name, label, type = "text", required = true, value, hint, error
     <FieldFeedback id={id} hint={hint} error={error} />
   </label>;
 }
+/** Accept a late-arriving default without overwriting a user's explicit selection. */
 function SelectField({ name, label, options, value, required = true, disabled = false, onChange, hint, error, id: suppliedId, ...props }) {
   const generatedId = useId(); const id = suppliedId || generatedId;
   const [selectedValue, setSelectedValue] = useState(""); const userChanged = useRef(false);
@@ -82,14 +107,56 @@ function SelectField({ name, label, options, value, required = true, disabled = 
     <FieldFeedback id={id} hint={hint} error={error} />
   </label>;
 }
-function RoleSelect({ value }) { const [roles, setRoles] = useState([]); const [error, setError] = useState(""); useEffect(() => { api("/api/admin/roles").then(setRoles).catch(e => setError(e.message)); }, []); return <SelectField name="IDUserRole" label="Role" value={value} error={error} hint={!error && !roles.length ? "Loading roles..." : undefined} options={[{ value: "", label: "Select a role" }, ...roles.map(role => ({ value: role.id, label: role.name }))]} />; }
-function OwnerSelect({ value }) { const [users, setUsers] = useState([]); const [error, setError] = useState(""); useEffect(() => { api("/api/admin/users").then(setUsers).catch(e => setError(e.message)); }, []); return <SelectField name="OwnerId" label="Project owner" value={value} error={error} hint={!error && !users.length ? "Loading users..." : undefined} options={[{ value: "", label: "Select an owner" }, ...users.filter(user => user.isActive).map(user => ({ value: user.id, label: `${user.displayName} (${user.email})` }))]} />; }
+/** Loads the role catalogue and uses role IDs as form values. */
+function RoleSelect({ value }) {
+  const [roles, setRoles] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api("/api/admin/roles").then(setRoles).catch(e => setError(e.message));
+  }, []);
+
+  return <SelectField
+    name="IDUserRole"
+    label="Role"
+    value={value}
+    error={error}
+    hint={!error && !roles.length ? "Loading roles..." : undefined}
+    options={[
+      { value: "", label: "Select a role" },
+      ...roles.map(role => ({ value: role.id, label: role.name }))
+    ]}
+  />;
+}
+
+/** Loads the user directory and offers only active accounts as candidate owners. */
+function OwnerSelect({ value }) {
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api("/api/admin/users").then(setUsers).catch(e => setError(e.message));
+  }, []);
+
+  return <SelectField
+    name="OwnerId"
+    label="Project owner"
+    value={value}
+    error={error}
+    hint={!error && !users.length ? "Loading users..." : undefined}
+    options={[
+      { value: "", label: "Select an owner" },
+      ...users.filter(user => user.isActive).map(user => ({ value: user.id, label: `${user.displayName} (${user.email})` }))
+    ]}
+  />;
+}
 function ParticipantRoleSelect({ name = "ProjectRoleName", value }) { return <SelectField name={name} label="Project role" value={value} options={[{ value: "Contributor", label: "Contributor" }, { value: "Reviewer", label: "Reviewer" }, { value: "Creator", label: "Creator" }]} />; }
 function CollaboratorUserSelect({ projectId }) {
   const { data: users, loading, error } = useResource(`/api/projects/${projectId}/collaborator-users`, []);
   return <SelectField name="UserId" label="Collaborator" error={error} hint={loading ? "Loading collaborators..." : !users.length ? "No collaborators available." : undefined} options={[{ value: "", label: "Select a collaborator" }, ...users.map(user => ({ value: user.id, label: `${user.displayName} (${user.email})` }))]} />;
 }
 function ErrorMessage({ error }) { return error ? <p className="error" role="alert">{error}</p> : null; }
+/** Render a recovery link if routed content throws, leaving the shell outside the boundary. */
 class RouteErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
@@ -112,6 +179,10 @@ function RecordActions({ label, primary, children }) {
 }
 function StatusBadge({ children, tone = "neutral" }) { return <span className={`status-badge status-${tone}`}><span aria-hidden="true">{tone === "positive" ? "●" : tone === "negative" ? "○" : "•"}</span> {children}</span>; }
 function RoleBadge({ children }) { return <span className="role-badge">{children}</span>; }
+/**
+ * Filter, sort, and page register rows locally. Columns can define separate
+ * render, search, and sort values, so controls need not sort by their display text.
+ */
 function DataTable({ label, columns, rows, empty = "No records are available.", searchPlaceholder = "Search records", filters = [], defaultSort, loading = false, error = "", onRetry, emptyAction }) {
   const [query, setQuery] = useState("");
   const [filterValues, setFilterValues] = useState(() => Object.fromEntries(filters.map(filter => [filter.key, "all"])));
@@ -127,7 +198,9 @@ function DataTable({ label, columns, rows, empty = "No records are available.", 
     const b = String(column?.sortValue?.(right.value) ?? right.value[column?.key] ?? "").toLowerCase();
     return (a.localeCompare(b, undefined, { numeric: true }) || String(left.key).localeCompare(String(right.key))) * (sort.direction === "desc" ? -1 : 1);
   });
-  const size = Number(pageSize); const pages = Math.max(1, Math.ceil(sorted.length / size)); const visible = sorted.slice((Math.min(page, pages) - 1) * size, Math.min(page, pages) * size);
+  const size = Number(pageSize);
+  const pages = Math.max(1, Math.ceil(sorted.length / size));
+  const visible = sorted.slice((Math.min(page, pages) - 1) * size, Math.min(page, pages) * size);
   useEffect(() => setPage(1), [query, filterValues, pageSize, sort]);
   const cycleSort = key => setSort(current => current.key !== key ? { key, direction: "asc" } : current.direction === "asc" ? { key, direction: "desc" } : current.direction === "desc" ? { key, direction: null } : { key, direction: "asc" });
   const clearFilters = () => { setQuery(""); setFilterValues(Object.fromEntries(filters.map(filter => [filter.key, "all"]))); setPage(1); };
@@ -160,6 +233,7 @@ function LoadFeedback({ label, loading, error, onRetry, hasData = false }) {
     {error && <div className="request-feedback request-error" role="alert"><p>Unable to load {label}. {error}{hasData && " Available records are still shown below."}</p>{onRetry && <button className="secondary" type="button" disabled={loading} onClick={onRetry}>Retry loading</button>}</div>}
   </>;
 }
+/** Keep same-path data during refresh; abort outdated reads and isolate data by path. */
 function useResource(path, initial) {
   const seed = useRef(initial).current;
   const [revision, setRevision] = useState(0);
@@ -176,6 +250,7 @@ function useResource(path, initial) {
   }, [path, revision, seed]);
   return { ...(state.path === path ? state : { data: seed, loading: true, error: "" }), reload: () => setRevision(value => value + 1) };
 }
+/** Load register records and reload them after a confirmed removal. */
 function useRegister(path) {
   const resource = useResource(path, []);
   const locked = useRef(false);
@@ -195,7 +270,7 @@ function FormPage({ eyebrow, title, description, children }) {
 function AccountPage({ titleId, eyebrow = "Account access", title, description, children }) {
   return <main className="auth" aria-labelledby={titleId}><section className="card auth-card"><PageHeader titleId={titleId} eyebrow={eyebrow} title={title} description={description} />{children}</section></main>;
 }
-// Explicit submission lifecycle shared by maintenance forms.
+/** Serialize submissions and report their outcome while keeping entered values on failure. */
 function ManagedForm({ ariaLabel, onSubmit, onSuccess, submitLabel, pendingLabel = "Saving...", successMessage, cancelHref, cancelLabel = "Cancel", submitDisabled = false, errorRecovery = "Please try again; your entered values are retained.", children }) {
   const locked = useRef(false); const mounted = useRef(false);
   const [state, setState] = useState({ pending: false, error: "", message: "" });
@@ -336,6 +411,7 @@ function Projects({ go }) {
   </section>;
 }
 
+/** Load the project and timeline together, reporting a mismatch rather than trusting the URL. */
 function useTimelineContext(projectId, timelineId) {
   const project = useResource(`/api/projects/${projectId}`, null);
   const timeline = useResource(`/api/timelines/${timelineId}`, null);
@@ -344,6 +420,7 @@ function useTimelineContext(projectId, timelineId) {
     error: project.error || timeline.error || (mismatch ? "The timeline does not belong to this project." : ""),
     reload: () => { project.reload(); timeline.reload(); } };
 }
+/** Guard against duplicate workspace actions and avoid publishing feedback after unmount. */
 function useWorkspaceAction() {
   const locked = useRef(false); const mounted = useRef(false);
   const [state, setState] = useState({ pending: false, error: "", message: "" });
@@ -385,6 +462,7 @@ function UploadForm({ entryId, onUploaded }) {
   }}><label htmlFor={`file-${entryId}`}>Choose file<input ref={fileInput} id={`file-${entryId}`} name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.md,.markdown" aria-describedby={`file-help-${entryId}`} required /></label></ManagedForm><p id={`file-help-${entryId}`} className="muted">PDF, Word, Excel or Markdown. A failed upload keeps the selected file; submit again to retry.</p>{uploaded && <p className="request-feedback request-success" role="status">Uploaded {uploaded}.</p>}</div>;
 }
 function ArtifactLinks({ artifacts = [] }) { return artifacts.length ? <ul aria-label="Entry artifacts">{artifacts.map(item => <li key={item.id}><button className="link-button" type="button" onClick={() => download(`/api/artifacts/${item.id}`, item.fileName)}>{item.fileName}</button></li>)}</ul> : <p className="muted">No artifacts attached.</p>; }
+/** Verify entry scope and coordinate extraction and fact review without overlapping writes. */
 function EntryDetail({ id, projectId, timelineId, user }) {
   const project = useResource(`/api/projects/${projectId}`, null);
   const participants = useResource(`/api/projects/${projectId}/participants`, []);
@@ -412,7 +490,9 @@ function EntryDetail({ id, projectId, timelineId, user }) {
       <section className="workspace-section"><h2>Artifacts</h2><ArtifactLinks artifacts={entry.artifacts} />{canWrite && <UploadForm key={id} entryId={entry.id} onUploaded={reload} />}</section></>}
   </section>;
 }
+/** Remount the composer when its project or timeline scope changes. */
 function EntryCreate(props) { return <EntryComposer key={`${props.projectId}-${props.timelineId}`} {...props} />; }
+/** Present source editing, document import, and explicit save for a new timeline entry. */
 function EntryComposer({ timelineId, projectId, go, user }) {
   const { project, timeline, loading, error, reload } = useTimelineContext(projectId, timelineId);
   const participants = useResource(`/api/projects/${projectId}/participants`, []);
@@ -432,6 +512,7 @@ function EntryComposer({ timelineId, projectId, go, user }) {
       <EntryDocumentUpload editor={editor} /><p className="muted">Saving triggers generation only after all originals are confirmed saved and may incur model billing. Candidates remain pending until explicit reconciliation and acceptance.</p></ManagedForm>}
   </FormPage>;
 }
+/** Hold an editable draft separately from the saved source used by extraction and review. */
 function EntryEdit({ id, projectId, timelineId, go, user }) {
   const [entry, setEntry] = useState(null);
   const [editor, setEditor] = useState({ title: "", content: "", status: "" });
@@ -507,6 +588,7 @@ function EntryEdit({ id, projectId, timelineId, go, user }) {
     {error && <p className="request-feedback request-error" role="alert">{error} Your editor draft is retained.</p>}
   </FormPage>;
 }
+/** Capture selected saved entries as a timeline boundary, with an optional summary. */
 function SnapshotMaintenance({ timelineId, entries, entriesLoading, entriesError }) {
   const [selected, setSelected] = useState([]); const [summary, setSummary] = useState("");
   const { data: snapshots, loading, error, reload } = useResource(`/api/timelines/${timelineId}/snapshots`, []);
@@ -526,6 +608,7 @@ function SnapshotMaintenance({ timelineId, entries, entriesLoading, entriesError
     {!loading && !error && !snapshots.length && <p className="muted">No snapshots yet.</p>}
   </section>;
 }
+/** Keep a single-turn answer scoped to the project and timeline that were searched. */
 function TimelineSearch({ timeline, projectId }) {
   const [query, setQuery] = useState(""); const [answer, setAnswer] = useState(null);
   const action = useWorkspaceAction(); const [fence] = useState(createSearchRequestFence); const hintId = useId();
@@ -557,6 +640,7 @@ function TimelineSearch({ timeline, projectId }) {
 
   </section>;
 }
+/** Render the entry chronology and keep search and snapshots scoped to this timeline. */
 function TimelineEntries({ timeline, projectId }) {
   const { data: entries, loading, error, reload } = useResource(`/api/timelines/${timeline.id}/entries`, []);
   const mutation = useWorkspaceAction();
@@ -568,6 +652,7 @@ function TimelineEntries({ timeline, projectId }) {
     </article>)}</div><WorkspaceFeedback action={mutation} />
   </section><aside className="timeline-tools" aria-label={`${timeline.code} tools`}><TimelineSearch key={`search-${timeline.id}`} timeline={timeline} projectId={projectId} /><SnapshotMaintenance key={`snapshots-${timeline.id}`} timelineId={timeline.id} entries={entries} entriesLoading={loading} entriesError={error} /></aside></div>;
 }
+/** Show the project and load its timeline before mounting timeline-specific tools. */
 function Workspace({ project, go }) {
   return <section className="workspace-page"><PageHeader eyebrow="Project workspace" title={`${project.code}: ${project.name}`} description={project.description || "Timeline delivery workspace."}><Link className="secondary" href="/projects">Back to projects</Link><button className="secondary" onClick={() => go(`/projects/${project.id}/edit`)}>Edit project</button></PageHeader>
     <dl className="workspace-context"><div><dt>Project owner</dt><dd>{project.ownerDisplayName}</dd></div></dl>
@@ -578,6 +663,7 @@ function Workspace({ project, go }) {
 }
 function NotFound() { return <section className="card"><PageHeader eyebrow="Navigation" title="Page not found" description="The requested route does not exist." /><Link href="/projects">Return to projects</Link></section>; }
 
+/** Route signed-in content and manage responsive navigation and modal focus. */
 function Shell({ user, route, onUserSaved, onSignOut }) {
   const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 700px)").matches);
   const [desktopOpen, setDesktopOpen] = useState(true);
@@ -648,7 +734,50 @@ function Shell({ user, route, onUserSaved, onSignOut }) {
       if (target?.isConnected) target.focus({ preventScroll: true });
     };
   }, [drawerOpen]);
-  const path = route.path; const projectMatch = route.kind === "project"; const userEdit = path.match(/^\/users\/([^/]+)\/edit$/); const projectEdit = path.match(/^\/projects\/([^/]+)\/edit$/); const administrator = (user.roleCode || user.roleName) === "Admin"; const entryNew = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/new$/); const entryEdit = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)\/edit$/); const entryDetail = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)$/); const [projectState, setProjectState] = useState({ data: null, loading: false, error: null }); useEffect(() => { const projectId = route.params.projectId; if (!projectId) { setProjectState({ data: null, loading: false, error: null }); return undefined; } const controller = new AbortController(); setProjectState({ data: null, loading: true, error: null }); api(`/api/projects/${projectId}`, { signal: controller.signal }).then(data => { if (!controller.signal.aborted) setProjectState({ data, loading: false, error: null }); }).catch(error => { if (error.name !== "AbortError" && !controller.signal.aborted) setProjectState({ data: null, loading: false, error: error.message }); }); return () => controller.abort(); }, [route.path, route.params.projectId]); const selectedProject = projectState.data?.id === route.params.projectId ? projectState.data : null; const active = target => path === target || (target === "/projects" && path.startsWith("/projects/")); let content; if (path === "/search") content = <GlobalSearch />; else if (path === "/profile") content = <Profile user={user} onSaved={onUserSaved} />; else if (path === "/users") content = (user.roleCode || user.roleName) === "Admin" ? <Users go={go} /> : <NotFound />; else if (path === "/users/new") content = (user.roleCode || user.roleName) === "Admin" ? <UserCreate onDone={() => go("/users")} /> : <NotFound />; else if (userEdit) content = (user.roleCode || user.roleName) === "Admin" ? <UserEdit id={userEdit[1]} onDone={() => go("/users")} /> : <NotFound />; else if (path === "/projects") content = <Projects go={go} />; else if (path === "/projects/new") content = <ProjectCreate onDone={id => go(`/projects/${id}`)} />; else if (projectEdit) content = <ProjectEdit id={projectEdit[1]} administrator={administrator} onDone={() => go(`/projects/${projectEdit[1]}`)} />; else if (entryNew) content = <EntryCreate projectId={entryNew[1]} timelineId={entryNew[2]} go={go} user={user} />; else if (entryEdit) content = <EntryEdit key={path} id={entryEdit[3]} projectId={entryEdit[1]} timelineId={entryEdit[2]} go={go} user={user} />; else if (entryDetail) content = <EntryDetail key={path} user={user} id={entryDetail[3]} projectId={entryDetail[1]} timelineId={entryDetail[2]} go={go} />; else if (projectMatch) content = projectState.loading ? <p role="status">Loading project...</p> : selectedProject ? <Workspace key={selectedProject.id} project={selectedProject} go={go} /> : <section className="card"><p role="alert">Unable to load this project.</p><ErrorMessage error={projectState.error} /><Link href="/projects">Return to projects</Link></section>; else content = <NotFound />; return <div className={`app-shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${drawerOpen ? "drawer-open" : ""}`}>
+  const path = route.path;
+  const projectMatch = route.kind === "project";
+  const userEdit = path.match(/^\/users\/([^/]+)\/edit$/);
+  const projectEdit = path.match(/^\/projects\/([^/]+)\/edit$/);
+  const administrator = (user.roleCode || user.roleName) === "Admin";
+  const entryNew = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/new$/);
+  const entryEdit = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)\/edit$/);
+  const entryDetail = path.match(/^\/projects\/([^/]+)\/timelines\/([^/]+)\/entries\/([^/]+)$/);
+
+  const [projectState, setProjectState] = useState({ data: null, loading: false, error: null });
+  useEffect(() => {
+    const projectId = route.params.projectId;
+    if (!projectId) {
+      setProjectState({ data: null, loading: false, error: null });
+      return undefined;
+    }
+    const controller = new AbortController();
+    setProjectState({ data: null, loading: true, error: null });
+    api(`/api/projects/${projectId}`, { signal: controller.signal }).then(data => {
+      if (!controller.signal.aborted) setProjectState({ data, loading: false, error: null });
+    }).catch(error => {
+      if (error.name !== "AbortError" && !controller.signal.aborted) setProjectState({ data: null, loading: false, error: error.message });
+    });
+    return () => controller.abort();
+  }, [route.path, route.params.projectId]);
+  const selectedProject = projectState.data?.id === route.params.projectId ? projectState.data : null;
+  const active = target => path === target || (target === "/projects" && path.startsWith("/projects/"));
+
+  let content;
+  if (path === "/search") content = <GlobalSearch />;
+  else if (path === "/profile") content = <Profile user={user} onSaved={onUserSaved} />;
+  else if (path === "/users") content = (user.roleCode || user.roleName) === "Admin" ? <Users go={go} /> : <NotFound />;
+  else if (path === "/users/new") content = (user.roleCode || user.roleName) === "Admin" ? <UserCreate onDone={() => go("/users")} /> : <NotFound />;
+  else if (userEdit) content = (user.roleCode || user.roleName) === "Admin" ? <UserEdit id={userEdit[1]} onDone={() => go("/users")} /> : <NotFound />;
+  else if (path === "/projects") content = <Projects go={go} />;
+  else if (path === "/projects/new") content = <ProjectCreate onDone={id => go(`/projects/${id}`)} />;
+  else if (projectEdit) content = <ProjectEdit id={projectEdit[1]} administrator={administrator} onDone={() => go(`/projects/${projectEdit[1]}`)} />;
+  else if (entryNew) content = <EntryCreate projectId={entryNew[1]} timelineId={entryNew[2]} go={go} user={user} />;
+  else if (entryEdit) content = <EntryEdit key={path} id={entryEdit[3]} projectId={entryEdit[1]} timelineId={entryEdit[2]} go={go} user={user} />;
+  else if (entryDetail) content = <EntryDetail key={path} user={user} id={entryDetail[3]} projectId={entryDetail[1]} timelineId={entryDetail[2]} go={go} />;
+  else if (projectMatch) content = projectState.loading ? <p role="status">Loading project...</p> : selectedProject ? <Workspace key={selectedProject.id} project={selectedProject} go={go} /> : <section className="card"><p role="alert">Unable to load this project.</p><ErrorMessage error={projectState.error} /><Link href="/projects">Return to projects</Link></section>;
+  else content = <NotFound />;
+
+  return <div className={`app-shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${drawerOpen ? "drawer-open" : ""}`}>
     <header ref={topbarRef} className="topbar" role="banner">
       <button ref={menuButtonRef} className="hamburger" type="button" aria-label={sidebarOpen ? "Hide navigation" : "Show navigation"} aria-controls="app-navigation" aria-expanded={sidebarOpen} onClick={() => sidebarOpen ? closeSidebar() : mobile ? setMobileOpen(true) : setDesktopOpen(true)}>Menu</button>
       <Link className="brand" href="/projects">Project Timeline</Link><span className="user-context">{user.email}</span>
@@ -671,4 +800,34 @@ function Shell({ user, route, onUserSaved, onSignOut }) {
   </div>;
 }
 
-export default function App() { const [user, setUser] = useState(null); const [authResolved, setAuthResolved] = useState(false); const route = useLocationState(); const hasStoredToken = Boolean(localStorage.getItem("projectTimelineToken")); useEffect(() => { if (!hasStoredToken) { setAuthResolved(true); return undefined; } let active = true; api("/api/me").then(value => { if (active) setUser(value); }).catch(() => { clearToken(); }).finally(() => { if (active) setAuthResolved(true); }); return () => { active = false; }; }, [hasStoredToken]); useEffect(() => { if (authResolved && user && location.pathname === "/") navigate("/projects", { replace: true }); }, [authResolved, user]); if (route.kind === "recovery-request") return <RecoveryRequest />; if (route.kind === "reset-password") return <ResetPassword />; if (!authResolved) return <main className="auth" aria-live="polite"><section className="card auth-card"><p role="status">Restoring session...</p></section></main>; return user ? <Shell user={user} route={route} onUserSaved={setUser} onSignOut={() => setUser(null)} /> : <Login onLogin={setUser} />; }
+/** Restore the signed-in session while allowing account recovery routes without authentication. */
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [authResolved, setAuthResolved] = useState(false);
+  const route = useLocationState();
+  const hasStoredToken = Boolean(localStorage.getItem("projectTimelineToken"));
+
+  useEffect(() => {
+    if (!hasStoredToken) {
+      setAuthResolved(true);
+      return undefined;
+    }
+    let active = true;
+    api("/api/me").then(value => {
+      if (active) setUser(value);
+    }).catch(() => {
+      clearToken();
+    }).finally(() => {
+      if (active) setAuthResolved(true);
+    });
+    return () => { active = false; };
+  }, [hasStoredToken]);
+  useEffect(() => {
+    if (authResolved && user && location.pathname === "/") navigate("/projects", { replace: true });
+  }, [authResolved, user]);
+
+  if (route.kind === "recovery-request") return <RecoveryRequest />;
+  if (route.kind === "reset-password") return <ResetPassword />;
+  if (!authResolved) return <main className="auth" aria-live="polite"><section className="card auth-card"><p role="status">Restoring session...</p></section></main>;
+  return user ? <Shell user={user} route={route} onUserSaved={setUser} onSignOut={() => setUser(null)} /> : <Login onLogin={setUser} />;
+}

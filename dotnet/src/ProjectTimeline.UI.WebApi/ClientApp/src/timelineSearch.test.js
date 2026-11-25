@@ -19,6 +19,7 @@ const researchResponse = (name = 'mixed') => {
   const patch = structuredClone(fixtures.cases[name] ?? {});
   return { ...base, ...patch, research: { ...base.research, ...patch.research } };
 };
+/** Render the actual results JSX so tests can distinguish retained evidence from visible text. */
 function renderResult(result) {
   const require = createRequire(import.meta.url);
   const React = require('react');

@@ -4,8 +4,11 @@ const guid = value => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3
 const text = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
-// Validate the server's binding and readiness, never reconstruct evidence from hashes.
-// Null means an unusable response, not an empty successful clarification list.
+/**
+ * Validate a clarification snapshot against its entry and generation bindings.
+ * Null means the receipt is unusable, not that the entry has no questions.
+ * A carried answer can originate in a previous generation; a writable question cannot.
+ */
 export function normalizeClarifications(value, entryId) {
   if (!value || !guid(value.entryId) || value.entryId !== entryId
     || !(value.generationId === null || guid(value.generationId))
@@ -39,6 +42,7 @@ export function normalizeClarifications(value, entryId) {
   return value;
 }
 
+/** Create the read, answer-save, and explicit resume calls for an entry. */
 export function createClarificationClient(api) {
   const root = id => `/api/entries/${encodeURIComponent(id)}/fact-clarifications`;
   return {
@@ -52,6 +56,7 @@ export function createClarificationClient(api) {
   };
 }
 
+/** Derive UI action availability from local permission and confirmed server readiness. */
 export function clarificationActions(view, canWrite = false) {
   const state = view.state;
   const allowed = canWrite === true && !!state?.generationId && !state.refreshRequired
@@ -68,8 +73,11 @@ function clarificationError(error) {
   return 'Clarification request failed or returned invalid evidence. Drafts retained. Refresh to confirm server state; no write will be replayed.';
 }
 
-// One entry-scoped session owns drafts and fences even abort-ignorant transports.
-// Refresh and effects are GET-only; save and paid resume are separate user events.
+/**
+ * Keep drafts and request identity together for one selected entry.
+ * Refresh only reads; saving an answer and resuming extraction are separate writes.
+ * Obsolete requests cannot publish even if the transport ignores abort.
+ */
 export function createClarificationSession(client, { onChange = () => {}, onResume = () => {}, onSaved = () => {}, onRefresh = () => {} } = {}) {
   let view = { entryId: null, state: null, drafts: {}, loading: false, busy: false, conflict: false, error: '', message: '' };
   let canWrite = false, permissionVersion = 0, request = null;

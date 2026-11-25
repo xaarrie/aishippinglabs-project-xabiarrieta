@@ -1,7 +1,7 @@
 import React from 'react';
 import { clarificationActions } from './entryClarifications.js';
 
-// Presentation only: the modal owns the single session, client, lock and drafts.
+/** Render current and historical questions using the parent dialog's existing session and drafts. */
 export default function EntryClarifications({ view: current, session, canWrite, blocked = false, actions: suppliedActions }) {
   const state = current.state;
   const actions = suppliedActions ?? clarificationActions(current, canWrite && !blocked);
@@ -16,6 +16,7 @@ export default function EntryClarifications({ view: current, session, canWrite, 
       <button type="button" className="secondary" aria-label={`Save answer: ${row.question}`} disabled={!actions.answer(row) || !current.drafts[row.id]?.trim() || current.drafts[row.id].length > 4000} onClick={() => session.save(row.id)}>Save answer</button>
     </>}
   </li>;
+  // Keep text that lost its writable question visible without presenting it as evidence.
   const retained = Object.entries(current.drafts).filter(([id]) => !state?.current.some(row => row.id === id && row.answer === null && row.binding === 'CurrentQuestion'));
   return <section className="card" aria-label="Entry extraction clarifications" aria-busy={current.busy || current.loading}>
     <h3>Entry extraction clarifications</h3>

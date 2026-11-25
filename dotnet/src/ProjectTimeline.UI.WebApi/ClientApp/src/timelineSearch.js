@@ -5,6 +5,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const validProvenance = value => (text(value.creationReviewId) && value.extractionJobId == null) ||
   (value.creationReviewId == null && text(value.extractionJobId));
 
+/** Convert an answer transcript to readable text, falling back to the original literal text. */
 export function clarificationEvidence(value) {
   if (!text(value)) return [];
   try {
@@ -18,6 +19,7 @@ export function clarificationEvidence(value) {
   return [value];
 }
 
+/** Combine server warnings and coverage caveats without repeating identical messages. */
 export function searchWarnings(coverage) {
   return [...new Set([
     ...coverage.warnings,
@@ -28,6 +30,7 @@ export function searchWarnings(coverage) {
   ])];
 }
 
+// Source excerpts can support context citations without becoming accepted fact proof.
 const contextKind = 'SeparateSourceEntryContextNotFactProof';
 const guid = value => typeof value === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
 const uniqueAnchors = value => Array.isArray(value) && value.length > 0 && value.every(text) && new Set(value).size === value.length;
@@ -72,6 +75,12 @@ function normalizeResearch(value) {
   return { ...value, warnings: [...value.warnings], limits: { ...value.limits } };
 }
 
+/**
+ * Validate search coverage, provenance, and citations before exposing an answer.
+ * A bad citation withholds the narrative without discarding valid retrieved facts.
+ * @param {unknown} value Raw response from the timeline search endpoint.
+ * @throws {Error} If the response does not contain valid structured evidence.
+ */
 export function normalizeTimelineSearch(value) {
   const coverage = value?.coverage;
   if (!value || !Array.isArray(value.facts) || !Array.isArray(value.citations) || !coverage ||
@@ -149,6 +158,7 @@ export function normalizeTimelineSearch(value) {
   };
 }
 
+/** Request a single-turn search and validate its response before returning it to the UI. */
 export async function searchTimelineFacts(api, timelineId, query, signal) {
   if (typeof query !== 'string' || query.length > 300 || !query.trim()) throw new Error('Enter a question of 1–300 characters.');
   signal?.throwIfAborted();
@@ -157,11 +167,12 @@ export async function searchTimelineFacts(api, timelineId, query, signal) {
   return normalizeTimelineSearch(result);
 }
 
+/** Build a source entry link scoped to both its project and timeline. */
 export function sourceEntryHref(projectId, timelineId, entryId) {
   return `/projects/${encodeURIComponent(projectId)}/timelines/${encodeURIComponent(timelineId)}/entries/${encodeURIComponent(entryId)}?projectId=${encodeURIComponent(projectId)}`;
 }
 
-// Identity fencing also covers transports which ignore AbortSignal.
+/** Cancel the previous search and reject any late response whose request is no longer current. */
 export function createSearchRequestFence() {
   let current = null;
   return {

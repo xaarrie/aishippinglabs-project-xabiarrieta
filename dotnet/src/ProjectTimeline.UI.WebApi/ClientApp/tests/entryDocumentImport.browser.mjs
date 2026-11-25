@@ -29,8 +29,15 @@ const until = async (check, message) => {
   while (Date.now() < deadline) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 25)); }
   assert.fail(message);
 };
-const hold = store => { let release; const wait = new Promise(resolve => { release = resolve; }); store.releases.push(release); return { wait, release }; };
+/** Pause a mock response until the scenario can observe the pending UI. */
+const hold = store => {
+  let release;
+  const wait = new Promise(resolve => { release = resolve; });
+  store.releases.push(release);
+  return { wait, release };
+};
 
+/** Run a document-import case with isolated context, draft data, and attachment receipts. */
 async function scenario(name, run) {
   const store = { calls: [], unexpected: [], releases: [], originals: new Map(), readOnly: false,
     convertDelay: null, attachDelay: null, createDelay: null, putFailure: null, createFailure: null,

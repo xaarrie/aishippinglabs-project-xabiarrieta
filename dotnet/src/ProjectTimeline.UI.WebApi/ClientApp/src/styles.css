@@ -49,7 +49,15 @@ h4, h5, h6 { font-size: var(--ui-font-body); line-height: var(--ui-line-height-b
 p { margin-bottom: var(--ui-space-4); }
 small, caption { font-size: var(--ui-font-xs); line-height: var(--ui-line-height-caption); }
 caption { padding: var(--ui-space-3); color: var(--ui-muted); text-align: left; }
-.app-shell { height: var(--ui-viewport); height: var(--ui-viewport-dynamic); min-width: var(--ui-zero); display: grid; grid-template-columns: var(--ui-track-fluid); grid-template-rows: var(--ui-size-topbar) var(--ui-track-fluid) var(--ui-size-status); }
+/* Keep the middle row shrinkable so the workspace scrolls inside the shell. */
+.app-shell {
+  height: var(--ui-viewport);
+  height: var(--ui-viewport-dynamic);
+  min-width: var(--ui-zero);
+  display: grid;
+  grid-template-columns: var(--ui-track-fluid);
+  grid-template-rows: var(--ui-size-topbar) var(--ui-track-fluid) var(--ui-size-status);
+}
 .topbar { min-width: var(--ui-zero); display: flex; align-items: center; gap: var(--ui-space-4); padding: var(--ui-zero) var(--ui-space-6); background: var(--ui-primary-dark); color: var(--ui-inverse-text); }
 .topbar a { color: var(--ui-inverse-text); text-decoration: none; }
 .brand { min-width: var(--ui-zero); line-height: var(--ui-size-control); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--ui-weight-bold); }
@@ -225,7 +233,11 @@ legend { padding: var(--ui-zero) var(--ui-space-2); color: var(--ui-primary-dark
 .conversation-entry:first-child { padding-top: var(--ui-zero); border-top: var(--ui-zero); }
 .entry-metadata { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); color: var(--ui-muted); font-size: var(--ui-font-sm); margin-bottom: var(--ui-space-3); overflow-wrap: anywhere; }
 .entry-metadata > * { min-width: var(--ui-zero); max-width: var(--ui-full); }
-.entry-content, .workspace-page .page-header .muted, .snapshot-record p { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Preserve source line breaks while allowing long evidence strings to wrap. */
+.entry-content, .workspace-page .page-header .muted, .snapshot-record p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .entry-page .entry-content { line-height: var(--ui-line-height-body); }
 .entry-page .context-field { overflow-wrap: anywhere; }
 .workspace-page h5 { font-size: var(--ui-font-body); }

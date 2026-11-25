@@ -38,6 +38,7 @@ try {
   const generationId = number => `20000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
   const coverage = { currentExtractionState: 'Completed', entriesWithoutCompletedExtraction: 0 };
   const candidate = claim => ({ claim, entityKey: 'atlas', entityType: 'Project', sourceQuote: claim, sourceKind: 'Entry' });
+  /** Rebuild saved source identity from the mock entry so edits invalidate older proposals. */
   const sourceFor = id => {
     const entry = entries.get(id);
     const fingerprint = createHash('sha256').update(JSON.stringify({ Id: id, TimelineId: entry.timelineId,
@@ -89,6 +90,7 @@ try {
     if (tail === '/facts') {
       if (reconciliationOnly && failReconcileRead) { failReconcileRead = false; return respond({}, 502); }
       const snapshot = structuredClone(state);
+      // Bounded history still includes the active generated proposal if present.
       if (snapshot.proposals.length > 50) {
         const generated = snapshot.proposals.find(p => p.proposalId === snapshot.generationId && p.state === 'Generated');
         snapshot.proposals = snapshot.proposals.filter(p => p.proposalId !== generated?.proposalId).slice(0, generated ? 49 : 50).concat(generated ? [generated] : []);

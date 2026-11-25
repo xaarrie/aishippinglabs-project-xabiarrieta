@@ -51,6 +51,7 @@ test('exact API paths and allowlisted bodies exclude client provenance', async (
   for (const [, options] of calls.slice(1)) assert.equal(options.method, 'POST');
 });
 
+/** Build an entry session with mutable server receipts and a log of every read and write. */
 function setup(initial = state(), permission = true) {
   const calls = []; let server = initial; let failure = null; let resumed = 0;
   const client = {

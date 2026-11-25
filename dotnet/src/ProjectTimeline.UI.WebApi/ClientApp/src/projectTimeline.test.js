@@ -49,6 +49,7 @@ test('timeline tools have distinct stable keys that change with the timeline', (
   assert.deepEqual(first[1].props.entries, []);
 });
 
+/** Pair a synthetic resolver response with a log for exact request assertions. */
 function fixture(body, status = 200) {
   const calls = [];
   const resolve = createProjectTimelineResolver({

@@ -1,7 +1,10 @@
+/** Maximum input size for one document conversion, in bytes. */
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
+
+/** Entry save limit in UTF-16 code units; this does not truncate the import preview. */
 export const MAX_ENTRY_CONTENT_LENGTH = 20_000;
 
-// Do not trim either source: imported Markdown remains editable, literal text.
+/** Append converted Markdown as literal text, adding a blank line between nonempty sources. */
 export function appendDocumentMarkdown(content, markdown) {
   return markdown ? `${content}${content ? '\n\n' : ''}${markdown}` : content;
 }
@@ -13,8 +16,11 @@ function importError(error) {
   return 'Document conversion failed. Your text and imported originals are unchanged. Try again explicitly.';
 }
 
-// The request reference is a synchronous mutex, including when transport ignores
-// abort. Cancelling invalidates the receipt; it does not open a parallel writer.
+/**
+ * Own the editable source and original files for a new entry.
+ * Cancelling invalidates the receipt but keeps the lock until conversion settles,
+ * including when the transport ignores abort.
+ */
 export function createDocumentImportDraft({ convert, onChange = () => {}, makeId = () => crypto.randomUUID() }) {
   let state = { content: '', originals: [], pending: false, error: '', message: '' };
   let request = null, editable = true, disposed = false;
@@ -42,6 +48,7 @@ export function createDocumentImportDraft({ convert, onChange = () => {}, makeId
         const result = await convert(file, { signal: current.signal });
         if (current.signal.aborted || disposed || !editable) return false;
         if (typeof result?.markdown !== 'string' || !result.markdown.length || !['Text', 'Docx', 'Pdf'].includes(result.documentType)) throw new Error('Invalid conversion receipt');
+        // Append to the latest draft, not the text that existed when conversion began.
         const id = makeId();
         publish({ content: appendDocumentMarkdown(state.content, result.markdown),
           originals: [...state.originals, { id, file }], message: `Imported ${file.name}. Original retained in this draft until you save.` });
@@ -60,9 +67,11 @@ export function createDocumentImportDraft({ convert, onChange = () => {}, makeId
 const cancelled = () => new Error('Save cancelled. No further documents or generation were requested.');
 const uncertainCreation = 'Entry creation outcome is uncertain. Check the project timeline before starting another entry; creation cannot safely be retried here. Your draft is retained.';
 
-// Own the non-idempotent create receipt immediately, BEFORE any attachment await.
-// Keep the original File objects and IDs pinned for the lifetime of this save.
-// Only the resolved entry crosses into the unchanged createEntrySaveAction.
+/**
+ * Create an entry once and confirm its original files before returning it to the
+ * generation workflow. Pin the File objects and IDs so an attachment retry can
+ * reuse the saved entry and skip already-confirmed uploads.
+ */
 export function createDocumentAttachmentSave({ create, attach, getOriginals, onChange = () => {} }) {
   let state = { entry: null, pending: false, confirmedIds: [], activeDocumentId: null, creationUncertain: false, error: '' };
   let locked = false, handedOff = false, originals = null;

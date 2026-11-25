@@ -1,15 +1,19 @@
+// Keep the in-memory bearer token in sync with the value used to restore a session.
 let token = localStorage.getItem("projectTimelineToken");
 
+/** Remove the bearer token from memory and local storage. */
 export function clearToken() {
   token = null;
   localStorage.removeItem("projectTimelineToken");
 }
 
+/** Store the bearer token for subsequent requests and page reloads. */
 export function setToken(value) {
   token = value;
   localStorage.setItem("projectTimelineToken", value);
 }
 
+/** Fetch an authenticated attachment and hand its blob to the browser download UI. */
 export async function download(path, fileName) {
   const response = await fetch(path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!response.ok) throw new Error(`Download failed (${response.status})`);
@@ -20,6 +24,12 @@ export async function download(path, fileName) {
   URL.revokeObjectURL(link.href);
 }
 
+/**
+ * Send an API request using the session token. Callers serialize JSON bodies;
+ * for FormData, the browser supplies the multipart boundary.
+ * @returns {Promise<*>} The parsed response body, or null for HTTP 204.
+ * @throws {Error} On HTTP failure, with a status and allowlisted problem details when available.
+ */
 export async function api(path, options = {}) {
   const headers = {
     ...(options.body instanceof FormData ? {} : { "content-type": "application/json" }),

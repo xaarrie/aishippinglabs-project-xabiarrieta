@@ -1,9 +1,11 @@
-// T4 reuse: createProjectTimelineResolver({ fetch?, getToken? }) returns
-// resolve(projectId, { timelineId?, signal? }) -> { status: 'resolved', projectId,
-// timelineId } or { status: 'selection-required', projectId, candidates: [{id,code,name}] }.
-// Omit timelineId for canonical resolution; supply it only after an explicit setup choice.
-// Throws bounded errors with status/code; never forwards arbitrary server diagnostics.
-// This endpoint needs its own transport because api.js intentionally discards error bodies.
+/**
+ * Create a resolver that returns either a canonical timeline ID or an explicit
+ * selection requirement with validated candidates. Pass a timeline ID only after
+ * the user makes a selection.
+ *
+ * This call reads the expected 409 candidate payload directly because the shared
+ * API wrapper does not expose raw error bodies. Other errors use bounded messages.
+ */
 export function createProjectTimelineResolver({ fetch: request = globalThis.fetch,
   getToken = () => globalThis.localStorage?.getItem('projectTimelineToken') } = {}) {
   return async (projectId, { timelineId, signal } = {}) => {

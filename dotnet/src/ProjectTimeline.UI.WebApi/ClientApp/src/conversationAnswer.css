@@ -1,4 +1,9 @@
 .answer-tabs { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-bottom: var(--ui-space-3); }
-.answer-tabs [aria-selected="true"] { background: var(--ui-selected); border-color: var(--ui-primary); color: var(--ui-text); }
+/* The same aria-selected state controls the visible tab affordance. */
+.answer-tabs [aria-selected="true"] {
+  background: var(--ui-selected);
+  border-color: var(--ui-primary);
+  color: var(--ui-text);
+}
 .conversation-answer [role="tabpanel"] { padding: var(--ui-space-1); }
 .conversation-answer .search-answer { margin-top: 0; border-top: 0; padding-top: 0; }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { conversationPayload, createConversationSession } from './globalSearch.js';
 
+// This fixture pairs its fact with a citation. A context citation can also support a verified reply.
 const reply = (content = 'Alice owns delivery.') => ({ content,
   facts: [{ id: 'fact', entryId: 'entry', entryNumber: 1, claim: 'Alice owns delivery.', entityKey: 'alice', entityType: 'Person',
     sourceQuote: 'Alice owns delivery.', sourceKind: 'Entry', sourceFingerprint: 'fingerprint', clarificationEvidence: '', creationReviewId: 'review' }],

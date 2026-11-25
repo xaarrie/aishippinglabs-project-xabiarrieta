@@ -29,7 +29,7 @@ const uncertainty = 'The request failed or its outcome is uncertain.';
 let browser;
 const results = [];
 
-// Every scenario has its own browser context, durable fake server, and request log.
+/** Model one scenario's saved entry, generation transitions, and request history. */
 function createStore() {
   const entry = { id: entryId, timelineId: 't', entryNumber: 1, title: 'Atlas source',
     content: finalClaim, status: 'Draft', author: { displayName: 'Offline user' }, artifacts: [] };
@@ -90,6 +90,7 @@ function createStore() {
   return store;
 }
 
+/** Route allowed API calls to the scenario store and log unexpected browser traffic. */
 async function installNetwork(context, store) {
   context.on('requestfailed', request => { if (new URL(request.url()).pathname.endsWith('/facts')) store.cancelled.push(request.url()); });
   await context.addInitScript(() => localStorage.setItem('projectTimelineToken', 'offline-synthetic-token'));

@@ -5,8 +5,10 @@ import { createDocumentAttachmentSave, createDocumentImportDraft, MAX_ENTRY_CONT
 
 const multipart = file => { const body = new FormData(); body.append('file', file); return body; };
 
-// A mounted New Entry owns one draft, one create/attachment session, and the
-// existing fact save action. No effect starts a write or a model request.
+/**
+ * Keep the import draft, attachment receipts, and generation action together
+ * for one mounted composer. Effects fence that lifetime; only user actions write.
+ */
 export function useEntryDocumentComposer({ timelineId, canWrite, factClient }) {
   const mounted = useRef(false), permission = useRef(canWrite), lifetime = useRef(null), locked = useRef(false);
   permission.current = canWrite;
@@ -76,6 +78,7 @@ export function useEntryDocumentComposer({ timelineId, canWrite, factClient }) {
     importDisabled: frozen || !canWrite || state.pending };
 }
 
+/** Present document conversion and original-file status without submitting the entry. */
 export default function EntryDocumentUpload({ editor }) {
   const id = useId();
   const { draft, state, documents, importDisabled } = editor;

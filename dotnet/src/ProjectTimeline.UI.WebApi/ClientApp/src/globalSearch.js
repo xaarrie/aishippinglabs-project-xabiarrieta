@@ -3,6 +3,11 @@ import { normalizeTimelineSearch, createSearchRequestFence } from './timelineSea
 const bytes = value => new TextEncoder().encode(value).length;
 const limitMessage = 'Conversation context reached its limit. Reset the conversation to continue; no messages were truncated.';
 
+/**
+ * Serialize a question and complete user/assistant pairs without truncation.
+ * History text and the serialized request have separate UTF-8 byte limits.
+ * @throws {Error} If the question or history does not fit the request contract.
+ */
 export function conversationPayload(question, history) {
   if (typeof question !== 'string' || !question.trim() || question.length > 300)
     throw new Error('Enter a question of 1–300 characters.');
@@ -20,7 +25,11 @@ export function conversationPayload(question, history) {
   return body;
 }
 
-// A session belongs to one resolved timeline. Dispose it on scope change/unmount.
+/**
+ * Own a conversation for one resolved timeline. Display turns separately from
+ * reusable history: only a verified textual answer becomes assistant context.
+ * Dispose on scope change or unmount to prevent stale responses from publishing.
+ */
 export function createConversationSession({ api, timelineId, onChange = () => {} }) {
   const fence = createSearchRequestFence();
   const initial = () => ({ history: [], turns: [], pending: false, error: '', historyBlocked: false });
