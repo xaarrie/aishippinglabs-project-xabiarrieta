@@ -6,30 +6,47 @@ namespace ProjectTimeline.SearchFactsJudge;
 /// <summary>Evaluation adapter: prompt loading, provider ownership and legacy result mapping.</summary>
 public sealed class SearchResponseJudge : IDisposable
 {
+    /// <summary>Model shared with the agent framework unless the caller chooses another.</summary>
     public const string DefaultModel = AgentModelPolicy.ChatModel;
+
     private readonly IChatClient client;
     private readonly string instructions;
     private readonly TimeSpan timeout;
     private bool ownsClient;
+
+    /// <summary>Model identifier passed to the judge.</summary>
     public string Model { get; }
 
-    public SearchResponseJudge(IChatClient chatClient, string? promptPath = null, string model = DefaultModel, TimeSpan? timeout = null)
+    /// <summary>Configures a judge with a caller-owned chat client and loads the rubric.</summary>
+    public SearchResponseJudge(
+        IChatClient chatClient,
+        string? promptPath = null,
+        string model = DefaultModel,
+        TimeSpan? timeout = null)
     {
         client = chatClient ?? throw new ArgumentNullException(nameof(chatClient));
         if (string.IsNullOrWhiteSpace(model))
             throw new ArgumentException("A model is required.", nameof(model));
+
         Model = model;
         this.timeout = timeout ?? TimeSpan.FromSeconds(60);
         if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromMinutes(10))
             throw new ArgumentOutOfRangeException(nameof(timeout), "Use a finite timeout of at most ten minutes.");
+
         instructions = File.ReadAllText(promptPath ?? Path.Combine(AppContext.BaseDirectory, "Prompts", "SearchResponseJudge.md"));
         if (string.IsNullOrWhiteSpace(instructions))
             throw new ArgumentException("The judge prompt must not be blank.", nameof(promptPath));
     }
 
-    public static SearchResponseJudge CreateOpenAI(string apiKey, string? promptPath = null, string model = DefaultModel,
-        TimeSpan? timeout = null, HttpClient? transport = null)
+    /// <summary>Creates a judge that owns its OpenAI chat client.</summary>
+    public static SearchResponseJudge CreateOpenAI(
+        string apiKey,
+        string? promptPath = null,
+        string model = DefaultModel,
+        TimeSpan? timeout = null,
+        HttpClient? transport = null)
     {
+        // Keep evaluation calls isolated from harness facilities and content capture.
         var provider = new CustomOpenAIClient(apiKey, transport, isolateHarnessFacilities: true,
             telemetryOptions: new(CaptureAgentContent: false));
         var chat = provider.GetChatClient(model);
@@ -45,10 +62,13 @@ public sealed class SearchResponseJudge : IDisposable
         }
     }
 
+    /// <summary>Runs the typed search judge and maps its result to the legacy calibration format.</summary>
     public async Task<SearchResponseJudgment> JudgeAsync(SearchJudgeInput input, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(input);
         ct.ThrowIfCancellationRequested();
+
+        // Pass only the closed request graph, not the full source row.
         var judge = new ProjectTimeline.Judges.SearchResponse.SearchResponseJudge(
             chat => new LocalCustomAgent(new CustomOpenAIClient(chat, isolateHarnessFacilities: true,
                 telemetryOptions: new(CaptureAgentContent: false))), client, instructions, Model, timeout,
@@ -72,6 +92,7 @@ public sealed class SearchResponseJudge : IDisposable
         }
     }
 
+    /// <summary>Disposes the chat client only when this adapter created and owns it.</summary>
     public void Dispose()
     {
         if (ownsClient)
