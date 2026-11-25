@@ -5,6 +5,7 @@ export const treeRoots = Object.freeze({
   response: JSON.stringify([['context', 'response']])
 });
 
+// Preserve strings as literal input and keep arrays and objects available for tree traversal.
 export function inputPresentation(value) {
   if (value === undefined || value === null || value === '') return { kind: 'blank' };
   if (typeof value === 'object') return { kind: 'tree', value };

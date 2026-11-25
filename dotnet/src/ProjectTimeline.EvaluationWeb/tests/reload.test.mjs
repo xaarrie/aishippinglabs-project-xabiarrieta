@@ -4,11 +4,15 @@ import { AutosaveQueue } from '../Assets/state.mjs';
 
 const edit = explanation => ({ number: 1, judgeType: 'Human', rating: 'Good', explanation });
 const snapshot = (version = 'vExternal') => ({ version, entries: [{ ...edit('on disk'), response: { Text: version } }] });
+
+// Let each test hold a read or write open while exercising the competing action.
 function deferred() {
   let resolve, reject;
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 }
+
+// Record each notification together with the installed snapshot to expose ordering bugs.
 function harness(send = async () => ({ version: 'vSaved' })) {
   let timer;
   const calls = [], states = [], installs = [];

@@ -4,6 +4,7 @@ import { AutosaveQueue } from '../Assets/state.mjs';
 
 const edit = explanation => ({ number: 1, judgeType: 'LLM', correction: 'Bad', explanation });
 
+// Simulate browser receiver checks and run callbacks only when the test advances the timer.
 async function withBrowserTimers(run, { boundSchedule = false } = {}) {
   const originalSchedule = globalThis.setTimeout, originalCancel = globalThis.clearTimeout;
   const pending = new Map(), scheduled = [], cancelled = [];

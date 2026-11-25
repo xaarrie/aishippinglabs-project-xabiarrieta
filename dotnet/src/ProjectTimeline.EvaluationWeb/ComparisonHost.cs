@@ -6,14 +6,19 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace ProjectTimeline.EvaluationWeb;
 
+/// <summary>Builds the standalone comparison web host and its local request policies.</summary>
 public static class ComparisonHost
 {
+    /// <summary>Names the header used by the browser to submit its antiforgery request token.</summary>
     public const string CsrfHeader = "X-Evaluation-CSRF";
 
+    /// <summary>Configures the local listener, embedded UI, and API without starting the host.</summary>
     public static WebApplication Create(ComparisonOptions options, Action<IWebHostBuilder>? configure = null)
     {
-        if (options.Port is < 1 or > 65535) throw new ArgumentException("Invalid port.");
+        if (options.Port is < 1 or > 65535)
+            throw new ArgumentException("Invalid port.");
         var files = new RootedFiles(options.Root);
+
         // No appsettings, environment configuration, user secrets, production services or static directory.
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions
         {
@@ -27,6 +32,8 @@ public static class ComparisonHost
         });
         configure?.Invoke(builder.WebHost);
         builder.Services.AddRouting();
+
+        // Keep antiforgery keys in memory; a new host instance requires a fresh session token.
         builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
         builder.Services.AddAntiforgery(settings =>
         {
@@ -36,11 +43,14 @@ public static class ComparisonHost
             settings.Cookie.SameSite = SameSiteMode.Strict;
             settings.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         });
+
+        // Reject unexpected JSON members and require the configured wire-property casing.
         builder.Services.ConfigureHttpJsonOptions(settings =>
         {
             settings.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
             settings.SerializerOptions.PropertyNameCaseInsensitive = false;
         });
+
         var app = builder.Build();
         app.Use(async (context, next) =>
         {
@@ -51,12 +61,18 @@ public static class ComparisonHost
                 await refusal.ExecuteAsync(context);
                 return;
             }
-            try { await next(context); }
+
+            try
+            {
+                await next(context);
+            }
             catch (Exception exception) when (!context.Response.HasStarted && ErrorResult(exception) is not null)
             {
                 await ErrorResult(exception)!.ExecuteAsync(context);
             }
         });
+
+        // Only these embedded resources are served; the data root is not a static-file directory.
         MapAsset(app, "/", "index.html", "text/html; charset=utf-8");
         MapAsset(app, "/app.mjs", "app.mjs", "text/javascript; charset=utf-8");
         MapAsset(app, "/state.mjs", "state.mjs", "text/javascript; charset=utf-8");
@@ -66,6 +82,7 @@ public static class ComparisonHost
         return app;
     }
 
+    /// <summary>Rejects requests outside the expected loopback authority or browser origin policy.</summary>
     private static IResult? CheckAuthority(HttpContext context, int port)
     {
         var request = context.Request;
@@ -73,7 +90,10 @@ public static class ComparisonHost
             return Error(403, "Only loopback clients are allowed.");
         if (request.Host.Port != port || request.Host.Host is not ("localhost" or "127.0.0.1" or "[::1]"))
             return Error(400, "Use the configured loopback host and port.");
-        if (request.Scheme != "http") return Error(400, "Use the local HTTP endpoint.");
+        if (request.Scheme != "http")
+            return Error(400, "Use the local HTTP endpoint.");
+
+        // Require Origin on mutations and validate it whenever a read supplies one.
         var origin = request.Headers.Origin;
         var mutation = !HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method);
         var expectedOrigin = "http://" + request.Host.ToUriComponent();
@@ -85,6 +105,7 @@ public static class ComparisonHost
         return null;
     }
 
+    /// <summary>Sets cache, content, and browser isolation headers for local responses.</summary>
     private static void SetHeaders(HttpResponse response)
     {
         response.Headers.CacheControl = "no-store";
@@ -95,6 +116,7 @@ public static class ComparisonHost
         response.Headers["X-Frame-Options"] = "DENY";
     }
 
+    /// <summary>Maps a single GET route to an assembly resource with an explicit media type.</summary>
     private static void MapAsset(WebApplication app, string route, string resource, string contentType)
     {
         var name = typeof(ComparisonHost).Namespace + ".Assets." + resource;
@@ -103,8 +125,10 @@ public static class ComparisonHost
                 ?? throw new InvalidOperationException("Missing embedded asset."), contentType));
     }
 
+    /// <summary>Creates a JSON error response in the shape consumed by the browser.</summary>
     internal static IResult Error(int status, string message) => Results.Json(new { error = message }, statusCode: status);
 
+    /// <summary>Maps known request and storage failures to API responses; unhandled exceptions return null here.</summary>
     private static IResult? ErrorResult(Exception exception) => exception switch
     {
         Evaluation.EvaluationConcurrencyException => Error(409, "File changed. Reload latest while retaining drafts, then explicitly retry."),

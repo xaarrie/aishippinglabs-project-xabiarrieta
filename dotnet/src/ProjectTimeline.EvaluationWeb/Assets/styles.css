@@ -12,11 +12,15 @@ button:hover:enabled { background: #d2e3ff; }
 button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .7; cursor: default; background: #e4e7ec; }
 :focus-visible { outline: 3px solid #145bcc; outline-offset: 2px; }
 label { font-weight: 600; }
+
+/* Let directory controls, filters, and save actions wrap without changing their order. */
 #browse-form, #filters, .actions { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
 #directory-path { flex: 1; min-width: 10rem; }
 #directory-items { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 #status { border-left: .3rem solid #17599c; background: #e9f1fb; padding: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #status[data-error="true"] { border-color: #9b2222; background: #ffeded; color: #781818; }
+
+/* Use the same two-column grid for the headings and each row of judge cards. */
 .column-headings, .cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
 .column-headings h2 { padding-left: .8rem; }
 .paired-row { margin: 1.2rem 0; }
@@ -26,9 +30,13 @@ label { font-weight: 600; }
 .metadata { margin: .5rem 0; }
 dt { font-size: .9rem; font-weight: 650; }
 dd { margin: 0 0 .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Give the explanation the full card width while keeping rating labels beside their controls. */
 .annotations { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; align-items: center; }
 .annotations textarea { width: 100%; min-height: 6rem; resize: vertical; grid-column: 1 / -1; }
 .explanation-label { grid-column: 1 / -1; }
+
+/* Preserve whitespace and wrap long payload values within each comparison card. */
 .tree { font: .9rem ui-monospace, monospace; overflow-wrap: anywhere; }
 .tree-node { margin: .3rem 0; }
 .tree-children { margin-left: .75rem; padding-left: .7rem; border-left: 1px solid #c7d1de; }
@@ -36,6 +44,8 @@ dd { margin: 0 0 .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tree-leaf, pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 pre { max-height: 22rem; overflow: auto; border: 1px solid #b3bfce; padding: .7rem; background: white; }
 .hint, footer { color: #43536b; font-size: .9rem; }
+
+/* Hidden controls and tree branches stay hidden even when their layout rules set display. */
 [hidden] { display: none !important; }
 @media (max-width: 700px) {
   body { padding: .7rem; }

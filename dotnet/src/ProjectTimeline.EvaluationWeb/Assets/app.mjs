@@ -11,6 +11,7 @@ const expansion = new Expansion();
 for (const path of Object.values(treeRoots)) expansion.toggle(path);
 const treeNodes = new Map();
 
+// Treat all content read from the evaluation file as display text, not markup.
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -18,6 +19,7 @@ function element(tag, text, className) {
   return node;
 }
 
+// Reads use the local API directly; annotation POSTs carry the current antiforgery token.
 async function api(path, body) {
   const response = await fetch(path, {
     method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
@@ -30,6 +32,7 @@ async function api(path, body) {
   return result;
 }
 
+// Derive controls and feedback from the same loading, save, and error state.
 function renderStatus() {
   const error = (notice?.error ? notice : null) || queue?.error;
   ui.status.dataset.error = String(Boolean(error));
@@ -54,6 +57,7 @@ function showError(error) {
   renderStatus();
 }
 
+// Wait for a clean queue before navigating to a different directory or file.
 async function browse(path) {
   if (queue?.busy || loading) return;
   loading = true;
@@ -90,6 +94,7 @@ async function loadFile(path) {
     const snapshot = await api('/api/snapshot?file=' + encodeURIComponent(path));
     selected = path;
     entries = snapshot.entries;
+    // Each selected file starts a new queue with the version returned by its snapshot.
     queue = new AutosaveQueue({ file: path, version: snapshot.version,
       send: body => api('/api/annotations', body), onChange: renderStatus });
     ui['selected-file'].textContent = selected;
@@ -99,6 +104,7 @@ async function loadFile(path) {
   finally { loading = false; renderStatus(); }
 }
 
+// On reload, retain a filter only if the refreshed entries still offer that value.
 function populateFilters(reset = false) {
   for (const [id, property, title] of [['category-filter', 'category', 'All categories'], ['scenario-filter', 'scenarioType', 'All scenario types']]) {
     const old = reset ? '' : ui[id].value;
@@ -188,6 +194,7 @@ function card(entry) {
   article.append(annotations, element('h4', 'Input (read-only)'));
   const input = element('div', undefined, 'tree input-context');
   input.dataset.context = 'input';
+  // Choose blank, literal text, or a structured tree using the original input type.
   const presentation = inputPresentation(entry.input);
   if (presentation.kind === 'tree') input.append(tree(presentation.value, treeRoots.input, 'Input'));
   else if (presentation.kind === 'text') input.append(element('span', presentation.text, 'tree-leaf'));
@@ -204,6 +211,7 @@ function changed(entry) {
   const annotation = { number: entry.number, judgeType: entry.judgeType, explanation: entry.explanation };
   if (entry.judgeType === 'Human') annotation.rating = entry.rating;
   else annotation.correction = entry.correction;
+  // Each queued edit carries the complete writable annotation for this judge.
   queue.enqueue(annotation);
   // Do not reconstruct cards on acknowledgments or input: focus, selection and unsaved text stay put.
   renderMetrics();
@@ -225,6 +233,7 @@ function tree(value, path, label) {
     button.setAttribute('aria-expanded', String(open));
     button.textContent = `${open ? '−' : '+'} ${label}: ${Array.isArray(value) ? `Array(${value.length})` : `Object(${Object.keys(value).length})`}`;
     children.hidden = !open;
+    // Build descendants only on first expansion to avoid rendering hidden trees eagerly.
     if (open && !built) {
       built = true;
       for (const child of treeChildren(value)) children.append(tree(child.value, childPath(path, child.key, Array.isArray(value)), String(child.key)));
@@ -235,6 +244,7 @@ function tree(value, path, label) {
   treeNodes.get(path).add(apply);
   button.addEventListener('click', () => {
     expansion.toggle(path);
+    // Apply the shared expansion state to every mounted copy of the same structural path.
     for (const update of treeNodes.get(path)) update();
   });
   node.append(button, children);
@@ -250,6 +260,7 @@ async function reloadLatest(discard = false) {
   notice = null;
   renderStatus();
   try {
+    // Let the queue reconcile drafts and publish the new version before rebuilding cards.
     const reloaded = await queue.reloadLatest(
       () => api('/api/snapshot?file=' + encodeURIComponent(selected)),
       snapshot => { entries = snapshot.entries; }, { discard });
@@ -277,6 +288,7 @@ ui['parent-directory'].addEventListener('click', () => { if (parent !== null) vo
 for (const id of ['category-filter', 'scenario-filter', 'number-filter']) ui[id].addEventListener('input', renderRows);
 ui.reload.addEventListener('click', () => { void reloadLatest(); });
 ui.discard.addEventListener('click', () => { void reloadLatest(true); });
+// Retry with a fresh session token; a version conflict must be resolved by reloading first.
 ui.retry.addEventListener('click', async () => {
   if (loading || queue?.saving || queue?.error?.status === 409) return;
   loading = true;

@@ -1,3 +1,4 @@
+// Pair the judges by entry number without fabricating a missing side.
 export function pairRows(entries) {
   const rows = new Map();
   for (const entry of entries) {
@@ -7,12 +8,14 @@ export function pairRows(entries) {
   return [...rows.values()].sort((a, b) => a.number - b.number);
 }
 
+// Keep the full row if either judge matches all the metadata filters.
 export function filterRows(rows, { category = '', scenarioType = '', number = '' } = {}) {
   return rows.filter(row => (!number || String(row.number) === number.trim()) &&
     [row.human, row.llm].some(entry => entry &&
       (!category || entry.category === category) && (!scenarioType || entry.scenarioType === scenarioType)));
 }
 
+// Measure agreement against Human ratings with Bad as positive; never substitute corrections.
 export function metrics(rows) {
   let tp = 0, tn = 0, fp = 0, fn = 0;
   for (const { human, llm } of rows) {
@@ -34,11 +37,13 @@ export function childPath(parent, key, array) {
   return JSON.stringify([...JSON.parse(parent), [array ? 'index' : 'property', key]]);
 }
 
+// An array uses numeric keys, whereas an object's numeric-looking keys stay strings.
 export function treeChildren(value) {
   if (value === null || typeof value !== 'object') return [];
   return Object.keys(value).map(key => ({ key: Array.isArray(value) ? Number(key) : key, value: value[key] }));
 }
 
+// Store open paths independently of rendered cards so expansion survives a rerender.
 export class Expansion {
   #open = new Set(['[]']);
   isOpen(path) { return this.#open.has(path); }
@@ -48,6 +53,7 @@ export class Expansion {
   }
 }
 
+// Coalesce edits per annotation and send one request at a time against the current file version.
 export class AutosaveQueue {
   #pending = new Map();
   #running = null;
@@ -57,6 +63,7 @@ export class AutosaveQueue {
   #options;
   error = null;
 
+  // Wrap browser timers to preserve their global receiver and allow deterministic test timers.
   constructor({ file, version, send, onChange = () => {}, delay = 450,
     schedule = (callback, ms) => globalThis.setTimeout(callback, ms),
     cancel = handle => globalThis.clearTimeout(handle) }) {
@@ -69,6 +76,7 @@ export class AutosaveQueue {
   get reloading() { return this.#reloading; }
   get drafts() { return [...this.#pending.values()].map(edit => ({ ...edit })); }
 
+  // Keep only the latest draft for this judge and restart the debounce when saving is allowed.
   enqueue(edit) {
     this.#pending.set(`${edit.number}:${edit.judgeType}`, { ...edit });
     this.#cancelTimer();
@@ -114,6 +122,7 @@ export class AutosaveQueue {
     return this.flush();
   }
 
+  // Adopt an already known version without allowing the timer to send retained drafts.
   reload(version) {
     if (this.#running || this.#reloading) throw new Error('Wait for the active save or reload before reloading.');
     this.#cancelTimer();

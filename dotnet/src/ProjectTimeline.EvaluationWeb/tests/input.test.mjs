@@ -10,6 +10,7 @@ for (const value of [undefined, null, '']) {
   });
 }
 
+// Literal input must stay text even when it resembles HTML or serialized JSON.
 for (const value of ['plain text', 'line one\nline two', '<script>alert(1)</script>\n<img onerror=alert(2)>',
   '"quoted" \\ Unicode: café 日本語', '   ', 'null', '{"Text":"still plain text"}']) {
   test(`Input string remains literal text: ${JSON.stringify(value)}`, () => {
@@ -23,6 +24,7 @@ for (const value of [0, false, true, 42, -1.25]) {
   });
 }
 
+// Tree presentation must preserve both the shape and identity of the original value.
 for (const value of [{}, [], { Text: 'not a wrapper', Rating: 'source context', Explanation: '<img>',
   input: { nested: [false, 0] } }, ['text', { nested: null }]]) {
   test(`Input structured value remains native: ${JSON.stringify(value)}`, () => {

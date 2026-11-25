@@ -6,6 +6,7 @@ const entry = (number, judgeType, rating, extra = {}) => ({ number, judgeType, r
 const edit = (explanation, number = 1) => ({ number, judgeType: 'Human', rating: 'Good', explanation });
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 
+// Capture the debounce callback so tests can exercise it without relying on wall-clock delays.
 function queue(send) {
   let scheduled;
   const states = [];
