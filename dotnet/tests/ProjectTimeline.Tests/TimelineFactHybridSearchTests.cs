@@ -337,6 +337,129 @@ public sealed class TimelineFactHybridSearchTests
     }
 
     [Fact]
+    public async Task RevisionChangeDuringEmbeddingRejectsStaleSearch()
+    {
+        await using var f = await HybridFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice"); await Embed(f, fact.Id);
+        var revision = await f.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        var client = new Embeddings(async _ =>
+        {
+            await using var raw = f.Unguarded();
+            (await raw.Set<Timeline>().SingleAsync()).FactRevision++;
+            await raw.SaveChangesAsync(); return Vector();
+        });
+        var error = await Assert.ThrowsAsync<TimelineFactConflictException>(() => Search(f).SearchHybridAsync("shipping accountability", client));
+        Assert.Equal("Fact state changed during information search.", error.Message);
+        Assert.Equal(1, client.Calls);
+        await using var check = f.Unguarded();
+        Assert.Equal(revision + 1, (await check.Set<Timeline>().SingleAsync()).FactRevision);
+        Assert.Equal(fact.Id, (await check.Set<TimelineFact>().SingleAsync()).Id);
+        Assert.Equal(Vector(), (await check.Set<TimelineFact>().SingleAsync()).Embedding!.ToArray());
+    }
+
+    [Theory]
+    [InlineData("fact")]
+    [InlineData("source")]
+    public async Task VectorOnlyLedgerRevalidatesMutatedEvidence(string mutation)
+    {
+        await using var f = await HybridFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice"); await Embed(f, fact.Id);
+        var client = new Embeddings(_ => Task.FromResult(Vector()));
+        using var tools = await ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.CreateAsync(
+            f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, embeddingClient: client);
+        var payload = (System.Text.Json.JsonElement)(await tools.SearchFunctions[0].InvokeAsync(
+            new Microsoft.Extensions.AI.AIFunctionArguments { ["query"] = "shipping accountability" }))!;
+        Assert.Equal(fact.Id, payload.GetProperty("Results")[0].GetProperty("Facts")[0].GetProperty("Id").GetGuid());
+        var before = await tools.ValidateLedgerAsync();
+        Assert.Equal(fact.Id, Assert.Single(before.Facts).Id);
+        Assert.Single(before.Contexts); Assert.Equal(1, before.ToolCalls); Assert.Equal(1, before.SearchQueries);
+        await using (var raw = f.Unguarded())
+        {
+            if (mutation == "fact") (await raw.Set<TimelineFact>().SingleAsync()).Valid = false;
+            else (await raw.Set<TimelineEntry>().SingleAsync()).Content = "Changed source";
+            await raw.SaveChangesAsync();
+        }
+        var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
+        Assert.Equal(mutation == "fact" ? "EvidenceChanged" : "SourceContextUnavailable", error.Code);
+        Assert.Equal(1, client.Calls);
+        await using var check = f.Unguarded();
+        Assert.Equal(mutation != "fact", (await check.Set<TimelineFact>().SingleAsync()).Valid);
+        Assert.Equal(mutation == "source" ? "Changed source" : "Alice owns delivery.", (await check.Set<TimelineEntry>().SingleAsync()).Content);
+        Assert.Equal(before.InitialFactRevision, (await check.Set<Timeline>().SingleAsync()).FactRevision);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MembershipRemovalOrAdminDemotionDuringEmbeddingRejectsSearch(bool admin)
+    {
+        await using var f = await HybridFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice"); await Embed(f, fact.Id);
+        var role = new UserRole { RoleName = admin ? "Admin" : "User" };
+        var actor = new User { Email = "reader@example.test", DisplayName = "Reader", PasswordHash = "test", UserRole = role, IDUserRole = role.Id };
+        f.Db.AddRange(role, actor);
+        if (!admin) f.Db.Add(new ProjectParticipant { ProjectId = f.Project.Id, UserId = actor.Id, ProjectRoleName = "Reviewer" });
+        await f.Db.SaveChangesAsync();
+        var revision = await f.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync();
+        var client = new Embeddings(async _ =>
+        {
+            await using var raw = f.Unguarded();
+            if (admin) (await raw.Set<UserRole>().SingleAsync(x => x.Id == role.Id)).RoleName = "User";
+            else raw.Remove(await raw.Set<ProjectParticipant>().SingleAsync(x => x.UserId == actor.Id));
+            await raw.SaveChangesAsync(); return Vector();
+        });
+        var search = new TimelineFactInformationSearch(f.Db, new(f.Project.Id, f.Timeline.Id), actor.Id, admin);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => search.SearchHybridAsync("shipping accountability", client));
+        Assert.Equal(1, client.Calls);
+        await using var check = f.Unguarded();
+        Assert.False(await check.Set<ProjectParticipant>().AnyAsync(x => x.UserId == actor.Id));
+        Assert.Equal("User", (await check.Set<UserRole>().SingleAsync(x => x.Id == role.Id)).RoleName);
+        Assert.Equal(revision, (await check.Set<Timeline>().SingleAsync()).FactRevision);
+        Assert.Equal(fact.Id, (await check.Set<TimelineFact>().SingleAsync()).Id);
+    }
+
+    [Theory]
+    [InlineData(99)]
+    [InlineData(100)]
+    [InlineData(101)]
+    public async Task SemanticCandidateCapFiltersIneligibleDecoysBeforeRanking(int count)
+    {
+        await using var f = await HybridFixture.CreateAsync();
+        var original = await f.AcceptAsync("Alice owns delivery.", "alice");
+        var target = Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff");
+        var decoys = new List<Guid>();
+        await using (var raw = f.Unguarded())
+        {
+            TimelineFact Copy(Guid id, bool valid, string claim) => new()
+            {
+                Id = id, EntryId = original.EntryId, CreationReviewId = original.CreationReviewId,
+                AdditionId = id, Claim = claim, EntityKey = original.EntityKey, EntityType = original.EntityType,
+                SourceQuote = original.SourceQuote, SourceKind = original.SourceKind, SourceFingerprint = original.SourceFingerprint,
+                ClarificationEvidence = original.ClarificationEvidence, Status = "Accepted", Valid = valid,
+                Embedding = new Vector(Vector()), EmbeddingModel = "text-embedding-3-small"
+            };
+            for (var i = 1; i < count; i++)
+                raw.Add(Copy(Guid.Parse($"10000000-0000-0000-0000-{i:D12}"), true, "ordinary"));
+            raw.Add(Copy(target, true, "needle"));
+            for (var i = 1; i <= 110; i++)
+            {
+                var id = Guid.Parse($"00000000-0000-0000-0000-{i:D12}");
+                decoys.Add(id); raw.Add(Copy(id, false, "needle"));
+            }
+            await raw.SaveChangesAsync();
+        }
+        var client = new Embeddings(_ => Task.FromResult(Vector()));
+        var result = await Search(f).SearchHybridAsync("needle", client, 50);
+        Assert.Equal(50, result.Facts.Count);
+        Assert.Equal(count <= 100 ? target : Guid.Parse("10000000-0000-0000-0000-000000000001"), result.Facts[0].Id);
+        Assert.Contains(result.Facts, x => x.Id == target);
+        Assert.DoesNotContain(result.Facts, x => decoys.Contains(x.Id));
+        Assert.True(result.Coverage.Truncated);
+        Assert.Equal(count + 1, result.Coverage.AcceptedValidFacts);
+        Assert.Equal(1, client.Calls);
+    }
+
+    [Fact]
     public async Task UnauthorizedActorCannotInvokeEmbeddings()
     {
         await using var f = await HybridFixture.CreateAsync();
