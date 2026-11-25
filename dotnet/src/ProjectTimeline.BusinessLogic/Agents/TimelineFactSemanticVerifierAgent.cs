@@ -7,11 +7,22 @@ namespace ProjectTimeline.BusinessLogic.Agents;
 /// <summary>One independent assessment of the entire nonempty batch. Scores remain transient.</summary>
 public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, string model, Func<ICustomAgent>? agentFactory)
 {
-    public TimelineFactSemanticVerifierAgent(ICustomChatClient client, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel) : this(client, model, null) { }
+    /// <summary>Creates a verifier that uses the standard runner for the supplied client.</summary>
+    public TimelineFactSemanticVerifierAgent(
+        ICustomChatClient client,
+        string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel)
+        : this(client, model, null)
+    {
+    }
 
+    /// <summary>The validated model name used for verification requests.</summary>
     public string Model { get; } = !string.IsNullOrWhiteSpace(model) && model.Length <= 100
-        ? model : throw new ArgumentException("Invalid verification model.");
+        ? model
+        : throw new ArgumentException("Invalid verification model.");
+
     private static readonly JsonElement Schema = CreateSchema();
+
+    /// <summary>Builds the outbound verification schema with an explicit questions array.</summary>
     private static JsonElement CreateSchema()
     {
         var schema = System.Text.Json.Nodes.JsonNode.Parse(
@@ -19,6 +30,8 @@ public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, 
         schema["required"]!.AsArray().Add("questions");
         return JsonSerializer.SerializeToElement(schema);
     }
+
+    /// <summary>The independent batch verification prompt and its support and evidence rules.</summary>
     private const string Instructions = """
         # Independent semantic verification
 
@@ -92,6 +105,7 @@ public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, 
         Do not repair candidates. The server derives disposition from assessments and questions, not score thresholds.
         """;
 
+    /// <summary>Returns the verification result only when the server-derived disposition is approved.</summary>
     public async Task<TimelineFactSemanticVerificationResult> VerifyAsync(TimelineFactExtraction source,
         IReadOnlyList<TimelineFactCandidate> candidates, CancellationToken ct)
     {
@@ -101,21 +115,27 @@ public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, 
         return outcome.Result;
     }
 
+    /// <summary>Validates the batch and returns its disposition, including clarification or rejection without rewriting claims.</summary>
     public async Task<TimelineFactVerificationOutcome> VerifyOutcomeAsync(TimelineFactExtraction source,
         IReadOnlyList<TimelineFactCandidate> candidates, CancellationToken ct)
     {
         source = source.Freeze();
         TimelineFactStructuredResponse.ValidateSource(source);
         TimelineFactProcessing.ValidateCandidateShape(candidates);
-        if (candidates.Count >= 200) throw new TimelineFactProviderException("InvalidResponse", "CandidateLimit");
+        if (candidates.Count >= 200)
+            throw new TimelineFactProviderException("InvalidResponse", "CandidateLimit");
+
         ct.ThrowIfCancellationRequested();
-        if (candidates.Count == 0) return new(TimelineFactVerificationDisposition.Approved, new() { Assessments = [] });
+        if (candidates.Count == 0)
+            return new(TimelineFactVerificationDisposition.Approved, new() { Assessments = [] });
+
         var spans = TimelineFactSourceEvidence.Create(source);
         return await TimelineFactProviderCall.RunAsync(async token =>
         {
             var payload = TimelineFactStructuredResponse.SerializeInput(new
             {
-                source, sourceSpans = spans,
+                source,
+                sourceSpans = spans,
                 candidates = candidates.Select((candidate, candidateIndex) => new { candidateIndex, candidate })
             });
             var agent = (agentFactory ?? (() => TimelineFactStructuredResponse.CreateAgent(client, Model)))();
@@ -134,9 +154,13 @@ public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, 
                         || x.EvidenceIds is null)
                     || result.Assessments.Select(x => x.CandidateIndex).Distinct().Count() != candidates.Count)
                     throw new JsonException();
+
+                // Resolve every supplied reference, even on rejected assessments; supported claims must cite evidence.
                 foreach (var item in result.Assessments)
                     if (item.Supported || item.EvidenceIds.Count > 0)
                         TimelineFactSourceEvidence.Reconstruct(source, spans, item.EvidenceIds);
+
+                // The server derives disposition from validated questions, support, and issues, not from scores.
                 var questions = TimelineFactClarificationQuestions.Validate(result.Questions, source, spans);
                 var disposition = questions.Count > 0 ? TimelineFactVerificationDisposition.NeedsClarification
                     : result.Assessments.All(x => x.Supported && x.Issues.Count == 0)
@@ -145,7 +169,9 @@ public sealed class TimelineFactSemanticVerifierAgent(ICustomChatClient client, 
                 return new TimelineFactVerificationOutcome(disposition, result);
             }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
-            { throw new TimelineFactProviderException("InvalidResponse", "MalformedAssessment"); }
+            {
+                throw new TimelineFactProviderException("InvalidResponse", "MalformedAssessment");
+            }
         }, ct);
     }
 }

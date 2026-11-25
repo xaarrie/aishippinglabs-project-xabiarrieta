@@ -4,26 +4,42 @@ using ProjectTimeline.Judges.GuidedPair;
 
 namespace ProjectTimeline.BusinessLogic.Agents;
 
-// The domain owns membership and receipt construction; the judge sees only mapped DATA.
-internal sealed class TimelineFactGuidedPairJudgmentAgent(ICustomChatClient client, string model,
+/// <summary>Checks domain pair membership before sending data-only claims to a semantic judge.</summary>
+internal sealed class TimelineFactGuidedPairJudgmentAgent(
+    ICustomChatClient client,
+    string model,
     Func<ICustomAgent>? agentFactory = null)
 {
     private readonly ICustomChatClient client = client ?? throw new ArgumentNullException(nameof(client));
-    internal string Model { get; } = !string.IsNullOrWhiteSpace(model) && model.Length <= 100
-        ? model : throw new ArgumentException("Invalid pair judgment model.");
 
-    internal Task<Judgment> JudgeAsync(TimelineFactGuidedEffectiveState prospectiveView,
-        TimelineFactGuidedSemanticPair pair, CancellationToken ct) =>
+    /// <summary>The validated model name for judging guided pairs.</summary>
+    internal string Model { get; } = !string.IsNullOrWhiteSpace(model) && model.Length <= 100
+        ? model
+        : throw new ArgumentException("Invalid pair judgment model.");
+
+    /// <summary>Requests a judgment bound to a pair in the supplied prospective view.</summary>
+    internal Task<Judgment> JudgeAsync(
+        TimelineFactGuidedEffectiveState prospectiveView,
+        TimelineFactGuidedSemanticPair pair,
+        CancellationToken ct) =>
         Judgment.ExecuteAsync(client, Model, agentFactory, prospectiveView, pair, ct);
 
-    // This receipt has no public construction and retains no live capabilities.
+    /// <summary>A privately constructed judgment receipt containing data, not live capabilities.</summary>
     internal sealed class Judgment
     {
+        /// <summary>The domain pair bound to the judgment.</summary>
         public TimelineFactGuidedSemanticPair Pair { get; }
+
+        /// <summary>The exact mapped request sent to the judge.</summary>
         public GuidedPairRequest Input { get; }
+
+        /// <summary>The state returned by the judge.</summary>
         public string State { get; }
+
+        /// <summary>The explanation returned by the judge.</summary>
         public string Rationale { get; }
 
+        /// <summary>Captures the bound pair, request, and admitted reply together.</summary>
         private Judgment(TimelineFactGuidedSemanticPair pair, GuidedPairRequest input, string state, string rationale)
         {
             Pair = pair;
@@ -32,9 +48,14 @@ internal sealed class TimelineFactGuidedPairJudgmentAgent(ICustomChatClient clie
             Rationale = rationale;
         }
 
-        internal static async Task<Judgment> ExecuteAsync(ICustomChatClient client, string model,
-            Func<ICustomAgent>? agentFactory, TimelineFactGuidedEffectiveState prospectiveView,
-            TimelineFactGuidedSemanticPair pair, CancellationToken ct)
+        /// <summary>Checks view identity and pair order before running the bounded judge and capturing its reply.</summary>
+        internal static async Task<Judgment> ExecuteAsync(
+            ICustomChatClient client,
+            string model,
+            Func<ICustomAgent>? agentFactory,
+            TimelineFactGuidedEffectiveState prospectiveView,
+            TimelineFactGuidedSemanticPair pair,
+            CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
             ArgumentNullException.ThrowIfNull(prospectiveView);
@@ -45,11 +66,16 @@ internal sealed class TimelineFactGuidedPairJudgmentAgent(ICustomChatClient clie
             {
                 throw TimelineFactGuidedValues.Invalid();
             }
+
             var view = pair.SourceView;
-            var request = new GuidedPairRequest(Guid.NewGuid().ToString("D"),
-                new(new(view.AnchorId, view.ViewId, view.Version),
-                    new(pair.Left.SessionId, pair.Left.Value), new(pair.Right.SessionId, pair.Right.Value)),
-                Map(active[left].Addition), Map(active[right].Addition));
+            var request = new GuidedPairRequest(
+                Guid.NewGuid().ToString("D"),
+                new(
+                    new(view.AnchorId, view.ViewId, view.Version),
+                    new(pair.Left.SessionId, pair.Left.Value),
+                    new(pair.Right.SessionId, pair.Right.Value)),
+                Map(active[left].Addition),
+                Map(active[right].Addition));
             // Preserve the historical DATA snapshot and the established pre-provider input limit.
             _ = TimelineFactStructuredResponse.SerializeInput(request);
             return await TimelineFactProviderCall.RunAsync(async token =>
@@ -74,8 +100,10 @@ internal sealed class TimelineFactGuidedPairJudgmentAgent(ICustomChatClient clie
         }
     }
 
+    /// <summary>Maps an addition to the judge's claim fields without passing domain state.</summary>
     private static GuidedPairClaim Map(TimelineFactCandidate candidate) =>
         new(candidate.Claim, candidate.EntityKey, candidate.EntityType, candidate.SourceQuote, candidate.SourceKind);
 
+    /// <summary>Creates the diagnostic for an invalid pair judgment reply.</summary>
     private static TimelineFactProviderException Invalid() => new("InvalidResponse", "PairJudgment");
 }

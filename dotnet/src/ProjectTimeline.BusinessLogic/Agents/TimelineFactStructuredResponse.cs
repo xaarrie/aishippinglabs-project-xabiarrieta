@@ -7,23 +7,38 @@ using System.Text.Json.Nodes;
 
 namespace ProjectTimeline.BusinessLogic.Agents;
 
-// Wire-only outcome. Strict branch validation runs before typed deserialization.
+/// <summary>Wire-only search outcome whose branch is validated before typed deserialization.</summary>
 internal sealed class TimelineFactSearchOutcome
 {
+    /// <summary>The answer or refusal branch selected by the model.</summary>
     public required string Decision { get; init; }
+
+    /// <summary>The model's answer text; absent for a refusal.</summary>
     public required string? Content { get; init; }
+
+    /// <summary>Evidence IDs from the operation's emitted accepted facts.</summary>
     public required List<Guid> CitedFactIds { get; init; }
+
+    /// <summary>Evidence IDs from the operation's emitted source contexts.</summary>
     public required List<Guid> CitedContextEvidenceIds { get; init; }
+
+    /// <summary>A fixed refusal code; absent for an answer.</summary>
     public required string? RefusalReason { get; init; }
 }
 
-// Shared bounded structured-run contracts. Domain agents consume only admitted typed results.
+/// <summary>Builds bounded structured-run contracts that check raw replies before consumers use typed results.</summary>
 internal static class TimelineFactStructuredResponse
 {
+    /// <summary>Shared web JSON settings with precise property names, no duplicates, and bounded nesting.</summary>
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    { MaxDepth = 16, RespectNullableAnnotations = true, AllowDuplicateProperties = false, PropertyNameCaseInsensitive = false };
+    {
+        MaxDepth = 16,
+        RespectNullableAnnotations = true,
+        AllowDuplicateProperties = false,
+        PropertyNameCaseInsensitive = false
+    };
 
-    // Schema inference may set TypeInfoResolver; never share the serializer instance it can freeze/mutate.
+    /// <summary>Infers a schema with array bounds, using a copy because inference may mutate or freeze the options.</summary>
     internal static JsonElement Schema<T>() => AIJsonUtilities.CreateJsonSchema(typeof(T), serializerOptions: new JsonSerializerOptions(Json),
         inferenceOptions: new AIJsonSchemaCreateOptions
         {
@@ -34,15 +49,18 @@ internal static class TimelineFactStructuredResponse
             }
         });
 
+    /// <summary>Checks the presence and size of the title and content before extraction or verification.</summary>
     internal static void ValidateSource(TimelineFactExtraction source)
     {
         if (source is null || source.Title is null || source.Content is null || source.Title.Length > 200 || source.Content.Length > 20000)
             throw new TimelineFactProviderException("InvalidResponse", "InputLimit");
     }
 
+    /// <summary>Creates the local runner using the client directly when it also implements the agent contract.</summary>
     internal static ICustomAgent CreateAgent(ICustomChatClient client, string model) =>
         new LocalCustomAgent(client as ICustomAgentClient ?? new CustomOpenAIClient(client.GetChatClient(model)));
 
+    /// <summary>Serializes the input with shared settings and enforces the UTF-8 byte ceiling.</summary>
     internal static string SerializeInput(object input)
     {
         var payload = JsonSerializer.Serialize(input, Json);
@@ -51,6 +69,7 @@ internal static class TimelineFactStructuredResponse
         return payload;
     }
 
+    /// <summary>Admits an extraction claims envelope while preserving branch-specific diagnostic codes.</summary>
     internal static StructuredAgentRunOptions ExtractionOptions(JsonElement schema) => Options(schema, "entry_claims", root =>
     {
         // Keep root errors distinct from malformed candidate diagnostics.
@@ -60,6 +79,7 @@ internal static class TimelineFactStructuredResponse
         if (claims.GetArrayLength() >= 200) throw new TimelineFactProviderException("InvalidResponse", "CandidateLimit");
     }, "ResponseSchema", "CandidateShape");
 
+    /// <summary>Requires the expected assessment count and exact wire spelling for issue names.</summary>
     internal static StructuredAgentRunOptions VerificationOptions(JsonElement schema, int count) => Options(schema, "fact_semantic_assessments", root =>
     {
         if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Any(x => x.Name is not ("assessments" or "questions"))
@@ -75,8 +95,7 @@ internal static class TimelineFactStructuredResponse
         }
     }, "MalformedAssessment", "MalformedAssessment");
 
-    // Deliberately independent of Schema<T>'s extractor/verifier maxItems transform.
-    // Query count is bounded by output/time, not an arbitrary array-count ceiling.
+    /// <summary>Checks a lexical search plan or a fixed refusal. Output and time, not inferred array length, bound query count.</summary>
     internal static StructuredAgentRunOptions SearchPlanOptions(int outputTokens) => SearchOptions("""
         {"type":"object","additionalProperties":false,"required":["decision","queries","refusalReason"],"properties":{
           "decision":{"type":"string","enum":["Search","Refuse"]},
@@ -103,6 +122,7 @@ internal static class TimelineFactStructuredResponse
             throw new JsonException();
     }, outputTokens);
 
+    /// <summary>Constrains fact and context citations to separate emitted allowlists for stand-alone synthesis.</summary>
     internal static StructuredAgentRunOptions SearchSynthesisOptions(int outputTokens, TimelineFactCitationCatalog catalog,
         TimelineFactCitationCapture? capture)
     {
@@ -131,7 +151,7 @@ internal static class TimelineFactStructuredResponse
         }, outputTokens);
     }
 
-    // The leaf validates the actual final envelope; the outer wrapper sees an SDK aggregate.
+    /// <summary>Admits final answers or refusals at the native leaf and validates the SDK aggregate against that admitted reply.</summary>
     internal static StructuredAgentRunOptions SearchLoopOptions(int outputTokens, int rawToolLimit,
         Func<TimelineFactCitationCatalog> catalog, TimelineFactCitationCapture? capture)
     {
@@ -217,6 +237,7 @@ internal static class TimelineFactStructuredResponse
                 if (final.Role != ChatRole.Assistant || final.Contents.Count != 1 || final.Contents[0] is not TextContent
                     || final.Text != admittedFinal || response.Text != admittedFinal)
                     throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                // Match each prior tool return to one unique admitted search call in the aggregate.
                 var pending = new HashSet<string>(StringComparer.Ordinal);
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var message in response.Messages.Take(response.Messages.Count - 1))
@@ -245,6 +266,7 @@ internal static class TimelineFactStructuredResponse
         };
     }
 
+    /// <summary>Requires exactly the named JSON properties, with no duplicates.</summary>
     private static void ExactFields(JsonElement root, params string[] names)
     {
         if (root.ValueKind != JsonValueKind.Object) throw new JsonException();
@@ -253,6 +275,7 @@ internal static class TimelineFactStructuredResponse
             || !names.All(name => actual.Contains(name))) throw new JsonException();
     }
 
+    /// <summary>Wraps a tool-free search response contract with early native text-only admission.</summary>
     private static StructuredAgentRunOptions SearchOptions(string schema, string name, Action<JsonElement> validate, int outputTokens)
     {
         var options = Options(JsonSerializer.Deserialize<JsonElement>(schema), name, validate, "ResponseSchema", "ResponseSchema");
@@ -268,6 +291,7 @@ internal static class TimelineFactStructuredResponse
         return options;
     }
 
+    /// <summary>Builds strict schema options, retaining distinct diagnostics for root and typed-result failures.</summary>
     private static StructuredAgentRunOptions Options(JsonElement schema, string schemaName, Action<JsonElement> validateRoot,
         string rootDiagnostic, string resultDiagnostic) => new()
     {
@@ -296,6 +320,7 @@ internal static class TimelineFactStructuredResponse
         InvalidResult = () => new TimelineFactProviderException("InvalidResponse", resultDiagnostic)
     };
 
+    /// <summary>Checks native terminal state, envelope shape, and byte size before parsing the text.</summary>
     private static void ValidateEnvelope(ChatResponse response)
     {
         if (response.RawRepresentation is not ChatCompletion raw)

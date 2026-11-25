@@ -3,10 +3,31 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic.Agents.Tools;
 
+/// <summary>Links one original query to its ranked hits.</summary>
+/// <param name="Query">The caller's original query expression.</param>
+/// <param name="Hits">The authorized, projected hits in relevance order.</param>
 public sealed record TimelineFactSearchGroup(string Query, IReadOnlyList<TimelineFactSearchHit> Hits);
-public sealed record TimelineFactSourceContext(TimelineFactSearchHit Fact, string Title, string Content,
-    string Scope = "Complete", string Delivery = "Delivered", string ContextId = "",
-    IReadOnlyList<TimelineFactReviewPassage>? Passages = null, int TotalPassages = 0, int? NextPassageStart = null);
+
+/// <summary>Historical context and its delivery state in one review conversation.</summary>
+/// <param name="Fact">The historical fact to which the context belongs.</param>
+/// <param name="Title">The original title when included inline or retained in the server view.</param>
+/// <param name="Content">The original content when included inline or retained in the server view.</param>
+/// <param name="Scope">Whether this conversation has complete, partial, or unavailable context.</param>
+/// <param name="Delivery">Whether this reply supplied new text or referenced prior delivery.</param>
+/// <param name="ContextId">The stable reference tying the context to the fact and source fingerprint.</param>
+/// <param name="Passages">Literal passages or their references, when included.</param>
+/// <param name="TotalPassages">The size of the complete passage catalogue.</param>
+/// <param name="NextPassageStart">The first undelivered catalogue index, when one remains.</param>
+public sealed record TimelineFactSourceContext(
+    TimelineFactSearchHit Fact,
+    string Title,
+    string Content,
+    string Scope = "Complete",
+    string Delivery = "Delivered",
+    string ContextId = "",
+    IReadOnlyList<TimelineFactReviewPassage>? Passages = null,
+    int TotalPassages = 0,
+    int? NextPassageStart = null);
 
 /// <summary>One delivery view per conversation. Independent views share an operation cache/read budget, never delivered flags.</summary>
 public sealed class TimelineFactReviewTools
@@ -20,10 +41,25 @@ public sealed class TimelineFactReviewTools
     private bool seedPending;
     private readonly AsyncLocal<bool> nativeSearchAdmitted = new();
     private readonly AsyncLocal<bool> nativeReviewInvocation = new();
-    internal TimelineFactReviewEvidence Operation => operation;
-    internal bool NativeSearchAdmitted { get => nativeSearchAdmitted.Value; set => nativeSearchAdmitted.Value = value; }
-    internal bool NativeReviewInvocation { get => nativeReviewInvocation.Value; set => nativeReviewInvocation.Value = value; }
 
+    /// <summary>The cache, evidence, and read budget shared by the operation's conversations.</summary>
+    internal TimelineFactReviewEvidence Operation => operation;
+
+    /// <summary>Whether the native wrapper already charged the current search attempt.</summary>
+    internal bool NativeSearchAdmitted
+    {
+        get => nativeSearchAdmitted.Value;
+        set => nativeSearchAdmitted.Value = value;
+    }
+
+    /// <summary>Whether the active invocation uses the native review path.</summary>
+    internal bool NativeReviewInvocation
+    {
+        get => nativeReviewInvocation.Value;
+        set => nativeReviewInvocation.Value = value;
+    }
+
+    /// <summary>Derives the maximum continuation reply size from measured input and reserved capacity.</summary>
     internal void SetContinuationAllowance(long measuredInput)
     {
         var remaining = TimelineFactReviewOptions.AvailableInputTokens - measuredInput - TimelineFactReviewOptions.ContinuationReserveUnits;
@@ -31,7 +67,11 @@ public sealed class TimelineFactReviewTools
         // Assistant/function args/raw metadata have a SEPARATE reserve; the actual next leaf is always recounted.
         continuationReplyBytes = (int)Math.Min(operation.Options.MaximumToolReplyBytes, Math.Max(0, remaining / 6));
     }
+
+    /// <summary>The tighter of the configured reply cap and the remaining continuation allowance.</summary>
     private int ReplyBytes => Math.Min(operation.Options.MaximumToolReplyBytes, continuationReplyBytes ?? int.MaxValue);
+
+    /// <summary>Returns an evidence-free budget control if it fits; otherwise propagates the original exception.</summary>
     internal object BudgetControlOrThrow(TimelineFactBudgetExceededException error)
     {
         var control = System.Text.Json.JsonSerializer.SerializeToElement(new { Status = "BudgetExceeded" });
@@ -41,6 +81,8 @@ public sealed class TimelineFactReviewTools
         if (continuationReplyBytes is not null) continuationReplyBytes = Math.Max(0, continuationReplyBytes.Value - bytes);
         return control;
     }
+
+    /// <summary>Enforces the effective reply cap and debits any active continuation allowance.</summary>
     private T BoundReply<T>(T value)
     {
         var reply = operation.BoundReply(value, ReplyBytes);
@@ -49,6 +91,7 @@ public sealed class TimelineFactReviewTools
         return reply;
     }
 
+    /// <summary>Prepares selected literal current passages and tracks actual answers delivered in the initial envelope.</summary>
     internal object PrepareCurrentSource(TimelineFactReviewSnapshot snapshot, IReadOnlyList<TimelineFactReviewCandidate> candidates)
     {
         currentPassages = operation.CurrentCatalogue(snapshot);
@@ -60,7 +103,7 @@ public sealed class TimelineFactReviewTools
             total_passages = currentPassages.Count, passages = selected };
     }
 
-    // B1-only preparation: recorded ORIGINAL origins select evidence, never canonical quotes or all equal occurrences.
+    /// <summary>Prepares adjudication evidence from recorded original origins, not canonical quotes or text equality alone.</summary>
     internal object PrepareAdjudicationCurrentSource(TimelineFactReviewSnapshot snapshot,
         IReadOnlyList<TimelineFactReviewOriginalAddition> originals)
     {
@@ -101,7 +144,9 @@ public sealed class TimelineFactReviewTools
                     {
                         if (start >= offset + length || start + candidate.SourceQuote.Length <= offset) continue;
                         if (input.Id == Guid.Empty || related.TryGetValue(input.Id, out var existing) && existing != input) throw InvalidOrigin();
-                        related[input.Id] = input; linked = true; break;
+                        related[input.Id] = input;
+                        linked = true;
+                        break;
                     }
                 }
             }
@@ -129,8 +174,11 @@ public sealed class TimelineFactReviewTools
         deliveredCurrent.UnionWith(selected);
         return reply;
     }
+
+    /// <summary>Creates the failure for missing original spans or missing literal input linkage.</summary>
     private static TimelineFactConflictException InvalidOrigin() => new("Missing original adjudication evidence or literal input linkage.");
 
+    /// <summary>Finds ordinal quote occurrences fully covered by delivered passages in the matching source kind.</summary>
     internal IReadOnlyList<string> CurrentOrigins(TimelineFactCandidate candidate)
     {
         var origins = new List<string>();
@@ -150,6 +198,7 @@ public sealed class TimelineFactReviewTools
         return origins.Order(StringComparer.Ordinal).ToArray();
     }
 
+    /// <summary>Reads a page of the current source, committing delivery only after the reply fits.</summary>
     [Description("Expand CURRENT source only: start>=0, count 1..16, may be lowered. Follow NextPassageStart. Literal attributed UTF-16 passages; one shared read. Complete requires all current title, content and actual answers delivered in this conversation. UTF-8 byte bound, not tokens; no summaries or truncation.")]
     public Task<object> expand_current_source(int passageStart, int passageCount = 16) => ReadAsync<object>(() =>
     {
@@ -164,8 +213,15 @@ public sealed class TimelineFactReviewTools
                 NextPassageStart = next < 0 ? (int?)null : next,
                 Passages = selected.Select(x => x with { Text = deliveredCurrent.Contains(x.Id) ? null : x.Text }).ToArray() };
             if (count == 0 && passageStart < currentPassages.Count) break;
-            try { operation.Options.RequireBytes(reply, ReplyBytes); }
-            catch (TimelineFactConflictException) { continue; }
+            // Retry with fewer whole passages; never shorten the literal text of a passage.
+            try
+            {
+                operation.Options.RequireBytes(reply, ReplyBytes);
+            }
+            catch (TimelineFactConflictException)
+            {
+                continue;
+            }
             BoundReply(reply);
             deliveredCurrent.UnionWith(pending);
             return Task.FromResult<object>(reply);
@@ -173,6 +229,7 @@ public sealed class TimelineFactReviewTools
         throw new TimelineFactBudgetExceededException();
     });
 
+    /// <summary>Builds complete initial historical contexts while avoiding repeated literal passages.</summary>
     internal async Task<IReadOnlyList<TimelineFactSourceContext>> PrepareSeedContextsAsync(IReadOnlyList<TimelineFactSearchHit> facts)
     {
         seedPending = true;
@@ -193,39 +250,76 @@ public sealed class TimelineFactReviewTools
         return contexts.AsReadOnly(); // Initial-envelope admission owns this bound, not a tool-reply cap.
     }
 
+    /// <summary>Charges the shared read for the prepared seed contexts under the operation gate.</summary>
     internal Task ActivateSeedsAsync() => operation.ObserveAsync(async () =>
     {
         await operation.Gate.WaitAsync(operation.Cancellation);
-        try { operation.ThrowIfFailed(); operation.CountRead(); seedPending = false; return true; }
-        finally { operation.Gate.Release(); }
+        try
+        {
+            operation.ThrowIfFailed();
+            operation.CountRead();
+            seedPending = false;
+            return true;
+        }
+        finally
+        {
+            operation.Gate.Release();
+        }
     });
+
+    /// <summary>Server-side historical context and delivery status for this conversation.</summary>
     internal IReadOnlyDictionary<Guid, TimelineFactSourceContext> DeliveredContexts => deliveredContexts;
+
+    /// <summary>The shared review read ceiling.</summary>
     public const int MaximumCalls = 60;
+
+    /// <summary>The maximum number of queries accepted in one batch request.</summary>
     public const int MaximumBatchQueries = 20;
+
+    /// <summary>Remaining reads after reserving one for any pending seed delivery.</summary>
     public int RemainingReads => Math.Max(0, operation.RemainingReads - (seedPending ? 1 : 0));
+
+    /// <summary>Creates a new operation and its first conversation view.</summary>
     public TimelineFactReviewTools(TimelineFactSearch search, CancellationToken cancellationToken = default,
         ProjectTimelineDbContext? db = null, TimelineFactReviewOptions? options = null)
         : this(new TimelineFactReviewEvidence(search, db, options, cancellationToken)) { }
+
+    /// <summary>Creates a fresh delivery view backed by an existing operation.</summary>
     internal TimelineFactReviewTools(TimelineFactReviewEvidence operation) => this.operation = operation;
+
+    /// <summary>Creates another conversation sharing the operation but none of this view's delivery flags.</summary>
     public TimelineFactReviewTools CreateConversation() => operation.CreateConversation();
+
+    /// <summary>Revalidates the shared evidence against current source state.</summary>
     public Task RevalidateAsync(CancellationToken ct = default) => operation.RevalidateAsync(ct);
+
+    /// <summary>Propagates the shared operation's recorded failure, if any.</summary>
     public void ThrowIfFailed() => operation.ThrowIfFailed();
+
+    /// <summary>Returns a bounded, read-only projection without exposing full historical answer text.</summary>
     public IReadOnlyList<TimelineFactSearchHit> PublicFacts(IReadOnlyList<TimelineFactSearchHit> facts)
         => BoundReply(Array.AsReadOnly(facts.Select(TimelineFactReviewEvidence.PublicFact).ToArray()));
+
+    /// <summary>The native batch search description, including its query, read, and response bounds.</summary>
     public static string SearchBatchDescription => $"Search authorized frozen accepted facts: 1..{MaximumBatchQueries} queries, <=300 characters, first 12 distinct terms; limit 1..{TimelineFactSearch.MaximumResults}. Groups retain order and rank. Four attempts total, including seed, invalid and cache; BudgetExceeded is terminal, no evidence. Lexical recall is not exhaustive. Cache hits spend no reads; uncached queries spend one. Historical answers are references. UTF-8 byte overflow fails, never truncates.";
 
+    /// <summary>Runs a single query using the batch path's admission and cache.</summary>
     public async Task<IReadOnlyList<TimelineFactSearchHit>> search_facts(string terms, int limit = 20)
         => (await search_facts_batch([terms], limit))[0].Hits;
 
+    /// <summary>Runs an ordered batch of queries through the shared operation failure boundary.</summary>
     public Task<IReadOnlyList<TimelineFactSearchGroup>> search_facts_batch(string[] queries, int limit = 20)
         => operation.ObserveAsync(() => SearchBatchAsync(queries, limit));
 
+    /// <summary>Validates and charges the batch, reusing cached hits without charging another read.</summary>
     private async Task<IReadOnlyList<TimelineFactSearchGroup>> SearchBatchAsync(string[] queries, int limit)
     {
         await operation.Gate.WaitAsync(operation.Cancellation);
         try
         {
-            operation.Cancellation.ThrowIfCancellationRequested(); operation.ThrowIfBudgetExceeded();
+            operation.Cancellation.ThrowIfCancellationRequested();
+            operation.ThrowIfBudgetExceeded();
+
             (string Query, (string, int) Key)[] requested;
             try
             {
@@ -266,10 +360,12 @@ public sealed class TimelineFactReviewTools
         finally { operation.Gate.Release(); }
     }
 
+    /// <summary>Reads eligible accepted facts by ID and bounds the projected reply.</summary>
     [Description("Read up to 50 distinct effective accepted fact IDs; exclude missing IDs. No raw history. Historical answers use references. UTF-8 byte overflow fails, never truncates.")]
     public Task<IReadOnlyList<TimelineFactSearchHit>> fetch_facts(Guid[] ids)
         => ReadAsync(async () => PublicFacts(await operation.Search.FetchAsync(ids, operation.Cancellation)));
 
+    /// <summary>Reads historical context pages, keeping delivery local to this conversation.</summary>
     [Description("Historical context for <=50 effective fact IDs; one read. start=-1 selects quote neighbors; small bodies may be full. Explicit start/count 1..16 indexes each catalogue, count may be lowered. Follow NextPassageStart. Complete requires all original title, content and actual answers in this conversation; Partial/Unavailable cannot authorize invalidation. AlreadyDelivered refers only to this conversation. IDs bind source, fingerprint, field, answer and UTF-16 offset; TotalPassages is per fact. UTF-8 overflow fails; no token or completeness guarantee.")]
     public Task<IReadOnlyList<TimelineFactSourceContext>> fetch_fact_contexts(Guid[] ids, int passageStart = -1, int passageCount = 16)
         => ReadAsync<IReadOnlyList<TimelineFactSourceContext>>(async () =>
@@ -294,7 +390,8 @@ public sealed class TimelineFactReviewTools
                 passageCount = Math.Min(passageCount, Math.Max(1, ReplyBytes / 4096));
                 var small = source.Title.Length + source.Content.Length
                     + catalogue.Passages.Where(x => x.Field == "Answer").Sum(x => x.Length) <= Math.Min(operation.Options.SmallDocumentCharacters, ReplyBytes / 8);
-                var title = ""; var content = "";
+                var title = "";
+                var content = "";
                 var inlineBody = false;
                 IEnumerable<TimelineFactReviewPassage> selected;
                 if (small && passageStart < 0)
@@ -302,7 +399,11 @@ public sealed class TimelineFactReviewTools
                     // Prefer the full legacy body only when none of it was delivered before. Explicit
                     // expansion always respects its passage count, even for a small document.
                     inlineBody = !catalogue.Document.Passages.Any(x => pending.Contains(x.Id));
-                    if (inlineBody) { title = source.Title; content = source.Content; }
+                    if (inlineBody)
+                    {
+                        title = source.Title;
+                        content = source.Content;
+                    }
                     selected = catalogue.Passages;
                 }
                 else
@@ -338,8 +439,7 @@ public sealed class TimelineFactReviewTools
             return reply;
         });
 
-    // Internal view is populated only after every passage was delivered in this conversation.
-    // Group by authenticated answer identity so text from distinct attempts is never concatenated.
+    /// <summary>Checks a literal historical quote only against complete context, never joining distinct answers.</summary>
     internal static bool HistoricalQuoteSupported(TimelineFactSourceContext context, string quote)
     {
         if (context.Scope != "Complete" || string.IsNullOrWhiteSpace(quote)) return false;
@@ -353,6 +453,7 @@ public sealed class TimelineFactReviewTools
         };
     }
 
+    /// <summary>Finds the catalogue position before the fact's quote, or the beginning if no quote matches.</summary>
     private static int QuoteNeighborStart(TimelineFactReviewEvidence.HistoricalCatalogue catalogue)
     {
         var fact = catalogue.Fact;
@@ -369,14 +470,19 @@ public sealed class TimelineFactReviewTools
         return 0;
     }
 
+    /// <summary>Routes a tool read through the shared failure boundary.</summary>
     private Task<T> ReadAsync<T>(Func<Task<T>> read) => operation.ObserveAsync(() => ReadCoreAsync(read));
 
+    /// <summary>Serializes a read, charging it before dispatch and checking cancellation before returning its result.</summary>
     private async Task<T> ReadCoreAsync<T>(Func<Task<T>> read)
     {
         await operation.Gate.WaitAsync(operation.Cancellation);
         try
         {
-            operation.Cancellation.ThrowIfCancellationRequested(); operation.ThrowIfBudgetExceeded(); operation.CountRead();
+            operation.Cancellation.ThrowIfCancellationRequested();
+            operation.ThrowIfBudgetExceeded();
+            operation.CountRead();
+
             var result = await read();
             operation.Cancellation.ThrowIfCancellationRequested();
             return result;

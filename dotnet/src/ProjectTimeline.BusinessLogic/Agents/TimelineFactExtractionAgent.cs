@@ -8,12 +8,22 @@ namespace ProjectTimeline.BusinessLogic.Agents;
 /// <summary>Tool-free typed extraction with bounded structured response admission.</summary>
 public sealed class TimelineFactExtractionAgent(ICustomChatClient client, string model, Func<ICustomAgent>? agentFactory)
 {
-    public TimelineFactExtractionAgent(ICustomChatClient client, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel) : this(client, model, null) { }
+    /// <summary>Creates an extraction agent that uses the standard runner for the supplied client.</summary>
+    public TimelineFactExtractionAgent(
+        ICustomChatClient client,
+        string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel)
+        : this(client, model, null)
+    {
+    }
 
+    /// <summary>The validated model name used for extraction requests.</summary>
     public string Model { get; } = !string.IsNullOrWhiteSpace(model) && model.Length <= 100
-        ? model : throw new ArgumentException("Invalid extraction model.");
+        ? model
+        : throw new ArgumentException("Invalid extraction model.");
+
     private static readonly JsonElement Schema = CreateExtractionSchema();
 
+    /// <summary>Builds the outbound schema, requiring questions even though legacy replies may omit them.</summary>
     private static JsonElement CreateExtractionSchema()
     {
         var schema = System.Text.Json.Nodes.JsonNode.Parse(
@@ -22,6 +32,8 @@ public sealed class TimelineFactExtractionAgent(ICustomChatClient client, string
         schema["required"]!.AsArray().Add("questions");
         return JsonSerializer.SerializeToElement(schema);
     }
+
+    /// <summary>The extraction prompt, including completeness, evidence, and clarification rules.</summary>
     private const string Instructions = """
         # Timeline fact extraction
 
@@ -99,21 +111,31 @@ public sealed class TimelineFactExtractionAgent(ICustomChatClient client, string
         omit statements; never knowingly return a partial extraction to fit a limit.
         """;
 
+    /// <summary>Returns extraction candidates, or throws when clarification must be collected first.</summary>
     public async Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
     {
         var outcome = await ExtractOutcomeAsync(source, ct);
-        if (outcome.Questions.Count > 0) throw new TimelineFactClarificationRequiredException(outcome);
+        if (outcome.Questions.Count > 0)
+            throw new TimelineFactClarificationRequiredException(outcome);
+
         return outcome.Candidates;
     }
 
+    /// <summary>Runs extraction against a frozen source and admits either candidate shapes or validated questions.</summary>
     public async Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
     {
         source = source.Freeze();
         TimelineFactStructuredResponse.ValidateSource(source);
+        // Give the model citation windows derived from the same frozen input used for admission.
         var spans = TimelineFactSourceEvidence.Create(source);
         return await TimelineFactProviderCall.RunAsync(async token =>
         {
-            var payload = TimelineFactStructuredResponse.SerializeInput(new { source, sourceSpans = spans, extractionFeedback = source.ExtractionFeedback });
+            var payload = TimelineFactStructuredResponse.SerializeInput(new
+            {
+                source,
+                sourceSpans = spans,
+                extractionFeedback = source.ExtractionFeedback
+            });
             var agent = (agentFactory ?? (() => TimelineFactStructuredResponse.CreateAgent(client, Model)))();
             agent.Init("timelineFactExtraction", Model, Instructions, []);
             var response = await agent.RunAsync<TimelineFactExtractionResult>(payload,
@@ -122,25 +144,35 @@ public sealed class TimelineFactExtractionAgent(ICustomChatClient client, string
             try
             {
                 var typed = response.Result ?? throw new JsonException();
-                if (typed.Claims is null || typed.Claims.Any(x => x is null)) throw new JsonException();
-                if (typed.Claims.Count >= 200) throw new TimelineFactProviderException("InvalidResponse", "CandidateLimit");
-                var result = typed.Claims.Select(x => new TimelineFactCandidate(x.Claim, x.EntityKey, x.EntityType, x.SourceQuote)).ToArray();
+                if (typed.Claims is null || typed.Claims.Any(x => x is null))
+                    throw new JsonException();
+                if (typed.Claims.Count >= 200)
+                    throw new TimelineFactProviderException("InvalidResponse", "CandidateLimit");
+
+                var result = typed.Claims
+                    .Select(x => new TimelineFactCandidate(x.Claim, x.EntityKey, x.EntityType, x.SourceQuote))
+                    .ToArray();
                 TimelineFactProcessing.ValidateCandidateShape(result);
                 var questions = TimelineFactClarificationQuestions.Validate(typed.Questions, source, spans);
                 // Questions pause before verification; provisional claims are never completion candidates.
                 return new TimelineFactExtractionOutcome(questions.Count > 0 ? [] : Array.AsReadOnly(result), questions, []);
             }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
-            { throw new TimelineFactProviderException("InvalidResponse", "CandidateShape"); }
+            {
+                throw new TimelineFactProviderException("InvalidResponse", "CandidateShape");
+            }
         }, ct);
     }
 
+    /// <summary>Composes the existing claims admission with the extended extraction response shape.</summary>
     private static StructuredAgentRunOptions ExtractionOptions()
     {
         var legacy = TimelineFactStructuredResponse.ExtractionOptions(Schema);
         return new()
         {
-            ChatOptions = legacy.ChatOptions, SerializerOptions = legacy.SerializerOptions, InvalidResult = legacy.InvalidResult,
+            ChatOptions = legacy.ChatOptions,
+            SerializerOptions = legacy.SerializerOptions,
+            InvalidResult = legacy.InvalidResult,
             ValidateResponse = response =>
             {
                 // Reuse the existing strict envelope/claims admission, admitting only one extra root field.
@@ -160,7 +192,9 @@ public sealed class TimelineFactExtractionAgent(ICustomChatClient client, string
                     legacy.ValidateResponse(admitted);
                 }
                 catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
-                { throw new TimelineFactProviderException("InvalidResponse", "ResponseSchema"); }
+                {
+                    throw new TimelineFactProviderException("InvalidResponse", "ResponseSchema");
+                }
             }
         };
     }
