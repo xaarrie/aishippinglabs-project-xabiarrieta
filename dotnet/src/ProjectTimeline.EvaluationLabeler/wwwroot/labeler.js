@@ -17,6 +17,7 @@
     let busy = false;
     let uncertain = false;
 
+    // Block edits and record navigation until a save finishes or saved state is reloaded.
     function controls() {
         const blocked = busy || uncertain;
         good.disabled = bad.disabled = jump.disabled = blocked;
@@ -27,9 +28,11 @@
         bad.setAttribute("aria-pressed", String(label === "Bad"));
         category.value = savedCategory || "uncategorized";
     }
+
     function navigate(target) {
         if (!busy && !uncertain) window.location.assign("/?record=" + target);
     }
+
     previous.addEventListener("click", () => navigate(previous.dataset.target));
     next.addEventListener("click", () => navigate(next.dataset.target));
     jump.addEventListener("change", () => navigate(jump.value));
@@ -39,6 +42,7 @@
         if (busy) { event.preventDefault(); event.returnValue = ""; }
     });
 
+    // Send the last confirmed revision so a stale tab cannot silently replace a newer label.
     async function save(newLabel, newCategory) {
         if (busy || uncertain) return;
         busy = true;
@@ -57,11 +61,14 @@
             });
             const result = await response.json();
             if (!response.ok) {
+                // Of the server rejections, only a 503 permits another attempt without reloading.
                 uncertain = response.status !== 503;
                 status.textContent = result.message || "Save failed. Reload saved state before retrying.";
                 status.dataset.state = "failed";
                 return;
             }
+
+            // Only advance the client state after an acknowledgment for this record and a newer revision.
             if (result.record !== record || !Number.isSafeInteger(result.revision) || result.revision <= revision)
                 throw new Error("Unconfirmed save");
             revision = result.revision;
@@ -76,6 +83,7 @@
             status.textContent = savedCategory === "uncategorized" ? "Saved. Bad still needs a category." : "Saved.";
             status.dataset.state = "saved";
         } catch {
+            // A missing or invalid confirmation does not tell us whether the server saved the label.
             uncertain = true;
             status.textContent = "Save confirmation unavailable; it may have reached disk. Reload saved state before retrying.";
             status.dataset.state = "uncertain";
@@ -85,6 +93,8 @@
             if (!uncertain && label === "Bad") category.focus();
         }
     }
+
+    // Bad is saved before choosing a category, so interrupted work is still visible on return.
     good.addEventListener("click", () => save("Good", ""));
     bad.addEventListener("click", () => save("Bad", "uncategorized"));
     category.addEventListener("change", () => save("Bad", category.value));

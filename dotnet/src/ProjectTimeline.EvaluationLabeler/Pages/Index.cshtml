@@ -1,6 +1,11 @@
 @page
 @model IndexModel
-@{ Layout = null; var a = Model.Annotation; var r = Model.Record; }
+@{
+    // This standalone page renders both the selected record and the saved state used by the client.
+    Layout = null;
+    var a = Model.Annotation;
+    var r = Model.Record;
+}
 <!doctype html>
 <html lang="en">
 <head>
@@ -20,6 +25,7 @@
         <select id="jump">
             @foreach (var item in Model.Dataset.Records)
             {
+                // Build each marker from the same snapshot as the progress count.
                 var label = Model.State.Labels.GetValueOrDefault(item.Index);
                 var marker = label is null ? "Unlabeled" : label.Label + (label.FailureCategory == "uncategorized" ? " — needs category" : "");
                 <option value="@item.Index" selected="@(item.Index == r.Index)">@(item.Index + 1) — @marker</option>
@@ -68,6 +74,7 @@
     </section>
     @foreach (var detail in new[] { ("response", "Complete response JSON"), ("messages", "Saved messages"), ("error", "Saved error"), ("agentFailure", "Agent failure details"), ("citationDiagnostics", "Citation diagnostics") })
     {
+        // Keep saved diagnostic payloads in separately expandable sections.
         <details><summary>@detail.Item2</summary><pre tabindex="0"><span>@r.Detail(detail.Item1)</span></pre></details>
     }
     <details><summary>Complete raw record JSON</summary><pre id="raw-record" tabindex="0"><span>@r.Raw.GetRawText()</span></pre></details>

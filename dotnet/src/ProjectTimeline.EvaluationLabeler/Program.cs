@@ -1,7 +1,9 @@
 namespace ProjectTimeline.EvaluationLabeler;
 
+/// <summary>Provides the command-line entry point for the standalone evaluation labeler.</summary>
 public static class Program
 {
+    /// <summary>Contains usage, defaults, and the local labeling workflow printed by the help command.</summary>
     public const string Help = """
         Local evaluation labeler (.NET 10)
         Usage: dotnet ProjectTimeline.EvaluationLabeler.dll --input <results.jsonl> [--labels <labels.csv>] [--port <1024-65535>]
@@ -11,6 +13,7 @@ public static class Program
         Existing labels are validated and resumed; stop the other writer before using the same CSV.
         """;
 
+    /// <summary>Prints help or runs the local host, returning a failure exit code for handled startup or I/O errors.</summary>
     public static async Task<int> Main(string[] args)
     {
         if (args is ["--help"] or ["-h"])
@@ -21,6 +24,8 @@ public static class Program
         try
         {
             var options = LabelerOptions.Parse(args);
+
+            // Keep the host alive until shutdown and dispose it before returning.
             await using var app = LabelerApp.Create(options);
             Console.WriteLine($"Evaluation labeler: http://localhost:{options.Port} (Ctrl+C to stop)");
             await app.RunAsync();
