@@ -5,20 +5,76 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
 
-// Only Payload is a wire value. No store, anchor, operation or scoped evidence graph is exposed.
-internal sealed record TimelineFactGuidedHistoricalReturn(TimelineFactGuidedHistoricalPayload Payload, int SerializedBytes);
-internal sealed record TimelineFactGuidedHistoricalPayload(string Kind, Guid ReturnId,
-    TimelineFactGuidedCandidateId RequestingCandidate, TimelineFactHistoricalId FactId, Guid SourceId,
-    string SourceFingerprint, string Scope, int TotalPassages, int PreparedPassages,
-    int? NextUnpreparedPassage, IReadOnlyList<TimelineFactGuidedHistoricalPassage> Passages);
-internal sealed record TimelineFactGuidedHistoricalPassage(string Id, string Field, string? AnswerReference,
-    int Start, int Length, string Text, TimelineFactGuidedHistoricalAnswerOrigin? AnswerOrigin)
+/// <summary>Prepared historical result; only its payload is a wire value.</summary>
+/// <param name="Payload">The projected source page and preparation progress.</param>
+/// <param name="SerializedBytes">The measured payload size in UTF-8 bytes.</param>
+internal sealed record TimelineFactGuidedHistoricalReturn(
+    TimelineFactGuidedHistoricalPayload Payload,
+    int SerializedBytes);
+
+/// <summary>A page of original historical passages and conversation-local preparation progress.</summary>
+/// <param name="Kind">The wire discriminator.</param>
+/// <param name="ReturnId">The identity of this preparation.</param>
+/// <param name="RequestingCandidate">The durable candidate requesting historical evidence.</param>
+/// <param name="FactId">The fact whose source was read.</param>
+/// <param name="SourceId">The original entry identity.</param>
+/// <param name="SourceFingerprint">The historical fact's original source fingerprint.</param>
+/// <param name="Scope">Whether preparation of this operation's source is partial or complete.</param>
+/// <param name="TotalPassages">The number of passages in the original catalogue.</param>
+/// <param name="PreparedPassages">The number of distinct passages prepared for this operation and fact.</param>
+/// <param name="NextUnpreparedPassage">The first unprepared index, or null when none remains.</param>
+/// <param name="Passages">The literal passages in this page.</param>
+internal sealed record TimelineFactGuidedHistoricalPayload(
+    string Kind,
+    Guid ReturnId,
+    TimelineFactGuidedCandidateId RequestingCandidate,
+    TimelineFactHistoricalId FactId,
+    Guid SourceId,
+    string SourceFingerprint,
+    string Scope,
+    int TotalPassages,
+    int PreparedPassages,
+    int? NextUnpreparedPassage,
+    IReadOnlyList<TimelineFactGuidedHistoricalPassage> Passages);
+
+/// <summary>A literal slice of an original historical source field.</summary>
+/// <param name="Id">The passage identifier in the retained catalogue.</param>
+/// <param name="Field">The source field containing the slice.</param>
+/// <param name="AnswerReference">The opaque answer reference, when this is an answer field.</param>
+/// <param name="Start">The zero-based UTF-16 offset in the field.</param>
+/// <param name="Length">The number of UTF-16 code units in the slice.</param>
+/// <param name="Text">The exact field text at that location.</param>
+/// <param name="AnswerOrigin">The original review or extraction answer attribution, if applicable.</param>
+internal sealed record TimelineFactGuidedHistoricalPassage(
+    string Id,
+    string Field,
+    string? AnswerReference,
+    int Start,
+    int Length,
+    string Text,
+    TimelineFactGuidedHistoricalAnswerOrigin? AnswerOrigin)
 {
+    /// <summary>Gets the persisted clarification attribution, when the answer comes from that audit chain.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public TimelineFactClarificationOrigin? ClarificationOrigin { get; init; }
 }
-internal sealed record TimelineFactGuidedHistoricalAnswerOrigin(string Namespace, Guid EntryId, Guid? ReviewId,
-    Guid? ExtractionGenerationId, Guid? ExtractionAnswerId, int QuestionIndex, string Question);
+
+/// <summary>Identifies the original review or extraction answer associated with a passage.</summary>
+/// <param name="Namespace">Distinguishes review from imported extraction evidence.</param>
+/// <param name="EntryId">The historical source entry.</param>
+/// <param name="ReviewId">The original accepted review, if applicable.</param>
+/// <param name="ExtractionGenerationId">The originating extraction generation, if applicable.</param>
+/// <param name="ExtractionAnswerId">The original extraction answer identity, if applicable.</param>
+/// <param name="QuestionIndex">The zero-based position in the original question list.</param>
+/// <param name="Question">The original question text, not the answer.</param>
+internal sealed record TimelineFactGuidedHistoricalAnswerOrigin(
+    string Namespace,
+    Guid EntryId,
+    Guid? ReviewId,
+    Guid? ExtractionGenerationId,
+    Guid? ExtractionAnswerId,
+    int QuestionIndex,
+    string Question);
 
 /// <summary>
 /// Conversation-local ORIGINAL historical literal preparation, not provider receipt, native retention,
@@ -35,16 +91,39 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
     private readonly TimelineFactReviewOptions _options;
     private Preparation _preparation = new([], [], []);
 
-    // These are immutable VALUES only. A fresh context/search/evidence is composed inside each call.
-    private sealed record Catalogue(TimelineFactSearchHit Fact, TimelineExtractionSource Source,
-        IReadOnlyList<TimelineFactQuestion> Questions, IReadOnlyList<TimelineFactGuidedHistoricalPassage> Passages);
+    /// <summary>Immutable source and provenance values; fresh readers are composed per call.</summary>
+    /// <param name="Fact">The historical fact used to resolve the source.</param>
+    /// <param name="Source">The captured historical entry values.</param>
+    /// <param name="Questions">The original question and answer values.</param>
+    /// <param name="Passages">The materialized literal passages in catalogue order.</param>
+    private sealed record Catalogue(
+        TimelineFactSearchHit Fact,
+        TimelineExtractionSource Source,
+        IReadOnlyList<TimelineFactQuestion> Questions,
+        IReadOnlyList<TimelineFactGuidedHistoricalPassage> Passages);
+
+    /// <summary>Tracks passage preparation separately for each operation and fact.</summary>
+    /// <param name="OperationId">The operation for which the passages were prepared.</param>
+    /// <param name="FactId">The fact being expanded.</param>
+    /// <param name="PassageIds">The distinct passage IDs prepared so far.</param>
     private sealed record Progress(Guid OperationId, Guid FactId, IReadOnlyList<string> PassageIds);
-    private sealed record Preparation(IReadOnlyList<Catalogue> Catalogues, IReadOnlyList<Progress> Progress,
+
+    /// <summary>Groups the immutable state replaced by each successful preparation.</summary>
+    /// <param name="Catalogues">The original retained catalogue per requested fact.</param>
+    /// <param name="Progress">The current per-operation and per-fact progress.</param>
+    /// <param name="Returns">The payloads prepared successfully so far.</param>
+    private sealed record Preparation(
+        IReadOnlyList<Catalogue> Catalogues,
+        IReadOnlyList<Progress> Progress,
         IReadOnlyList<TimelineFactGuidedHistoricalPayload> Returns);
 
-    internal TimelineFactGuidedHistoricalSourceDelivery(TimelineFactGuidedReviewInput input,
-        TimelineFactGuidedSessionStore store, TimelineFactGuidedSessionHandle handle,
-        TimelineFactGuidedAnchor anchor, TimelineFactReviewOptions? options = null)
+    /// <summary>Binds historical preparation to the original input, store, session and anchor.</summary>
+    internal TimelineFactGuidedHistoricalSourceDelivery(
+        TimelineFactGuidedReviewInput input,
+        TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedSessionHandle handle,
+        TimelineFactGuidedAnchor anchor,
+        TimelineFactReviewOptions? options = null)
     {
         _input = input ?? throw new ArgumentNullException(nameof(input));
         _store = store ?? throw new ArgumentNullException(nameof(store));
@@ -54,16 +133,30 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
         _options.Validate();
     }
 
+    /// <summary>Gets a snapshot of prepared pages, not a ledger of provider receipts.</summary>
     internal IReadOnlyList<TimelineFactGuidedHistoricalPayload> PreparedReturns
     {
-        get { lock (_gate) return Array.AsReadOnly(_preparation.Returns.ToArray()); }
+        get
+        {
+            lock (_gate)
+                return Array.AsReadOnly(_preparation.Returns.ToArray());
+        }
     }
 
+    /// <summary>Authenticates the original historical source and prepares a bounded page of literal passages.</summary>
     internal async Task<TimelineFactGuidedHistoricalReturn> PrepareReturnAsync(
-        ProjectTimelineDbContext freshContext, TimelineFactScope scope, Guid actorId, bool administrator,
-        TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue issued,
-        TimelineFactGuidedEffectiveState state, TimelineFactGuidedReference reference,
-        TimelineFactSearchHit expectedHistorical, int passageStart, int passageCount, CancellationToken ct = default)
+        ProjectTimelineDbContext freshContext,
+        TimelineFactScope scope,
+        Guid actorId,
+        bool administrator,
+        TimelineFactGuidedOperation operation,
+        TimelineFactGuidedAnswerCatalogue issued,
+        TimelineFactGuidedEffectiveState state,
+        TimelineFactGuidedReference reference,
+        TimelineFactSearchHit expectedHistorical,
+        int passageStart,
+        int passageCount,
+        CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(freshContext);
         ArgumentNullException.ThrowIfNull(operation);
@@ -100,6 +193,7 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
         _options.RequireBytes(fresh, _options.MaximumCatalogueBytes);
         if (passageStart >= fresh.Passages.Count) throw new ArgumentOutOfRangeException(nameof(passageStart));
 
+        // Recheck current and historical evidence independently before storing the captured values.
         await _input.RevalidateAsync(freshContext, scope, actorId, administrator, token);
         RequireIssued(operation, issued);
         evidence.CountRead();
@@ -123,11 +217,23 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
             var ids = (progress?.PassageIds ?? []).Concat(page.Select(x => x.Id)).ToHashSet(StringComparer.Ordinal);
             var required = catalogue.Passages.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
             if (!ids.IsSubsetOf(required)) throw Changed();
+            // Find the earliest gap, even if pages were requested out of order.
             var next = Enumerable.Range(0, catalogue.Passages.Count)
-                .Where(index => !ids.Contains(catalogue.Passages[index].Id)).Select(index => (int?)index).FirstOrDefault();
-            var payload = new TimelineFactGuidedHistoricalPayload("OriginalHistoricalPassages", Guid.NewGuid(),
-                operation.Candidate, new(fact.Id), fact.EntryId, fact.SourceFingerprint,
-                ids.SetEquals(required) ? "CompletePrepared" : "PartialPrepared", catalogue.Passages.Count, ids.Count, next, page);
+                .Where(index => !ids.Contains(catalogue.Passages[index].Id))
+                .Select(index => (int?)index)
+                .FirstOrDefault();
+            var payload = new TimelineFactGuidedHistoricalPayload(
+                "OriginalHistoricalPassages",
+                Guid.NewGuid(),
+                operation.Candidate,
+                new(fact.Id),
+                fact.EntryId,
+                fact.SourceFingerprint,
+                ids.SetEquals(required) ? "CompletePrepared" : "PartialPrepared",
+                catalogue.Passages.Count,
+                ids.Count,
+                next,
+                page);
             var bytes = _options.RequireBytes(payload, _options.MaximumToolReplyBytes);
             var updated = new Progress(operation.Id, fact.Id, Array.AsReadOnly(ids.Order(StringComparer.Ordinal).ToArray()));
             var catalogues = Array.AsReadOnly(original is null ? prior.Catalogues.Append(catalogue).ToArray() : prior.Catalogues.ToArray());
@@ -144,10 +250,14 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
         }
     }
 
-    private static Catalogue Materialize(TimelineFactReviewEvidence.HistoricalCatalogue captured,
+    /// <summary>Attaches the original answer or clarification provenance to each historical passage.</summary>
+    private static Catalogue Materialize(
+        TimelineFactReviewEvidence.HistoricalCatalogue captured,
         IReadOnlyList<TimelineFactQuestion> questions)
     {
-        var answered = questions.Select((question, index) => (question, index)).Where(x => x.question.Answer is not null).ToArray();
+        var answered = questions.Select((question, index) => (question, index))
+            .Where(x => x.question.Answer is not null)
+            .ToArray();
         var clarificationOrigins = captured.Clarifications.ToDictionary(TimelineFactReviewEvidence.ClarificationReference,
             x => new TimelineFactClarificationOrigin("Clarification", captured.Fact.EntryId, x.FactId,
                 x.GenerationId, x.AdditionId, x.RevisionId, x.AttemptId), StringComparer.Ordinal);
@@ -163,10 +273,22 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
                 captured.GeneratedQuestions is null ? captured.Fact.CreationReviewId : null,
                 question.ExtractionGenerationId, question.ExtractionAnswerId, questionIndex, question.Question));
         }).ToDictionary(x => x.reference, x => x.origin, StringComparer.Ordinal);
+        // Clarifications and review/extraction answers use different attribution records.
         var passages = Array.AsReadOnly(captured.Passages.Select(x => new TimelineFactGuidedHistoricalPassage(
-            x.Id, x.Field, x.AnswerReference, x.Start, x.Length, x.Text ?? throw Changed(),
-            x.Field == "Answer" && !clarificationOrigins.ContainsKey(x.AnswerReference ?? "") ? origins[x.AnswerReference!] : null)
-            { ClarificationOrigin = x.Field == "Answer" && clarificationOrigins.TryGetValue(x.AnswerReference ?? "", out var origin) ? origin : null }).ToArray());
+            x.Id,
+            x.Field,
+            x.AnswerReference,
+            x.Start,
+            x.Length,
+            x.Text ?? throw Changed(),
+            x.Field == "Answer" && !clarificationOrigins.ContainsKey(x.AnswerReference ?? "")
+                ? origins[x.AnswerReference!]
+                : null)
+            {
+                ClarificationOrigin = x.Field == "Answer" && clarificationOrigins.TryGetValue(x.AnswerReference ?? "", out var origin)
+                    ? origin
+                    : null
+            }).ToArray());
         if (passages.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != passages.Count) throw Changed();
         foreach (var group in passages.Where(x => x.Field == "Answer").GroupBy(x => x.AnswerReference))
         {
@@ -181,10 +303,13 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
             Array.AsReadOnly(questions.Select(x => x with { }).ToArray()), passages);
     }
 
-    // A Generated proposal remains extraction evidence, not an Accepted review. Resolve its
-    // answers from the actual completed input and support ledger; never synthesize a review ID.
-    internal static async Task<TimelineFactQuestion[]?> ReadGeneratedQuestionsAsync(ProjectTimelineDbContext db,
-        TimelineExtractionSource source, TimelineFactSearchHit fact, CancellationToken ct)
+    /// <summary>Reads the original completed extraction answers for a fact backed by a Generated proposal.</summary>
+    /// <remarks>The proposal is extraction evidence, not an Accepted review.</remarks>
+    internal static async Task<TimelineFactQuestion[]?> ReadGeneratedQuestionsAsync(
+        ProjectTimelineDbContext db,
+        TimelineExtractionSource source,
+        TimelineFactSearchHit fact,
+        CancellationToken ct)
     {
         if (fact.CreationReviewId is not Guid generation || fact.ExtractionJobId is not null) return null;
         var proposal = await db.TimelineFactProposals.AsNoTracking().SingleOrDefaultAsync(x => x.Id == generation && x.EntryId == source.Id, ct);
@@ -203,8 +328,12 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
         return snapshot?.Input.Answers.Select(x => new TimelineFactQuestion(x.Question, x.Answer, generation, x.Id)).ToArray() ?? [];
     }
 
-    private async Task<IReadOnlyList<TimelineFactQuestion>> ReadQuestionsAsync(ProjectTimelineDbContext db,
-        TimelineExtractionSource source, TimelineFactSearchHit fact, CancellationToken ct)
+    /// <summary>Resolves and verifies original questions according to the fact's persisted producer.</summary>
+    private async Task<IReadOnlyList<TimelineFactQuestion>> ReadQuestionsAsync(
+        ProjectTimelineDbContext db,
+        TimelineExtractionSource source,
+        TimelineFactSearchHit fact,
+        CancellationToken ct)
     {
         var generated = await ReadGeneratedQuestionsAsync(db, source, fact, ct);
         if (generated is not null)
@@ -253,17 +382,27 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
         return questions;
     }
 
+    /// <summary>Decodes persisted questions and rejects malformed text or incomplete extraction answer identities.</summary>
     private static TimelineFactQuestion[] ParseQuestions(string json)
     {
         TimelineFactQuestion[] questions;
-        try { questions = string.IsNullOrEmpty(json) ? [] : JsonSerializer.Deserialize<TimelineFactQuestion[]>(json) ?? throw Changed(); }
-        catch (JsonException) { throw Changed(); }
+        try
+        {
+            questions = string.IsNullOrEmpty(json)
+                ? []
+                : JsonSerializer.Deserialize<TimelineFactQuestion[]>(json) ?? throw Changed();
+        }
+        catch (JsonException)
+        {
+            throw Changed();
+        }
         if (questions.Length > 100 || questions.Any(x => x is null || string.IsNullOrWhiteSpace(x.Question)
             || x.Answer is not null && string.IsNullOrWhiteSpace(x.Answer)
             || (x.ExtractionGenerationId is null) != (x.ExtractionAnswerId is null))) throw Changed();
         return questions;
     }
 
+    /// <summary>Requires exact source and passage equality, allowing a fresh read to issue different passage IDs.</summary>
     private static void RequireSameSource(Catalogue original, Catalogue fresh)
     {
         if (original.Fact != fresh.Fact || original.Source != fresh.Source || !original.Questions.SequenceEqual(fresh.Questions)
@@ -272,6 +411,7 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
             if (original.Passages[i] != fresh.Passages[i] with { Id = original.Passages[i].Id }) throw Changed();
     }
 
+    /// <summary>Requires the exact issued catalogue bound to the original baseline and current operation.</summary>
     private void RequireIssued(TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue catalogue)
     {
         var issued = _store.IssueAnswerCatalogue(_handle, _input.Baseline, operation.Version, operation.Candidate, operation);
@@ -279,7 +419,12 @@ internal sealed class TimelineFactGuidedHistoricalSourceDelivery
             || !ReferenceEquals(issued.Operation, operation) || issued.SessionId != _handle.Id
             || issued.Version != operation.Version || issued.RequestingCandidate != operation.Candidate) throw InvalidAuthority();
     }
+
+    /// <summary>Creates the conflict reported when the historical request does not match the live binding.</summary>
     private static TimelineFactConflictException InvalidAuthority()
         => new("Historical preparation requires original guided input/anchor, typed membership and exact issued live operation.");
-    private static TimelineFactConflictException Changed() => new("Original historical source or answer provenance is unavailable or changed.");
+
+    /// <summary>Creates the conflict reported when the original source or answer provenance cannot be verified.</summary>
+    private static TimelineFactConflictException Changed()
+        => new("Original historical source or answer provenance is unavailable or changed.");
 }

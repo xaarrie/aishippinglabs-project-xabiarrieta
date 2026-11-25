@@ -2,11 +2,26 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
 
-// Only Payload is the wire projection. No snapshot, store, session, catalogue or context is exposed.
+/// <summary>Prepared source result; only its payload is a wire value.</summary>
+/// <param name="Payload">The projected candidate and passages.</param>
+/// <param name="SerializedBytes">The measured payload size in UTF-8 bytes.</param>
 internal sealed record TimelineFactGuidedCurrentSourceReturn(
-    TimelineFactGuidedCurrentSourcePayload Payload, int SerializedBytes);
-internal sealed record TimelineFactGuidedCurrentSourcePayload(string Kind, Guid ReturnId,
-    TimelineFactGuidedCandidateId CandidateId, string SourceFingerprint, TimelineFactCandidate Candidate,
+    TimelineFactGuidedCurrentSourcePayload Payload,
+    int SerializedBytes);
+
+/// <summary>Wire projection of the original passages selected for one candidate.</summary>
+/// <param name="Kind">The wire discriminator.</param>
+/// <param name="ReturnId">The identity of this preparation.</param>
+/// <param name="CandidateId">The durable identity of the selected candidate.</param>
+/// <param name="SourceFingerprint">The fingerprint of the original input source.</param>
+/// <param name="Candidate">The selected candidate's values.</param>
+/// <param name="Passages">The candidate's selected original-source passages.</param>
+internal sealed record TimelineFactGuidedCurrentSourcePayload(
+    string Kind,
+    Guid ReturnId,
+    TimelineFactGuidedCandidateId CandidateId,
+    string SourceFingerprint,
+    TimelineFactCandidate Candidate,
     IReadOnlyList<TimelineFactReviewPassage> Passages);
 
 /// <summary>
@@ -23,8 +38,11 @@ internal sealed class TimelineFactGuidedCurrentSourceDelivery
     private readonly TimelineFactReviewOptions _options;
     private readonly List<TimelineFactGuidedCurrentSourcePayload> _preparedReturns = [];
 
-    internal TimelineFactGuidedCurrentSourceDelivery(TimelineFactGuidedReviewInput input,
-        TimelineFactGuidedSessionStore store, TimelineFactGuidedSessionHandle handle,
+    /// <summary>Binds current-source preparation to the supplied input, issuing store and session.</summary>
+    internal TimelineFactGuidedCurrentSourceDelivery(
+        TimelineFactGuidedReviewInput input,
+        TimelineFactGuidedSessionStore store,
+        TimelineFactGuidedSessionHandle handle,
         TimelineFactReviewOptions? options = null)
     {
         _input = input ?? throw new ArgumentNullException(nameof(input));
@@ -34,18 +52,24 @@ internal sealed class TimelineFactGuidedCurrentSourceDelivery
         _options.Validate();
     }
 
-    // Detached immutable values, never an admission capability or a provider-receipt ledger.
+    /// <summary>Gets a detached snapshot of successful preparations, not provider receipts.</summary>
     internal IReadOnlyList<TimelineFactGuidedCurrentSourcePayload> PreparedReturns
     {
         get
         {
-            lock (_gate) return Array.AsReadOnly(_preparedReturns.ToArray());
+            lock (_gate)
+                return Array.AsReadOnly(_preparedReturns.ToArray());
         }
     }
 
+    /// <summary>Revalidates original evidence and prepares selected passages for the exact live operation.</summary>
     internal async Task<TimelineFactGuidedCurrentSourceReturn> PrepareReturnAsync(
-        ProjectTimelineDbContext freshContext, TimelineFactScope scope, Guid actorId, bool administrator,
-        TimelineFactGuidedOperation operation, CancellationToken ct = default)
+        ProjectTimelineDbContext freshContext,
+        TimelineFactScope scope,
+        Guid actorId,
+        bool administrator,
+        TimelineFactGuidedOperation operation,
+        CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(freshContext);
         ArgumentNullException.ThrowIfNull(operation);
@@ -65,8 +89,13 @@ internal sealed class TimelineFactGuidedCurrentSourceDelivery
         // Select only from the retained original baseline, NEVER a fresh capture or live answers.
         var selection = _input.Select(operation.Candidate);
         var passages = Array.AsReadOnly(selection.Passages.Select(passage => passage with { }).ToArray());
-        var payload = new TimelineFactGuidedCurrentSourcePayload("SelectedOriginalPassages", Guid.NewGuid(),
-            selection.Id, _input.Original.SourceFingerprint, selection.Candidate with { }, passages);
+        var payload = new TimelineFactGuidedCurrentSourcePayload(
+            "SelectedOriginalPassages",
+            Guid.NewGuid(),
+            selection.Id,
+            _input.Original.SourceFingerprint,
+            selection.Candidate with { },
+            passages);
         // The existing default + Web UTF-8 bounds apply to the complete wire projection.
         // Serialization/oversize failures cannot leave a successful-preparation record.
         var bytes = _options.RequireBytes(payload, _options.MaximumToolReplyBytes);
@@ -76,12 +105,14 @@ internal sealed class TimelineFactGuidedCurrentSourceDelivery
         {
             RequireSameIssued(operation, issued);
             ct.ThrowIfCancellationRequested();
-            if (!operation.IsLive) throw InvalidAuthority();
+            if (!operation.IsLive)
+                throw InvalidAuthority();
             _preparedReturns.Add(payload);
         }
         return result;
     }
 
+    /// <summary>Gets the store's issued catalogue as the identity witness for the exact input and operation.</summary>
     private TimelineFactGuidedAnswerCatalogue RequireIssued(TimelineFactGuidedOperation operation)
     {
         var issued = _store.IssueAnswerCatalogue(_handle, _input.Baseline,
@@ -95,13 +126,16 @@ internal sealed class TimelineFactGuidedCurrentSourceDelivery
         return issued;
     }
 
+    /// <summary>Rejects any change in the issued catalogue across preparation steps.</summary>
     private void RequireSameIssued(TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue issued)
     {
         // Catalogue values/constructibility are not authority. The store must still issue the
         // identical object for this exact live operation after the asynchronous evidence check.
-        if (!ReferenceEquals(RequireIssued(operation), issued)) throw InvalidAuthority();
+        if (!ReferenceEquals(RequireIssued(operation), issued))
+            throw InvalidAuthority();
     }
 
+    /// <summary>Creates the conflict reported for a stale or foreign source-preparation binding.</summary>
     private static TimelineFactConflictException InvalidAuthority()
         => new("Original source preparation requires the exact current guided input and live operation.");
 }

@@ -1,8 +1,13 @@
 namespace ProjectTimeline.BusinessLogic;
 
-// Potential comparison DATA only; source proof and authority must be resolved separately.
-internal readonly record struct TimelineFactGuidedSemanticPair(TimelineFactGuidedViewId SourceView,
-    TimelineFactGuidedOutputId Left, TimelineFactGuidedOutputId Right);
+/// <summary>Identifies two outputs to compare without providing source proof or a judgment.</summary>
+/// <param name="SourceView">The prospective view from which both outputs were selected.</param>
+/// <param name="Left">The output earlier in the worklist.</param>
+/// <param name="Right">The output later in the worklist.</param>
+internal readonly record struct TimelineFactGuidedSemanticPair(
+    TimelineFactGuidedViewId SourceView,
+    TimelineFactGuidedOutputId Left,
+    TimelineFactGuidedOutputId Right);
 
 /// <summary>
 /// Frozen comparison coverage for a supplied prospective view, not contradiction judgment,
@@ -10,9 +15,13 @@ internal readonly record struct TimelineFactGuidedSemanticPair(TimelineFactGuide
 /// </summary>
 internal sealed class TimelineFactGuidedSemanticWorklist
 {
+    /// <summary>Gets the identity of the supplied prospective view.</summary>
     public TimelineFactGuidedViewId SourceView { get; }
+
+    /// <summary>Gets the active output identities in view order.</summary>
     public IReadOnlyList<TimelineFactGuidedOutputId> OutputIds { get; }
 
+    /// <summary>Snapshots the active output identities without retaining the prospective view.</summary>
     internal TimelineFactGuidedSemanticWorklist(TimelineFactGuidedEffectiveState prospectiveView)
     {
         ArgumentNullException.ThrowIfNull(prospectiveView);
@@ -20,6 +29,7 @@ internal sealed class TimelineFactGuidedSemanticWorklist
         OutputIds = TimelineFactGuidedValues.Copy(prospectiveView.ActiveOutputs.Select(x => x.Id));
     }
 
+    /// <summary>Enumerates each distinct pair of output positions once, in worklist order.</summary>
     public IEnumerable<TimelineFactGuidedSemanticPair> Pairs()
     {
         // Snapshot identities only: no target, text, source or claimant filtering.
