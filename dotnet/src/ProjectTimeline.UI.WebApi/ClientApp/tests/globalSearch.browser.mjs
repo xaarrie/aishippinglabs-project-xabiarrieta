@@ -58,7 +58,30 @@ try {
   await question.fill('When?'); await question.press('Tab'); await page.keyboard.press('Enter');
   await page.getByRole('heading', { name: 'Question 2', exact: true }).waitFor();
   assert.deepEqual(calls[1].body.history, [{ role: 'user', content: 'Which team?' }, { role: 'assistant', content: evidence.content }]);
-  assert.ok(await page.locator('a[href*="/entries/"]').count());
+  const turns = page.getByRole('list', { name: 'Conversation turns' }).locator('li.card');
+  const first = turns.nth(0), second = turns.nth(1);
+  assert.equal(await first.getByRole('tab', { name: 'Summary', exact: true }).getAttribute('aria-selected'), 'true');
+  await first.getByRole('tab', { name: 'Summary', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await first.getByRole('tab', { name: 'Execution details', exact: true }).getAttribute('aria-selected'), 'true');
+  assert.ok(await first.getByRole('region', { name: 'Facts cited in answer' }).isVisible());
+  assert.equal(await second.getByRole('tab', { name: 'Summary', exact: true }).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.getByRole('region', { name: 'Cited source context' }).count(), 0);
+  assert.equal(await page.locator('a[href*="/entries/"]').count(), 0);
+  for (const context of evidence.sourceContexts ?? []) assert.ok(!(await page.locator('body').textContent()).includes(context.text));
+  const scroll = page.getByRole('region', { name: 'Conversation history', exact: true });
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 640 }]) {
+    await page.setViewportSize(viewport);
+    const before = await question.boundingBox();
+    const metrics = await scroll.evaluate(el => { el.scrollTop = 0; return { height: el.clientHeight, total: el.scrollHeight }; });
+    assert.ok(metrics.height > 0 && metrics.total > metrics.height, 'Transcript must scroll independently');
+    await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    const after = await question.boundingBox();
+    assert.equal(after.y, before.y);
+    assert.ok(after.y >= 0 && after.y + after.height <= viewport.height, 'Composer stays visible');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   fail = true; await question.fill('Retry this?'); await page.getByRole('button', { name: 'Ask question', exact: true }).click();
   await page.getByRole('button', { name: 'Retry question', exact: true }).waitFor();
   assert.ok(!(await page.locator('body').innerText()).includes('PRIVATE_SENTINEL'));

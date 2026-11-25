@@ -530,7 +530,7 @@ test('UI limits results to cited facts and plain summary while preserving search
   assert.ok(search.includes('Searching facts...'));
   const entries = app.slice(app.indexOf('function TimelineEntries('), app.indexOf('function Workspace('));
   for (const retained of ['title="Timeline entries"', 'Read full entry', 'Review facts / source access',
-    '<TimelineSearch key={timeline.id}', '<SnapshotMaintenance key={timeline.id}', 'entry.preview']) assert.ok(entries.includes(retained), retained);
+    '<TimelineSearch key={`search-${timeline.id}`}', '<SnapshotMaintenance key={`snapshots-${timeline.id}`}', 'entry.preview']) assert.ok(entries.includes(retained), retained);
   const snapshots = app.slice(app.indexOf('function SnapshotMaintenance('), app.indexOf('function TimelineSearch('));
   for (const retained of ['Create timeline snapshot', 'Select entries', 'Create snapshot', 'snapshot.summaryContent']) assert.ok(snapshots.includes(retained), retained);
 });

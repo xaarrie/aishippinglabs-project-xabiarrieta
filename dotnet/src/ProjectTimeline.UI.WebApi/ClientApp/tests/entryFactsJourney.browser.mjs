@@ -244,6 +244,14 @@ try {
     const action = () => button('Reconcile current generation');
     const idle = () => page.waitForFunction(() => document.querySelector('section[aria-label="Fact review"]')?.getAttribute('aria-busy') === 'false');
     let state = await reset();
+    const colors = new Map();
+    const captureColors = async () => {
+      for (const [status, color] of await page.locator('.fact-state-row').evaluateAll(rows => rows.map(row => [row.dataset.factState, getComputedStyle(row).backgroundColor]))) colors.set(status, color);
+    };
+    await captureColors();
+    const factIds = () => page.locator('[data-fact-id]').evaluateAll(rows => rows.map(row => row.dataset.factId));
+    const initialOrder = await factIds();
+    assert.deepEqual(initialOrder, reconFacts);
     assert.equal(posts().length, 0, 'mount must not reconcile');
     await page.reload(); await visible('Pending'); assert.equal(posts().length, 0, 'reload must not reconcile');
     assert.equal(await action().isEnabled(), true, 'persisted Drafts remain actionable despite canEdit=false');
@@ -252,7 +260,20 @@ try {
     delayReconcile = new Promise(resolve => { releaseReconcile = resolve; });
     await action().evaluate(element => { element.click(); element.click(); }); await entered;
     assert.equal(posts().length, 1); assert.equal(await action().isDisabled(), true);
+    const activeRow = () => page.locator('[data-fact-id][aria-current="step"]');
+    assert.equal(await activeRow().getAttribute('data-fact-id'), reconFacts[0]);
+    await activeRow().getByText('Reconciling…', { exact: true }).waitFor();
+    const releaseFirst = releaseReconcile;
+    const secondEntered = new Promise(resolve => { notifyReconcile = resolve; });
+    delayReconcile = new Promise(resolve => { releaseReconcile = resolve; });
+    releaseFirst(); await secondEntered;
+    assert.equal(await activeRow().getAttribute('data-fact-id'), reconFacts[1]);
+    assert.equal(await page.locator(`[data-fact-id="${reconFacts[0]}"]`).getAttribute('data-fact-state'), 'Conflict');
+    await captureColors();
     releaseReconcile(); await idle();
+    assert.equal(await activeRow().count(), 0);
+    assert.deepEqual(await factIds(), initialOrder, 'Accepted facts stay in the same list and position');
+    assert.equal(await page.locator(`[data-fact-id="${reconFacts[1]}"]`).getAttribute('data-fact-state'), 'Accepted');
     assert.equal(posts().length, 2); assert.deepEqual(posts().map(p => p.path.split('/').at(-1)), reconFacts);
     const firstPost = calls.indexOf(posts()[0]), secondPost = calls.indexOf(posts()[1]);
     assert.ok(calls.slice(firstPost + 1, secondPost).some(c => c.method === 'GET' && c.path.endsWith('/facts')), 'fresh GET precedes second POST');
@@ -263,7 +284,9 @@ try {
       await action().click(); await idle(); assert.equal(posts().length, before + 2);
       assert.equal(state.lifecycleState, 'Reconciled'); assert.equal(entry.status, 'Accepted');
       await visible('Reconciled');
+      await captureColors();
     }
+    assert.equal(new Set(['Draft', 'Conflict', 'Accepted', 'Invalidated'].map(status => { assert.ok(colors.has(status), status); return colors.get(status); })).size, 4, 'Each fact state has a distinct color');
     state = await reset([fact(reconFacts[0], 'Conflict')]);
     const zero = posts().length; assert.equal(await action().isDisabled(), true); assert.equal(posts().length, zero);
     state = await reset([], [fact(reconFacts[0], 'Accepted')]);
@@ -276,6 +299,7 @@ try {
     for (const outcome of [409, 502, 'malformed', 'read-failure', 'unchanged', 'stale-generation', 'stale-source']) {
       state = await reset(); const before = posts().length; reconcileOutcomes = [outcome, 'Accepted'];
       await action().click(); await idle(); assert.equal(posts().length, before + 1, `${outcome}: stop without next POST`);
+      assert.equal(await activeRow().count(), 0, `${outcome}: clear progress`);
       await page.reload(); await visible('Pending'); assert.equal(posts().length, before + 1, `${outcome}: reload does not replay`);
     }
     state = await reset(); const beforeNavigation = posts().length;
@@ -314,7 +338,7 @@ try {
     states.set('draft-a', a);
     states.set('draft-b', { ...baseState(), source: sourceFor('draft-b'), lifecycleState: 'Pending',
       pendingFacts: [{ id: 'b', entryId: 'draft-b', status: 'Draft', claim: 'Entry B draft', sourceQuote: '', sourceKind: 'Entry' }] });
-    const section = page.getByRole('region', { name: 'Persisted draft facts', exact: true });
+    const section = page.getByRole('region', { name: 'Entry facts', exact: true });
     const input = () => page.getByLabel(`Explanation for conflict ${conflictId}`, { exact: true });
     const submit = () => button('Clarify conflict');
     const posts = () => calls.filter(c => c.method === 'POST' && c.path.includes('/fact-reconciliation/'));
@@ -397,8 +421,7 @@ try {
     clarifyOutcome = 'accepted'; await input().fill('Resolved.'); await submit().click();
     await page.getByText('Clarification saved; the fact was accepted.', { exact: true }).waitFor();
     await page.getByText('Reconciled', { exact: true }).first().waitFor();
-    await page.getByText('Stored facts (1)', { exact: true }).click();
-    await page.getByText('Active: Authoritative accepted fact', { exact: false }).waitFor();
+    await page.getByText('Accepted: Authoritative accepted fact', { exact: false }).waitFor();
     assert.equal(priorFact.valid, false); assert.equal(posts().length, invalidReceipts.length + 6); assert.deepEqual(errors, []);
     console.log('PASS clarification validation, literal body, double-click, outcomes, authoritative refresh, failures and navigation');
   } else if (persistedOnly) {
@@ -424,7 +447,7 @@ try {
     states.set('draft-a', a);
     states.set('draft-b', { ...baseState(), source: sourceFor('draft-b'), lifecycleState: 'Pending',
       pendingFacts: [{ ...pending('b', 'Draft', 'Entry B draft'), entryId: 'draft-b' }] });
-    const section = page.getByRole('region', { name: 'Persisted draft facts', exact: true });
+    const section = page.getByRole('region', { name: 'Entry facts', exact: true });
     const rows = section.locator(':scope > ul > li');
     const row = text => rows.filter({ hasText: text });
     const refresh = async () => {
@@ -450,8 +473,15 @@ try {
       await row(label).getByText('Related facts or their completeness are unavailable.', { exact: true }).waitFor();
     assert.equal(await row('Unknown completeness').getByText(relatedClaim, { exact: false }).count(), 1);
     assert.equal(await section.getByText('Separate generated evidence', { exact: true }).count(), 0);
-    const generatedClaim = page.getByRole('region', { name: 'Current generated candidates', exact: true }).locator('strong').filter({ hasText: 'Separate generated evidence' });
-    await generatedClaim.waitFor(); assert.equal(await generatedClaim.textContent(), 'Separate generated evidence');
+    const generatedClaim = page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]').locator('strong').filter({ hasText: 'Separate generated evidence' });
+    assert.equal(await generatedClaim.isVisible(), false, 'persisted facts replace duplicate primary candidates');
+    await page.getByRole('button', { name: 'View original extraction', exact: true }).click();
+    const original = page.getByRole('dialog', { name: 'Original extraction', exact: true });
+    await original.waitFor();
+    await original.locator('strong').filter({ hasText: 'Separate generated evidence' }).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await original.isVisible(), false);
+    assert.equal(await generatedClaim.isVisible(), false);
     assert.equal(await section.locator('#draft-injection, #related-injection, script, svg, img').count(), 0);
     assert.equal(await page.evaluate(() => window.draftInjected), undefined);
 
@@ -495,7 +525,7 @@ try {
   } else {
   await create('Atlas source', 'Atlas capacity is 20 units.');
   await visible('Atlas capacity is 20 units.');
-  await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Atlas capacity is 20 units.', { exact: true }).first().waitFor();
+  await page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]').getByText('Atlas capacity is 20 units.', { exact: true }).first().waitFor({ state: 'attached' });
   assert.equal(nextEntry, 1); assert.equal(countGenerations(), 1);
   assert.equal(await page.getByText('WRONG ROOT CANDIDATE', { exact: true }).count(), 0);
   assert.equal(await button('Accept fact proposal').count(), 0, 'raw Generated draft cannot be accepted');
@@ -510,11 +540,11 @@ try {
   await button('Refresh fact state').click();
   assert.equal(await page.locator('#edit-entry-content').inputValue(), 'Atlas capacity is 25 units.', 'read refresh retains dirty editor');
   await button('Save entry').click(); await page.waitForURL(`${origin}${sourcePath('e1')}`);
-  await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Atlas capacity is 25 units.', { exact: true }).first().waitFor();
+  await page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]').getByText('Atlas capacity is 25 units.', { exact: true }).first().waitFor({ state: 'attached' });
   assert.equal(countGenerations(), 2, 'update auto-generates exactly once');
   await button('Close extraction').click();
   await button('Extract (model run)').evaluate(element => { element.click(); element.click(); });
-  await visible(`Generation: ${generationId(3)}`); assert.equal(countGenerations(), 3);
+  await page.locator('dialog[aria-label="Original extraction"] small').filter({ hasText: `Generation: ${generationId(3)}` }).waitFor({ state: 'attached' }); assert.equal(countGenerations(), 3);
   await button('Close extraction').click();
   const historyState = states.get(entryId(1));
   historyState.proposals.unshift(...Array.from({ length: 55 }, (_, i) => draft(`historical-${i}`, 'Superseded', [], { sourceFingerprint: historyState.source.fingerprint })));
@@ -554,8 +584,8 @@ try {
   await button('Close extraction').click();
   emptyGeneration = true; await button('Extract (model run)').click(); await visible('Empty');
   await button('Close extraction').click();
-  await page.getByRole('region', { name: 'Current generated candidates', exact: true })
-    .getByText('No candidates in this completed generation.', { exact: true }).waitFor();
+  await page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]')
+    .getByText('No candidates in this completed generation.', { exact: true }).waitFor({ state: 'attached' });
   await page.waitForFunction(() => [...document.querySelectorAll('a')].some(a => a.textContent === 'Edit source' && a.getAttribute('aria-disabled') === 'false'));
   await page.getByRole('link', { name: 'Edit source', exact: true }).click();
   await page.locator('#edit-entry-content').waitFor();
@@ -593,12 +623,12 @@ try {
     await otherTab.locator('#edit-entry-content').fill(content);
     await otherTab.getByRole('button', { name: 'Save entry', exact: true }).click();
     await otherTab.waitForURL(`${origin}${sourcePath('e3')}`);
-    await otherTab.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText(content, { exact: true }).first().waitFor();
+    await otherTab.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]').getByText(content, { exact: true }).first().waitFor({ state: 'attached' });
     assert.equal(countGenerations(), before + 1, 'the other tab generates exactly once from its save');
   };
   await remoteEdit('Source edited in another tab', 'Atlas capacity is 30 units.');
   await button('Refresh fact state').click();
-  await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Atlas capacity is 30 units.', { exact: true }).first().waitFor();
+  await page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]').getByText('Atlas capacity is 30 units.', { exact: true }).first().waitFor({ state: 'attached' });
   await page.getByText('Original saved source', { exact: true }).click();
   assert.equal(await page.locator('pre.entry-content').textContent(), 'Atlas capacity is 30 units.', 'new evidence must not be shown beside the old saved source');
   assert.equal(await page.getByRole('heading', { level: 1 }).textContent(), 'Source edited in another tab');
@@ -608,7 +638,7 @@ try {
   await remoteEdit('Source changed again elsewhere', 'Atlas capacity is 35 units.');
   await otherTab.close();
   await button('Refresh fact state').click();
-  await page.getByRole('region', { name: 'Current generated candidates', exact: true }).getByText('Atlas capacity is 35 units.', { exact: true }).first().waitFor();
+  await page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]').getByText('Atlas capacity is 35 units.', { exact: true }).first().waitFor({ state: 'attached' });
   assert.equal(await page.locator('pre.entry-content').textContent(), 'Atlas capacity is 35 units.');
   assert.equal(await page.locator('#edit-entry-content').inputValue(), 'Unsaved local correction.', 'remote source refresh must not clobber a dirty draft');
   assert.equal(await button('Save entry').isDisabled(), true, 'stale editor must not overwrite a newer saved source');

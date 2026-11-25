@@ -452,6 +452,16 @@ try {
     assert.equal(x.store.writes().length, 1);
   });
 
+  await scenario('persisted extraction shows a handoff instead of duplicate candidates', async x => {
+    x.store.transition('Pending');
+    x.store.facts.pendingFacts = [{ id: 'persisted-candidate', status: 'Draft', claim: finalClaim }];
+    await x.visit(); await x.open();
+    const results = x.dialog.getByRole('region', { name: 'Extraction results', exact: true });
+    await results.getByText('1 candidates generated. Saved facts are shown in the reconciliation review.', { exact: true }).waitFor();
+    assert.equal(await results.locator('li').count(), 0);
+    assert.equal(x.store.writes().length, 0);
+  });
+
   for (const lifecycle of ['Pending', 'Empty']) {
     await scenario(`${lifecycle} completion hands off without planning or acceptance`, async x => {
       x.store.transition(lifecycle);
@@ -661,7 +671,7 @@ try {
     assert.notEqual(x.store.facts.generationId, oldGeneration);
     assert.deepEqual(x.store.cancelled, [], 'a pre-write GET is fenced, not aborted');
     x.store.release();
-    await until(() => x.page.getByRole('region', { name: 'Current generated candidates', exact: true })
+    await until(() => x.page.locator('dialog[aria-label="Original extraction"] section[aria-label="Original extracted candidates"]')
       .getByText(`Generation: ${x.store.facts.generationId}`, { exact: true }).count().then(count => count === 1), 'review must show the post-write generation');
     assert.equal(await x.page.getByText(`Generation: ${oldGeneration}`, { exact: true }).count(), 0);
   });

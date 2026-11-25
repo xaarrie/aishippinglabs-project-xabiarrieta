@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createProjectTimelineResolver } from './projectTimeline.js';
 
 test('legacy management routes alias the workspace while entry deep links preserve all identifiers', () => {
@@ -16,6 +17,36 @@ test('legacy management routes alias the workspace while entry deep links preser
     assert.equal(route.kind, kind); assert.equal(route.params.timelineId, 'legacy');
     assert.equal(route.params.entryId, entryId); assert.equal(route.query, '?projectId=p');
   }
+});
+
+test('timeline tools have distinct stable keys that change with the timeline', () => {
+  const require = createRequire(import.meta.url);
+  const React = require('react');
+  const { transformSync } = require('esbuild');
+  const app = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
+  const source = app.slice(app.indexOf('function TimelineEntries('), app.indexOf('function Workspace('));
+  const code = transformSync(source, { loader: 'jsx' }).code;
+  const component = () => null;
+  const TimelineEntries = new Function('React', 'useResource', 'useWorkspaceAction', 'PageHeader', 'Link', 'LoadFeedback', 'WorkspaceFeedback', 'TimelineSearch', 'SnapshotMaintenance', `${code}; return TimelineEntries;`)(
+    React, () => ({ data: [], loading: false, error: null }), () => ({}), component, component, component, component, component, component);
+  const tools = id => {
+    const tree = TimelineEntries({ timeline: { id, code: 'T', name: 'Timeline' }, projectId: 'p' });
+    return tree.props.children[1].props.children;
+  };
+  const first = tools('first');
+  const again = tools('first');
+  const second = tools('second');
+  assert.equal(first.length, 2);
+  assert.notEqual(first[0].key, first[1].key, 'sibling tools must not share a key');
+  for (let i = 0; i < 2; i++) {
+    assert.ok(first[i].key, 'each tool must have a key');
+    assert.equal(first[i].key, again[i].key, 'key is stable for the same timeline');
+    assert.notEqual(first[i].key, second[i].key, 'timeline change remounts each tool');
+  }
+  assert.equal(first[0].props.timeline.id, 'first');
+  assert.equal(first[0].props.projectId, 'p');
+  assert.equal(first[1].props.timelineId, 'first');
+  assert.deepEqual(first[1].props.entries, []);
 });
 
 function fixture(body, status = 200) {

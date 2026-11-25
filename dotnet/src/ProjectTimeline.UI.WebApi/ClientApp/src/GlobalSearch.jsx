@@ -1,15 +1,19 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import ProjectTimelineSetup from './ProjectTimelineSetup.jsx';
-import TimelineSearchResults from './TimelineSearchResults.jsx';
-import { sourceEntryHref } from './timelineSearch.js';
+import ConversationAnswer from './ConversationAnswer.jsx';
+import './globalSearch.css';
 import { createConversationSession } from './globalSearch.js';
 
-function Conversation({ projectId, timeline }) {
+function Conversation({ timeline }) {
   const [session] = useState(() => createConversationSession({ api, timelineId: timeline.id, onChange: next => setState(next) }));
   const [state, setState] = useState(() => session.snapshot());
   const [question, setQuestion] = useState('');
-  const lastQuestion = useRef(''), input = useRef(null);
+  const lastQuestion = useRef(''), input = useRef(null), transcript = useRef(null);
+  useLayoutEffect(() => {
+    const region = transcript.current;
+    if (region) region.scrollTop = region.scrollHeight;
+  }, [state.turns.length]);
   const questionId = useId(), hintId = useId();
   useLayoutEffect(() => () => session.dispose(), [session]);
   const submit = async value => {
@@ -17,28 +21,21 @@ function Conversation({ projectId, timeline }) {
     if (await session.submit(value)) setQuestion('');
   };
   const reset = () => { session.reset(); setQuestion(''); lastQuestion.current = ''; input.current?.focus(); };
-  return <section aria-label="Project conversation">
+  return <section aria-label="Project conversation" className="project-conversation">
     <p className="muted">Timeline: {timeline.name}. Each question searches fresh accepted evidence. History stays in this screen only.</p>
     <div className="action-bar"><button className="secondary" type="button" onClick={reset}>Reset conversation</button>
       {state.pending && <button className="secondary" type="button" onClick={() => session.cancel()}>Cancel search</button>}</div>
+    <div ref={transcript} role="region" aria-label="Conversation history" className="conversation-history" tabIndex={0}>
     {!state.turns.length && <p className="muted">Ask about this project, then follow up using the completed conversation. The timeline sidebar search remains available separately.</p>}
     <ol aria-label="Conversation turns" className="conversation-turns">
       {state.turns.map((turn, index) => <li key={index} className="card">
         <h3>Question {index + 1}</h3><p className="entry-content">{turn.question}</p>
-        <TimelineSearchResults result={turn.result} />
-        {turn.result.citedFacts.length > 0 && <ul aria-label="Cited source entries">{turn.result.citedFacts.map(fact =>
-          <li key={fact.id}><a href={sourceEntryHref(projectId, timeline.id, fact.entryId)}>Entry {fact.entryNumber}: {fact.claim}</a></li>)}</ul>}
-        {turn.result.citedSourceContexts.length > 0 && <section aria-label="Cited source context">
-          <h4>Source context — not fact proof</h4>
-          {turn.result.citedSourceContexts.map(context => <article key={context.evidenceId}>
-            <a href={sourceEntryHref(projectId, timeline.id, context.entryId)}>Entry {context.entryNumber}</a>
-            <p className="entry-content">{context.text}</p>
-            {context.truncated && <p className="muted">Source context is truncated.</p>}
-          </article>)}
-        </section>}
+        <ConversationAnswer result={turn.result} />
         {!turn.result.content && <p className="muted">No verified answer was added to conversation context. Rephrase your question.</p>}
       </li>)}
     </ol>
+    </div>
+    <div className="conversation-composer">
     {state.pending && <p role="status" className="request-feedback">Searching current accepted facts...</p>}
     {state.error && <p role="alert" className="request-feedback request-error">{state.error}</p>}
     {state.error && !state.historyBlocked && !state.pending && lastQuestion.current &&
@@ -50,6 +47,7 @@ function Conversation({ projectId, timeline }) {
       <p id={hintId} className="muted">{question.length}/300 characters · {state.history.length / 2} completed context turns. Use Reset if context reaches its limit.</p>
       <button className="primary" type="submit" disabled={state.pending || state.historyBlocked || !question.trim()}>Ask question</button>
     </form>
+    </div>
   </section>;
 }
 

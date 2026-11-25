@@ -275,8 +275,23 @@ try {
     assert.equal(x.store.calls.some(call => call.path.endsWith('/entry-search')), false);
     await x.page.getByRole('searchbox', { name: 'Question', exact: true }).fill('Which team?');
     await x.page.getByRole('button', { name: 'Search facts', exact: true }).click();
-    await x.page.getByRole('heading', { name: 'Agent summary', exact: true }).waitFor();
-    await x.page.getByRole('heading', { name: 'Facts cited in answer', exact: true }).waitFor();
+    const panel = x.page.locator('.timeline-search');
+    await panel.getByRole('tab', { name: 'Summary', exact: true }).waitFor();
+    assert.equal(await panel.getByRole('tab', { name: 'Summary', exact: true }).getAttribute('aria-selected'), 'true');
+    await panel.getByRole('tab', { name: 'Summary', exact: true }).focus(); await x.page.keyboard.press('ArrowRight');
+    await panel.getByRole('heading', { name: 'Facts cited in answer', exact: true }).waitFor();
+    assert.equal(await panel.locator('a[href*="/entries/"]').count(), 0);
+    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 640 }]) {
+      await x.page.setViewportSize(size);
+      const input = panel.getByRole('searchbox', { name: 'Question', exact: true });
+      await input.scrollIntoViewIfNeeded();
+      const before = await input.boundingBox();
+      const region = panel.getByRole('region', { name: 'Search response', exact: true });
+      const scrollable = await region.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollHeight > el.clientHeight; });
+      assert.ok(scrollable, 'Execution details scroll independently');
+      assert.equal((await input.boundingBox()).y, before.y);
+      assert.ok(await x.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     assert.equal(x.store.calls.filter(call => call.path.endsWith('/entry-search')).length, 1);
     await x.page.getByText('Existing snapshot summary', { exact: true }).waitFor();
     assert.equal(await x.page.getByRole('link', { name: 'Read full entry', exact: true }).getAttribute('href'), '/projects/p/timelines/primary/entries/entry-primary?projectId=p');

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import './factStates.css';
 import { canAcceptFactProposal, canAcceptCurrentFactProposal, canClarifyPersistedFact, canReconcilePersistedFact, validFactReconciliationResult, validFactExplanation, validClarificationResult, createFactReviewClient, createFactRequestFence, createFactRefreshQueue, currentFactGeneration, currentFactReconciliation, currentExtractionFeedback, currentPersistedDrafts, savedFactSource, entryMatchesFactSource, factGenerationMatchesSource, factReviewActions, factReviewError, factInvalidationText, proposalInvalidationText } from './factReview.js';
 
 const client = createFactReviewClient(api);
@@ -15,8 +16,10 @@ const lifecycleText = {
   Reconciled: 'Reconciliation accepted. Source editing is locked, including empty accepted evidence. Corrections require a new entry.'
 };
 
-export default function FactReview({ entry, canWrite, dirty = false, blocked = false, onActiveChange = () => {}, onStateChange = () => {}, onRefreshClarifications = () => {}, refreshKey = 0 }) {
+export default function FactReview({ entry, canWrite, dirty = false, displayDirty = dirty, blocked = false, onActiveChange = () => {}, onStateChange = () => {}, onRefreshClarifications = () => {}, refreshKey = 0 }) {
   const [state, setState] = useState(null);
+  const originalExtraction = useRef(null);
+  const factOrder = useRef({ identity: null, ids: [] });
   const [proposal, setProposal] = useState(null);
   // Local snapshots keep their original proposal/question identity, never an index alone.
   const [drafts, setDrafts] = useState([]);
@@ -24,8 +27,15 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
   const [clarificationMessage, setClarificationMessage] = useState('');
   const applied = useRef({ count: 0, state: null });
   const [busy, setBusy] = useState(false);
+  const [reconcilingFactId, setReconcilingFactId] = useState(null);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
+  useEffect(() => {
+    if (originalExtraction.current?.open) {
+      originalExtraction.current.close();
+      document.querySelector('section[aria-label="Fact review"]')?.focus();
+    }
+  }, [entry.id, entry.title, entry.content, state?.generationId, state?.source?.fingerprint, state?.refreshRequired, displayDirty, conflict]);
   const lock = useRef(false), reads = useRef(null), externallyBlocked = useRef(blocked);
   externallyBlocked.current = blocked;
   const live = useRef(null);
@@ -43,7 +53,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
   };
   const refresh = (explicit = false) => reads.current?.refresh(explicit);
   useEffect(() => {
-    lock.current = false; setBusy(false); setState(null); setProposal(null); setDrafts([]); setClarificationDrafts([]);
+    lock.current = false; setBusy(false); setReconcilingFactId(null); setState(null); setProposal(null); setDrafts([]); setClarificationDrafts([]);
     setError(''); setConflict(false); setClarificationMessage('');
     const queue = createFactRefreshQueue({
       read: signal => client.read(entry.id, { signal }), onValue: applyState,
@@ -85,6 +95,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
           && canReconcilePersistedFact(current, now.entry, fact, { canWrite: now.canWrite }));
         if (!next) break;
         attempted.add(next.id);
+        setReconcilingFactId(next.id);
         const result = await client.reconcileFact(entry.id, next.id, { signal: request.signal });
         if (!fence.isCurrent(request)) return;
         if (!validFactReconciliationResult(result, next.id)) throw new Error('Unconfirmed receipt');
@@ -96,7 +107,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
         const observed = result.status === 'Conflict' ? fresh.pendingFacts.find(fact => fact.id === next.id)
           : fresh.facts.find(fact => fact.id === next.id);
         if (observed?.status !== result.status || fresh.pendingFacts.some(fact => fact.id === next.id && fact.status === 'Draft')) throw new Error('Unconfirmed read');
-        current = fresh; applyState(fresh);
+        current = fresh; applyState(fresh); setReconcilingFactId(null);
         if (fresh.lifecycleState === 'Reconciled') break;
       }
       setConflict(false);
@@ -104,6 +115,7 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
       if (fence.isCurrent(request)) { setError('Reconciliation stopped. Refresh fact state before deciding whether to try again; no request is replayed automatically.'); setConflict(true); }
     } finally {
       if (fence.isCurrent(request)) {
+        setReconcilingFactId(null);
         queue.hold(false); await queue.refresh();
         if (fence.isCurrent(request)) {
           lock.current = false; setBusy(false); callbacks.current.onActiveChange(false);
@@ -180,12 +192,28 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
     }
   };
   const source = savedFactSource(state, entry.id);
-  const persistedDrafts = !dirty && !busy && !blocked && !conflict && entryMatchesFactSource(entry, source)
+  // Completion can update the saved entry status before the parent entry refreshes.
+  // This is a display-only allowance: source content and all mutation guards remain unchanged.
+  const displaySourceMatches = entryMatchesFactSource(entry, source)
+    || (state?.lifecycleState === 'Reconciled' && entryMatchesFactSource({ ...entry, status: source?.status }, source));
+  const persistedDrafts = !displayDirty && (!blocked || busy) && !conflict && displaySourceMatches
     ? currentPersistedDrafts(state, entry.id) : null;
+  // Cache identity/order only: every displayed value comes from the latest authoritative read.
+  const identity = !source ? null : JSON.stringify([entry.id, source?.fingerprint, state?.generationId]);
+  const currentFacts = new Map(persistedDrafts === null ? [] : [
+    ...(state?.facts || []).map(fact => [fact.id, fact]),
+    ...(persistedDrafts || []).map(fact => [fact.id, fact])
+  ]);
+  if (factOrder.current.identity !== identity) factOrder.current = { identity, ids: [] };
+  const ids = persistedDrafts === null ? factOrder.current.ids : factOrder.current.ids.filter(id => currentFacts.has(id));
+  const known = new Set(ids);
+  for (const id of currentFacts.keys()) if (!known.has(id)) ids.push(id);
+  factOrder.current.ids = ids;
+  const displayedFacts = persistedDrafts === null ? [] : ids.map(id => currentFacts.get(id));
   const generated = factGenerationMatchesSource(state) ? currentFactGeneration(state) : null;
   const previewMatchesSource = source && !state.refreshRequired && proposal?.sourceFingerprint === source.fingerprint;
   const feedback = currentExtractionFeedback(state);
-  return <section className="card" aria-label="Fact review" aria-busy={busy}>
+  return <section className="card" aria-label="Fact review" aria-busy={busy} tabIndex={-1}>
     <h3>Review entry facts</h3>
     <p>Generated candidates are not active facts. Explicitly reconcile current persisted drafts one at a time; conflicts need clarification. Older proposal workflows remain available when no persisted facts exist. Original title and content are never rewritten by fact review.</p>
     <details><summary>Original saved source</summary>{source ? <><h4>{source.title}</h4><pre className="entry-content">{source.content}</pre><small>Source identity: {source.fingerprint}</small></> : <p>Loading authoritative saved source...</p>}</details>
@@ -209,11 +237,14 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
     <p className="muted">Generation and reconciliation may incur model billing. Regeneration supersedes the current draft; it never activates facts.</p>
     {error && <p role="alert" className="request-feedback request-error">{error}</p>}
     {clarificationMessage && <p role="status">{clarificationMessage}</p>}
-    {persistedDrafts?.length > 0 && <section aria-label="Persisted draft facts">
-      <h4>Persisted draft facts (not proposal evidence)</h4>
-      <ul>{persistedDrafts.map(fact => <li key={fact.id}>
-        <strong>{fact.status}: {fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Source: {fact.sourceKind}</small>
-        {fact.status === 'Conflict' && <div>
+    {displayedFacts.length > 0 && <section aria-label="Entry facts">
+      <h4>Facts and current state</h4>
+      <ul>{displayedFacts.map(fact => <li key={fact.id} className="fact-state-row" data-fact-id={fact.id}
+        data-fact-state={fact.valid === false ? 'Invalidated' : fact.status} aria-current={reconcilingFactId === fact.id ? 'step' : undefined}>
+        <p role={reconcilingFactId === fact.id ? "status" : undefined} className="fact-evaluating" aria-hidden={reconcilingFactId !== fact.id}>{reconcilingFactId === fact.id ? "Reconciling…" : " "}</p>
+        <strong>{fact.valid === false ? 'Invalidated' : fact.status || 'Unknown'}: {fact.claim}</strong>
+        {fact.valid === false && <p>{factInvalidationText(fact, state.facts)}</p>}<blockquote>{fact.sourceQuote}</blockquote><small>Source: {fact.sourceKind}</small>
+        {fact.status === 'Conflict' && fact.relatedFacts && <div hidden={busy}>
           {fact.conflictReason && <p>Conflict reason: {fact.conflictReason}</p>}
           {fact.relatedFactsState === 'incomplete' && <p role="status">Related facts are incomplete; this list is not exhaustive.</p>}
           {fact.relatedFactsState === 'unavailable' && <p role="status">Related facts or their completeness are unavailable.</p>}
@@ -244,20 +275,25 @@ export default function FactReview({ entry, canWrite, dirty = false, blocked = f
           .map(item => <div key={`${item.fingerprint}-${item.factId}`}><small>Fact {item.factId}</small><pre className="entry-content">{item.text}</pre></div>)}
       </section>}
     {state && <>
-      <section aria-label="Current generated candidates"><h4>{state.lifecycleState === 'Reconciled' ? 'Generated evidence (read-only history)' : 'Current generated candidates (pending, not active)'}</h4>
-        {generated ? <><small>Generation: {state.generationId}</small><ul>{generated.additions.map((fact, i) => <li key={i}><strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>{!generated.additions.length && <p>No candidates in this completed generation.</p>}</> : <p>Current generated evidence is not available in this view. Refresh to confirm processing; history and active facts are not candidates.</p>}
-      </section>
+      <button type="button" className="secondary" disabled={!generated || displayDirty || busy || conflict || !displaySourceMatches || state.refreshRequired}
+        onClick={() => originalExtraction.current?.showModal()}>View original extraction</button>
+      <dialog ref={originalExtraction} className="extraction-dialog" aria-label="Original extraction">
+        <h3>Original extraction</h3>
+        <p>Original model output for this generation, not the current fact states or an extraction history.</p>
+        <button type="button" className="secondary" autoFocus onClick={() => originalExtraction.current?.close()}>Close original extraction</button>
+        <section aria-label="Original extracted candidates">
+          {generated && <><small>Generation: {state.generationId}</small>
+            <ul>{generated.additions.map((fact, i) => <li key={i}><strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>
+            {!generated.additions.length && <p>No candidates in this completed generation.</p>}</>}
+        </section>
+      </dialog>
       <p role="status">Extraction: {state.coverage.currentExtractionState}. Entries without completed extraction: {state.coverage.entriesWithoutCompletedExtraction}.</p>
       {state.coverage.entriesWithoutCompletedExtraction > 0 && <p role="status">Incomplete history. Explicit backfill may be needed; absence of results does not prove absence of conflicts.</p>}
       {state.truncated && <p role="status">Fact/proposal/processing lists are truncated.</p>}
       <details><summary>Processing state</summary><ul>{state.processing.map(job => <li key={job.id}>{job.kind}: {job.state} (attempts {job.attempts}) {job.errorCode}{job.nextAttemptAtUtc && <> · Next attempt: {job.nextAttemptAtUtc}</>}</li>)}</ul></details>
-      <details><summary>Stored facts ({state.facts.length})</summary><ul>{state.facts.map(fact => <li key={fact.id}>
-        {fact.valid ? 'Active' : 'Invalidated'}: {fact.claim}<blockquote>{fact.sourceQuote}</blockquote>
-        {!fact.valid && <p>{factInvalidationText(fact, state.facts)}</p>}
-      </li>)}</ul></details>
       <details><summary>Proposal history (read-only)</summary><ul>{state.proposals.map(item => <li key={item.proposalId}>{item.state}: {item.proposalId}</li>)}</ul></details>
     </>}
-    {proposal && previewMatchesSource && <section aria-label="Reconciliation preview">
+    {proposal && !persistedFactsExist && previewMatchesSource && <section aria-label="Reconciliation preview">
       <h4>{proposal.state}: {proposal.status}</h4>
       {proposal.warnings.map((warning, i) => <p role="status" key={i}>{warning}</p>)}
       <h4>Facts to ADD</h4><ul>{proposal.additions.map((fact, i) => <li key={i}><strong>Addition {i + 1}: {fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>

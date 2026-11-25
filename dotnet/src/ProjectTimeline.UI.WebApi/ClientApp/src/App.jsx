@@ -3,7 +3,8 @@ import { api, clearToken, download, setToken } from "./api.js";
 import FactReview from "./FactReview.jsx";
 import EntryExtractionWizard from "./EntryExtractionWizard.jsx";
 import EntryDocumentUpload, { useEntryDocumentComposer } from "./EntryDocumentUpload.jsx";
-import TimelineSearchResults from "./TimelineSearchResults.jsx";
+import ConversationAnswer from "./ConversationAnswer.jsx";
+import "./timelineSearch.css";
 import ProjectTimelineSetup from "./ProjectTimelineSetup.jsx";
 import GlobalSearch from "./GlobalSearch.jsx";
 import { createSearchRequestFence, searchTimelineFacts } from "./timelineSearch.js";
@@ -502,7 +503,7 @@ function EntryEdit({ id, projectId, timelineId, go, user }) {
     <EntryExtractionWizard key={`extraction-${id}`} entryId={id} facts={factState} canWrite={canWrite} dirty={reviewDirty} blocked={saving || reviewActive}
       onEditSource={() => document.getElementById('edit-entry-title')?.focus()}
       onFacts={value => { setFactState(value); setFactRefreshKey(key => key + 1); }} onActiveChange={setClarificationActive} onContinue={() => reviewTarget.current?.focus()} />
-    <div ref={reviewTarget} tabIndex={-1}><FactReview key={id} entry={entry} canWrite={canWrite && !saving} dirty={reviewDirty} blocked={clarificationActive} onActiveChange={setReviewActive} onStateChange={setFactState} refreshKey={factRefreshKey} /></div>
+    <div ref={reviewTarget} tabIndex={-1}><FactReview key={id} entry={entry} canWrite={canWrite && !saving} dirty={reviewDirty} displayDirty={dirty} blocked={clarificationActive} onActiveChange={setReviewActive} onStateChange={setFactState} refreshKey={factRefreshKey} /></div>
     {error && <p className="request-feedback request-error" role="alert">{error} Your editor draft is retained.</p>}
   </FormPage>;
 }
@@ -530,7 +531,14 @@ function TimelineSearch({ timeline, projectId }) {
   const action = useWorkspaceAction(); const [fence] = useState(createSearchRequestFence); const hintId = useId();
   useLayoutEffect(() => { setAnswer(null); return () => fence.cancel(); }, [timeline.id, projectId, fence]);
   const visibleAnswer = answer?.timelineId === timeline.id && answer?.projectId === projectId ? answer : null;
-  return <section className="timeline-search"><h4>Search accepted facts</h4><form aria-label="Search accepted facts" aria-busy={action.pending} onSubmit={event => {
+  return <section className="timeline-search"><h4>Search accepted facts</h4>
+    <div role="region" aria-label="Search response" className="timeline-search-response" tabIndex={0}>
+    <WorkspaceFeedback action={action} pendingLabel="Searching facts..." />
+    {visibleAnswer && <><p className="eyebrow">Context · {timeline.code}: {timeline.name}</p><h5>Question</h5><p className="entry-content">{visibleAnswer.question}</p>
+      <ConversationAnswer result={visibleAnswer.result} /></>}
+    {!visibleAnswer && !action.pending && !action.error && <p className="muted">Ask about accepted facts in this timeline. Search runs only when submitted; chronology is unchanged.</p>}
+    </div>
+    <form aria-label="Search accepted facts" aria-busy={action.pending} onSubmit={event => {
     event.preventDefault(); if (action.pending) return;
     setAnswer(null);
     const question = query;
@@ -546,10 +554,7 @@ function TimelineSearch({ timeline, projectId }) {
   }}><label>Question<input type="search" maxLength={300} aria-describedby={hintId} value={query} disabled={action.pending} onChange={event => { setQuery(event.target.value); setAnswer(null); }} /></label>
     <p className="muted" id={hintId}>1–300 characters. Searches accepted valid facts, not original entry content. Matching searches may incur model billing.</p>
     <ActionBar label="Fact search actions"><button className="secondary" disabled={action.pending || !query.trim() || query.length > 300}>{action.pending ? "Searching..." : "Search facts"}</button></ActionBar></form>
-    <WorkspaceFeedback action={action} pendingLabel="Searching facts..." />
-    {visibleAnswer && <><p className="eyebrow">Context · {timeline.code}: {timeline.name}</p><h5>Question</h5><p className="entry-content">{visibleAnswer.question}</p>
-      <TimelineSearchResults result={visibleAnswer.result} projectId={projectId} timelineId={timeline.id} Link={Link} /></>}
-    {!visibleAnswer && !action.pending && !action.error && <p className="muted">Ask about accepted facts in this timeline. Search runs only when submitted; chronology is unchanged.</p>}
+
   </section>;
 }
 function TimelineEntries({ timeline, projectId }) {
@@ -561,7 +566,7 @@ function TimelineEntries({ timeline, projectId }) {
     <div className="conversation" aria-label={`${timeline.name} conversation`}>{entries.map(entry => <article className="conversation-entry" key={entry.id}><div className="entry-metadata"><span>Entry {entry.entryNumber}</span><StatusBadge>{entry.status}</StatusBadge><span>{entry.author.displayName}</span></div><h5>{entry.title}</h5><p className="entry-content">{entry.preview}</p><ArtifactLinks artifacts={entry.artifacts} />
       <RecordActions label={`entry ${entry.entryNumber}`} primary={<Link className="secondary" href={`/projects/${projectId}/timelines/${timeline.id}/entries/${entry.id}?projectId=${projectId}`}>Read full entry</Link>}><Link className="secondary" href={`/projects/${projectId}/timelines/${timeline.id}/entries/${entry.id}`}>Review facts / source access</Link><ConfirmButton className="danger" disabled={mutation.pending} label="Delete" message={`Delete entry ${entry.entryNumber}? This cannot be undone.`} onConfirm={() => mutation.run(async () => { await api(`/api/entries/${entry.id}`, { method: "DELETE" }); reload(); }, "Entry deleted.")} /></RecordActions>
     </article>)}</div><WorkspaceFeedback action={mutation} />
-  </section><aside className="timeline-tools" aria-label={`${timeline.code} tools`}><TimelineSearch key={timeline.id} timeline={timeline} projectId={projectId} /><SnapshotMaintenance key={timeline.id} timelineId={timeline.id} entries={entries} entriesLoading={loading} entriesError={error} /></aside></div>;
+  </section><aside className="timeline-tools" aria-label={`${timeline.code} tools`}><TimelineSearch key={`search-${timeline.id}`} timeline={timeline} projectId={projectId} /><SnapshotMaintenance key={`snapshots-${timeline.id}`} timelineId={timeline.id} entries={entries} entriesLoading={loading} entriesError={error} /></aside></div>;
 }
 function Workspace({ project, go }) {
   return <section className="workspace-page"><PageHeader eyebrow="Project workspace" title={`${project.code}: ${project.name}`} description={project.description || "Timeline delivery workspace."}><Link className="secondary" href="/projects">Back to projects</Link><button className="secondary" onClick={() => go(`/projects/${project.id}/edit`)}>Edit project</button></PageHeader>

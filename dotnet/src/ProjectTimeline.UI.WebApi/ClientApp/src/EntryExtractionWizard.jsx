@@ -108,8 +108,10 @@ export default function EntryExtractionWizard({ entryId, facts, canWrite, dirty 
       {['Loading', 'Retry', 'Failed'].includes(current.facts?.lifecycleState) && <p role="status">No automatic refresh or retry. Wait for the current request to finish, then use Refresh server state or reopen to inspect saved progress before explicitly retrying extraction.</p>}
       {current.state && <EntryClarifications view={current} session={session} canWrite={allowed} blocked={!actions.edit}
         actions={actions} />}
-      {generated && <section aria-label="Extraction results"><h3>Generated candidates (not active facts)</h3>
-        <ul>{generated.additions.map((fact, index) => <li key={index}><strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>
+      {generated && <section aria-label="Extraction results"><h3>Extraction results (not acceptance)</h3>
+        {(current.facts?.pendingFacts?.length || current.facts?.facts?.length)
+          ? <p>{generated.additions.length} candidates generated. Saved facts are shown in the reconciliation review.</p>
+          : <ul>{generated.additions.map((fact, index) => <li key={index}><strong>{fact.claim}</strong><blockquote>{fact.sourceQuote}</blockquote><small>Evidence: {fact.sourceKind}</small></li>)}</ul>}
         {!generated.additions.length && <p>No candidates in this completed generation.</p>}
         <p>Continue to the existing review to reconcile and explicitly accept. Continuing does not run reconciliation or activate facts.</p>
       </section>}

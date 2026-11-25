@@ -1,0 +1,15 @@
+/* Persisted fact presentation only; accepted-only search results are unchanged. */
+.fact-state-row {
+  margin-block: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border-inline-start: 4px solid var(--ui-border);
+  border-radius: var(--ui-radius-4);
+  background: var(--ui-canvas);
+}
+.fact-state-row[data-fact-state="Draft"] { border-color: var(--ui-warning); color: var(--ui-warning); background: var(--ui-warning-surface); }
+.fact-state-row[data-fact-state="Conflict"] { border-color: var(--ui-error); color: var(--ui-error); background: var(--ui-error-surface); }
+.fact-state-row[data-fact-state="Accepted"] { border-color: var(--ui-success); color: var(--ui-success); background: var(--ui-success-surface); }
+.fact-state-row[data-fact-state="Invalidated"] { border-color: var(--ui-muted); color: var(--ui-disabled-text); background: var(--ui-disabled-surface); }
+.fact-state-row[aria-current="step"] { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.fact-evaluating { font-weight: var(--ui-weight-bold); color: var(--ui-primary); margin-bottom: var(--ui-space-2); }
+.fact-state-label { display: block; font-weight: var(--ui-weight-bold); }
