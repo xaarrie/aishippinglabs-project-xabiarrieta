@@ -11,15 +11,23 @@ namespace ProjectTimeline.EvaluationAgents;
 /// <summary>Evaluation-facing adapter; persisted JSON is projected into closed judge cases.</summary>
 public sealed class StructuredComparisonJudge : IDisposable
 {
+    /// <summary>The chat model selected by the shared agent policy when no model is supplied.</summary>
     public const string DefaultModel = AgentModelPolicy.ChatModel;
+
     private readonly IChatClient client;
     private readonly string instructions;
     private readonly TimeSpan timeout;
     private bool ownsClient;
+
+    /// <summary>Gets the model identifier used by the comparison judge.</summary>
     public string Model { get; }
 
-    public StructuredComparisonJudge(IChatClient client, string instructions,
-        string model = DefaultModel, TimeSpan? timeout = null)
+    /// <summary>Configures the judge with a caller-owned client, instructions, model, and timeout.</summary>
+    public StructuredComparisonJudge(
+        IChatClient client,
+        string instructions,
+        string model = DefaultModel,
+        TimeSpan? timeout = null)
     {
         this.client = client ?? throw new ArgumentNullException(nameof(client));
         ArgumentException.ThrowIfNullOrWhiteSpace(instructions);
@@ -31,10 +39,19 @@ public sealed class StructuredComparisonJudge : IDisposable
             throw new ArgumentOutOfRangeException(nameof(timeout));
     }
 
-    public static StructuredComparisonJudge CreateOpenAI(string apiKey, string instructions,
-        string model = DefaultModel, TimeSpan? timeout = null, HttpClient? transport = null)
+    /// <summary>Creates a judge that owns and disposes the OpenAI chat client it obtains.</summary>
+    public static StructuredComparisonJudge CreateOpenAI(
+        string apiKey,
+        string instructions,
+        string model = DefaultModel,
+        TimeSpan? timeout = null,
+        HttpClient? transport = null)
     {
-        var provider = new CustomOpenAIClient(apiKey, transport, isolateHarnessFacilities: true,
+        // Isolate the evaluation from harness facilities and opt out of agent content capture.
+        var provider = new CustomOpenAIClient(
+            apiKey,
+            transport,
+            isolateHarnessFacilities: true,
             telemetryOptions: new(CaptureAgentContent: false));
         var chat = provider.GetChatClient(model);
         try
@@ -49,7 +66,7 @@ public sealed class StructuredComparisonJudge : IDisposable
         }
     }
 
-    // Compatibility entry point for persisted evaluation data. Unknown shapes fail closed.
+    /// <summary>Checks the shape and size of persisted input before projecting it into a typed judge request.</summary>
     public Task<ComparisonJudgment> JudgeAsync(JsonElement projectedTrustedInput, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -57,18 +74,30 @@ public sealed class StructuredComparisonJudge : IDisposable
             throw new ComparisonJudgeException("InvalidInput");
         if (Encoding.UTF8.GetByteCount(projectedTrustedInput.GetRawText()) > 768 * 1024)
             throw new ComparisonJudgeException("InputLimit");
+
+        // Translate persisted data before handing it to the judge's typed entry point.
         return JudgeTypedAsync(Project(projectedTrustedInput), ct);
     }
 
+    /// <summary>Runs the shared comparison judge and translates its result and failures for evaluation callers.</summary>
     public async Task<ComparisonJudgment> JudgeTypedAsync(ComparisonRequest request, CancellationToken ct = default)
     {
-        var judge = new ComparisonJudge(chat => new LocalCustomAgent(new CustomOpenAIClient(chat,
-            isolateHarnessFacilities: true, telemetryOptions: new(CaptureAgentContent: false))), client,
-            instructions, Model, timeout, code => new ComparisonJudgeException(code));
+        var judge = new ComparisonJudge(
+            chat => new LocalCustomAgent(new CustomOpenAIClient(
+                chat,
+                isolateHarnessFacilities: true,
+                telemetryOptions: new(CaptureAgentContent: false))),
+            client,
+            instructions,
+            Model,
+            timeout,
+            code => new ComparisonJudgeException(code));
         try
         {
+            // Let the shared judge own the request and response contract; map only the finished result here.
             var result = await judge.RunAsync(request, ct);
-            return new(result.Rating == ComparisonRating.Good ? EvaluationRating.Good : EvaluationRating.Bad,
+            return new(
+                result.Rating == ComparisonRating.Good ? EvaluationRating.Good : EvaluationRating.Bad,
                 result.Explanation);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -85,6 +114,7 @@ public sealed class StructuredComparisonJudge : IDisposable
         }
     }
 
+    /// <summary>Projects persisted JSON to a search, extraction, or validation comparison request.</summary>
     public static ComparisonRequest Project(JsonElement input)
     {
         var options = new JsonSerializerOptions
@@ -98,6 +128,7 @@ public sealed class StructuredComparisonJudge : IDisposable
         try
         {
             ComparisonRequest? result;
+            // Route by the persisted envelope before deserializing against the selected request shape.
             if (input.TryGetProperty("OriginalResponse", out var response))
             {
                 if (response.ValueKind != JsonValueKind.Object)
@@ -108,9 +139,13 @@ public sealed class StructuredComparisonJudge : IDisposable
             }
             else
                 result = input.Deserialize<SearchComparisonRequest>(options);
+
             if (result is SearchComparisonRequest search &&
-                (string.IsNullOrWhiteSpace(search.Question) || search.Response is null || string.IsNullOrWhiteSpace(search.Response.Content)))
+                (string.IsNullOrWhiteSpace(search.Question) ||
+                 search.Response is null ||
+                 string.IsNullOrWhiteSpace(search.Response.Content)))
                 throw new JsonException();
+
             return result ?? throw new JsonException();
         }
         catch (JsonException)
@@ -123,6 +158,7 @@ public sealed class StructuredComparisonJudge : IDisposable
         }
     }
 
+    /// <summary>Disposes the chat client only if this judge owns it.</summary>
     public void Dispose()
     {
         if (ownsClient)
