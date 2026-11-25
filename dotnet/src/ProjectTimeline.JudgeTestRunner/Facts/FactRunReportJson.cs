@@ -12,17 +12,23 @@ public static class FactRunReportJson
 {
     private static readonly JsonSerializerOptions Options = new()
     {
-        RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true,
-        AllowDuplicateProperties = false, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        PropertyNameCaseInsensitive = false, MaxDepth = 32,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        AllowDuplicateProperties = false,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        PropertyNameCaseInsensitive = false,
+        MaxDepth = 32,
         Converters = { new ClosedEnumConverterFactory() }
     };
 
+    /// <summary>Validates a report before serializing it with the owned JSON contract.</summary>
     public static string Serialize(FactRunReport report)
     {
         Validate(report);
         return JsonSerializer.Serialize(report, Options);
     }
+
+    /// <summary>Parses a report and checks its internal consistency.</summary>
     public static FactRunReport Parse(string json)
     {
         try
@@ -31,24 +37,44 @@ public static class FactRunReportJson
             Validate(report);
             return report;
         }
-        catch (JsonException) { throw Invalid(); }
-        catch (ArgumentException) { throw Invalid(); }
+        catch (JsonException)
+        {
+            throw Invalid();
+        }
+        catch (ArgumentException)
+        {
+            throw Invalid();
+        }
     }
+
+    /// <summary>Reads a report file through the same strict parser used for in-memory reports.</summary>
     public static FactRunReport ReadFile(string path) => Parse(File.ReadAllText(path));
+
+    /// <summary>Deserializes the original response using camel-case model field names.</summary>
     internal static T ParseResponse<T>(JsonElement response) where T : class
     {
         try
         {
             return response.Deserialize<T>(new JsonSerializerOptions(Options) { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }) ?? throw Invalid();
         }
-        catch (JsonException) { throw Invalid(); }
+        catch (JsonException)
+        {
+            throw Invalid();
+        }
     }
+
+    /// <summary>Computes the lower-case hexadecimal SHA-256 digest of exact bytes.</summary>
     public static string HashBytes(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+
+    /// <summary>Hashes runtime provenance as serialized by the report contract.</summary>
     public static string RuntimeDigest(FactRuntimeSnapshot runtime) => HashBytes(JsonSerializer.SerializeToUtf8Bytes(runtime, Options));
 
+    /// <summary>Hashes the schema-specific human-role content in scenario-number order.</summary>
     public static string HumanDigest(IEnumerable<EvaluationEntry> entries, int schemaVersion)
     {
         if (schemaVersion is not (FactRunReport.LegacySchemaVersion or FactRunReport.CurrentSchemaVersion)) throw Invalid();
+
+        // Bind stable case content, not timestamps or judge output.
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer))
         {
@@ -75,6 +101,7 @@ public static class FactRunReportJson
         return HashBytes(buffer.ToArray());
     }
 
+    /// <summary>Checks that a published target report matches the CSV and canonical responses to be judged.</summary>
     public static void ValidateForJudge(FactRunReport report, FactRunMode judgeMode, string csvSha256,
         IReadOnlyList<FactPreparedRow> rows, IReadOnlyList<EvaluationEntry> entries)
     {
@@ -85,17 +112,22 @@ public static class FactRunReportJson
             FactRunMode.JudgeValidate => FactRunMode.Validate,
             _ => throw Invalid()
         };
+
+        // Bind the entire target snapshot before checking individual row evidence.
         var humans = entries.Where(e => e.JudgeType == JudgeType.Human).ToArray();
         if (report.Mode != expectedMode || report.Status != FactRunStatus.Completed || !report.Published
             || report.CsvSha256 != csvSha256 || report.HumanContentDigest != HumanDigest(humans, report.SchemaVersion)
             || report.ScenarioCount != rows.Count || report.Rows.Count != rows.Count
             || humans.Length == 0 || humans.Length != report.Rows.Count(r => r.Status == FactRowStatus.Answer)) throw Invalid();
+
         foreach (var row in rows)
         {
             var diagnostic = report.Rows.SingleOrDefault(r => r.Number == row.Metadata.Number) ?? throw Invalid();
             if (diagnostic.Question != row.Metadata.Question || diagnostic.Category != row.Metadata.Category
                 || diagnostic.ScenarioType != row.Metadata.ScenarioType) throw Invalid();
             ValidateRuntime(diagnostic.Runtime, row.Scenario);
+
+            // Evidence text in an extraction report must match the original scenario slice.
             if (diagnostic.Outcome?.Extraction is { } extraction)
                 foreach (var span in extraction.Evidence.SelectMany(e => e.Spans))
                 {
@@ -103,6 +135,7 @@ public static class FactRunReportJson
                     var text = ResolveText(row.Scenario, diagnostic.Runtime, reference);
                     if (span.Text != text.Substring(span.Start, span.Length)) throw Invalid();
                 }
+
             var human = humans.SingleOrDefault(h => h.Number == row.Metadata.Number);
             if (diagnostic.Status != FactRowStatus.Answer)
             {
@@ -118,6 +151,7 @@ public static class FactRunReportJson
         }
     }
 
+    /// <summary>Compares input JSON, treating missing and explicit null as equivalent.</summary>
     private static bool SameInput(JsonElement? left, JsonElement? right)
     {
         // Missing and defined JSON null both serialize as Input:null.
@@ -126,6 +160,7 @@ public static class FactRunReportJson
         return right is { } value && JsonElement.DeepEquals(left.Value, value);
     }
 
+    /// <summary>Checks runtime identities, source coverage, and verifier order against the authored scenario.</summary>
     public static void ValidateRuntime(FactRuntimeSnapshot runtime, FactScenario scenario)
     {
         ValidateRuntimeShape(runtime);
@@ -148,14 +183,19 @@ public static class FactRunReportJson
         CheckCoverage(FactScenarioEvidenceField.Content, null, scenario.Input.Source.Content);
         foreach (var answer in runtime.AnswerIdentities)
             CheckCoverage(FactScenarioEvidenceField.Answer, answer.AnswerId, clarifications.Single(c => c.Key == answer.ClarificationKey).Answer);
+
+        // Candidate indices in the response refer to this exact sequence.
         var candidates = scenario.Input.Candidates ?? [];
         if (runtime.VerifierCandidates.Count != candidates.Count) throw Invalid();
         for (var i = 0; i < candidates.Count; i++)
         {
-            var a = candidates[i]; var b = runtime.VerifierCandidates[i];
+            var a = candidates[i];
+            var b = runtime.VerifierCandidates[i];
             if (b.CandidateIndex != i || b.Claim != a.Claim || b.EntityKey != a.EntityKey || b.EntityType != a.EntityType
                 || b.SourceQuote != a.SourceQuote || b.SourceKind != FactScenarioSourceKind.Entry || a.SourceKind != FactScenarioSourceKind.Entry) throw Invalid();
         }
+
+        // Require a complete partition: no gaps, overlaps, or missing tail text.
         void CheckCoverage(FactScenarioEvidenceField field, Guid? answerId, string text)
         {
             var end = 0;
@@ -168,6 +208,7 @@ public static class FactRunReportJson
         }
     }
 
+    /// <summary>Checks intrinsic runtime constraints before binding to a particular scenario.</summary>
     private static void ValidateRuntimeShape(FactRuntimeSnapshot runtime)
     {
         if (runtime.EntryId == Guid.Empty || runtime.JobId == Guid.Empty || runtime.EntryId == runtime.JobId
@@ -193,6 +234,7 @@ public static class FactRunReportJson
         }
     }
 
+    /// <summary>Finds the full source string addressed by a span reference.</summary>
     internal static string ResolveText(FactScenario scenario, FactRuntimeSnapshot runtime, FactSpanReference span)
     {
         if (span.Field != FactScenarioEvidenceField.Answer)
@@ -210,6 +252,7 @@ public static class FactRunReportJson
         return (scenario.Input.Clarifications ?? []).SingleOrDefault(c => c.Key == identity.ClarificationKey)?.Answer ?? throw Invalid();
     }
 
+    /// <summary>Checks the report envelope and consistency among its status, rows, and outcomes.</summary>
     private static void Validate(FactRunReport report)
     {
         if (report.SchemaVersion is not (FactRunReport.LegacySchemaVersion or FactRunReport.CurrentSchemaVersion) || report.RunId == Guid.Empty || !Enum.IsDefined(report.Mode) || !Enum.IsDefined(report.Status)
@@ -225,6 +268,8 @@ public static class FactRunReportJson
                 || row.RuntimeDigest != RuntimeDigest(row.Runtime) || !Enum.IsDefined(row.Capture.Stage) || row.Capture.CallbackCount < 0
                 || (row.Capture.Stage == FactCaptureStage.NoResponse) != (row.Capture.CallbackCount == 0)
                 || (row.Status == FactRowStatus.TechnicalFailure) != (row.Failure is not null)) throw Invalid();
+
+            // Comparison judging does not capture another target response or typed fact outcome.
             var target = report.Mode is FactRunMode.Extract or FactRunMode.Validate;
             ValidateCapture(row.Capture);
             if (!target && (row.Outcome is not null || row.Capture.Stage != FactCaptureStage.NoResponse)) throw Invalid();
@@ -257,6 +302,8 @@ public static class FactRunReportJson
             if (row.Outcome is { } outcome) ValidateOutcome(outcome, row.Runtime);
         }
     }
+
+    /// <summary>Checks that retained diagnostic text and JSON match the callback stage.</summary>
     private static void ValidateCapture(FactCaptureSnapshot capture)
     {
         var unadmitted = capture.Stage is FactCaptureStage.Captured or FactCaptureStage.CallbackRejected;
@@ -271,6 +318,7 @@ public static class FactRunReportJson
         }
     }
 
+    /// <summary>Checks the typed outcome variant, its counts, and references into runtime provenance.</summary>
     private static void ValidateOutcome(FactOutcomeSnapshot outcome, FactRuntimeSnapshot runtime)
     {
         if (!Enum.IsDefined(outcome.Kind) || outcome.CandidateCount is < 0 or >= 200 || outcome.QuestionCount is < 0 or > 20
@@ -301,6 +349,8 @@ public static class FactRunReportJson
                         || s.Length != original.Utf16Length || s.SourceKind != original.Kind || s.AnswerId != original.AnswerId
                         || s.Text is null || s.Text.Length != s.Length || !WellFormedUtf16(s.Text)) throw Invalid();
             }
+
+            // Bind feedback to the recorded runtime identities and fingerprints before checking its findings.
             if (value.Feedback is { } feedback)
             {
                 if (feedback.Version != 1 || feedback.GenerationId != runtime.JobId || feedback.EntryId != runtime.EntryId
@@ -329,14 +379,20 @@ public static class FactRunReportJson
             ValidateQuestions(value.Result.Questions, runtime, spans);
         }
     }
+
+    /// <summary>Checks the text bounds of a candidate stored in an outcome.</summary>
     private static void ValidateCandidate(string claim, string key, string type, string quote)
     {
         if (!BoundedText(claim, 4000) || !BoundedText(key, 300) || !BoundedText(type, 100) || !BoundedText(quote, 20000)) throw Invalid();
     }
+
+    /// <summary>Checks a single question's key, length, and terminal question mark.</summary>
     private static void ValidateQuestion(string key, string text)
     {
         if (!BoundedText(key, 100) || !BoundedText(text, 2000) || !text.EndsWith("?", StringComparison.Ordinal)) throw Invalid();
     }
+
+    /// <summary>Checks question uniqueness, shared capacity with saved answers, and cited evidence.</summary>
     private static void ValidateQuestions(IReadOnlyList<FactOutcomeQuestionDto> questions, FactRuntimeSnapshot runtime,
         IReadOnlyDictionary<string, FactSpanReference> spans)
     {
@@ -349,6 +405,8 @@ public static class FactRunReportJson
             ValidateEvidenceIds(q.EvidenceIds, true, spans);
         }
     }
+
+    /// <summary>Checks an assessment's candidate index, score, issues, and evidence.</summary>
     private static void ValidateAssessment(int index, int count, bool supported, double score,
         IReadOnlyList<FactScenarioIssue> issues, IReadOnlyList<string> ids, IReadOnlyDictionary<string, FactSpanReference> spans)
     {
@@ -356,25 +414,42 @@ public static class FactRunReportJson
             || issues.Any(i => !Enum.IsDefined(i)) || issues.Distinct().Count() != issues.Count) throw Invalid();
         ValidateEvidenceIds(ids, supported, spans);
     }
+
+    /// <summary>Checks that citations are known, unique, and present when required.</summary>
     private static void ValidateEvidenceIds(IReadOnlyList<string> ids, bool required, IReadOnlyDictionary<string, FactSpanReference> spans)
     {
         if (ids is null || ids.Count > 81 || (required && ids.Count == 0) || ids.Any(id => string.IsNullOrWhiteSpace(id) || !spans.ContainsKey(id))
             || ids.Distinct(StringComparer.Ordinal).Count() != ids.Count) throw Invalid();
     }
-    private static bool BoundedText(string value, int maximum) => !string.IsNullOrWhiteSpace(value) && value.Length <= maximum && WellFormedUtf16(value);
+
+    /// <summary>Checks that text is nonblank, within its limit, and well-formed UTF-16.</summary>
+    private static bool BoundedText(string value, int maximum) =>
+        !string.IsNullOrWhiteSpace(value) && value.Length <= maximum && WellFormedUtf16(value);
+
+    /// <summary>Rejects unpaired UTF-16 surrogate code units.</summary>
     private static bool WellFormedUtf16(string value)
     {
         for (var i = 0; i < value.Length; i++)
             if (char.IsHighSurrogate(value[i]))
-            { if (++i >= value.Length || !char.IsLowSurrogate(value[i])) return false; }
-            else if (char.IsLowSurrogate(value[i])) return false;
+            {
+                if (++i >= value.Length || !char.IsLowSurrogate(value[i])) return false;
+            }
+            else if (char.IsLowSurrogate(value[i]))
+                return false;
         return true;
     }
 
+    /// <summary>Checks the format of a lower-case SHA-256 hex digest.</summary>
     private static bool IsDigest(string value) => value.Length == 64 && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
+
+    /// <summary>Checks whether a UTF-16 offset cuts through a surrogate pair.</summary>
     private static bool SplitsPair(string text, int index) => index > 0 && index < text.Length
         && char.IsHighSurrogate(text[index - 1]) && char.IsLowSurrogate(text[index]);
+
+    /// <summary>Creates the shared validation error without echoing report content.</summary>
     internal static FormatException Invalid() => new("Invalid or unbound fact run report.");
+
+    /// <summary>Rejects duplicate property names recursively in a JSON value.</summary>
     internal static void CheckJson(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Object)
@@ -383,8 +458,12 @@ public static class FactRunReportJson
             if (properties.Select(p => p.Name).Distinct(StringComparer.Ordinal).Count() != properties.Length) throw Invalid();
             foreach (var p in properties) CheckJson(p.Value);
         }
-        else if (element.ValueKind == JsonValueKind.Array) foreach (var item in element.EnumerateArray()) CheckJson(item);
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray())
+                CheckJson(item);
     }
+
+    /// <summary>Writes JSON for hashing with object properties sorted and array order preserved.</summary>
     private static void WriteNormalized(Utf8JsonWriter writer, JsonElement element)
     {
         CheckJson(element);
@@ -392,27 +471,46 @@ public static class FactRunReportJson
         {
             writer.WriteStartObject();
             foreach (var p in element.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal))
-            { writer.WritePropertyName(p.Name); WriteNormalized(writer, p.Value); }
+            {
+                writer.WritePropertyName(p.Name);
+                WriteNormalized(writer, p.Value);
+            }
             writer.WriteEndObject();
         }
         else if (element.ValueKind == JsonValueKind.Array)
-        { writer.WriteStartArray(); foreach (var item in element.EnumerateArray()) WriteNormalized(writer, item); writer.WriteEndArray(); }
-        else element.WriteTo(writer);
+        {
+            writer.WriteStartArray();
+            foreach (var item in element.EnumerateArray())
+                WriteNormalized(writer, item);
+            writer.WriteEndArray();
+        }
+        else
+            element.WriteTo(writer);
     }
+
+    /// <summary>Provides strict string converters for enum properties in the report.</summary>
     private sealed class ClosedEnumConverterFactory : JsonConverterFactory
     {
+        /// <summary>Identifies enum types supported by the factory.</summary>
         public override bool CanConvert(Type typeToConvert) => typeToConvert.IsEnum;
+
+        /// <summary>Constructs the strict converter for the requested enum type.</summary>
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
             (JsonConverter)Activator.CreateInstance(typeof(ClosedEnumConverter<>).MakeGenericType(typeToConvert))!;
     }
+
+    /// <summary>Restricts enum JSON to exact declared names.</summary>
+    /// <typeparam name="T">The enum type being converted.</typeparam>
     private sealed class ClosedEnumConverter<T> : JsonConverter<T> where T : struct, Enum
     {
+        /// <summary>Accepts an exact named value, not a number or a differently cased name.</summary>
         public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             if (reader.TokenType != JsonTokenType.String || !Enum.TryParse<T>(reader.GetString(), false, out var value)
                 || Enum.GetName(value) != reader.GetString()) throw new JsonException();
             return value;
         }
+        /// <summary>Writes the declared name of a defined enum value.</summary>
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
         {
             if (!Enum.IsDefined(value)) throw new JsonException();

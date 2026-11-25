@@ -4,10 +4,13 @@ using ProjectTimeline.Evaluation;
 
 namespace ProjectTimeline.FactsEvaluator;
 
+/// <summary>Canonical publication committed, but the final report could not be written.</summary>
 internal sealed class FactReportFinalizationException : Exception;
 
+/// <summary>Runs fact-model batches, records per-row diagnostics, and publishes eligible responses.</summary>
 public static class FactEvaluationRunner
 {
+    /// <summary>Captures target responses for a prepared legacy extraction or verification suite.</summary>
     public static async Task<FactRunResult> RunAsync(FactPreparedSuite suite, Func<FactEvaluationAgents> factory,
         CancellationToken ct = default)
     {
@@ -16,16 +19,20 @@ public static class FactEvaluationRunner
         var humans = new List<EvaluationEntry>();
         FactEvaluationAgents? agents = null;
         var report = NewReport(suite);
+
         try
         {
             foreach (var row in suite.Rows)
             {
                 ct.ThrowIfCancellationRequested();
                 var capture = new FactAttemptCapture();
+                // Each row has its own deadline while still observing cancellation of the suite.
                 using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 lifetime.CancelAfter(TimeSpan.FromSeconds(suite.Command.TimeoutSeconds));
+
                 try
                 {
+                    // Don't construct the provider until there is a row to run.
                     agents ??= factory();
                     if (suite.Command.IsValidation)
                     {
@@ -69,7 +76,9 @@ public static class FactEvaluationRunner
             return new(2, false, suite.ReportPath, report);
         }
 
-        void Record<T>(FactPreparedRow row, FactAgentAttempt<T> attempt, FactOutcomeSnapshot? outcome, bool noModel) where T : class
+        // Only an admitted response from a completed production call becomes a human-role entry.
+        void Record<T>(
+            FactPreparedRow row, FactAgentAttempt<T> attempt, FactOutcomeSnapshot? outcome, bool noModel) where T : class
         {
             ct.ThrowIfCancellationRequested();
             var snapshot = new FactCaptureSnapshot(attempt.CaptureStage, attempt.CallbackCount, attempt.RawTextTruncated,
@@ -89,6 +98,7 @@ public static class FactEvaluationRunner
         }
     }
 
+    /// <summary>Builds a diagnostic snapshot even if the agent invocation did not return.</summary>
     internal static FactCaptureSnapshot Capture(FactAttemptCapture capture)
     {
         var snapshot = capture.Snapshot;
@@ -105,14 +115,19 @@ public static class FactEvaluationRunner
         return new(snapshot.Stage, snapshot.CallbackCount, snapshot.TextTruncated, diagnostic,
             snapshot.Stage is FactCaptureStage.Captured or FactCaptureStage.CallbackRejected ? snapshot.Text : null);
     }
+
+    /// <summary>Binds row metadata and its runtime digest to the attempt diagnostics.</summary>
     internal static FactRowDiagnostic Diagnostic(FactPreparedRow row, FactRowStatus status, FactFailureDto? failure,
         FactCaptureSnapshot capture, FactOutcomeSnapshot? outcome) => new(row.Metadata.Number, row.Metadata.Question,
             row.Metadata.Category, row.Metadata.ScenarioType, row.Runtime!, FactRunReportJson.RuntimeDigest(row.Runtime!),
             status, failure, capture, outcome);
+
+    /// <summary>Creates an unpublished report with provenance for the prepared batch.</summary>
     internal static FactRunReport NewReport(FactPreparedSuite suite) => new(FactRunReport.CurrentSchemaVersion, Guid.NewGuid(), suite.Command.Mode,
         FactRunStatus.Completed, false, suite.CsvSha256,
         FactRunReportJson.HumanDigest(suite.Command.IsJudge ? suite.Snapshot.Entries : [], FactRunReport.CurrentSchemaVersion), suite.Rows.Count, []);
 
+    /// <summary>Writes the report, replaces canonical entries for one role, then marks publication.</summary>
     internal static async Task<FactRunResult> PublishAsync(FactPreparedSuite suite, FactRunReport report,
         IReadOnlyList<EvaluationEntry> entries, JudgeType role, CancellationToken ct)
     {
@@ -122,6 +137,7 @@ public static class FactEvaluationRunner
         ct.ThrowIfCancellationRequested();
         try
         {
+            // Recheck file identity and use the prepared version to avoid a stale overwrite.
             FactSuitePreparation.CheckUnlinked(suite.Command.Comparison);
             await new EvaluationFileStore(suite.Command.Comparison).ReplaceJudgeEntriesAsync(role, entries, suite.Snapshot.Version, ct);
         }
@@ -131,9 +147,18 @@ public static class FactEvaluationRunner
             await suite.WriteReportAsync(report);
             return new(2, false, suite.ReportPath, report);
         }
+
         report = report with { Published = true };
-        try { await suite.WriteReportAsync(report); }
-        catch (Exception) { throw new FactReportFinalizationException(); }
+        try
+        {
+            await suite.WriteReportAsync(report);
+        }
+        catch (Exception)
+        {
+            // Publication already committed; do not treat this as an ordinary failed attempt.
+            throw new FactReportFinalizationException();
+        }
+
         return new(report.Rows.Any(r => r.Status == FactRowStatus.TechnicalFailure) ? 2 : 0, true, suite.ReportPath, report);
     }
 }

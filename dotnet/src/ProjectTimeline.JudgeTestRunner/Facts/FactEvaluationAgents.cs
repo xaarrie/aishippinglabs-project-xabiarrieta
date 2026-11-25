@@ -13,9 +13,15 @@ public sealed class FactEvaluationAgents
 {
     private readonly ICustomChatClient client;
     private readonly Func<ICustomAgent>? agentFactory;
+
+    /// <summary>Gets the model selected by the production extraction agent.</summary>
     public string Model { get; }
 
-    public FactEvaluationAgents(ICustomChatClient client, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, Func<ICustomAgent>? agentFactory = null)
+    /// <summary>Configures the production model and optional caller-owned agent factory.</summary>
+    public FactEvaluationAgents(
+        ICustomChatClient client,
+        string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel,
+        Func<ICustomAgent>? agentFactory = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         this.client = client;
@@ -23,25 +29,36 @@ public sealed class FactEvaluationAgents
         Model = new TimelineFactExtractionAgent(client, model).Model;
     }
 
-    public static FactEvaluationAgents CreateOpenAI(string apiKey, string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel, HttpClient? transport = null)
+    /// <summary>Creates an OpenAI-backed instance without enabling content telemetry.</summary>
+    public static FactEvaluationAgents CreateOpenAI(
+        string apiKey,
+        string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel,
+        HttpClient? transport = null)
         => new(new CustomOpenAIClient(apiKey, transport, isolateHarnessFacilities: true,
             telemetryOptions: new AgentTelemetryOptions(false)), model);
 
+    /// <summary>Runs production extraction once against the materialized source.</summary>
     public Task<FactAgentAttempt<TimelineFactExtractionOutcome>> ExtractAsync(MaterializedFactScenario scenario,
         FactAttemptCapture? capture = null, CancellationToken ct = default) => RunAsync(
             (factory, token) => new TimelineFactExtractionAgent(client, Model, factory).ExtractOutcomeAsync(scenario.Source, token), capture, ct);
 
+    /// <summary>Runs production verification once against the source and seeded candidates.</summary>
     public Task<FactAgentAttempt<TimelineFactVerificationOutcome>> VerifyAsync(MaterializedFactScenario scenario,
         FactAttemptCapture? capture = null, CancellationToken ct = default) => RunAsync(
             (factory, token) => new TimelineFactSemanticVerifierAgent(client, Model, factory)
                 .VerifyOutcomeAsync(scenario.Source, scenario.Candidates, token), capture, ct);
 
+    /// <summary>Runs the production operation with capture and translates sanitized provider failures.</summary>
     private async Task<FactAgentAttempt<TOutcome>> RunAsync<TOutcome>(
-        Func<Func<ICustomAgent>, CancellationToken, Task<TOutcome>> run, FactAttemptCapture? capture, CancellationToken ct) where TOutcome : class
+        Func<Func<ICustomAgent>, CancellationToken, Task<TOutcome>> run,
+        FactAttemptCapture? capture,
+        CancellationToken ct) where TOutcome : class
     {
         var state = capture ?? new FactAttemptCapture();
         state.Snapshot = new(FactCaptureStage.NoResponse, 0, null, false);
         ct.ThrowIfCancellationRequested();
+
+        // Give production a factory that attaches this invocation's capture state.
         ICustomAgent CreateAgent()
         {
             // Sanitize below native SDK tracing as well as above the public attempt boundary.
@@ -51,6 +68,7 @@ public sealed class FactEvaluationAgents
                     telemetryOptions: new AgentTelemetryOptions(false)));
             return new CapturingStructuredAgent(inner, state);
         }
+
         try
         {
             var outcome = await run(CreateAgent, ct);
@@ -65,21 +83,44 @@ public sealed class FactEvaluationAgents
         // Caller cancellation intentionally propagates natively. The supplied state remains readable.
     }
 
+    /// <summary>Replaces provider exception details with the fact runner's closed failure codes.</summary>
+    /// <param name="inner">The chat client making the provider request.</param>
     private sealed class SanitizedChatClient(IChatClient inner) : DelegatingChatClient(inner)
     {
-        public override async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
-            ChatOptions? options = null, CancellationToken cancellationToken = default)
+        /// <summary>Forwards the request while distinguishing cancellation from provider timeouts.</summary>
+        public override async Task<ChatResponse> GetResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            CancellationToken cancellationToken = default)
         {
-            try { return await base.GetResponseAsync(messages, options, cancellationToken); }
-            catch (TimelineFactProviderException) { throw; }
+            try
+            {
+                return await base.GetResponseAsync(messages, options, cancellationToken);
+            }
+            catch (TimelineFactProviderException)
+            {
+                throw;
+            }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            { throw new OperationCanceledException(cancellationToken); }
-            catch (OperationCanceledException) { throw new TimelineFactProviderException("Timeout"); }
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw new TimelineFactProviderException("Timeout");
+            }
             catch (ClientResultException error)
-            { throw new TimelineFactProviderException(error.Status == 429 ? "RateLimited" : "Unavailable"); }
+            {
+                throw new TimelineFactProviderException(error.Status == 429 ? "RateLimited" : "Unavailable");
+            }
             catch (Exception error) when (error is JsonException or InvalidOperationException)
-            { throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope"); }
-            catch (Exception) { throw new TimelineFactProviderException("Unavailable"); }
+            {
+                throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+            }
+            catch (Exception)
+            {
+                throw new TimelineFactProviderException("Unavailable");
+            }
         }
     }
 }

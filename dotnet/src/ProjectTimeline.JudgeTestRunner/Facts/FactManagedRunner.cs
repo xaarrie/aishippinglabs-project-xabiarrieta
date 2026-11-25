@@ -8,12 +8,25 @@ namespace ProjectTimeline.FactsEvaluator;
 /// <summary>Serializes the paid phases and commits each response with its original fact provenance.</summary>
 public static class FactManagedRunner
 {
+    /// <summary>A durable checkpoint for one case's target or judge attempt.</summary>
+    /// <param name="State">Recorded attempt phase or terminal status.</param>
+    /// <param name="Entry">Serialized entry available for publication in the ready phase.</param>
+    /// <param name="Report">Fact provenance or diagnostics, when recorded.</param>
     private sealed record Phase(string State, string? Entry = null, JsonElement? Report = null);
+
+    /// <summary>Encodes validated report JSON for storage in the run log.</summary>
     private static JsonElement EncodeReport(FactRunReport report) => JsonSerializer.Deserialize<JsonElement>(FactRunReportJson.Serialize(report));
 
-    public static async Task<int> RunAsync(FactCommandOptions command, string testId, TextWriter output, TextWriter error,
-        Func<string, string?>? environment, Func<string, string, FactEvaluationAgents>? factFactory,
-        Func<string, string, int, StructuredComparisonJudge>? judgeFactory, CancellationToken ct,
+    /// <summary>Resumes a managed suite without replaying unfinished or failed model attempts.</summary>
+    public static async Task<int> RunAsync(
+        FactCommandOptions command,
+        string testId,
+        TextWriter output,
+        TextWriter error,
+        Func<string, string?>? environment,
+        Func<string, string, FactEvaluationAgents>? factFactory,
+        Func<string, string, int, StructuredComparisonJudge>? judgeFactory,
+        CancellationToken ct,
         Action? beforeTargetPublication = null)
     {
         var run = await EvaluationTestRun.OpenAsync(command.EvaluationsRoot, testId,
@@ -22,7 +35,9 @@ public static class FactManagedRunner
         if (new FileInfo(lockPath).LinkTarget is not null ||
             (Path.Exists(lockPath) && (File.GetAttributes(lockPath) & FileAttributes.ReparsePoint) != 0))
             throw new IOException("Invalid worker lock.");
+        // Hold the exclusive worker lease across snapshot checks, model calls, and publication.
         await using var lease = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
         var bytes = await File.ReadAllBytesAsync(run.CsvPath, ct);
         var hash = FactRunReportJson.HashBytes(bytes);
         using var reader = new StreamReader(new MemoryStream(bytes, false), new UTF8Encoding(false, true), false);
@@ -46,14 +61,19 @@ public static class FactManagedRunner
                 llm.ScenarioType != human.ScenarioType || !System.Text.Json.JsonElement.DeepEquals(llm.Response, human.Response) ||
                 (llm.Input?.GetRawText() ?? "null") != (human.Input?.GetRawText() ?? "null")) throw new FormatException("Unbound judge response.");
         }
+
         FactEvaluationAgents? agents = null;
         StructuredComparisonJudge? judge = null;
-        var failures = 0; var added = 0;
+        var failures = 0;
+        var added = 0;
+
+        // Only a case requiring a new provider call needs a launch-process key.
         string Key()
         {
             var key = (environment ?? Environment.GetEnvironmentVariable)("OPENAI_API_KEY");
             return string.IsNullOrWhiteSpace(key) ? throw new InvalidOperationException("Missing launch-process key.") : key;
         }
+
         try
         {
             foreach (var original in rows)
@@ -67,6 +87,7 @@ public static class FactManagedRunner
                     var previous = await run.ReadLogSectionAsync<Phase>(targetKey, ct);
                     if (previous is { State: "Ready", Entry: not null, Report: not null })
                     {
+                        // Recover an already captured response only after rechecking its provenance.
                         human = EvaluationJsonl.Deserialize(previous.Entry);
                         var report = FactRunReportJson.Parse(previous.Report.Value.GetRawText());
                         FactRunReportJson.ValidateForJudge(report, judgeMode, hash, [original], [human]);
@@ -76,7 +97,12 @@ public static class FactManagedRunner
                     }
                     else if (previous is not null)
                     {
-                        if (previous.State != "NoModel") { failures++; await error.WriteLineAsync($"Technical gap: Number={original.Metadata.Number}, Code=PreviousAttemptRequiresNewTestId."); }
+                        // An earlier attempt is not permission to spend again on this test ID.
+                        if (previous.State != "NoModel")
+                        {
+                            failures++;
+                            await error.WriteLineAsync($"Technical gap: Number={original.Metadata.Number}, Code=PreviousAttemptRequiresNewTestId.");
+                        }
                         continue;
                     }
                     else
@@ -87,6 +113,7 @@ public static class FactManagedRunner
                         var row = original with { Fixture = fixture, Runtime = runtime };
                         if (command.IsValidation && fixture.Candidates.Count == 0)
                         {
+                            // Empty verification has an outcome but no model response to publish.
                             var outcome = FactOutcomeSnapshot.FromVerification(new(
                                 ProjectTimeline.BusinessLogic.Agents.AgentModels.TimelineFactVerificationDisposition.Approved,
                                 new() { Assessments = [] }));
@@ -118,6 +145,7 @@ public static class FactManagedRunner
                         }
                         catch (OperationCanceledException)
                         {
+                            // Cancellation must not erase a checkpoint that can still be published later.
                             var durable = await run.ReadLogSectionAsync<Phase>(targetKey, CancellationToken.None);
                             if (durable?.State == "Ready")
                             {
@@ -132,7 +160,8 @@ public static class FactManagedRunner
                             var report = Report(row, diagnostic, null, false, status == FactRowStatus.Cancelled ? FactRunStatus.Cancelled : FactRunStatus.Completed);
                             await run.WriteLogSectionAsync(targetKey, new Phase(status.ToString(), Report: EncodeReport(report)), CancellationToken.None);
                             if (ct.IsCancellationRequested) throw;
-                            failures++; continue;
+                            failures++;
+                            continue;
                         }
                         catch (Exception)
                         {
@@ -144,13 +173,16 @@ public static class FactManagedRunner
                                 var report = Report(row, diagnostic, null, false, FactRunStatus.Completed);
                                 await run.WriteLogSectionAsync(targetKey, new Phase("Failed", Report: EncodeReport(report)), CancellationToken.None);
                             }
-                            failures++; continue;
+                            failures++;
+                            continue;
                         }
                         if (human is null) continue;
                         validated[human.Number] = await ValidateEvidence(human, original);
                         added++;
                     }
                 }
+
+                // The judge phase uses the canonical target row and its saved evidence.
                 if (!command.IsJudge) continue;
                 snapshot = await run.ReadAsync(ct);
                 if (snapshot.Entries.Any(e => e.Number == human.Number && e.JudgeType == JudgeType.LLM)) continue;
@@ -163,14 +195,23 @@ public static class FactManagedRunner
                     var entry = EvaluationJsonl.Deserialize(phase.Entry);
                     if (entry.JudgeType != JudgeType.LLM || entry.Number != human.Number || entry.Rating is null ||
                         !System.Text.Json.JsonElement.DeepEquals(entry.Response, human.Response)) throw new FormatException("Unbound judge phase.");
-                    await run.PublishCaseAsync(entry, ct); added++; continue;
+                    await run.PublishCaseAsync(entry, ct);
+                    added++;
+                    continue;
                 }
-                if (phase is not null) { failures++; await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=PreviousAttemptRequiresNewTestId."); continue; }
+                if (phase is not null)
+                {
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=PreviousAttemptRequiresNewTestId.");
+                    continue;
+                }
                 var input = FactComparisonInput.Create(bound, bound.Runtime!, human, command.IsValidation);
                 if (input.Utf8Bytes > FactComparisonInput.MaximumUtf8Bytes)
                 {
                     await run.WriteLogSectionAsync(judgeKey, new Phase("InputLimit"), ct);
-                    failures++; await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=InputLimit."); continue;
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=InputLimit.");
+                    continue;
                 }
                 judge ??= judgeFactory is null ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds))
                     : judgeFactory(Key(), command.Model, command.TimeoutSeconds);
@@ -182,21 +223,31 @@ public static class FactManagedRunner
                         throw new ComparisonJudgeException("ResponseSchema");
                     var entry = new EvaluationEntry(DateTimeOffset.UtcNow, human.Number, human.Question, human.Category, human.ScenarioType,
                         result.Rating, null, result.Explanation, JudgeType.LLM, human.Response, human.Input);
+                    // Make the judgment recoverable before attempting canonical publication.
                     await run.WriteLogSectionAsync(judgeKey, new Phase("Ready", EvaluationJsonl.Serialize(entry)), CancellationToken.None);
-                    await run.PublishCaseAsync(entry, ct); added++;
+                    await run.PublishCaseAsync(entry, ct);
+                    added++;
                 }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    throw;
+                }
                 catch (ComparisonJudgeException ex)
                 {
                     await run.WriteLogSectionAsync(judgeKey, new Phase(ex.ReasonCode), CancellationToken.None);
-                    failures++; await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code={ex.ReasonCode}.");
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code={ex.ReasonCode}.");
                 }
             }
             await output.WriteLineAsync($"Published={added}; TechnicalGaps={failures}; Log={run.LogPath}.");
             return failures == 0 ? 0 : 2;
         }
-        finally { judge?.Dispose(); }
+        finally
+        {
+            judge?.Dispose();
+        }
 
+        // Bind persisted case evidence to this exact scenario and canonical target response.
         async Task<FactRunReport> ValidateEvidence(EvaluationEntry human, FactPreparedRow row)
         {
             var serialized = await run.ReadLogSectionAsync<JsonElement?>(EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, human.Number), ct)
@@ -206,10 +257,19 @@ public static class FactManagedRunner
             FactRunReportJson.ValidateForJudge(report, judgeMode, hash, [row], [human]);
             return report;
         }
+
+        // Unlike a legacy batch report, a managed report binds one case to the frozen CSV.
         FactRunReport Report(FactPreparedRow row, FactRowDiagnostic diagnostic, EvaluationEntry? human, bool published, FactRunStatus status) =>
             new(FactRunReport.CurrentSchemaVersion, Guid.NewGuid(), targetMode, status, published, hash,
                 FactRunReportJson.HumanDigest(human is null ? [] : [human], FactRunReport.CurrentSchemaVersion), 1, [diagnostic]);
-        async Task<EvaluationEntry?> Record<T>(FactPreparedRow row, FactAgentAttempt<T> attempt, FactOutcomeSnapshot? outcome, bool noModel, string key) where T : class
+
+        // Save diagnostics for every completed attempt, but publish only eligible responses.
+        async Task<EvaluationEntry?> Record<T>(
+            FactPreparedRow row,
+            FactAgentAttempt<T> attempt,
+            FactOutcomeSnapshot? outcome,
+            bool noModel,
+            string key) where T : class
         {
             ct.ThrowIfCancellationRequested();
             var capture = new FactCaptureSnapshot(attempt.CaptureStage, attempt.CallbackCount, attempt.RawTextTruncated,
@@ -223,17 +283,33 @@ public static class FactManagedRunner
                 entry = new(DateTimeOffset.UtcNow, m.Number, m.Question, m.Category, m.ScenarioType, null, null, "", JudgeType.Human, response, m.Input);
                 status = FactRowStatus.Answer;
             }
-            else if (attempt.Failure is { } problem) { status = FactRowStatus.TechnicalFailure; failure = new(problem.Code, problem.DiagnosticCode); }
-            else if (noModel && attempt.Outcome is not null && attempt.CaptureStage == FactCaptureStage.NoResponse) status = FactRowStatus.NoModel;
-            else { status = FactRowStatus.TechnicalFailure; failure = new("InvalidResponse", "ResponseSchema"); }
+            else if (attempt.Failure is { } problem)
+            {
+                status = FactRowStatus.TechnicalFailure;
+                failure = new(problem.Code, problem.DiagnosticCode);
+            }
+            else if (noModel && attempt.Outcome is not null && attempt.CaptureStage == FactCaptureStage.NoResponse)
+                status = FactRowStatus.NoModel;
+            else
+            {
+                status = FactRowStatus.TechnicalFailure;
+                failure = new("InvalidResponse", "ResponseSchema");
+            }
+
             var diagnostic = FactEvaluationRunner.Diagnostic(row, status, failure, capture, outcome);
             var report = EncodeReport(Report(row, diagnostic, entry, entry is not null, FactRunStatus.Completed));
             if (entry is null)
             {
                 await run.WriteLogSectionAsync(key, new Phase(status.ToString(), Report: report), CancellationToken.None);
-                if (failure is not null) { failures++; await error.WriteLineAsync($"Technical gap: Number={row.Metadata.Number}, Code={failure.Code}, DiagnosticCode={failure.DiagnosticCode ?? "None"}."); }
+                if (failure is not null)
+                {
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={row.Metadata.Number}, Code={failure.Code}, DiagnosticCode={failure.DiagnosticCode ?? "None"}.");
+                }
                 return null;
             }
+
+            // Validate the recoverable checkpoint before publishing the response with its evidence.
             FactRunReportJson.ValidateForJudge(FactRunReportJson.Parse(report.GetRawText()), judgeMode, hash, [row], [entry]);
             await run.WriteLogSectionAsync(key, new Phase("Ready", EvaluationJsonl.Serialize(entry), report), CancellationToken.None);
             beforeTargetPublication?.Invoke();
