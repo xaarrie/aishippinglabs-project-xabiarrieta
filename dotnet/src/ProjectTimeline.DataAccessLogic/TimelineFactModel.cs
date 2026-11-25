@@ -3,25 +3,32 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ProjectTimeline.DataAccessLogic;
 
+/// <summary>Defines mappings for facts, their evidence and related processing jobs.</summary>
 public static class TimelineFactModel
 {
+    /// <summary>Configures fact storage, relationships and concurrency, enabling vector mapping for PostgreSQL.</summary>
     public static void Configure(ModelBuilder b, bool postgres)
     {
         b.Entity<Timeline>().Property(x => x.FactRevision).IsConcurrencyToken();
         // Existing columns are compare-and-swap tokens; this needs no schema migration.
         foreach (var name in new[] { "Title", "Content", "TimelineId", "EntryNumber", "AuthorId", "Status", "CreatedAtUtc" })
             b.Entity<TimelineEntry>().Property(name).IsConcurrencyToken();
+
+        // Keep the persisted validity flag consistent with the fact status.
         var fact = b.Entity<TimelineFact>();
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_Status",
             "\"Status\" IN ('Draft', 'Accepted', 'Conflict', 'Invalidated') AND ((\"Status\" = 'Invalidated') = NOT \"Valid\")"));
         fact.Property(x => x.Status).IsRequired().HasMaxLength(30).IsConcurrencyToken();
         fact.Property(x => x.Version).IsConcurrencyToken();
         fact.Property(x => x.ConflictReason).HasMaxLength(4000);
+
         var relation = b.Entity<TimelineFactRelation>();
         relation.ToTable("TimelineFactRelations");
         relation.HasKey(x => new { x.FactId, x.RelatedFactId });
         relation.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
         relation.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.RelatedFactId).OnDelete(DeleteBehavior.Restrict);
+
+        // Enforce one provenance shape and, where present, one causal invalidation path per fact.
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_Origin",
             "(\"ExtractionJobId\" IS NULL AND \"CandidateKey\" IS NULL AND \"CreationReviewId\" IS NOT NULL AND \"AdditionId\" IS NOT NULL) OR (\"ExtractionJobId\" IS NOT NULL AND \"CandidateKey\" IS NOT NULL AND \"CreationReviewId\" IS NULL AND \"AdditionId\" IS NULL AND \"SourceKind\" = 'Entry' AND \"ClarificationEvidence\" = '')"));
         fact.ToTable("TimelineEntryFacts", t => t.HasCheckConstraint("CK_TimelineEntryFacts_InvalidationCause",
@@ -45,13 +52,15 @@ public static class TimelineFactModel
         Text(fact.Property(x => x.SourceFingerprint), 64);
         Text(fact.Property(x => x.ClarificationEvidence), 20000);
         Text(fact.Property(x => x.EmbeddingModel), 100);
+
         if (postgres)
         {
             fact.Property(x => x.Embedding).HasColumnType("vector(1536)");
             fact.HasIndex(x => new { x.Claim, x.EntityKey, x.EntityType }).HasDatabaseName("IX_TimelineEntryFacts_FullText")
                 .HasMethod("gin").IsTsVectorExpressionIndex("simple");
         }
-        else fact.Ignore(x => x.Embedding); // Explicitly no vector support on SQLite/InMemory.
+        else
+            fact.Ignore(x => x.Embedding); // Explicitly no vector support on SQLite/InMemory.
 
         var revision = b.Entity<TimelineFactClarificationRevision>();
         revision.ToTable("TimelineFactClarificationRevisions");
@@ -61,18 +70,24 @@ public static class TimelineFactModel
         revision.HasOne<TimelineFactProposal>().WithMany().HasForeignKey(x => x.GenerationId).OnDelete(DeleteBehavior.Restrict);
         revision.HasOne<TimelineFactAddition>().WithMany().HasForeignKey(x => x.AdditionId).OnDelete(DeleteBehavior.Restrict);
         revision.HasOne<TimelineFactClarificationRevision>().WithMany().HasForeignKey(x => x.PriorRevisionId).OnDelete(DeleteBehavior.Restrict);
-        Text(revision.Property(x => x.Claim), 4000); Text(revision.Property(x => x.EntityKey), 300);
-        Text(revision.Property(x => x.EntityType), 100); Text(revision.Property(x => x.SourceQuote), 20000);
-        Text(revision.Property(x => x.SourceKind), 30); Text(revision.Property(x => x.Status), 30);
+        Text(revision.Property(x => x.Claim), 4000);
+        Text(revision.Property(x => x.EntityKey), 300);
+        Text(revision.Property(x => x.EntityType), 100);
+        Text(revision.Property(x => x.SourceQuote), 20000);
+        Text(revision.Property(x => x.SourceKind), 30);
+        Text(revision.Property(x => x.Status), 30);
         revision.Property(x => x.Reason).HasMaxLength(4000);
         revision.Property(x => x.RelatedJson).HasColumnType("text").IsRequired();
         revision.Property(x => x.InvalidationsJson).HasColumnType("text").IsRequired();
+
         var attempt = b.Entity<TimelineFactClarificationAttempt>();
-        attempt.ToTable("TimelineFactClarificationAttempts"); attempt.HasKey(x => x.Id);
+        attempt.ToTable("TimelineFactClarificationAttempts");
+        attempt.HasKey(x => x.Id);
         attempt.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
         attempt.HasOne<User>().WithMany().HasForeignKey(x => x.ActorId).OnDelete(DeleteBehavior.Restrict);
         attempt.HasOne<TimelineFactClarificationRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
-        Text(attempt.Property(x => x.Explanation), 4000); Text(attempt.Property(x => x.Outcome), 30);
+        Text(attempt.Property(x => x.Explanation), 4000);
+        Text(attempt.Property(x => x.Outcome), 30);
 
         var proposal = b.Entity<TimelineFactProposal>();
         proposal.ToTable("TimelineFactProposals");
@@ -93,6 +108,7 @@ public static class TimelineFactModel
         Text(addition.Property(x => x.EntityType), 100);
         Text(addition.Property(x => x.SourceQuote), 20000);
         Text(addition.Property(x => x.SourceKind), 30);
+
         var invalidation = b.Entity<TimelineFactInvalidation>();
         invalidation.ToTable("TimelineFactInvalidations");
         invalidation.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
@@ -104,6 +120,7 @@ public static class TimelineFactModel
         job.ToTable("TimelineFactJobs");
         job.HasOne<TimelineEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.Restrict);
         job.HasOne<TimelineFact>().WithMany().HasForeignKey(x => x.FactId).OnDelete(DeleteBehavior.Restrict);
+        // Work identity is unique; the second index supports scheduling by state and time.
         job.HasIndex(x => x.WorkKey).IsUnique();
         job.HasIndex(x => new { x.State, x.NextAttemptAtUtc, x.LeaseExpiresAtUtc });
         job.Property(x => x.Version).IsConcurrencyToken();
@@ -121,5 +138,7 @@ public static class TimelineFactModel
         job.Property(x => x.LastErrorCode).HasMaxLength(100);
     }
 
-    private static void Text(PropertyBuilder<string> property, int maxLength) => property.IsRequired().HasMaxLength(maxLength);
+    /// <summary>Applies the shared required-text mapping and the given maximum length.</summary>
+    private static void Text(PropertyBuilder<string> property, int maxLength) =>
+        property.IsRequired().HasMaxLength(maxLength);
 }
