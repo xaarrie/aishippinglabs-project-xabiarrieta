@@ -10,22 +10,51 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
 
-// Internal, transient work descriptions, not a persisted resolution ledger or public result schema.
+/// <summary>Describes transient work prepared for one review batch.</summary>
+/// <param name="Id">The zero-based batch ordinal.</param>
+/// <param name="Candidates">The durable candidates assigned to this batch.</param>
+/// <param name="Conversation">The batch's own evidence delivery view.</param>
+/// <param name="Envelope">The source and evidence projected for review.</param>
+/// <param name="Request">The request prepared during fitting.</param>
+/// <param name="InputCost">The measured input tokens for that request.</param>
 internal sealed record TimelineFactReviewBatch(int Id, IReadOnlyList<TimelineFactReviewCandidate> Candidates,
     TimelineFactReviewTools Conversation, object Envelope, TimelineFactOptimizationAgent.PreparedRequest Request, long InputCost);
+
+/// <summary>Links a batch response to the conversation and candidates that produced it.</summary>
+/// <param name="Batch">The originating batch.</param>
+/// <param name="Result">The review response awaiting original-evidence validation.</param>
 internal sealed record TimelineFactReviewBatchResult(TimelineFactReviewBatch Batch, Agents.AgentModels.TimelineFactReviewResult Result);
 
-/// <summary>One trusted counter for the entire operation. Measuring ALWAYS rejects before reservation/accounting.</summary>
+/// <summary>Counts tokens for the whole operation and stops measurement runs before provider reservation or accounting.</summary>
 internal sealed class TimelineFactReviewRequestCounter : IAgentRequestTokenCounter
 {
     private readonly AgentRequestTokenCounter counter = new();
     private bool measuring;
+
+    /// <summary>The count captured by measurement, or null before the counter sees the request.</summary>
     internal long? Measurement { get; private set; }
+
+    /// <summary>The most recent input token count in either mode.</summary>
     internal long LastInputCost { get; private set; }
+
+    /// <summary>The conversation whose continuation allowance is updated during normal counting.</summary>
     internal TimelineFactReviewTools? Conversation { get; set; }
+
+    /// <summary>An optional observer for requests counted outside measurement mode.</summary>
     internal Action<IReadOnlyList<ChatMessage>, ChatOptions, long, CancellationToken>? ActualRequest { get; set; }
-    internal void BeginMeasurement() { if (measuring) throw new InvalidOperationException(); measuring = true; Measurement = null; }
+
+    /// <summary>Starts measurement with no prior result and rejects a nested measurement.</summary>
+    internal void BeginMeasurement()
+    {
+        if (measuring) throw new InvalidOperationException();
+        measuring = true;
+        Measurement = null;
+    }
+
+    /// <summary>Restores normal request counting without clearing the captured measurement.</summary>
     internal void EndMeasurement() => measuring = false;
+
+    /// <summary>Counts the supplied request and either records a dry-run measurement or updates the active conversation.</summary>
     public long CountTokens(IReadOnlyList<ChatMessage> messages, ChatOptions options, CancellationToken ct)
     {
         var count = counter.CountTokens(messages, options, ct);
@@ -42,11 +71,18 @@ internal sealed class TimelineFactReviewRequestCounter : IAgentRequestTokenCount
     }
 }
 
+/// <summary>Packs connected candidate groups into review requests without dropping candidates or required evidence.</summary>
+/// <param name="snapshot">The fixed review baseline.</param>
+/// <param name="search">The retained search construction seam; evidence owns the actual search.</param>
+/// <param name="evidence">The shared source catalogues and gated search.</param>
+/// <param name="counter">The operation-wide request counter used for dry-run fitting.</param>
 internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot snapshot, TimelineFactSearch search,
     TimelineFactReviewEvidence evidence, TimelineFactReviewRequestCounter counter)
 {
+    /// <summary>Omits null properties in outgoing evidence projections.</summary>
     private static readonly JsonSerializerOptions ProjectionJson = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
+    /// <summary>Measures candidate packings and returns batches only if every group fits within shared limits.</summary>
     internal async Task<IReadOnlyList<TimelineFactReviewBatch>> PlanAsync(CancellationToken ct)
     {
         _ = search; // Retain the existing construction seam; evidence owns the gated search.
@@ -65,10 +101,20 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         TimelineFactReviewBatch? admitted = null;
         foreach (var component in components)
         {
-            ct.ThrowIfCancellationRequested(); evidence.ThrowIfFailed();
+            ct.ThrowIfCancellationRequested();
+            evidence.ThrowIfFailed();
+
+            // Measure the actual combined request; token cost is not the sum of separate candidate costs.
             var combined = pending.Concat(component).OrderBy(x => x.Id).ToArray();
             var trial = await PrepareAsync(batches.Count, combined, terms, seeds, ct);
-            if (Fits(trial.InputCost)) { pending = combined.ToList(); admitted = trial; continue; }
+            if (Fits(trial.InputCost))
+            {
+                pending = combined.ToList();
+                admitted = trial;
+                continue;
+            }
+
+            // Keep the last fitting batch, then try the new group alone without splitting it.
             if (admitted is null) throw Oversized(trial.InputCost);
             batches.Add(admitted);
             pending = component.ToList();
@@ -85,6 +131,7 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         return batches.AsReadOnly();
     }
 
+    /// <summary>Projects one trial's evidence and measures the prepared request without sending it.</summary>
     private async Task<TimelineFactReviewBatch> PrepareAsync(int id, IReadOnlyList<TimelineFactReviewCandidate> candidates,
         string terms, IReadOnlyList<TimelineFactSearchHit> seeds, CancellationToken ct)
     {
@@ -93,21 +140,29 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         // Local preparation never marks another conversation as delivered and never spends a provider reservation.
         // Known required historical scopes are included COMPLETELY, not a token-unbounded later obligation.
         var contexts = await tools.PrepareSeedContextsAsync(seeds);
+
         var envelope = new
         {
-            batch_id = id, original_entry = new { snapshot.Source.Id }, current_source = ProjectCurrentSource(current),
-            coverage = snapshot.Coverage, generation_id = snapshot.Generation?.Id,
-            pending_extraction_candidates = candidates, pending_candidates_truncated = false,
-            previous_proposal = ProjectPreviousProposal(), user_answers = snapshot.Answers,
-            clarification_evidence = ProjectQuestions(), seed_terms = terms,
-            seed_facts = seeds.Select(ProjectSeedFact).ToArray(), seed_contexts = ProjectSeedContexts(contexts)
+            batch_id = id,
+            original_entry = new { snapshot.Source.Id },
+            current_source = ProjectCurrentSource(current),
+            coverage = snapshot.Coverage,
+            generation_id = snapshot.Generation?.Id,
+            pending_extraction_candidates = candidates,
+            pending_candidates_truncated = false,
+            previous_proposal = ProjectPreviousProposal(),
+            user_answers = snapshot.Answers,
+            clarification_evidence = ProjectQuestions(),
+            seed_terms = terms,
+            seed_facts = seeds.Select(ProjectSeedFact).ToArray(),
+            seed_contexts = ProjectSeedContexts(contexts)
         };
         var request = TimelineFactOptimizationAgent.Prepare(envelope, tools);
         var cost = await TimelineFactOptimizationAgent.MeasureAsync(request, counter, ct);
         return new(id, candidates, tools, envelope, request, cost);
     }
 
-    // Outgoing-only references. The immutable snapshot and server-owned delivery/proof ledgers stay intact.
+    /// <summary>Projects the previous proposal with question indices instead of duplicating the evidence catalogue.</summary>
     private JsonObject? ProjectPreviousProposal()
     {
         if (snapshot.PreviousProposal is not { } previous) return null;
@@ -117,6 +172,7 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         return projected;
     }
 
+    /// <summary>Builds a compact question table with shared answer-text references and optional extraction lineage.</summary>
     private object ProjectQuestions()
     {
         if (snapshot.Questions.Count == 0) return Array.Empty<object>();
@@ -126,7 +182,9 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         // Optional lineage columns are absent only when ALL their values are null, as on the original question records.
         var lineage = snapshot.Questions.Any(x => x.ExtractionGenerationId is not null || x.ExtractionAnswerId is not null);
         var texts = snapshot.Questions.Where(x => x.Answer is not null).Select(x => x.Answer!).Distinct(StringComparer.Ordinal).ToArray();
-        return new { columns = lineage ? new[] { "Question", "Answer", "ExtractionGenerationId", "ExtractionAnswerId" }
+        return new
+        {
+            columns = lineage ? new[] { "Question", "Answer", "ExtractionGenerationId", "ExtractionAnswerId" }
                 : new[] { "Question", "Answer" },
             // Reference a submitted literal rather than repeat it, even when prior distinct records share that answer text.
             // A text reference does not change a row's question index or immutable extraction provenance.
@@ -137,9 +195,11 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
                 object? answer = question.Answer is null ? null : Array.IndexOf(texts, question.Answer);
                 return lineage ? new object?[] { question.Question, answer, question.ExtractionGenerationId, question.ExtractionAnswerId }
                     : new object?[] { question.Question, answer };
-            }).ToArray() };
+            }).ToArray()
+        };
     }
 
+    /// <summary>Projects answer spans as UTF-16 slices of the clarification table instead of repeating their text.</summary>
     private JsonObject ProjectCurrentSource(object current)
     {
         var projected = JsonSerializer.SerializeToNode(current, ProjectionJson)!.AsObject();
@@ -154,6 +214,7 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         return projected;
     }
 
+    /// <summary>Projects seed fact metadata without answer bodies, retaining the explicit creation review marker.</summary>
     private static Dictionary<string, object?> ProjectSeedFact(TimelineFactSearchHit fact)
     {
         var projected = JsonSerializer.SerializeToElement(TimelineFactReviewEvidence.PublicFact(fact), ProjectionJson)
@@ -163,6 +224,7 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         return projected;
     }
 
+    /// <summary>Shares repeated seed passages by index while preserving each fact's ordered source scope.</summary>
     private static object[] ProjectSeedContexts(IReadOnlyList<TimelineFactSourceContext> contexts)
     {
         // First-occurrence Passages across contexts form a single catalogue; each fact keeps its own ordered scope.
@@ -193,10 +255,14 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         }).ToArray();
     }
 
+    /// <summary>Checks whether an initial request leaves the configured continuation reserve.</summary>
     internal static bool Fits(long cost) => cost <= TimelineFactReviewOptions.AvailableInputTokens
         - TimelineFactReviewOptions.ContinuationReserveUnits;
+
+    /// <summary>Creates the budget failure used when a candidate group cannot fit on its own.</summary>
     private static TimelineFactBudgetExceededException Oversized(long cost) => new();
 
+    /// <summary>Derives a bounded lexical seed query from candidate claims and keys, or from the source if none exist.</summary>
     private string Seed(IReadOnlyList<TimelineFactReviewCandidate> candidates)
     {
         var text = candidates.Count == 0 ? snapshot.Source.Title + " " + snapshot.Source.Content
@@ -206,45 +272,67 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         return terms.Length <= 300 ? terms : terms[..300]; // Lexical query cap, never candidate coverage truncation.
     }
 
+    /// <summary>Groups candidates connected by claim similarity, current passages, or shared historical targets.</summary>
     private List<IReadOnlyList<TimelineFactReviewCandidate>> Components(IReadOnlyList<TimelineFactReviewCandidate> candidates)
     {
         var ordered = candidates.OrderBy(x => x.Id).ToArray();
         var parents = Enumerable.Range(0, ordered.Length).ToArray();
-        int Root(int i) { while (parents[i] != i) i = parents[i]; return i; }
+
+        // Follow the union links to the current representative of this candidate's group.
+        int Root(int i)
+        {
+            while (parents[i] != i) i = parents[i];
+            return i;
+        }
+
         var catalogue = evidence.CurrentCatalogue(snapshot);
         var passages = ordered.Select(x => TimelineFactReviewCurrentSource.Select(snapshot, [x], includeTitle: false, catalogue).Select(p => p.Id).ToHashSet()).ToArray();
         var targets = ordered.Select(x => snapshot.Facts.Where(f => RelatedClaim(x.Candidate.Claim, f.Claim))
             .Select(f => f.Id).ToHashSet()).ToArray();
+
+        // Shared evidence links are transitive; keep each connected group in one batch.
         for (var i = 0; i < ordered.Length; i++)
-        for (var j = i + 1; j < ordered.Length; j++)
-            if (RelatedClaim(ordered[i].Candidate.Claim, ordered[j].Candidate.Claim)
-                || passages[i].Overlaps(passages[j]) || targets[i].Overlaps(targets[j])) parents[Root(j)] = Root(i);
+            for (var j = i + 1; j < ordered.Length; j++)
+                if (RelatedClaim(ordered[i].Candidate.Claim, ordered[j].Candidate.Claim)
+                    || passages[i].Overlaps(passages[j]) || targets[i].Overlaps(targets[j])) parents[Root(j)] = Root(i);
+
         return ordered.Select((x, i) => (Candidate: x, Root: Root(i))).GroupBy(x => x.Root)
             .Select(x => (IReadOnlyList<TimelineFactReviewCandidate>)x.Select(y => y.Candidate).ToArray()).ToList();
     }
 
+    /// <summary>Common words excluded from the lexical grouping heuristic.</summary>
     private static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
         { "the", "and", "for", "with", "that", "this", "from", "has", "have", "are", "was", "will", "not", "instead", "now" };
+
+    /// <summary>Tests for equal claims or at least two shared significant words as a conservative grouping heuristic.</summary>
     private static bool RelatedClaim(string first, string second)
     {
         if (first.Equals(second, StringComparison.OrdinalIgnoreCase)) return true;
+
+        // Ignore short and common words before comparing the two distinct term sets.
         HashSet<string> Terms(string text) => Regex.Matches(text.ToLowerInvariant(), @"[\p{L}\p{N}_-]{3,}")
             .Select(x => x.Value).Where(x => !StopWords.Contains(x)).ToHashSet();
-        var a = Terms(first); var b = Terms(second);
+        var a = Terms(first);
+        var b = Terms(second);
         // Conservative lexical affinity, not an assertion of semantic independence. Entity-key equality alone is insufficient.
         return a.Intersect(b).Take(2).Count() >= 2;
     }
 }
 
+/// <summary>Builds and selects literal current-entry and clarification passages for review.</summary>
 internal static class TimelineFactReviewCurrentSource
 {
+    /// <summary>Derives a current-passage ID from its UTF-8 evidence binding.</summary>
     private static string Id(string binding) => "current:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(binding)));
+
+    /// <summary>Binds an answer reference to the source version, question index, and extraction lineage.</summary>
     internal static string AnswerReference(TimelineFactReviewSnapshot snapshot, int index)
     {
         var question = snapshot.Questions[index];
         return $"current:{snapshot.Source.Id:N}:{snapshot.SourceFingerprint}:question:{index}:generation:{question.ExtractionGenerationId:N}:answer:{question.ExtractionAnswerId:N}";
     }
 
+    /// <summary>Builds the complete ordered catalogue from the source fields and actual answers.</summary>
     internal static IReadOnlyList<TimelineFactReviewPassage> Catalogue(TimelineFactReviewSnapshot snapshot)
     {
         var prefix = $"current:{snapshot.Source.Id:N}:{snapshot.SourceFingerprint}";
@@ -261,6 +349,7 @@ internal static class TimelineFactReviewCurrentSource
         return passages.AsReadOnly();
     }
 
+    /// <summary>Selects passages around each candidate's literal quote, or the full catalogue for a no-candidate review.</summary>
     internal static IReadOnlyList<TimelineFactReviewPassage> Select(TimelineFactReviewSnapshot snapshot,
         IReadOnlyList<TimelineFactReviewCandidate> candidates, bool includeTitle = true, IReadOnlyList<TimelineFactReviewPassage>? catalogue = null)
     {
@@ -278,6 +367,8 @@ internal static class TimelineFactReviewCurrentSource
                 var offset = text.IndexOf(candidate.Candidate.SourceQuote, StringComparison.Ordinal);
                 if (offset < 0) continue;
                 found = true;
+
+                // Keep the spans covering the first literal match plus one neighbor on each available side.
                 var first = Array.FindIndex(spans, x => x.Start + x.Length > offset);
                 var last = Array.FindLastIndex(spans, x => x.Start < offset + candidate.Candidate.SourceQuote.Length);
                 for (var i = Math.Max(0, first - 1); i <= Math.Min(spans.Length - 1, last + 1); i++) selected.Add(spans[i].Id);

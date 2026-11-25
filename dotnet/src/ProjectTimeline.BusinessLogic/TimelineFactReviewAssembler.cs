@@ -5,14 +5,40 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
 
+/// <summary>Identifies a historical fact with competing invalidation intents.</summary>
+/// <param name="FactId">The target of the competing intents.</param>
+/// <param name="ReplacementIndices">The replacement indices in the assembled additions.</param>
 internal sealed record TimelineFactReviewConflict(Guid FactId, IReadOnlyList<int> ReplacementIndices);
-// Immutable, operation-local originals. Inputs describe batch assignment, not an inferred semantic identity.
+
+/// <summary>Preserves a batch's original addition and evidence before canonicalization.</summary>
+/// <param name="BatchId">The originating batch.</param>
+/// <param name="LocalIndex">The addition's index in its original response.</param>
+/// <param name="GlobalIndex">The corresponding index in the assembled additions.</param>
+/// <param name="Addition">The original addition, including its literal quote.</param>
+/// <param name="Origins">The original quote's origins in the conversation.</param>
+/// <param name="Inputs">The candidates assigned to the batch, not an inferred semantic identity.</param>
 internal sealed record TimelineFactReviewOriginalAddition(int BatchId, int LocalIndex, int GlobalIndex,
     TimelineFactCandidate Addition, IReadOnlyList<string> Origins, IReadOnlyList<TimelineFactReviewCandidate> Inputs);
+
+/// <summary>Preserves an original invalidation intent and its semantic assessment before remapping.</summary>
+/// <param name="BatchId">The originating batch.</param>
+/// <param name="GlobalAdditionIndex">The replacement index in the assembled additions.</param>
+/// <param name="Invalidation">The original intent with its batch-local replacement index.</param>
+/// <param name="Assessment">The original assessment of the intent.</param>
 internal sealed record TimelineFactReviewOriginalInvalidation(int BatchId, int GlobalAdditionIndex,
     TimelineFactRetraction Invalidation, TimelineFactInvalidationAssessment Assessment);
+
+/// <summary>Retains the operation-local links between original responses and the assembled review.</summary>
+/// <param name="Additions">All original additions, including coalesced ones.</param>
+/// <param name="Invalidations">All original invalidations with their assessments.</param>
 internal sealed record TimelineFactReviewBindings(IReadOnlyList<TimelineFactReviewOriginalAddition> Additions,
     IReadOnlyList<TimelineFactReviewOriginalInvalidation> Invalidations);
+
+/// <summary>Collects the assembled review and the evidence needed to resolve competing intents.</summary>
+/// <param name="Draft">The combined additions, invalidations, and questions.</param>
+/// <param name="Assessments">The assessments in the same order as the draft invalidations.</param>
+/// <param name="Conflicts">Historical targets with multiple distinct invalidation intents.</param>
+/// <param name="Bindings">The original additions and invalidations underlying the draft.</param>
 internal sealed record TimelineFactReviewAssembly(TimelineFactDraft Draft,
     IReadOnlyList<TimelineFactInvalidationAssessment> Assessments, IReadOnlyList<TimelineFactReviewConflict> Conflicts,
     TimelineFactReviewBindings Bindings);
@@ -20,6 +46,7 @@ internal sealed record TimelineFactReviewAssembly(TimelineFactDraft Draft,
 /// <summary>Validates each ORIGINAL proof before canonicalization, provenance-aware deduplication or index remapping.</summary>
 internal static class TimelineFactReviewAssembler
 {
+    /// <summary>Checks batch assignment and original evidence, then combines validated results in batch order.</summary>
     internal static async Task<TimelineFactReviewAssembly> AssembleAsync(IReadOnlyList<TimelineFactReviewBatchResult> batches,
         TimelineFactReviewSnapshot snapshot, TimelineFactSearch search, ProjectTimelineDbContext db, CancellationToken ct)
     {
@@ -30,12 +57,14 @@ internal static class TimelineFactReviewAssembler
         var actual = batches.SelectMany(x => x.Batch.Candidates).Select(x => x.Id).Order().ToArray();
         if (!expected.SequenceEqual(actual) || actual.Distinct().Count() != actual.Length)
             throw new TimelineFactConflictException("Missing or repeated processed review candidate.");
-        // Validate EVERY result before any competing intent can be deferred or merged.
+
+        // Validate every result before any competing intent can be deferred or merged.
         foreach (var batch in batches.OrderBy(x => x.Batch.Id))
         {
             batch.Batch.Conversation.ThrowIfFailed();
             await ValidateOriginalAsync(batch, snapshot, search, db, ct);
         }
+
         var additions = new List<TimelineFactCandidate>();
         var provenance = new List<string>();
         var map = new Dictionary<(int Batch, int Local), int>();
@@ -59,12 +88,21 @@ internal static class TimelineFactReviewAssembler
                     ? JsonSerializer.Serialize(new { original.SourceQuote, Origin = origins[0], Canonical = canonicalOrigins[0] })
                     : $"ambiguous:{item.Batch.Id}:{i}";
                 var index = Enumerable.Range(0, additions.Count).FirstOrDefault(n => additions[n] == addition && provenance[n] == identity, -1);
-                if (index < 0) { index = additions.Count; additions.Add(addition); provenance.Add(identity); }
+                if (index < 0)
+                {
+                    index = additions.Count;
+                    additions.Add(addition);
+                    provenance.Add(identity);
+                }
+
                 map.Add((item.Batch.Id, i), index);
                 originals.Add(new(item.Batch.Id, i, index, original, Array.AsReadOnly(origins.ToArray()), inputs));
             }
+
+            // New questions can be carried forward, but only the baseline supplies trusted answers.
             foreach (var question in result.Questions)
                 if (!questions.Any(x => x.Question == question.Question)) questions.Add(new(question.Question, null));
+
             foreach (var invalidation in result.Invalidations)
             {
                 if (!map.TryGetValue((item.Batch.Id, invalidation.InvalidatingAdditionIndex!.Value), out var index))
@@ -73,9 +111,10 @@ internal static class TimelineFactReviewAssembler
                 var originalAssessment = result.InvalidationAssessments.Single(x => x.FactId == invalidation.FactId);
                 var assessment = originalAssessment with { InvalidatingAdditionIndex = index };
                 originalInvalidations.Add(new(item.Batch.Id, index, invalidation, originalAssessment));
-                // Compatible duplicate means the entire intent AND its original semantic proof agree, never last-wins.
+                // Coalesce only if both the mapped intent and its assessment agree; never use last-wins.
                 if (invalidations.Zip(assessments).Any(x => x.First == mapped && x.Second == assessment)) continue;
-                invalidations.Add(mapped); assessments.Add(assessment);
+                invalidations.Add(mapped);
+                assessments.Add(assessment);
             }
         }
         if (additions.Count > 200 || invalidations.Count > 50 || questions.Count > 100
@@ -88,6 +127,7 @@ internal static class TimelineFactReviewAssembler
             new(originals.AsReadOnly(), originalInvalidations.AsReadOnly()));
     }
 
+    /// <summary>Uses the unique matching candidate's quote only when both quotes have the same unambiguous field or answer origin.</summary>
     private static TimelineFactCandidate Canonical(TimelineFactCandidate addition,
         IReadOnlyList<TimelineFactReviewCandidate> candidates, Agents.Tools.TimelineFactReviewTools conversation)
     {
@@ -97,13 +137,15 @@ internal static class TimelineFactReviewAssembler
         var canonical = addition with { SourceQuote = matches[0].SourceQuote };
         var originalOrigins = conversation.CurrentOrigins(addition);
         var canonicalOrigins = conversation.CurrentOrigins(canonical);
-        // Same field/answer attribution is necessary; equal claim text alone is not provenance.
+
+        // Strip the two trailing location components so attribution is compared separately from the quote span.
         static string Field(string origin) => origin[..origin.LastIndexOf(':', origin.LastIndexOf(':') - 1)];
         if (originalOrigins.Count != 1 || canonicalOrigins.Count != 1
             || Field(originalOrigins[0]) != Field(canonicalOrigins[0])) return addition;
         return canonical;
     }
 
+    /// <summary>Checks schema bounds and evidence against the original batch, source snapshot, and authorized historical facts.</summary>
     private static async Task ValidateOriginalAsync(TimelineFactReviewBatchResult item, TimelineFactReviewSnapshot snapshot,
         TimelineFactSearch search, ProjectTimelineDbContext db, CancellationToken ct)
     {
@@ -118,6 +160,8 @@ internal static class TimelineFactReviewAssembler
             || result.InvalidationAssessments.Count != result.Invalidations.Count
             || result.InvalidationAssessments.Select(x => x.FactId).Distinct().Count() != result.InvalidationAssessments.Count)
             throw new TimelineFactConflictException("Each invalidation requires exactly one semantic assessment.");
+
+        // Preserve actual answers and extraction lineage; a model can propose only new question text.
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var question in result.Questions)
         {
@@ -133,8 +177,12 @@ internal static class TimelineFactReviewAssembler
         foreach (var addition in result.Additions)
         {
             if (addition is null) throw new TimelineFactConflictException("Missing addition.");
-            Require(addition.Claim, 4000); Require(addition.EntityKey, 300);
-            Require(addition.EntityType, 100); Require(addition.SourceQuote, 20000);
+            Require(addition.Claim, 4000);
+            Require(addition.EntityKey, 300);
+            Require(addition.EntityType, 100);
+            Require(addition.SourceQuote, 20000);
+
+            // A literal quote must exist in the trusted source and have been delivered to this batch.
             var supported = addition.SourceKind switch
             {
                 "Entry" => source.Title.Contains(addition.SourceQuote, StringComparison.Ordinal)
@@ -153,6 +201,8 @@ internal static class TimelineFactReviewAssembler
             if (invalidation.InvalidatingAdditionIndex is not int index || index < 0 || index >= result.Additions.Count)
                 throw new TimelineFactConflictException("Invalidation requires an explicit replacement addition index in this response.");
         }
+
+        // Fetch targets through effective scope, then verify their source fingerprints before checking the proofs.
         var ids = result.Invalidations.Select(x => x.FactId).ToArray();
         if (ids.Distinct().Count() != ids.Length) throw new TimelineFactConflictException("Duplicate invalidation IDs.");
         var facts = await search.FetchAsync(ids, ct);
@@ -174,12 +224,15 @@ internal static class TimelineFactReviewAssembler
                 || assessment.ReplacementClaim != addition.Claim || assessment.ReplacementQuote != addition.SourceQuote
                 || !assessment.SameScope || assessment.Relationship is not ("Contradiction" or "ExplicitSupersession"))
                 throw new TimelineFactConflictException("Invalidation lacks a bound same-scope semantic assessment and delivered context.");
-            Require(assessment.SharedScope, 2000); Require(assessment.Explanation, 4000); Require(assessment.HistoricalQuote, 20000);
+            Require(assessment.SharedScope, 2000);
+            Require(assessment.Explanation, 4000);
+            Require(assessment.HistoricalQuote, 20000);
             if (!Agents.Tools.TimelineFactReviewTools.HistoricalQuoteSupported(context, assessment.HistoricalQuote))
                 throw new TimelineFactConflictException("Historical comparison quote is not in original context.");
         }
     }
 
+    /// <summary>Rejects blank text and text longer than the field's character limit.</summary>
     private static void Require(string value, int max)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > max)

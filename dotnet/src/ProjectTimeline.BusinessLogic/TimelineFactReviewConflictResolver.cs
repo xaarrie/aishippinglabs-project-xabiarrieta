@@ -4,14 +4,24 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic;
 
+/// <summary>A connected set of competing historical targets and their proposed replacements.</summary>
+/// <param name="TargetIds">Historical fact IDs linked by the competing intents.</param>
+/// <param name="ReplacementIndices">Addition indices in the original assembled draft.</param>
+/// <param name="InvalidationIndices">Invalidation indices in the original assembled draft.</param>
 internal sealed record TimelineFactReviewConflictComponent(IReadOnlyList<Guid> TargetIds,
     IReadOnlyList<int> ReplacementIndices, IReadOnlyList<int> InvalidationIndices);
+
+/// <summary>The draft after applying selections and turning unresolved alternatives into questions.</summary>
+/// <param name="Draft">The filtered draft with its merged clarification questions.</param>
+/// <param name="Assessments">Assessments aligned with the filtered invalidations.</param>
+/// <param name="Components">The conflict components that remain unresolved.</param>
 internal sealed record TimelineFactReviewDeferral(TimelineFactDraft Draft,
     IReadOnlyList<TimelineFactInvalidationAssessment> Assessments, IReadOnlyList<TimelineFactReviewConflictComponent> Components);
 
-/// <summary>Pure, unwired preparation for adjudication. Known competing targets only; not semantic contradiction discovery.</summary>
+/// <summary>Groups and resolves known competing intents without inferring new semantic contradictions.</summary>
 internal static class TimelineFactReviewConflictResolver
 {
+    /// <summary>Walks the target-to-replacement links from targets with more than one intent.</summary>
     internal static IReadOnlyList<TimelineFactReviewConflictComponent> FindComponents(TimelineFactReviewAssembly assembly)
     {
         ValidateBindings(assembly);
@@ -48,6 +58,7 @@ internal static class TimelineFactReviewConflictResolver
         return components.AsReadOnly();
     }
 
+    /// <summary>Uses the normal selection path to defer every competing component.</summary>
     internal static TimelineFactReviewDeferral DeferUnresolved(TimelineFactReviewAssembly assembly,
         IReadOnlyList<TimelineFactQuestion> trustedPriorQuestions)
     {
@@ -55,6 +66,7 @@ internal static class TimelineFactReviewConflictResolver
         return ApplySelections(assembly, new(catalogue.Components.Select(x => x.Deferred()).ToArray()), trustedPriorQuestions);
     }
 
+    /// <summary>Validates choices, retains selected and unaffected entries, and writes questions for unresolved intents.</summary>
     internal static TimelineFactReviewDeferral ApplySelections(TimelineFactReviewAssembly assembly,
         TimelineFactReviewSelectionResponse response, IReadOnlyList<TimelineFactQuestion> trustedPriorQuestions)
     {
@@ -75,11 +87,16 @@ internal static class TimelineFactReviewConflictResolver
                 item.original.Assessment.HistoricalClaim, item.original.Assessment.ReplacementClaim, item.original.Invalidation.Reason
             }) + ". Should this intended replacement apply?");
 
+        // Compact retained additions first so intents and assessments can share the same replacement remap.
         var additions = new List<TimelineFactCandidate>();
         var remap = new Dictionary<int, int>();
         for (var i = 0; i < assembly.Draft.Additions.Count; i++)
             if (!selection.Additions.TryGetValue(i, out var decision) || decision == TimelineFactReviewAlternativeDecision.Keep)
-            { remap.Add(i, additions.Count); additions.Add(assembly.Draft.Additions[i]); }
+            {
+                remap.Add(i, additions.Count);
+                additions.Add(assembly.Draft.Additions[i]);
+            }
+
         var invalidations = new List<TimelineFactRetraction>();
         var assessments = new List<TimelineFactInvalidationAssessment>();
         for (var i = 0; i < assembly.Draft.Invalidations.Count; i++)
@@ -94,6 +111,7 @@ internal static class TimelineFactReviewConflictResolver
         return new(new(additions.AsReadOnly(), invalidations.AsReadOnly(), questions.AsReadOnly()), assessments.AsReadOnly(), components);
     }
 
+    /// <summary>Checks that each original maps to the draft and that every draft addition and invalidation has original evidence.</summary>
     private static void ValidateBindings(TimelineFactReviewAssembly assembly)
     {
         var draft = assembly.Draft;
@@ -124,15 +142,20 @@ internal static class TimelineFactReviewConflictResolver
             if (index is null || index < 0 || index >= draft.Additions.Count
                 || !assembly.Bindings.Invalidations.Any(x => Matches(x, i))) throw InvalidBinding();
         }
+
+        // Normalize only the index before comparing the original intent and assessment to the assembled pair.
         bool Matches(TimelineFactReviewOriginalInvalidation original, int i)
             => original.Invalidation with { InvalidatingAdditionIndex = original.GlobalAdditionIndex } == draft.Invalidations[i]
                 && original.Assessment with { InvalidatingAdditionIndex = original.GlobalAdditionIndex } == assembly.Assessments[i];
     }
 
+    /// <summary>Merges trusted questions and answers without replacing existing answers or extraction lineage.</summary>
     private static List<TimelineFactQuestion> MergeQuestions(IReadOnlyList<TimelineFactQuestion> current,
         IReadOnlyList<TimelineFactQuestion> trusted)
     {
-        ValidateQuestions(current); ValidateQuestions(trusted);
+        ValidateQuestions(current);
+        ValidateQuestions(trusted);
+
         var questions = current.ToList();
         foreach (var actual in trusted)
         {
@@ -152,6 +175,7 @@ internal static class TimelineFactReviewConflictResolver
         return questions;
     }
 
+    /// <summary>Reuses an unanswered question or finds a distinct bounded question when the original text is already answered.</summary>
     private static void Pending(List<TimelineFactQuestion> questions, string text)
     {
         // At most 100 existing texts can collide. Never treat an actual answer as resolution authority.
@@ -160,7 +184,11 @@ internal static class TimelineFactReviewConflictResolver
             var candidate = attempt == 0 ? text : text + " (still unresolved " + attempt + ")";
             if (candidate.Length > 2000) throw QuestionBounds();
             var existing = questions.SingleOrDefault(x => x.Question == candidate);
-            if (existing is not null) { if (existing.Answer is null) return; continue; }
+            if (existing is not null)
+            {
+                if (existing.Answer is null) return;
+                continue;
+            }
             questions.Add(new(candidate, null));
             ValidateQuestions(questions);
             return;
@@ -168,6 +196,7 @@ internal static class TimelineFactReviewConflictResolver
         throw QuestionBounds();
     }
 
+    /// <summary>Enforces unique question text and the field, count, and serialized length limits.</summary>
     private static void ValidateQuestions(IReadOnlyList<TimelineFactQuestion> questions)
     {
         if (questions.Count > 100 || questions.Any(x => x is null || string.IsNullOrWhiteSpace(x.Question) || x.Question.Length > 2000
@@ -176,6 +205,9 @@ internal static class TimelineFactReviewConflictResolver
             || JsonSerializer.Serialize(questions).Length > 20000) throw QuestionBounds();
     }
 
+    /// <summary>Creates the conflict for an inconsistent original-to-draft binding.</summary>
     private static TimelineFactConflictException InvalidBinding() => new("Missing or inconsistent original review binding.");
+
+    /// <summary>Creates the conflict used when questions cannot represent all unresolved intent within bounds.</summary>
     private static TimelineFactConflictException QuestionBounds() => new("Unresolved review intent exceeds clarification bounds; no intent was truncated.");
 }
