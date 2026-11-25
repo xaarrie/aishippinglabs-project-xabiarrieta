@@ -11,14 +11,19 @@ public sealed class UsageTrackingChatClient : DelegatingChatClient
 {
     private readonly string? configuredModelId;
 
-    public UsageTrackingChatClient(IChatClient innerClient, string? configuredModelId = null) : base(innerClient)
+    /// <summary>Wraps a provider client once, with a fallback model for requests without an explicit model.</summary>
+    public UsageTrackingChatClient(IChatClient innerClient, string? configuredModelId = null)
+        : base(innerClient)
     {
         if (innerClient is UsageTrackingChatClient)
             throw new ArgumentException("Install usage tracking only once at the provider boundary.", nameof(innerClient));
         this.configuredModelId = configuredModelId;
     }
 
-    public override async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
+    /// <summary>Forwards a task-based request and attributes the resulting usage to the captured session.</summary>
+    public override async Task<ChatResponse> GetResponseAsync(
+        IEnumerable<ChatMessage> messages,
+        ChatOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         var session = AgentCostSession.Current; // Capture BEFORE awaiting; never re-read ambient state at completion.
@@ -27,7 +32,10 @@ public sealed class UsageTrackingChatClient : DelegatingChatClient
             return await base.GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false);
 
         ChatResponse response;
-        try { response = await base.GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false); }
+        try
+        {
+            response = await base.GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false);
+        }
         catch
         {
             session.CompleteCall(model, null); // Billing may have happened; do not invent zero usage.

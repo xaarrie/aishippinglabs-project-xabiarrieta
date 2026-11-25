@@ -13,16 +13,24 @@ public static class AgentTelemetry
 
     private static readonly ActivitySource Source = new(SourceName);
 
+    /// <summary>Starts the accounting span with the session identifier and currency.</summary>
     internal static Activity? StartSession(Guid sessionId, string currency) =>
-        Source.StartActivity("agent.session", ActivityKind.Internal, parentContext: default(ActivityContext), tags: new ActivityTagsCollection
-        {
-            { "agent.session.id", sessionId.ToString("D") },
-            { "agent.session.currency", currency }
-        });
+        Source.StartActivity(
+            "agent.session",
+            ActivityKind.Internal,
+            parentContext: default(ActivityContext),
+            tags: new ActivityTagsCollection
+            {
+                { "agent.session.id", sessionId.ToString("D") },
+                { "agent.session.currency", currency }
+            });
 
+    /// <summary>Adds final aggregate counts and costs to the session span, then stops it.</summary>
     internal static void CompleteSession(Activity? activity, AgentCostTotals totals)
     {
-        if (activity is null) return;
+        if (activity is null)
+            return;
+
         using (activity)
         {
             activity.SetTag("agent.session.call_count", totals.CallCount);
@@ -40,19 +48,29 @@ public static class AgentTelemetry
             SetCost("estimated_total_cost", totals.EstimatedTotalCost);
         }
 
+        // Omit unknown values instead of making them look like reported zeroes.
         void SetCount(string name, long? value)
         {
-            if (value.HasValue) activity.SetTag("agent.session." + name, value.Value);
+            if (value.HasValue)
+                activity.SetTag("agent.session." + name, value.Value);
         }
+
         void SetCost(string name, decimal? value)
         {
             // OTLP has no decimal scalar. Keep accounting decimal; only trace presentation loses
             // precision through IEEE-754 conversion (never a locale-dependent string).
-            if (value.HasValue) activity.SetTag("agent.session." + name, (double)value.Value);
+            if (value.HasValue)
+                activity.SetTag("agent.session." + name, (double)value.Value);
         }
     }
 
-    internal static async Task<T> RunAsync<T>(Func<Task<T>> run, string? agentName, string? model, bool harness, string runKind)
+    /// <summary>Traces an agent run and creates an accounting session only when none is active.</summary>
+    internal static async Task<T> RunAsync<T>(
+        Func<Task<T>> run,
+        string? agentName,
+        string? model,
+        bool harness,
+        string runKind)
     {
         // Caller/outer scopes own aggregation; only the outermost unscoped wrapper owns disposal.
         // Declared before the wrapper so its summary is published after the awaited run and span stop.
@@ -87,7 +105,7 @@ public static class AgentTelemetry
         }
     }
 
-    // Configuration strings can contain user data or per-run IDs; only known static labels are exported.
+    /// <summary>Maps names to static trace labels so configuration strings cannot expose user data or per-run IDs.</summary>
     private static string SafeAgentName(string? name) => name switch
     {
         null => "unknown",

@@ -8,6 +8,7 @@ using System.Text;
 
 namespace ProjectTimeline.BusinessLogic.Agents.Framework
 {
+    /// <summary>Builds OpenAI-backed chat, agent, and embedding clients with application-specific middleware.</summary>
     public class CustomOpenAIClient : ICustomChatClient, ICustomAgentClient, ICustomEmbeddingClient
     {
         private readonly string? openaikey;
@@ -17,16 +18,23 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
         private readonly OpenAIClient? sdkClient;
         private static readonly HttpClient BoundedTransport = new(new BoundedResponseHandler(null));
 
-        // Caller owns an injected transport; SDK retries are explicitly disabled for bounded billing.
+        /// <summary>Uses an explicit key and optional caller-owned HTTP transport, with SDK retries disabled.</summary>
         public CustomOpenAIClient(string apiKey, HttpClient? transport = null, bool isolateHarnessFacilities = false)
             : this(apiKey, transport, isolateHarnessFacilities, new()) { }
 
-        public CustomOpenAIClient(string apiKey, HttpClient? transport, bool isolateHarnessFacilities,
+        /// <summary>Configures the bounded SDK transport and the caller's harness and telemetry policies.</summary>
+        public CustomOpenAIClient(
+            string apiKey,
+            HttpClient? transport,
+            bool isolateHarnessFacilities,
             AgentTelemetryOptions? telemetryOptions)
         {
             this.telemetryOptions = telemetryOptions ?? new();
-            if (string.IsNullOrWhiteSpace(apiKey)) throw new ArgumentException("Provider credential required.");
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new ArgumentException("Provider credential required.");
+
             this.isolateHarnessFacilities = isolateHarnessFacilities;
+            // Use a single SDK attempt so an application call limit is not multiplied by SDK retries.
             var bounded = transport is null ? BoundedTransport : new HttpClient(new BoundedResponseHandler(transport));
             sdkClient = new OpenAIClient(new System.ClientModel.ApiKeyCredential(apiKey), new OpenAIClientOptions
             {
@@ -36,20 +44,27 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             });
         }
 
-        // Review uses the existing environment-selected credential, but never the legacy
-        // SDK-default retry path. The injectable HTTP seam needs no environment access in tests.
+        /// <summary>
+        /// Creates an isolated review client from a caller-supplied key without legacy SDK-default retries.
+        /// Tests can supply a transport and key without accessing the environment.
+        /// </summary>
         public static CustomOpenAIClient CreateReviewClient(string apiKey, HttpClient? transport = null,
             AgentTelemetryOptions? telemetryOptions = null) => new(apiKey, transport,
                 isolateHarnessFacilities: true, telemetryOptions: telemetryOptions);
 
+        /// <summary>Requests and validates one embedding and records provider usage when available.</summary>
         public Task<float[]> EmbedAsync(string input, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(input) || input.Length > 4000)
                 throw new TimelineFactProviderException("InvalidResponse");
+
             return TimelineFactProviderCall.RunAsync(async token =>
             {
                 var sdk = sdkClient ?? (openaikey is not null ? new CustomOpenAIClient(openaikey).sdkClient : null);
-                if (sdk is null) throw new TimelineFactProviderException("Unavailable");
+                if (sdk is null)
+                    throw new TimelineFactProviderException("Unavailable");
+
+                // Exact provider model used for both the request and accounting.
                 const string model = "text-embedding-3-small";
                 using var ownedSession = AgentCostSession.Current is null ? AgentCostSession.Start() : null;
                 var session = AgentCostSession.Current;
@@ -75,27 +90,38 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             }, ct);
         }
 
+        /// <summary>Bounds buffered provider responses and validates successful chat completion envelopes.</summary>
         private sealed class BoundedResponseHandler(HttpClient? injected) : HttpMessageHandler
         {
             private readonly HttpClient transport = injected ?? new HttpClient();
+
+            /// <summary>Forwards the request and buffers the response within the size limit before returning it.</summary>
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
             {
                 using var forwarded = new HttpRequestMessage(request.Method, request.RequestUri) { Content = request.Content };
-                foreach (var header in request.Headers) forwarded.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                foreach (var header in request.Headers)
+                    forwarded.Headers.TryAddWithoutValidation(header.Key, header.Value);
+
                 var response = await transport.SendAsync(forwarded, HttpCompletionOption.ResponseHeadersRead, ct);
                 try
                 {
+                    // Maximum buffer size in bytes; verify both the advertised and the actual size.
                     const int limit = 512 * 1024;
-                    if (response.Content.Headers.ContentLength > limit) throw new TimelineFactProviderException("InvalidResponse", "ResponseLimit");
+                    if (response.Content.Headers.ContentLength > limit)
+                        throw new TimelineFactProviderException("InvalidResponse", "ResponseLimit");
+
                     await using var stream = await response.Content.ReadAsStreamAsync(ct);
                     using var buffer = new MemoryStream();
                     var chunk = new byte[8192];
                     int read;
                     while ((read = await stream.ReadAsync(chunk, ct)) > 0)
                     {
-                        if (buffer.Length + read > limit) throw new TimelineFactProviderException("InvalidResponse", "ResponseLimit");
+                        if (buffer.Length + read > limit)
+                            throw new TimelineFactProviderException("InvalidResponse", "ResponseLimit");
+
                         buffer.Write(chunk, 0, read);
                     }
+
                     if (response.IsSuccessStatusCode && request.RequestUri!.AbsolutePath.EndsWith("/chat/completions", StringComparison.Ordinal))
                     {
                         try
@@ -108,23 +134,35 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                                 throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
                         }
                         catch (Exception ex) when (ex is System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
-                        { throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope"); }
+                        {
+                            throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                        }
                     }
+
+                    // The original stream is consumed; replay the validated bytes with the same content headers.
                     var replacement = new ByteArrayContent(buffer.ToArray());
-                    foreach (var header in response.Content.Headers) replacement.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                    foreach (var header in response.Content.Headers)
+                        replacement.Headers.TryAddWithoutValidation(header.Key, header.Value);
+
                     response.Content.Dispose();
                     response.Content = replacement;
                     return response;
                 }
-                catch { response.Dispose(); throw; }
+                catch
+                {
+                    response.Dispose();
+                    throw;
+                }
             }
         }
 
+        /// <summary>Uses the environment-selected key and retains the default SDK local facilities.</summary>
         public CustomOpenAIClient() : this(isolateHarnessFacilities: false) { }
 
-        // Opt-in only: existing callers retain the SDK's local facilities and key validation.
+        /// <summary>Uses the environment-selected key and allows callers to opt out of SDK local facilities.</summary>
         public CustomOpenAIClient(bool isolateHarnessFacilities) : this(isolateHarnessFacilities, new()) { }
 
+        /// <summary>Validates the environment-selected key and stores the requested harness and telemetry policies.</summary>
         public CustomOpenAIClient(bool isolateHarnessFacilities, AgentTelemetryOptions? telemetryOptions)
         {
             this.telemetryOptions = telemetryOptions ?? new();
@@ -134,10 +172,11 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                 throw new InvalidOperationException("OPENAI_API_KEY environment variable is required.");
         }
 
-        // Infrastructure seam: all factories use this transport; no environment credentials needed.
+        /// <summary>Uses an injected chat client for chat and agent factories, without reading an environment key.</summary>
         public CustomOpenAIClient(IChatClient chatClient, bool isolateHarnessFacilities = false)
             : this(chatClient, isolateHarnessFacilities, new()) { }
 
+        /// <summary>Stores the injected chat client and caller-selected harness and telemetry policies.</summary>
         public CustomOpenAIClient(IChatClient chatClient, bool isolateHarnessFacilities,
             AgentTelemetryOptions? telemetryOptions)
         {
@@ -146,19 +185,22 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             this.isolateHarnessFacilities = isolateHarnessFacilities;
         }
 
-        // Content capture defaults on. Hosts still need an egress privacy boundary: even
-        // sensitive=false does not suppress SDK exception text. Web API sanitizes this source.
+        /// <summary>Creates a standard SDK agent with provider accounting and native telemetry.</summary>
+        /// <remarks>
+        /// Content capture defaults on. Hosts still need an export privacy boundary: disabling
+        /// sensitive data does not suppress SDK exception text. Web API sanitizes this source.
+        /// </remarks>
         public AIAgent CreateAgent(string model, string agentName, string instructions, List<AITool> tools)
         {
-            
             var client = GetTrackedChatClient(model);
             var agent = client.AsAIAgent(
-            name: agentName,
-            instructions: instructions,
-            tools: tools);
+                name: agentName,
+                instructions: instructions,
+                tools: tools);
             return WithNativeTelemetry(agent);
         }
 
+        /// <summary>Creates a harness agent and instruments its provider client below the function loop.</summary>
         public AIAgent CreateHarnessAgent(string model, string agentName, string instructions, List<AITool> tools)
         {
             // Harness supplies its own chat pipeline with no deferred auto-wiring slot.
@@ -178,7 +220,6 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                     {
                         Instructions = instructions,
                         Tools = tools,
-                       
                     },
                     DisableWebSearch = true,
                     DisableFileMemory = isolateHarnessFacilities,
@@ -186,20 +227,19 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                     DisableTodoProvider = isolateHarnessFacilities,
                     DisableAgentModeProvider = isolateHarnessFacilities,
                     // File access and background agents remain unconfigured (SDK opt-in).
-                  
-                }
-                );
+                });
             return WithNativeTelemetry(agent);
         }
 
+        /// <summary>Builds the agent with native telemetry under the application's configured source and capture policy.</summary>
         private AIAgent WithNativeTelemetry(AIAgent agent) => agent.AsBuilder()
             // Plain agents expose the SDK slot below tool aggregation. Harness has no slot
             // and is explicitly instrumented above; auto-wiring does not add a second client.
             .UseOpenTelemetry(AgentTelemetry.NativeSourceName, configure: telemetry => telemetry.EnableSensitiveData = telemetryOptions.CaptureAgentContent)
             .Build();
 
-        // Install before SDK tool aggregation, even when no session exists yet. Structured run
-        // middleware wraps this same pipeline; it must not install a second accounting decorator.
+        /// <summary>Builds the provider pipeline below SDK tool aggregation, even when no session exists yet.</summary>
+        /// <remarks>Structured run middleware reuses this pipeline; it must not install a second accounting decorator.</remarks>
         private IChatClient GetTrackedChatClient(string model)
         {
             var client = GetChatClient(model);
@@ -212,16 +252,23 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             return new SearchResponseAdmissionClient(new StrictRequestSnapshotClient(new ExecutionBudgetChatClient(tracked)));
         }
 
+        /// <summary>Private chat-options key for the immutable strict response format descriptor.</summary>
         internal const string StrictJsonSchemaKey = "ProjectTimeline.Response.StrictJsonSchema";
-        // Data only: owns the original schema independently of caller JsonDocument lifetime.
-        // No callbacks, mutable options, ambient state or adapter-wide strict normalization.
+
+        /// <summary>
+        /// Owns the original schema independently of the caller's JSON document lifetime.
+        /// Holds only data: no callbacks, mutable options, ambient state, or adapter-wide strict normalization.
+        /// </summary>
         internal sealed class StrictJsonSchemaSetting
         {
             private readonly string schema;
             private readonly string name;
             private readonly string? description;
+
+            /// <summary>Detached JSON representation of the provider response format used for request counting.</summary>
             internal System.Text.Json.JsonElement WireFormat { get; }
 
+            /// <summary>Validates and captures the supplied schema and the native format it produces.</summary>
             internal StrictJsonSchemaSetting(System.Text.Json.JsonElement schema, string name, string? description)
             {
                 try
@@ -237,14 +284,18 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                         new System.Text.Json.JsonDocumentOptions { MaxDepth = 32 });
                     this.name = name;
                     this.description = description;
+                    // Count the same format the provider adapter will emit, not just the caller's schema.
                     using var wire = System.Text.Json.JsonDocument.Parse(
                         System.ClientModel.Primitives.ModelReaderWriter.Write(CreateNativeFormat()).ToMemory());
                     WireFormat = wire.RootElement.Clone();
                 }
                 catch (Exception ex) when (ex is System.Text.Json.JsonException or ObjectDisposedException or InvalidOperationException)
-                { throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest); }
+                {
+                    throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest);
+                }
             }
 
+            /// <summary>Reconstructs the native strict response format from stored data.</summary>
             internal OpenAI.Chat.ChatResponseFormat CreateNativeFormat() =>
                 OpenAI.Chat.ChatResponseFormat.CreateJsonSchemaFormat(name, BinaryData.FromString(schema), description, jsonSchemaIsStrict: true);
         }
@@ -259,31 +310,53 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             AdditionalProperties = new() { [StrictJsonSchemaKey] = new StrictJsonSchemaSetting(schema, name, description) }
         };
 
+        /// <summary>Retrieves the typed strict format descriptor, if present.</summary>
         internal static StrictJsonSchemaSetting? GetStrictJsonSchemaSetting(ChatOptions options) =>
             options.AdditionalProperties?.TryGetValue(StrictJsonSchemaKey, out var value) == true
                 ? value as StrictJsonSchemaSetting : null;
 
+        /// <summary>Replaces opted-in strict requests with privately owned snapshots before execution admission.</summary>
         private sealed class StrictRequestSnapshotClient(IChatClient inner) : DelegatingChatClient(inner)
         {
-            public override Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions? options = null,
+            /// <summary>Snapshots strict requests and forwards other requests unchanged.</summary>
+            public override Task<ChatResponse> GetResponseAsync(
+                IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null,
                 CancellationToken cancellationToken = default)
             {
                 if (options?.AdditionalProperties?.ContainsKey(StrictJsonSchemaKey) != true)
                     return base.GetResponseAsync(messages, options, cancellationToken);
+
                 return AgentExecutionBudget.RunAsync(async token =>
                 {
                     (IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> Messages, ChatOptions Options) owned;
-                    try { owned = AgentRequestTokenCounter.SnapshotStrict(messages, options, token); }
-                    catch (AgentInputBudgetException) { throw; }
-                    catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-                    catch (Exception) { throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest); }
+                    try
+                    {
+                        owned = AgentRequestTokenCounter.SnapshotStrict(messages, options, token);
+                    }
+                    catch (AgentInputBudgetException)
+                    {
+                        throw;
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception)
+                    {
+                        throw new AgentInputBudgetException(AgentInputBudgetReason.InvalidRequest);
+                    }
+
                     token.ThrowIfCancellationRequested();
                     return await base.GetResponseAsync(owned.Messages, owned.Options, token);
                 }, cancellationToken);
             }
 
-            public override IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
+            /// <summary>Forwards streaming only when the request does not opt into an exact strict format.</summary>
+            public override IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+                IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null,
+                CancellationToken cancellationToken = default)
             {
                 if (options?.AdditionalProperties?.ContainsKey(StrictJsonSchemaKey) == true)
                     throw new NotSupportedException("Exact strict formats support task-based runs only.");
@@ -291,9 +364,13 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             }
         }
 
+        /// <summary>Translates the counted strict format descriptor to native provider options at the leaf.</summary>
         private sealed class StrictJsonSchemaClient(IChatClient inner) : DelegatingChatClient(inner)
         {
-            public override Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions? options = null,
+            /// <summary>Emits the exact native response format for requests carrying a strict descriptor.</summary>
+            public override Task<ChatResponse> GetResponseAsync(
+                IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null,
                 CancellationToken cancellationToken = default)
             {
                 if (options is null || GetStrictJsonSchemaSetting(options) is not { } format)
@@ -308,26 +385,35 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             }
         }
 
+        /// <summary>Private options key for a per-stage search response validator.</summary>
         private const string SearchAdmissionKey = "ProjectTimeline.Search.ResponseAdmission";
+
+        /// <summary>Private options key for the search operation's tool-call admission state.</summary>
         private const string SearchToolAdmissionKey = "ProjectTimeline.Search.ToolCallAdmission";
+
+        /// <summary>Wraps the operation's stateful tool-call admission callback.</summary>
+        /// <param name="Validate">Validates a response and invokes an optional stage validator.</param>
         private sealed record SearchToolCallAdmission(Action<ChatResponse, Action<ChatResponse>?> Validate);
 
-        // Per-stage opt-in only. No ambient/global validator or retained conversation state.
+        /// <summary>Registers a stage-local validator without ambient state or retained conversation history.</summary>
         internal static void RequireSearchResponseAdmission(ChatOptions options, Action<ChatResponse> validate)
         {
             options.AdditionalProperties ??= new();
             options.AdditionalProperties[SearchAdmissionKey] = validate;
         }
 
-        // One synchronized admission state per operation, below SDK function dispatch.
+        /// <summary>Registers one synchronized tool-call admission state per operation, below SDK function dispatch.</summary>
         internal static void RequireSearchToolCallAdmission(ChatOptions options, int maxRawToolCalls, bool budgetSignal = false)
         {
-            if (maxRawToolCalls is < 1 or > 20) throw new ArgumentOutOfRangeException(nameof(maxRawToolCalls));
+            if (maxRawToolCalls is < 1 or > 20)
+                throw new ArgumentOutOfRangeException(nameof(maxRawToolCalls));
+
             options.AdditionalProperties ??= new();
             if (options.AdditionalProperties.ContainsKey(SearchToolAdmissionKey))
                 throw new InvalidOperationException("Search tool admission is already configured.");
             if (options.AdditionalProperties.TryGetValue(SearchAdmissionKey, out var existing) && existing is not Action<ChatResponse>)
                 throw new InvalidOperationException("Invalid search admission configuration.");
+
             var gate = new object();
             var admittedIds = new HashSet<string>(StringComparer.Ordinal);
             var rejected = false;
@@ -335,7 +421,10 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             {
                 lock (gate)
                 {
-                    if (rejected) throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+                    // After a rejection, no later provider response can pass admission for this operation.
+                    if (rejected)
+                        throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+
                     try
                     {
                         var toolTurn = response.FinishReason == Microsoft.Extensions.AI.ChatFinishReason.ToolCalls
@@ -374,9 +463,13 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             });
         }
 
+        /// <summary>Applies search admission between provider accounting and SDK tool dispatch.</summary>
         private sealed class SearchResponseAdmissionClient(IChatClient inner) : DelegatingChatClient(inner)
         {
-            public override async Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions? options = null,
+            /// <summary>Forwards provider-safe options and validates opted-in search responses before returning them.</summary>
+            public override async Task<ChatResponse> GetResponseAsync(
+                IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null,
                 CancellationToken cancellationToken = default)
             {
                 if (options?.AdditionalProperties?.ContainsKey(SearchToolAdmissionKey) == true)
@@ -386,6 +479,8 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                     options.AdditionalProperties.TryGetValue(SearchAdmissionKey, out var configured);
                     if (configured is not null && configured is not Action<ChatResponse>)
                         throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
+
+                    // Keep admission callbacks in this layer, not in the options sent to the provider.
                     var leafOptions = options.Clone();
                     leafOptions.AdditionalProperties!.Remove(SearchToolAdmissionKey);
                     leafOptions.AdditionalProperties.Remove(SearchAdmissionKey);
@@ -409,12 +504,17 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             }
         }
 
-        // Provider-specific options belong at the SDK leaf, after application admission.
-        // Keep the existing small output limits useful by opting out of reasoning for this migration.
+        /// <summary>
+        /// Applies Luna-specific settings at the SDK leaf after application admission.
+        /// Opts out of reasoning to keep the existing small output limits useful.
+        /// </summary>
         private sealed class LunaChatClient(IChatClient inner, string model) : DelegatingChatClient(inner)
         {
-            public override Task<ChatResponse> GetResponseAsync(IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
+            /// <summary>Applies the Luna overrides without replacing an existing native response format.</summary>
+            public override Task<ChatResponse> GetResponseAsync(
+                IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+                ChatOptions? options = null,
+                CancellationToken cancellationToken = default)
             {
                 if ((options?.ModelId ?? model) != AgentModelPolicy.ChatModel)
                     return base.GetResponseAsync(messages, options, cancellationToken);
@@ -437,10 +537,12 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
             }
         }
 
+        /// <summary>Returns the injected chat client or builds a provider client with model-specific settings.</summary>
         public IChatClient GetChatClient(string model)
         {
             if (injectedClient is not null)
                 return injectedClient;
+
             var client = sdkClient ?? new OpenAIClient(openaikey!);
             var chat = client.GetChatClient(model).AsIChatClient();
             return model == AgentModelPolicy.ChatModel ? new LunaChatClient(chat, model) : chat;
