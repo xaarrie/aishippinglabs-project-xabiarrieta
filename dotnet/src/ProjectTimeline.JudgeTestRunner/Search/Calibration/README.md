@@ -1,12 +1,14 @@
 # Run search evaluations and calibrate the judge
 
+> Historical internal adapter documentation only: the commands below are no longer exposed by JudgeTestRunner. Use the [managed runner](../../README.md) instead.
+
 The default managed workflow captures search answers from the frozen test corpus and judges them incrementally. The explicit legacy workflows below calibrate already captured responses. Results are advisory, not held-out evaluation.
 
 ## Managed test run
 
 1. Supply a test ID interactively, or pass `--test-id <id>` for automation. The optional `--evaluations-root <directory>` selects the corpus root; otherwise `./Evaluations` is used. Legacy comparison-directory settings do not select the managed corpus. The root must contain all three scenario CSVs.
 2. Pass `--actor-id`, `--timeline-id`, and `--expected-project-id` for an explicitly authorized scope. Set `ConnectionStrings__ProjectTimeline` and `OPENAI_API_KEY` privately in the launching process before pending calls. Use the evaluator's `--list-scopes` to discover an authorized scope; no scope is guessed.
-3. Run `SearchFactsJudge --test-id <id> --evaluations-root <directory> --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>`. Omit `--test-id` to be prompted. `--judge human` captures unrated responses only; the default `--judge llm` reuses human answers where available, captures missing answers into `human.jsonl` before judging them. A later human run reuses those same answers without another search. `--model`, `--prompt` and `--timeout-seconds` override judge defaults.
+3. Run `JudgeTestRunner search-judge --test-id <id> --evaluations-root <directory> --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>`. Omit `--test-id` to be prompted. `--judge human` captures unrated responses only; the default `--judge llm` reuses human answers where available, captures missing answers into `human.jsonl` before judging them. A later human run reuses those same answers without another search. `--model`, `--prompt` and `--timeout-seconds` override judge defaults.
 
 The first invocation freezes all three CSVs in `<root>/<id>/`; search results live under its `search` directory. `human.jsonl` and `llm.jsonl` are incremental sources; `comparison.jsonl` is derived. `run.log.json` records capture/judge phase boundaries and `worker.lock` serializes workers. Completed results are reused. Capture progress is shared by both roles, including failures and interrupted attempts. Each test binds its original actor, timeline and project; changing that scope requires a new test ID. Legacy modes reject managed destinations before accessing credentials or invoking models. An interrupted or failed paid phase is not automatically replayed, even if no result was published; inspect the log and use a new test ID for a separately authorized attempt. Responses and logs may contain sensitive source text: keep them local and do not commit them.
 
@@ -17,7 +19,7 @@ Explicit `--input ... --output ...` joins a labeler CSV to its saved source JSON
 1. Run `--help` without credentials:
 
    ```powershell
-   dotnet run --project dotnet/src/ProjectTimeline.SearchFactsJudge/ProjectTimeline.SearchFactsJudge.csproj -c Release -p:SkipClientBuild=true --artifacts-path dotnet/tests/ProjectTimeline.Tests/bin/search-judge-build -- --help
+   dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -c Release -p:SkipClientBuild=true --artifacts-path dotnet/tests/ProjectTimeline.Tests/bin/search-judge-build -- search-judge --help
    ```
 
 2. For an **authorized paid run**, provision `OPENAI_API_KEY` in the launching PowerShell process through your normal secure tooling. Do not paste it into arguments, source files, or reports. The following reproducible command uses the real calibration inputs; it has not been executed as part of implementation:
@@ -28,9 +30,9 @@ Explicit `--input ... --output ...` joins a labeler CSV to its saved source JSON
    }
    $stem = 'C:/Data/formacion/TimelineSpecifications/search-facts-evaluation-citation-allowlists-20261102T062417Z-f35d9311'
    $out = "${stem}.judge-$(Get-Date -Format 'yyyyMMddTHHmmssfffZ')"
-   dotnet run --project dotnet/src/ProjectTimeline.SearchFactsJudge/ProjectTimeline.SearchFactsJudge.csproj `
+   dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj `
        -c Release -p:SkipClientBuild=true `
-       --artifacts-path dotnet/tests/ProjectTimeline.Tests/bin/search-judge-build -- `
+       --artifacts-path dotnet/tests/ProjectTimeline.Tests/bin/search-judge-build -- search-judge `
        --input "${stem}.jsonl" --labels "${stem}.labels.csv" --output $out `
        --expected-sha256 e136e2f53cd7157e791a0a6ae9baf99daa2b751b92433cc49ff9ae99dcb2d2f2
    ```

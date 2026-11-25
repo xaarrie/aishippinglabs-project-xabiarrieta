@@ -50,7 +50,8 @@ public sealed record SearchComparisonInput(string Question, JsonElement Payload)
             throw new ComparisonJudgeException("InvalidInput");
         var contents = human.Response.EnumerateObject().Where(p => p.Name.Equals("content", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (contents.Length != 1 || contents[0].Value.ValueKind != JsonValueKind.String
-            || string.IsNullOrWhiteSpace(contents[0].Value.GetString())) throw new ComparisonJudgeException("InvalidInput");
+            || string.IsNullOrWhiteSpace(contents[0].Value.GetString()))
+            throw new ComparisonJudgeException("InvalidInput");
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer))
         {
@@ -58,14 +59,19 @@ public sealed record SearchComparisonInput(string Question, JsonElement Payload)
             writer.WriteString(nameof(Question), human.Question);
             writer.WritePropertyName(nameof(EvaluationEntry.Input));
             // Source context is arbitrary user JSON, not the separate comparison annotations.
-            if (human.Input is { } input) input.WriteTo(writer);
-            else writer.WriteNullValue();
+            if (human.Input is { } input)
+                input.WriteTo(writer);
+            else
+                writer.WriteNullValue();
             writer.WritePropertyName(nameof(Response));
             Write(writer, human.Response, Response);
             writer.WriteEndObject();
         }
-        if (buffer.Length > 768 * 1024) throw new ComparisonJudgeException("InputLimit");
+        if (buffer.Length > 768 * 1024)
+            throw new ComparisonJudgeException("InputLimit");
         using var document = JsonDocument.Parse(buffer.ToArray());
+        // Validate the closed judge contract before accepting a captured comparison row.
+        _ = StructuredComparisonJudge.Project(document.RootElement);
         return new(human.Question, document.RootElement.Clone());
     }
 
@@ -80,8 +86,13 @@ public sealed record SearchComparisonInput(string Question, JsonElement Payload)
             if (value.ValueKind == JsonValueKind.Array)
                 foreach (var item in value.EnumerateArray())
                 {
-                    if (projection.Children is null) { if (Primitive(item)) item.WriteTo(writer); }
-                    else if (item.ValueKind == JsonValueKind.Object) Write(writer, item, projection with { Array = false });
+                    if (projection.Children is null)
+                    {
+                        if (Primitive(item))
+                            item.WriteTo(writer);
+                    }
+                    else if (item.ValueKind == JsonValueKind.Object)
+                        Write(writer, item, projection with { Array = false });
                 }
             writer.WriteEndArray();
             return;
@@ -95,11 +106,15 @@ public sealed record SearchComparisonInput(string Question, JsonElement Payload)
                 var scalar = projection.Scalars.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                     .Contains(property.Name, StringComparer.OrdinalIgnoreCase) && Primitive(property.Value);
                 var child = projection.Children?.GetValueOrDefault(property.Name);
-                if (!scalar && child is null) continue;
-                if (!seen.Add(property.Name)) throw new ComparisonJudgeException("InvalidInput");
+                if (!scalar && child is null)
+                    continue;
+                if (!seen.Add(property.Name))
+                    throw new ComparisonJudgeException("InvalidInput");
                 writer.WritePropertyName(property.Name);
-                if (scalar) property.Value.WriteTo(writer);
-                else Write(writer, property.Value, child!);
+                if (scalar)
+                    property.Value.WriteTo(writer);
+                else
+                    Write(writer, property.Value, child!);
             }
         }
         writer.WriteEndObject();

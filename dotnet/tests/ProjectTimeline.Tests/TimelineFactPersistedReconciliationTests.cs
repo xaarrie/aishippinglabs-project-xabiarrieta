@@ -115,7 +115,7 @@ public sealed class TimelineFactPersistedReconciliationTests
             var service = new TimelineFactPersistedReconciliation(db, (candidate, history, ct) =>
             {
                 calls++; Assert.Equal(draft.Id, candidate.Id);
-                return Task.FromResult(new TimelineFactReconciliationAgent.Judgment(ReconciliationVerdict.Accepted(), default(JsonElement)));
+                return Task.FromResult(new TimelineFactReconciliationAgent.Judgment(ReconciliationVerdict.Accepted(), null));
             });
             error = await Record.ExceptionAsync(() => service.ReconcileAsync(f.Scope, draft.Id, f.Actor.Id, false));
         }
@@ -231,7 +231,7 @@ public sealed class TimelineFactPersistedReconciliationTests
     private static TimelineFactPersistedReconciliation Service(TimelineFactReviewFixture f,
         Func<TimelineFactReconciliationAgent.Fact, IReadOnlyList<TimelineFactReconciliationAgent.Fact>, CancellationToken,
             Task<ReconciliationVerdict>> judge) => new(f.Db, async (candidate, history, ct) =>
-                new TimelineFactReconciliationAgent.Judgment(await judge(candidate, history, ct), default(JsonElement)));
+                new TimelineFactReconciliationAgent.Judgment(await judge(candidate, history, ct), null));
 
     [Fact]
     public async Task Reconciliation_embedding_service_acceptance_enqueues_once_and_replay_does_not_duplicate()

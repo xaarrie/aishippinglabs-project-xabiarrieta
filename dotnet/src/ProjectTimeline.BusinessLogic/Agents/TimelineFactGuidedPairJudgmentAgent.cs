@@ -59,7 +59,7 @@ internal sealed class TimelineFactGuidedPairJudgmentAgent(ICustomChatClient clie
                 var judge = new GuidedPairJudge(
                     () => client as ICustomAgentClient ?? new CustomOpenAIClient(client.GetChatClient(model)),
                     BusinessLogicAgentRunPolicy.Instance, Invalid, agentFactory);
-                var chatOptions = CustomOpenAIClient.StrictJsonSchemaOptions(GuidedPairJudge.Schema, "guided_pair_judgment");
+                var chatOptions = CustomOpenAIClient.StrictJsonSchemaOptions<GuidedPairResponse>("guided_pair_judgment");
                 chatOptions.MaxOutputTokens = 12000;
                 var reply = await judge.RunAsync(request, model, chatOptions, (text, chat, cancellation) =>
                 {

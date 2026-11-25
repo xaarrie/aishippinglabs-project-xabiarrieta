@@ -1,6 +1,8 @@
 # Capture Search fact evaluation runs
 
-For managed test-ID runs, use [SearchFactsJudge](../ProjectTimeline.SearchFactsJudge/README.md) with `--judge human` to capture unrated answers, or its default LLM mode to capture missing answers and judge them. Both use this evaluator's authorized read-only search backend.
+> Historical internal adapter documentation only: the commands below are no longer exposed by JudgeTestRunner. Use the [managed runner](../../README.md) instead.
+
+For managed test-ID runs, use [search-judge](../Calibration/README.md) with `--judge human` to capture unrated answers, or its default LLM mode to capture missing answers and judge them. Both use this evaluator's authorized read-only search backend.
 
 The explicit evaluator workflow below runs CSV questions sequentially through production `SearchEntriesAgent`, without correctness scoring, retries or corpus changes. Outputs contain sensitive facts and source text: keep them local, outside the repository, and never commit or upload them.
 
@@ -21,8 +23,8 @@ Build once with the same isolated artifacts path as the tests:
 
 ```powershell
 dotnet build dotnet/ProjectTimeline.sln -c Release -p:SkipClientBuild=true --artifacts-path dotnet/tests/ProjectTimeline.Tests/bin/search-eval-build
-$runner = 'dotnet/tests/ProjectTimeline.Tests/bin/search-eval-build/bin/ProjectTimeline.SearchFactsEvaluator/release/ProjectTimeline.SearchFactsEvaluator.dll'
-dotnet $runner --list-scopes
+$runner = 'dotnet/tests/ProjectTimeline.Tests/bin/search-eval-build/bin/ProjectTimeline.JudgeTestRunner/release/ProjectTimeline.JudgeTestRunner.dll'
+dotnet $runner search-evaluate --list-scopes
 ```
 
 Discovery prints only currently authorized candidate actor/owner IDs, project IDs/code/name, timelines and coverage (including zero eligible facts). It does not select a scope. Choose IDs from that output; do not reuse historical IDs blindly.
@@ -31,9 +33,9 @@ Discovery prints only currently authorized candidate actor/owner IDs, project ID
 $csv = 'C:/Data/formacion/TimelineSpecifications/search_facts_evaluation_scenarios.csv'
 $out = Join-Path (Split-Path $csv) ('search-facts-' + [guid]::NewGuid().ToString('N') + '.jsonl')
 $scope = @('--actor-id', '<chosen-actor-guid>', '--timeline-id', '<chosen-timeline-guid>', '--expected-project-id', '<chosen-project-guid>')
-dotnet $runner --input $csv @scope --output $out --preflight
+dotnet $runner search-evaluate --input $csv @scope --output $out --preflight
 # Only after inspecting coverage and authorizing paid execution:
-dotnet $runner --input $csv @scope --output $out
+dotnet $runner search-evaluate --input $csv @scope --output $out
 ```
 
 `--preflight` validates the entire CSV, both output paths, persisted authorization, timeline/project association and eligible coverage. It makes no model requests and creates no result or manifest files. Unknown/inactive actors, unauthorized/mismatched scopes and zero eligible facts are refused. Missing extraction and pending reviews are recorded, never repaired automatically.

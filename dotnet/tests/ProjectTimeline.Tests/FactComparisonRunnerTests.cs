@@ -334,7 +334,9 @@ public sealed class FactComparisonRunnerTests
     {
         var run = new FactTestRun();
         // One non-ASCII scalar makes character count an incorrect substitute for UTF-8 size.
-        var text = "{\"Data\":\"é" + new string('x', bytes - 13) + "\"}";
+        const string prefix = "{\"Question\":\"Q\",\"Response\":{\"Content\":\"é";
+        const string suffix = "\"}}";
+        var text = prefix + new string('x', bytes - System.Text.Encoding.UTF8.GetByteCount(prefix + suffix)) + suffix;
         var input = new FactComparisonInput(JsonSerializer.Deserialize<JsonElement>(text));
         Assert.Equal(bytes, input.Utf8Bytes);
         using var http = run.Http(_ => "{\"Rating\":\"Good\",\"Explanation\":\"Within the byte guard.\"}");

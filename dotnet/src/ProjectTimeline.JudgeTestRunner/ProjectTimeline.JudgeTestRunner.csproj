@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><StartupObject>ProjectTimeline.JudgeTestRunner.JudgeTestRunnerCommand</StartupObject></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.EvaluationLabeler\ProjectTimeline.EvaluationLabeler.csproj" />
+    <Compile Include="..\ProjectTimeline.EvaluationLabeler\Csv.cs" Link="LabelerCsv.cs" />
+    <InternalsVisibleTo Include="ProjectTimeline.Tests" />
+    <None Update="Facts\appsettings.json" TargetPath="ProjectTimeline.FactsEvaluator.appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Search\Capture\appsettings.json" TargetPath="ProjectTimeline.SearchFactsEvaluator.appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Search\Calibration\appsettings.json" TargetPath="ProjectTimeline.SearchFactsJudge.appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Search\Calibration\Prompts\SearchResponseJudge.md" TargetPath="Prompts\SearchResponseJudge.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

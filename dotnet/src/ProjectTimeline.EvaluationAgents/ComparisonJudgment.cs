@@ -1,6 +1,6 @@
-using System.Text;
 using System.Text.Json;
 using ProjectTimeline.Evaluation;
+using ProjectTimeline.Judges.Comparison;
 
 namespace ProjectTimeline.EvaluationAgents;
 
@@ -13,30 +13,15 @@ public sealed class ComparisonJudgeException(string reasonCode) : Exception(Sani
         "Timeout" ? code : "ProviderFailure";
 }
 
+// Evaluation owns its rating; the judge contract has no dependency on evaluation records.
 public sealed record ComparisonJudgment(EvaluationRating Rating, string Explanation)
 {
-    public static JsonElement Schema { get; } = JsonSerializer.Deserialize<JsonElement>("""
-        {"type":"object","additionalProperties":false,"required":["Rating","Explanation"],"properties":{
-          "Rating":{"type":"string","enum":["Good","Bad"]},
-          "Explanation":{"type":"string","minLength":1,"maxLength":2000,"description":"Brief evidence-grounded rationale, not private deliberation."}}}
-        """);
+    public static JsonElement Schema => ComparisonResponseContract.Schema;
 
     public static ComparisonJudgment Parse(string json)
     {
-        if (json is null || Encoding.UTF8.GetByteCount(json) > 16 * 1024)
-            throw new ComparisonJudgeException("ResponseLimit");
-        try
-        {
-            using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 4 });
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count() != 2
-                || !root.TryGetProperty(nameof(Rating), out var rating) || rating.ValueKind != JsonValueKind.String
-                || rating.GetString() is not ("Good" or "Bad")
-                || !root.TryGetProperty(nameof(Explanation), out var explanation) || explanation.ValueKind != JsonValueKind.String
-                || string.IsNullOrWhiteSpace(explanation.GetString()) || explanation.GetString()!.Length > 2000)
-                throw new ComparisonJudgeException("ResponseSchema");
-            return new(rating.GetString() == "Good" ? EvaluationRating.Good : EvaluationRating.Bad, explanation.GetString()!);
-        }
-        catch (JsonException) { throw new ComparisonJudgeException("ResponseSchema"); }
+        var response = ComparisonResponseContract.Parse(json, code => new ComparisonJudgeException(code));
+        return new(response.Rating == ComparisonRating.Good ? EvaluationRating.Good : EvaluationRating.Bad,
+            response.Explanation);
     }
 }

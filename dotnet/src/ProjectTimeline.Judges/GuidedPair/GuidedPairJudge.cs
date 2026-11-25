@@ -13,7 +13,9 @@ public sealed record GuidedPairOutputId(Guid SessionId, Guid Value);
 public sealed record GuidedPairReferences(GuidedPairView SourceView, GuidedPairOutputId Left, GuidedPairOutputId Right);
 public sealed record GuidedPairClaim(string Claim, string EntityKey, string EntityType, string SourceQuote, string SourceKind);
 public sealed record GuidedPairRequest(string InputId, GuidedPairReferences Pair, GuidedPairClaim Left, GuidedPairClaim Right);
-public sealed record GuidedPairResponse(string InputId, string ViewId, string LeftId, string RightId, string State, string Rationale);
+public sealed record GuidedPairResponse(string InputId, string ViewId, string LeftId, string RightId,
+    [property: SchemaValues("Compatible", "Conflict", "Unresolved")] string State,
+    [property: System.ComponentModel.DataAnnotations.MinLength(1)] string Rationale);
 
 /// <summary>Judges supplied data only; ownership and freshness remain the host's responsibility.</summary>
 public sealed class GuidedPairJudge
@@ -37,12 +39,7 @@ public sealed class GuidedPairJudge
         AllowDuplicateProperties = false,
         PropertyNameCaseInsensitive = false
     };
-    public static readonly JsonElement Schema = JsonSerializer.Deserialize<JsonElement>("""
-        {"type":"object","additionalProperties":false,"required":["inputId","viewId","leftId","rightId","state","rationale"],
-        "properties":{"inputId":{"type":"string"},"viewId":{"type":"string"},"leftId":{"type":"string"},
-        "rightId":{"type":"string"},"state":{"type":"string","enum":["Compatible","Conflict","Unresolved"]},
-        "rationale":{"type":"string","minLength":1}}}
-        """);
+    public static readonly JsonElement Schema = StrictResponseSchema.For<GuidedPairResponse>();
     private readonly Func<ICustomAgentClient> provider;
     private readonly IAgentRunPolicy policy;
     private readonly Func<ICustomAgent>? factory;

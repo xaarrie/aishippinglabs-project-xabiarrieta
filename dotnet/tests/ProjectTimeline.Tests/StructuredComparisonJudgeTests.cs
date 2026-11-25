@@ -15,6 +15,116 @@ namespace ProjectTimeline.Tests;
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class StructuredComparisonJudgeTests
 {
+    [Fact]
+    public void Comparison_execution_and_contract_live_in_judges_assembly()
+    {
+        var assembly = typeof(ProjectTimeline.Judges.GuidedPair.GuidedPairJudge).Assembly;
+        var judge = assembly.GetType("ProjectTimeline.Judges.Comparison.ComparisonJudge");
+        var request = assembly.GetType("ProjectTimeline.Judges.Comparison.ComparisonRequest");
+        var response = assembly.GetType("ProjectTimeline.Judges.Comparison.ComparisonResponse");
+        Assert.NotNull(judge);
+        Assert.NotNull(request);
+        Assert.NotNull(response);
+        Assert.DoesNotContain(assembly.GetReferencedAssemblies(), name =>
+            name.Name is "ProjectTimeline.Evaluation" or "ProjectTimeline.BusinessLogic");
+        Assert.DoesNotContain(request!.GetProperties(), property =>
+            property.PropertyType == typeof(JsonElement) || property.PropertyType == typeof(object));
+    }
+
+    [Fact]
+    public void All_comparison_dto_graphs_are_closed_and_contain_no_json_or_object_values()
+    {
+        var roots = new[]
+        {
+            typeof(ProjectTimeline.Judges.Comparison.SearchComparisonRequest),
+            typeof(ProjectTimeline.Judges.Comparison.ExtractionComparisonRequest),
+            typeof(ProjectTimeline.Judges.Comparison.ValidationComparisonRequest),
+            typeof(ProjectTimeline.Judges.Comparison.ComparisonResponse)
+        };
+        var pending = new Stack<Type>(roots);
+        var seen = new HashSet<Type>();
+        while (pending.TryPop(out var type))
+        {
+            type = Nullable.GetUnderlyingType(type) ?? type;
+            Assert.NotEqual(typeof(object), type);
+            Assert.NotEqual(typeof(JsonElement), type);
+            Assert.False(typeof(System.Text.Json.Nodes.JsonNode).IsAssignableFrom(type));
+            if (!seen.Add(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive || type.IsEnum) continue;
+            if (type.IsGenericType)
+            {
+                foreach (var argument in type.GetGenericArguments()) pending.Push(argument);
+                continue;
+            }
+            foreach (var property in type.GetProperties()) pending.Push(property.PropertyType);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Fact_variants_send_typed_original_evidence(bool validation)
+    {
+        var original = validation
+            ? "{\"assessments\":[{\"candidateIndex\":0,\"supported\":true,\"supportScore\":1,\"issues\":[],\"evidenceIds\":[\"span-1\"]}],\"questions\":[]}"
+            : "{\"claims\":[{\"claim\":\"source claim\",\"entityKey\":\"e\",\"entityType\":\"type\",\"sourceQuote\":\"quote\"}],\"questions\":[]}";
+        var json = """
+            {"Question":"Q","Input":{"Source":{"Title":"T","Content":"quote"},"Clarifications":[]},
+             "Expected":{"Version":1,"RequiredAnchors":[],"ForbiddenAnchors":[],"PreservedSemantics":[],"Questions":[],"Candidates":[],"Disposition":null,"AllowAdditionalGroundedClaims":true},
+             "Runtime":{"AnswerIdentities":[],"CitedSpans":[{"SpanId":"span-1","Field":"Content","Kind":"Entry","Utf16Start":0,"Utf16Length":5,"AnswerId":null,"Text":"quote"}],"VerifierCandidates":[]},
+             "OriginalResponse":
+            """ + original + "}";
+        var chat = new Chat(_ => Task.FromResult(Response()));
+        using var judge = new StructuredComparisonJudge(chat, "Judge captured evidence.");
+        var input = JsonSerializer.Deserialize<JsonElement>(json);
+        var projected = StructuredComparisonJudge.Project(input);
+        Assert.Equal(validation ? "ValidationComparisonRequest" : "ExtractionComparisonRequest", projected.GetType().Name);
+        Assert.Equal(EvaluationRating.Good, (await judge.JudgeTypedAsync(projected)).Rating);
+        using var sent = JsonDocument.Parse(Assert.Single(chat.Messages!).Text!);
+        Assert.Equal("quote", sent.RootElement.GetProperty("Runtime").GetProperty("CitedSpans")[0].GetProperty("Text").GetString());
+        Assert.True(sent.RootElement.GetProperty("OriginalResponse").TryGetProperty(validation ? "assessments" : "claims", out _));
+        Assert.Equal(1, chat.Calls);
+    }
+
+    [Theory]
+    [InlineData(786432, true)]
+    [InlineData(786433, false)]
+    public async Task Typed_request_limit_counts_the_final_utf8_message(int bytes, bool allowed)
+    {
+        const string prefix = "{\"Question\":\"Q\",\"Response\":{\"Content\":\"é";
+        const string suffix = "\"}}";
+        var json = prefix + new string('x', bytes - Encoding.UTF8.GetByteCount(prefix + suffix)) + suffix;
+        var chat = new Chat(_ => Task.FromResult(Response()));
+        using var judge = new StructuredComparisonJudge(chat, "Judge captured evidence.");
+        var input = JsonSerializer.Deserialize<JsonElement>(json);
+        if (allowed) Assert.Equal(EvaluationRating.Good, (await judge.JudgeAsync(input)).Rating);
+        else Assert.Equal("InputLimit", (await Assert.ThrowsAsync<ComparisonJudgeException>(() => judge.JudgeAsync(input))).ReasonCode);
+        Assert.Equal(allowed ? 1 : 0, chat.Calls);
+    }
+
+    [Fact]
+    public async Task Search_wire_preserves_original_names_nulls_and_values()
+    {
+        var json = """
+            {"Question":"日本語","Input":{"Source":""},"Response":{"content":"answer","facts":[{"claim":"é","entryNumber":0,"creationReviewId":null}],"coverage":{"truncated":false,"warnings":[]},"sourceContexts":[{"text":"context","truncated":false}]}}
+            """;
+        var chat = new Chat(_ => Task.FromResult(Response()));
+        using var judge = new StructuredComparisonJudge(chat, "Judge evidence.");
+        await judge.JudgeAsync(JsonSerializer.Deserialize<JsonElement>(json));
+        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(
+            System.Text.Json.Nodes.JsonNode.Parse(json), System.Text.Json.Nodes.JsonNode.Parse(Assert.Single(chat.Messages!).Text!)));
+    }
+
+    [Fact]
+    public async Task Unsupported_search_evidence_rejects_before_provider()
+    {
+        var chat = new Chat(_ => Task.FromResult(Response()));
+        using var judge = new StructuredComparisonJudge(chat, "Judge captured evidence.");
+        var input = JsonSerializer.Deserialize<JsonElement>("{\"Question\":\"Q\",\"Response\":{\"Content\":\"answer\",\"extra\":{\"secret\":true}}}");
+        var error = await Assert.ThrowsAsync<ComparisonJudgeException>(() => judge.JudgeAsync(input));
+        Assert.Equal("InvalidInput", error.ReasonCode);
+        Assert.Equal(0, chat.Calls);
+    }
+
     private const string Valid = "{\"Rating\":\"Good\",\"Explanation\":\"Grounded in captured evidence.\"}";
     private const string ProviderCanary = "JUDGE_PROVIDER_PRIVATE";
     private sealed class Chat(Func<CancellationToken, Task<ChatResponse>> response) : IChatClient

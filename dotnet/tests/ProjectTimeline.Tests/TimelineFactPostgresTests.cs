@@ -1075,7 +1075,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             Task<ReconciliationVerdict>> judge) => new(db, async (candidate, history, ct) =>
     {
         Assert.Null(db.Database.CurrentTransaction);
-        return new TimelineFactReconciliationAgent.Judgment(await judge(candidate, history, ct), default(JsonElement));
+        return new TimelineFactReconciliationAgent.Judgment(await judge(candidate, history, ct), null);
     });
 
     private static async Task<TimelineFactJob> AssertPendingReconciliationEmbeddingAsync(ProjectTimelineDbContext db,

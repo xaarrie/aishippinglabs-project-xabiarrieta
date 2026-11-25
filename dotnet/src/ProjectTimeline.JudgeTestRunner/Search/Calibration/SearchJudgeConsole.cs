@@ -9,6 +9,20 @@ namespace ProjectTimeline.SearchFactsJudge;
 public static class SearchJudgeConsole
 {
     private sealed class ManagedPreflightException(string message) : Exception(message) { }
+
+    // The unified entry point admits only the managed suite; legacy APIs remain for existing callers.
+    public static async Task<int> RunManagedSuiteAsync(string[] args, TextWriter output, TextWriter error, CancellationToken ct = default)
+    {
+        try { return await RunManagedAsync(args, output, error, null, ct, null, null, null, null, null); }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { return 130; }
+        catch (EvaluationConcurrencyException) { await error.WriteLineAsync("Comparison publication failed: VersionConflict. No automatic retry; prior entries preserved."); }
+        catch (ComparisonJudgeException e) { await error.WriteLineAsync("Comparison preflight failed: " + e.ReasonCode); }
+        catch (ManagedPreflightException e) { await error.WriteLineAsync(e.Message); }
+        catch (ArgumentException) { await error.WriteLineAsync("Invalid managed search arguments."); }
+        catch (Exception) { await error.WriteLineAsync("Input/output or execution failed; inspect any reserved reports. No exception details are logged."); }
+        return 2;
+    }
+
     public static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter error,
         Func<string?>? readKey = null, CancellationToken ct = default, Func<EvaluationDirectorySettings>? loadSettings = null,
         TextReader? input = null, Func<string, string?>? environment = null,
@@ -80,7 +94,7 @@ public static class SearchJudgeConsole
         EvaluationTestRun.ValidateId(id!);
         if (command.ActorId == Guid.Empty || command.TimelineId == Guid.Empty || command.ProjectId == Guid.Empty)
         {
-            await error.WriteLineAsync("Search requires --actor-id, --timeline-id and --expected-project-id for an authorized read-only scope; use SearchFactsEvaluator --list-scopes to discover one.");
+            await error.WriteLineAsync("Search requires --actor-id, --timeline-id and --expected-project-id for an authorized read-only scope.");
             return 2;
         }
         var run = await EvaluationTestRun.OpenAsync(command.Root, id!, "search", ct);
@@ -118,7 +132,7 @@ public static class SearchJudgeConsole
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
             catch (Exception)
             {
-                throw new ManagedPreflightException("Search scope is unavailable or unauthorized. Check the read-only database connection and choose an active authorized scope with SearchFactsEvaluator --list-scopes.");
+                throw new ManagedPreflightException("Search scope is unavailable or unauthorized. Check the read-only database connection and choose an active authorized scope.");
             }
         }
         }

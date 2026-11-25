@@ -1,0 +1,167 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using ChatCompletion = OpenAI.Chat.ChatCompletion;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
+using ProjectTimeline.BusinessLogic.Agents.Models;
+using ProjectTimeline.Judges.IsolatedReconciliation;
+using ProjectTimeline.Judges.Reconciliation;
+using Xunit;
+
+namespace ProjectTimeline.Tests;
+
+public sealed class TypedReconciliationTests
+{
+    private static readonly Guid CandidateId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+    private static readonly Guid EmittedId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly IsolatedFact Candidate = new(CandidateId, "Original claim", "entity", "type", "Original quote", "Entry");
+
+    // Exercises the same structured callback and generic result boundary without network or database access.
+    private sealed class ProbeAgent(Func<JsonNode, JsonObject> reply) : ICustomAgent
+    {
+        public Type? ResultType { get; private set; }
+        public JsonNode? Input { get; private set; }
+        public Action<ChatResponse>? LeafAdmission { get; set; }
+        public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
+        public void Init(string agentName, string model, string instructions, List<AITool> tools) { }
+        public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+        public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
+
+        public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        {
+            ResultType = typeof(T);
+            Input = JsonNode.Parse(message)!;
+            var text = reply(Input).ToJsonString();
+            var native = JsonSerializer.Serialize(new
+            {
+                id = "offline", model = "offline", created = 0,
+                choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } }
+            });
+            var raw = System.ClientModel.Primitives.ModelReaderWriter.Read<ChatCompletion>(BinaryData.FromString(native))!;
+            var messageResponse = new ChatMessage(ChatRole.Assistant, text);
+            var chatResponse = new ChatResponse(messageResponse) { RawRepresentation = raw };
+            LeafAdmission?.Invoke(chatResponse);
+            options.ValidateResponse(chatResponse);
+            var serializer = new JsonSerializerOptions(options.SerializerOptions);
+            serializer.MakeReadOnly(populateMissingResolver: true);
+            return Task.FromResult(new AgentResponse<T>(new AgentResponse(messageResponse), serializer));
+        }
+    }
+
+    private static JsonObject Regenerated(JsonNode input) => new()
+    {
+        ["inputId"] = input["inputId"]!.DeepClone(),
+        ["candidateId"] = input["candidate"]!["id"]!.DeepClone(),
+        ["fact"] = new JsonObject
+        {
+            ["claim"] = "Updated claim", ["entityKey"] = "entity", ["entityType"] = "type",
+            ["sourceQuote"] = "Correction", ["sourceKind"] = "Clarification"
+        }
+    };
+
+    private static JsonObject Decision(JsonNode input) => new()
+    {
+        ["inputId"] = input["inputId"]!.DeepClone(),
+        ["candidateId"] = input["candidate"]!["id"]!.DeepClone(),
+        ["state"] = "Accepted", ["reason"] = null, ["relatedIds"] = new JsonArray(),
+        ["invalidations"] = new JsonArray(new JsonObject { ["factId"] = EmittedId.ToString("D"), ["reason"] = "Superseded" })
+    };
+
+    private static Exception Invalid() => new InvalidOperationException("invalid judge response");
+    private static RegenerationRequest Regeneration() => new("nonce", Candidate, "Correction", new("title", "Original quote"));
+    private static AIFunction Search() => AIFunctionFactory.Create((Func<string, string>)(query => query),
+        new AIFunctionFactoryOptions { Name = "search_accepted_facts" });
+
+    [Fact]
+    public async Task Frame_reconciliation_dispatches_typed_response_and_rejects_unknown_ids()
+    {
+        var unknown = false;
+        var agent = new ProbeAgent(input => new JsonObject
+        {
+            ["inputId"] = input["inputId"]!.DeepClone(), ["candidateId"] = input["candidate"]!["id"]!.DeepClone(),
+            ["state"] = "Conflict", ["reason"] = "Contradiction",
+            ["relatedIds"] = new JsonArray((unknown ? Guid.Empty : EmittedId).ToString("D"))
+        });
+        var judge = new ReconciliationJudge(null!, null!, Invalid, () => agent);
+        var request = new ReconciliationRequest("nonce", new(CandidateId, "claim", "entity", "type", "quote"),
+            [new(EmittedId, "other", "entity", "type", "quote")]);
+        var result = await judge.RunAsync(request, "model", new ChatOptions(), (_, _, _) => { }, () => { }, default);
+        Assert.Equal(typeof(ReconciliationResponse), agent.ResultType);
+        Assert.Equal("nonce", agent.Input!["inputId"]!.GetValue<string>());
+        Assert.Equal([EmittedId.ToString("D")], result.RelatedIds);
+        unknown = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => judge.RunAsync(request, "model", new ChatOptions(),
+            (_, _, _) => { }, () => { }, default));
+    }
+
+    [Theory]
+    [InlineData("valid")]
+    [InlineData("quote")]
+    [InlineData("nonce")]
+    [InlineData("extra")]
+    public async Task Regeneration_dispatches_typed_result_and_requires_grounded_bound_shape(string variant)
+    {
+        var agent = new ProbeAgent(input =>
+        {
+            var result = Regenerated(input);
+            if (variant == "quote") result["fact"]!["sourceQuote"] = "invented";
+            if (variant == "nonce") result["inputId"] = "other";
+            if (variant == "extra") result["fact"]!["extra"] = true;
+            return result;
+        });
+        var judge = new IsolatedReconciliationJudge(() => agent, Invalid);
+        if (variant == "valid")
+        {
+            var response = await judge.RegenerateAsync(Regeneration(), "model", new ChatOptions(), () => { }, default);
+            Assert.Equal("Correction", response.Fact.SourceQuote);
+            Assert.Equal(CandidateId.ToString("D"), response.CandidateId);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => judge.RegenerateAsync(Regeneration(), "model", new ChatOptions(), () => { }, default));
+        }
+        Assert.Equal(typeof(RegenerationResponse), agent.ResultType);
+        Assert.Equal("Correction", agent.Input!["explanation"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("valid")]
+    [InlineData("foreign")]
+    [InlineData("draft")]
+    [InlineData("conflict")]
+    [InlineData("no-search")]
+    public async Task Isolated_reconciliation_dispatches_typed_result_and_checks_search_and_invalidations(string variant)
+    {
+        var agent = new ProbeAgent(input =>
+        {
+            var result = Decision(input);
+            if (variant == "foreign") result["invalidations"]![0]!["factId"] = Guid.Empty.ToString("D");
+            if (variant == "conflict") { result["state"] = "Conflict"; result["reason"] = "Contradiction"; }
+            return result;
+        });
+        var judge = new IsolatedReconciliationJudge(() => agent, Invalid);
+        var successes = 0;
+        void RequireSuccess()
+        {
+            successes++;
+            if (variant == "no-search") throw Invalid();
+        }
+        Task<IsolatedResponse> Run() => judge.RunAsync(new("nonce", Candidate, variant != "draft"), "model", new ChatOptions(),
+            Search(), () => new HashSet<Guid> { EmittedId }, RequireSuccess,
+            (_, admission) => agent.LeafAdmission = admission, () => { }, default);
+        if (variant == "valid")
+        {
+            var response = await Run();
+            Assert.Equal("Accepted", response.State);
+            Assert.Equal(EmittedId.ToString("D"), Assert.Single(response.Invalidations).FactId);
+            Assert.Equal(2, successes);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(Run);
+            Assert.Equal(1, successes);
+        }
+        Assert.Equal(typeof(IsolatedResponse), agent.ResultType);
+    }
+}

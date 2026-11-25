@@ -10,10 +10,16 @@ public sealed class SearchComparisonInputTests
 {
     public static TheoryData<string?> Contexts => new()
     {
-        null, "null", "\"\"", "\"Original context, 日本語\\nsecond line\"", "{}", "[]",
-        "{\"Rating\":\"SOURCE_RATING\",\"Correction\":{\"Explanation\":\"SOURCE_EXPLANATION\"},\"Expected\":true,\"source\":[1,null]}",
-        "[\"source\",{\"JudgeType\":\"SOURCE_ROLE\"},false]", "1.2300e+40", "true", "false"
+        null, "null", "{}", "{\"Source\":\"Original context, 日本語\\nsecond line\"}"
     };
+
+    [Fact]
+    public void Unsupported_scenario_context_is_rejected_before_judging()
+    {
+        var error = Assert.Throws<ComparisonJudgeException>(() =>
+            SearchComparisonInput.FromHuman(Human("{\"unknownContext\":{\"nested\":true}}")));
+        Assert.Equal("InvalidInput", error.ReasonCode);
+    }
 
     private const string Annotation = "HUMAN_ANNOTATION_MUST_NOT_LEAK";
     private static EvaluationEntry Human(string? json)

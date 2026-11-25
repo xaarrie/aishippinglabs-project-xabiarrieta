@@ -8,7 +8,7 @@ public sealed record SearchJudgeCommand(string Input, string Labels, string Outp
 {
     public string? Comparison { get; init; }
     public const string Usage = """
-        SearchFactsJudge [--test-id <id>] [--evaluations-root <directory>] [--judge human|llm]
+        JudgeTestRunner search-judge [--test-id <id>] [--evaluations-root <directory>] [--judge human|llm]
           --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>
           [--model <id>] [--prompt <rubric.md>] [--timeout-seconds <1..600>]
         Managed mode prompts for test ID when omitted. Default role is llm; human captures unrated answers.
@@ -16,14 +16,14 @@ public sealed record SearchJudgeCommand(string Input, string Labels, string Outp
         require an authorized read-only database connection and OPENAI_API_KEY in the launching process.
         Completed/previously attempted paid phases are not replayed; inspect run.log.json for gaps.
         Legacy calibration (explicit):
-        SearchFactsJudge --input <source.jsonl> --output <new-directory>
+        JudgeTestRunner search-judge --input <source.jsonl> --output <new-directory>
           [--labels <annotations.csv>] [--model <id>] [--prompt <rubric.md>]
           [--expected-sha256 <dataset-sha256>] [--timeout-seconds <1..600>]
-        SearchFactsJudge --comparison <canonical.jsonl> [--model <id>] [--prompt <rubric.md>]
+        JudgeTestRunner search-judge --comparison <canonical.jsonl> [--model <id>] [--prompt <rubric.md>]
           [--timeout-seconds <1..600>]
         Legacy comparison mode judges all captured Human answers (including unrated), replacing only LLM.
         It cannot be combined with --input, --labels, --output or --expected-sha256.
-        SearchFactsJudge --help
+        JudgeTestRunner search-judge --help
         Defaults: gpt-5.6-luna; 60 seconds per row. Legacy: sibling .labels.csv and copied Prompts/SearchResponseJudge.md.
         Legacy comparison: built-in captured-search rubric, or explicit --prompt; no answer generation/database access.
         Uses only launching-process OPENAI_API_KEY. Results are calibration, not held-out evaluation.

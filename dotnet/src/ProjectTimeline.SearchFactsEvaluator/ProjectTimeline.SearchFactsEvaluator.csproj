@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../ProjectTimeline.BusinessLogic/ProjectTimeline.BusinessLogic.csproj" />
-    <ProjectReference Include="../ProjectTimeline.Evaluation/ProjectTimeline.Evaluation.csproj" />
-    <None Update="appsettings.json" TargetPath="ProjectTimeline.SearchFactsEvaluator.appsettings.json"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-</Project>

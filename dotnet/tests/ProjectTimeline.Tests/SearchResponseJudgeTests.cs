@@ -14,6 +14,81 @@ namespace ProjectTimeline.Tests;
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class SearchResponseJudgeTests
 {
+    [Fact]
+    public void Typed_search_engine_and_closed_contract_live_in_judges_assembly()
+    {
+        var assembly = typeof(ProjectTimeline.Judges.GuidedPair.GuidedPairJudge).Assembly;
+        var engine = assembly.GetType("ProjectTimeline.Judges.SearchResponse.SearchResponseJudge");
+        var request = assembly.GetType("ProjectTimeline.Judges.SearchResponse.SearchResponseRequest");
+        var response = assembly.GetType("ProjectTimeline.Judges.SearchResponse.SearchResponseResult");
+        Assert.NotNull(engine);
+        Assert.NotNull(request);
+        Assert.NotNull(response);
+        var pending = new Stack<Type>([request!, response!]);
+        var seen = new HashSet<Type>();
+        while (pending.TryPop(out var type))
+        {
+            type = Nullable.GetUnderlyingType(type) ?? type;
+            Assert.NotEqual(typeof(object), type);
+            Assert.NotEqual(typeof(JsonElement), type);
+            Assert.False(typeof(System.Text.Json.Nodes.JsonNode).IsAssignableFrom(type));
+            if (!seen.Add(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive || type.IsEnum) continue;
+            if (type.IsArray) { pending.Push(type.GetElementType()!); continue; }
+            if (type.IsGenericType) { foreach (var item in type.GetGenericArguments()) pending.Push(item); continue; }
+            foreach (var property in type.GetProperties()) pending.Push(property.PropertyType);
+        }
+        Assert.DoesNotContain(assembly.GetReferencedAssemblies(), name =>
+            name.Name is "ProjectTimeline.Evaluation" or "ProjectTimeline.BusinessLogic");
+    }
+
+    [Fact]
+    public async Task Search_wire_preserves_presence_case_and_null_values()
+    {
+        var record = Record();
+        var raw = System.Text.Json.Nodes.JsonNode.Parse(record.Raw.GetRawText())!;
+        raw["response"]!["facts"]![0]!["entryNumber"] = 0;
+        raw["response"]!["facts"]![0]!["sourceQuote"] = null;
+        raw["response"]!["sourceContexts"]![0]!["text"] = "日本語";
+        raw["response"]!["coverage"]!["truncated"] = false;
+        raw["response"]!["coverage"]!["warnings"] = new System.Text.Json.Nodes.JsonArray();
+        raw["messages"]![3]!["contents"]![0]!["payload"]!["Results"]![0]!["Facts"]![0]!["SourceQuote"] = null;
+        var input = SearchJudgeInput.FromRecord(record with { Raw = JsonSerializer.SerializeToElement(raw) });
+        var chat = Ready();
+        using var judge = new SearchResponseJudge(chat);
+        await judge.JudgeAsync(input);
+        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(input.ToJson()),
+            System.Text.Json.Nodes.JsonNode.Parse(Assert.Single(chat.Requests.Single()).Text!)));
+    }
+
+    [Fact]
+    public void Unknown_nested_tool_result_shape_is_rejected()
+    {
+        var record = Record();
+        var raw = System.Text.Json.Nodes.JsonNode.Parse(record.Raw.GetRawText())!;
+        raw["messages"]![3]!["contents"]![0]!["payload"]!["Results"]![0]!["Results"] =
+            System.Text.Json.Nodes.JsonNode.Parse("[{\"Query\":\"nested\"}]");
+        var changed = record with { Raw = JsonSerializer.SerializeToElement(raw) };
+        Assert.Equal("InvalidInput", Assert.Throws<SearchJudgeException>(() => SearchJudgeInput.FromRecord(changed)).Code);
+    }
+
+    [Fact]
+    public async Task Typed_call_preserves_allowlisted_response_and_tool_evidence_without_annotations()
+    {
+        var input = Input();
+        var chat = Ready();
+        using var judge = new SearchResponseJudge(chat);
+        Assert.Equal("good", (await judge.JudgeAsync(input)).Label);
+        using var document = JsonDocument.Parse(Assert.Single(chat.Requests.Single()).Text!);
+        var root = document.RootElement;
+        Assert.Equal("ACTUAL_ANSWER", root.GetProperty("answer").GetString());
+        var response = root.GetProperty("responseEvidence");
+        Assert.Equal("SOURCE_CLAIM", response.GetProperty("facts")[0].GetProperty("claim").GetString());
+        Assert.Equal("SOURCE_DOMAIN_CLARIFICATION", response.GetProperty("facts")[0].GetProperty("clarificationEvidence").GetString());
+        var tool = root.GetProperty("toolEvidence")[1].GetProperty("content").GetProperty("payload");
+        Assert.Equal("TOOL_SOURCE_CLAIM", tool.GetProperty("Results")[0].GetProperty("Facts")[0].GetProperty("Claim").GetString());
+        Assert.DoesNotContain(Sentinel, document.RootElement.GetRawText());
+    }
+
     [Theory]
     [InlineData("good")]
     [InlineData("bad")]

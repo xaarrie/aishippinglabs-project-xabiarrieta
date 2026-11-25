@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ProjectTimeline.EvaluationLabeler;
+using ProjectTimeline.Judges.SearchResponse;
 
 namespace ProjectTimeline.SearchFactsJudge;
 
@@ -10,12 +11,28 @@ public sealed class SearchJudgeInput
     public string Question { get; }
     public string? Answer { get; }
     public JsonElement Payload { get; }
+    public SearchResponseRequest Request { get; }
 
     private SearchJudgeInput(string question, string? answer, JsonObject payload)
     {
         Question = question;
         Answer = answer;
         Payload = JsonSerializer.SerializeToElement(payload);
+        try
+        {
+            // The JSON is a persistence adapter only: the judge receives this closed graph.
+            Request = Payload.Deserialize<SearchResponseRequest>(new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                AllowDuplicateProperties = false,
+                UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+                Converters = { new ProjectTimeline.Judges.Comparison.EvidenceWireConverterFactory() }
+            }) ?? throw new JsonException();
+        }
+        catch (JsonException)
+        {
+            throw new SearchJudgeException("InvalidInput");
+        }
     }
 
     public string ToJson() => Payload.GetRawText();
@@ -57,14 +74,17 @@ public sealed class SearchJudgeInput
     private static JsonArray Tools(JsonElement root)
     {
         var output = new JsonArray();
-        if (!root.TryGetProperty("messages", out var messages) || messages.ValueKind != JsonValueKind.Array) return output;
+        if (!root.TryGetProperty("messages", out var messages) || messages.ValueKind != JsonValueKind.Array)
+            return output;
         foreach (var message in messages.EnumerateArray())
         {
             if (!message.TryGetProperty("role", out var role) || role.GetString() is not ("assistant" or "tool")
-                || !message.TryGetProperty("contents", out var contents) || contents.ValueKind != JsonValueKind.Array) continue;
+                || !message.TryGetProperty("contents", out var contents) || contents.ValueKind != JsonValueKind.Array)
+                continue;
             foreach (var content in contents.EnumerateArray())
             {
-                if (!content.TryGetProperty("kind", out var kind) || kind.GetString() is not ("functionCall" or "functionResult")) continue;
+                if (!content.TryGetProperty("kind", out var kind) || kind.GetString() is not ("functionCall" or "functionResult"))
+                    continue;
                 var projected = Object(content, "kind callId name failed",
                     ("payload", kind.GetString() == "functionCall" ? ToolArguments : ToolPayload));
                 output.Add(new JsonObject { ["role"] = role.GetString(), ["content"] = projected });
@@ -78,7 +98,8 @@ public sealed class SearchJudgeInput
     private static JsonNode? Object(JsonElement value, string scalarNames,
         params (string Name, Func<JsonElement, JsonNode?> Project)[] children)
     {
-        if (value.ValueKind != JsonValueKind.Object) return null;
+        if (value.ValueKind != JsonValueKind.Object)
+            return null;
         var output = new JsonObject();
         var scalars = scalarNames.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         foreach (var property in value.EnumerateObject())
@@ -99,9 +120,11 @@ public sealed class SearchJudgeInput
         item => IsPrimitive(item) ? JsonNode.Parse(item.GetRawText()) : null);
     private static JsonNode? Array(JsonElement value, Func<JsonElement, JsonNode?> project)
     {
-        if (value.ValueKind != JsonValueKind.Array) return null;
+        if (value.ValueKind != JsonValueKind.Array)
+            return null;
         var output = new JsonArray();
-        foreach (var item in value.EnumerateArray()) output.Add(project(item));
+        foreach (var item in value.EnumerateArray())
+            output.Add(project(item));
         return output;
     }
 }

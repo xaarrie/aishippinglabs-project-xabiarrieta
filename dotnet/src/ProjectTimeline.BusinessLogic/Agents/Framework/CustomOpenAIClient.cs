@@ -249,6 +249,10 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                 OpenAI.Chat.ChatResponseFormat.CreateJsonSchemaFormat(name, BinaryData.FromString(schema), description, jsonSchemaIsStrict: true);
         }
 
+        /// <summary>Derive a closed response contract from the typed response before admission.</summary>
+        public static ChatOptions StrictJsonSchemaOptions<T>(string name, string? description = null) =>
+            StrictJsonSchemaOptions(ProjectTimeline.AgentFramework.StrictResponseSchema.For<T>(), name, description);
+
         /// <summary>One immutable exact strict format, counted before framework-owned native serialization.</summary>
         public static ChatOptions StrictJsonSchemaOptions(System.Text.Json.JsonElement schema, string name, string? description = null) => new()
         {

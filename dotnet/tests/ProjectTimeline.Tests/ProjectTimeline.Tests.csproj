@@ -4,13 +4,11 @@
     <ProjectReference Include="..\..\src\DocumentConversion\DocumentConversion.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj" />
-    <ProjectReference Include="..\..\src\ProjectTimeline.FactsEvaluator\ProjectTimeline.FactsEvaluator.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.EvaluationWeb\ProjectTimeline.EvaluationWeb.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.FactsInitializer\ProjectTimeline.FactsInitializer.csproj" />
-    <ProjectReference Include="..\..\src\ProjectTimeline.SearchFactsEvaluator\ProjectTimeline.SearchFactsEvaluator.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.EvaluationLabeler\ProjectTimeline.EvaluationLabeler.csproj" />
-    <ProjectReference Include="..\..\src\ProjectTimeline.SearchFactsJudge\ProjectTimeline.SearchFactsJudge.csproj" />
+    <ProjectReference Include="..\..\src\ProjectTimeline.JudgeTestRunner\ProjectTimeline.JudgeTestRunner.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.UI.WebApi\ProjectTimeline.UI.WebApi.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.Database\ProjectTimeline.Database.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.0" />

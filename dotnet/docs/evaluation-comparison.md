@@ -97,7 +97,7 @@ Browser automation hooks: `#directory-path`, `#browse-form`, `button[data-direct
 
 ## Shared canonical directory settings
 
-All four executables ship `dotnet/src/ProjectTimeline.<application>/appsettings.json` with the same `Evaluation:JsonFilesDirectory` shown above. Build/publish deploys each as `ProjectTimeline.<application>.appsettings.json` beside its own application, avoiding shared test-output collisions. Startup loads from `AppContext.BaseDirectory`; relative configured directories use that stable base, never CWD. All help paths return before settings or credentials are read.
+The following settings describe the standalone applications and historical search adapters; the managed JudgeTestRunner uses its `--evaluations-root` instead. Applications ship `dotnet/src/ProjectTimeline.<application>/appsettings.json` with the same `Evaluation:JsonFilesDirectory` shown above. Build/publish deploys each as `ProjectTimeline.<application>.appsettings.json` beside its own application, avoiding shared test-output collisions. Startup loads from `AppContext.BaseDirectory`; relative configured directories use that stable base, never CWD. All help paths return before settings or credentials are read.
 
 | Application | Setting applies to |
 |---|---|
@@ -112,31 +112,24 @@ Absolute canonical filenames override the configured directory. Relative canonic
 
 ## Search: run the answer once, then compare judgments (T4)
 
-The search evaluator can additionally capture its **same final public response** as an unrated Human entry. The comparison judge reads those captured responses, including every unrated Human entry, without invoking an answer provider or opening the database. Extraction/semantic-validation adapters and their four-mode console workflow are documented below.
+The unified runner selects the managed search CSV suite, reuses saved answers and captures missing answers before judging. See [JudgeTestRunner](../src/ProjectTimeline.JudgeTestRunner/README.md). The following adapter details describe historical internal APIs, not exposed runner modes; their batch replacement and report behavior does not describe managed runs. Extraction/semantic-validation adapters and their standalone console workflow are documented below.
 
 ### Commands and workflow
 
 From the repository root:
 
 ```bash
-dotnet build dotnet/src/ProjectTimeline.SearchFactsEvaluator/ProjectTimeline.SearchFactsEvaluator.csproj --no-restore
-dotnet build dotnet/src/ProjectTimeline.SearchFactsJudge/ProjectTimeline.SearchFactsJudge.csproj --no-restore
-dotnet run --project dotnet/src/ProjectTimeline.SearchFactsEvaluator/ProjectTimeline.SearchFactsEvaluator.csproj --no-build --no-restore -- --help
-dotnet run --project dotnet/src/ProjectTimeline.SearchFactsJudge/ProjectTimeline.SearchFactsJudge.csproj --no-build --no-restore -- --help
+dotnet build dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj --no-restore
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj --no-build --no-restore -- --help
 ```
 
-Both help paths return before environment/key/database access. The following execution examples are **not offline verification commands**: answer generation needs the existing launch-process connection/key configuration and authorized database scope; judging needs only launch-process `OPENAI_API_KEY`. No credential file is read by the new adapter. Replace the three scope GUID placeholders with authorized scope identifiers before execution.
+Help returns before environment/key/database access. The following is **not an offline verification command**: pending answer generation needs the launch-process connection/key configuration and an authorized database scope; judging needs `OPENAI_API_KEY`. Obtain the three scope identifiers from an authorized administrator.
 
 ```bash
-# 1. Run answers ONCE. Legacy output must be new and adjacent to the input CSV.
-dotnet run --project dotnet/src/ProjectTimeline.SearchFactsEvaluator/ProjectTimeline.SearchFactsEvaluator.csproj --no-build --no-restore -- --input "C:/local/evaluation-suites/search.csv" --actor-id <actor-guid> --timeline-id <timeline-guid> --expected-project-id <project-guid> --output "C:/local/evaluation-suites/search-run-001.jsonl" --comparison-output search-comparison.jsonl
-
-# 2. Judge those exact captured Responses; Human Rating may still be null.
-dotnet run --project dotnet/src/ProjectTimeline.SearchFactsJudge/ProjectTimeline.SearchFactsJudge.csproj --no-build --no-restore -- --comparison search-comparison.jsonl
-
-# 3. Open search-comparison.jsonl and annotate Human Rating / LLM Correction / Explanation.
-dotnet run --project dotnet/src/ProjectTimeline.EvaluationWeb/ProjectTimeline.EvaluationWeb.csproj --no-build --no-restore --no-launch-profile
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj --no-build --no-restore -- search --test-id run1 --evaluations-root Evaluations --actor-id <actor-guid> --timeline-id <timeline-guid> --expected-project-id <project-guid>
 ```
+
+The legacy `search-evaluate` and `search-judge` commands and arbitrary input/comparison modes are not exposed. The remaining discussion through the next adapter API section documents historical internal APIs only.
 
 Example conventional CSV (row position is deliberately not identity):
 
@@ -200,7 +193,7 @@ Do not use evaluator `--preflight` or `--list-scopes` as offline checks: they ac
 
 ## Fact adapters and console (T5)
 
-`ProjectTimeline.FactsEvaluator` is a .NET 10 executable with reusable public adapters and runners. It references core Evaluation, shared EvaluationAgents and existing BL, with no new packages. Production owns prompts, schemas, initialization and admission; the adapters call individual `ExtractOutcomeAsync` / `VerifyOutcomeAsync`, never the combined provider or legacy wrappers. The console adds local batch publication, typed run reports and judging of the same captured responses.
+The `ProjectTimeline.JudgeTestRunner` executable hosts the reusable fact adapters and runners (whose namespace remains `ProjectTimeline.FactsEvaluator`). It references core Evaluation, shared EvaluationAgents and existing BL, with no new packages. Production owns prompts, schemas, initialization and admission; the adapters call individual `ExtractOutcomeAsync` / `VerifyOutcomeAsync`, never the combined provider or legacy wrappers. The console adds local batch publication, typed run reports and judging of the same captured responses.
 
 ```csharp
 using ProjectTimeline.Evaluation;
@@ -278,27 +271,9 @@ Offline checks use actual production individual agents and the real SDK over fak
 
 ## Fact console: capture once, judge the bound answer
 
-Build and inspect help without credentials, configuration, database access or a provider:
+Inspect help offline with `dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner -- --help`. For execution, see [JudgeTestRunner](../src/ProjectTimeline.JudgeTestRunner/README.md): choose `extraction` or `validation` with a required `--test-id`. Each managed workflow captures missing answers and judges them separately. The former standalone executable and its explicit-path CLI are no longer available.
 
-```bash
-dotnet build dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj --no-restore
-dotnet run --project dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj --no-build --no-restore -- --help
-# Also supported: extract --help, validate --help, judge-extract --help, judge-validate --help.
-```
-
-The following are **execution examples, not offline verification commands**. Set `OPENAI_API_KEY` in the launching process using your approved credential mechanism; the console loads only its application-local directory settings, never `.env`, user secrets or original specification files. All directories must already exist. Use one canonical comparison per suite and a **new report name for every run**.
-
-```bash
-# Extraction: one individual production call per declared CSV Number.
-dotnet run --project dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj --no-build --no-restore -- extract --input evals/extraction_evaluation_scenarios.csv --output extract.jsonl --report C:/local/evaluation-suites/extract-run-001.json
-# Judge those same captured answers; do not regenerate target answers.
-dotnet run --project dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj --no-build --no-restore -- judge-extract --input evals/extraction_evaluation_scenarios.csv --comparison extract.jsonl --source-report C:/local/evaluation-suites/extract-run-001.json --report C:/local/evaluation-suites/extract-judge-001.json
-# Semantic validation has a separate suite and report binding.
-dotnet run --project dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj --no-build --no-restore -- validate --input evals/fact_validation_evaluation_scenarios.csv --output validate.jsonl --report C:/local/evaluation-suites/validate-run-001.json
-dotnet run --project dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj --no-build --no-restore -- judge-validate --input evals/fact_validation_evaluation_scenarios.csv --comparison validate.jsonl --source-report C:/local/evaluation-suites/validate-run-001.json --report C:/local/evaluation-suites/validate-judge-001.json
-```
-
-Shared options are `--model <id>` (default `gpt-5.6-luna`) and `--timeout-seconds <1..600>` (default 60). Unknown/duplicate options, inappropriate mode combinations and invalid values fail before environment access. Exit 0 means a complete run without technical row failures; exit 2 means invalid input, technical gaps or execution/publication failure; caller cancellation exits 130. A complete batch with technical failures **can publish its successful rows and still exit 2**. Empty verification is a legitimate `NoModel` diagnostic, not a fabricated Approved response or technical failure.
+The following preparation and publication details describe the retained legacy library APIs, not the public managed CLI.
 
 ### Preparation and publication
 

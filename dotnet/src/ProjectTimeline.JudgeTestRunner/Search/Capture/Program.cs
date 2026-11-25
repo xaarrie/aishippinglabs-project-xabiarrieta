@@ -6,26 +6,6 @@ namespace ProjectTimeline.SearchFactsEvaluator;
 
 public static class Program
 {
-    public static async Task<int> Main(string[] args)
-    {
-        using var cancellation = new CancellationTokenSource();
-        ConsoleCancelEventHandler handler = (_, e) =>
-        {
-            e.Cancel = true;
-            cancellation.Cancel();
-        };
-        Console.CancelKeyPress += handler;
-        try
-        {
-            return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, ct: cancellation.Token,
-                loadSettings: () => EvaluationDirectorySettings.Load(AppContext.BaseDirectory, "ProjectTimeline.SearchFactsEvaluator.appsettings.json"));
-        }
-        finally
-        {
-            Console.CancelKeyPress -= handler;
-        }
-    }
-
     public static async Task<int> ExecuteAsync(string[] args, Func<string, string?> environment, TextWriter output,
         Func<string, string?, IEvaluationBackend>? backendFactory = null, CancellationToken ct = default,
         Func<EvaluationDirectorySettings>? loadSettings = null)

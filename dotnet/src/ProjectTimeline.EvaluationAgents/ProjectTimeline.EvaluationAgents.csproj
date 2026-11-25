@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj" />
+    <ProjectReference Include="..\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj" />
     <ProjectReference Include="..\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,22 @@
+# JudgeTestRunner
+
+From the repository root, inspect help offline:
+
+```sh
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- --help
+```
+
+Choose exactly one managed CSV scenario suite per invocation. Set `OPENAI_API_KEY` in the launching process. Extraction and validation need no search scope or database. For search, replace the illustrative IDs with your authorized scope; if answers are missing, set `ConnectionStrings__ProjectTimeline` to an authorized read-only database connection. Obtain an authorized scope through your database administrator. Never put credentials in arguments.
+
+```sh
+# Evaluations/extraction_evaluation_scenarios.csv
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- extraction --test-id example --evaluations-root Evaluations
+# Evaluations/fact_validation_evaluation_scenarios.csv
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- validation --test-id example --evaluations-root Evaluations
+# Evaluations/search_facts_evaluation_scenarios.csv
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- search --test-id example --evaluations-root Evaluations --actor-id 11111111-1111-1111-1111-111111111111 --timeline-id 22222222-2222-2222-2222-222222222222 --expected-project-id 33333333-3333-3333-3333-333333333333
+```
+
+The root defaults to `./Evaluations`. Managed judge mode reuses captured answers and captures missing answers before judging. The first invocation freezes all CSVs for the test ID; underlying runners own artifacts and preflight. Exit codes: 0 success, 2 invalid arguments or technical failure, 130 cancellation. Missing or unknown selection prints a diagnostic and help without running a suite.
+
+Legacy `search-evaluate` and `search-judge` subcommands, arbitrary input/comparison files and calibration modes are not exposed by this runner. Historical data remains untouched.

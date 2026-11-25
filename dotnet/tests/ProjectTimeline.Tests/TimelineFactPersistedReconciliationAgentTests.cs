@@ -88,8 +88,8 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
         Assert.Equal(state == "Ambiguous" ? "Conflict" : state, result.Verdict.Status);
         Assert.Equal(state == "Conflict" ? new[] { RelatedId } : Array.Empty<Guid>(), result.Verdict.RelatedIds);
         Assert.Equal(state == "Accepted" ? null : state == "Ambiguous" ? "Time scope is ambiguous." : "Same subject and time cannot satisfy both claims.", result.Verdict.Reason);
-        Assert.Equal(CandidateId, result.Input.GetProperty("candidate").GetProperty("id").GetGuid());
-        Assert.Equal(RelatedId, result.Input.GetProperty("effectiveAccepted")[0].GetProperty("id").GetGuid());
+        Assert.Equal(CandidateId, result.Input!.Candidate.Id);
+        Assert.Equal(RelatedId, result.Input.EffectiveAccepted[0].Id);
         Assert.Equal(1, handler.Calls);
         var body = handler.Body!;
         Assert.Equal(Literal, Input(body)["candidate"]!["claim"]!.GetValue<string>());
@@ -155,6 +155,22 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
         });
         await Assert.ThrowsAsync<TimelineFactProviderException>(() => Agent(handler).JudgeAsync(Candidate(), [Related()], default));
         Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public void Reconciliation_engines_expose_typed_contracts_in_the_judges_project()
+    {
+        var assembly = typeof(ProjectTimeline.Judges.GuidedPair.GuidedPairJudge).Assembly;
+        foreach (var name in new[]
+        {
+            "ProjectTimeline.Judges.Reconciliation.ReconciliationJudge",
+            "ProjectTimeline.Judges.IsolatedReconciliation.IsolatedReconciliationJudge"
+        })
+        {
+            var type = assembly.GetType(name);
+            Assert.NotNull(type);
+            Assert.Contains(type!.GetMethods(), method => method.Name == "RunAsync");
+        }
     }
 
     [Fact]
