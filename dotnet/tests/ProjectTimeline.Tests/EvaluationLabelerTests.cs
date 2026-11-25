@@ -112,10 +112,30 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
             Assert.Equal(second, resumed.Snapshot.Labels[1]);
             SaveWithDiagnostic(MetadataSavePhase.Legacy, () => resumed.Save(0, "Good", "", first.Revision), output.WriteLine);
         }
-        using var migrated = new LabelStore(data, f.Labels);
+        using var migrated = OpenMigratedWithDiagnostic(() => new LabelStore(data, f.Labels), output.WriteLine);
         Assert.Equal("", migrated.Snapshot.Labels[0].FailureCategory);
         Assert.Equal(first.Revision + 1, migrated.Snapshot.Labels[0].Revision);
         Assert.Equal(second, migrated.Snapshot.Labels[1]);
+    }
+
+    private static LabelStore OpenMigratedWithDiagnostic(Func<LabelStore> open, Action<string> report)
+    {
+        var thread = Environment.CurrentManagedThreadId;
+        var failures = new List<string>();
+        void Observe(object? sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs args)
+        {
+            if (Environment.CurrentManagedThreadId == thread && args.Exception is IOException error)
+                failures.Add($"{error.GetType().Name}:0x{error.HResult:X8}");
+        }
+        AppDomain.CurrentDomain.FirstChanceException += Observe;
+        try { return open(); }
+        catch
+        {
+            // Capture no file names, exception messages, dataset contents or user data.
+            report("Migrated-store open IO diagnostics: " + string.Join(", ", failures));
+            throw;
+        }
+        finally { AppDomain.CurrentDomain.FirstChanceException -= Observe; }
     }
 
     [Theory]

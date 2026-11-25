@@ -1,5 +1,7 @@
 # .NET Evaluation Labeler
 
+> Current historical-backlog disposition: the intermittent store-reopen IOException is archived as an unresolved reliability incident, not an active delivery blocker. Later checks passed without establishing a root-cause fix; reopen diagnosis on recurrence. Human annotation is a user-owned evaluation prerequisite, not an implementation task. Genuine labels remain required for human-quality claims. See `global-agentic-search.md`, Historical blocker reconciliation. No new tests were run for this documentation update.
+
 ## Objective
 Build a local .NET web labeling tool for the existing agent-evaluation JSONL files: show the exact question and full response, label Good/Bad with one click, select a failure category for Bad, and durably save/resume human labels in CSV.
 
