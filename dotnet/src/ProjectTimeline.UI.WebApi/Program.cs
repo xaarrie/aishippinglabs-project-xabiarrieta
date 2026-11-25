@@ -40,21 +40,30 @@ builder.Services.AddAuthorization(o => o.AddPolicy("Admin", p => p.RequireAuthen
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 var app = builder.Build();
 app.UseTimelineFactBodyBounds();
-app.UseCors(); app.UseDefaultFiles(); app.UseStaticFiles(); app.UseRouting(); app.UseAuthentication();
+app.UseCors();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
 app.Use(async (context, next) =>
 {
     if (context.User.Identity?.IsAuthenticated == true && Guid.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
     {
         var db = context.RequestServices.GetRequiredService<ProjectTimelineDbContext>();
         var current = await db.Users.AsNoTracking().Include(x => x.UserRole).SingleOrDefaultAsync(x => x.Id == userId && x.IsActive);
-        if (current is null) { context.Response.StatusCode = StatusCodes.Status401Unauthorized; return; }
+        if (current is null)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
         var identity = (ClaimsIdentity)context.User.Identity;
         foreach (var claim in identity.FindAll(ClaimTypes.Role).ToList()) identity.RemoveClaim(claim);
         identity.AddClaim(new Claim(ClaimTypes.Role, current.UserRole.RoleName));
     }
     await next();
 });
-app.UseAuthorization(); app.MapControllers();
+app.UseAuthorization();
+app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -133,7 +142,12 @@ app.MapEntryDocuments();
 app.MapFallbackToFile("index.html");
 app.Run();
 
-static IEdmModel GetEdmModel() { var b = new ODataConventionModelBuilder(); b.EntitySet<ProjectDto>("Projects"); return b.GetEdmModel(); }
+static IEdmModel GetEdmModel()
+{
+    var b = new ODataConventionModelBuilder();
+    b.EntitySet<ProjectDto>("Projects");
+    return b.GetEdmModel();
+}
 static Guid UserId(ClaimsPrincipal p) => Guid.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
 static bool IsAdmin(ClaimsPrincipal p) => p.IsInRole("Admin");
 static async Task<IResult> RagNotImplementedAsync(Guid projectId, object request, ClaimsPrincipal principal, ProjectAuthorization authorization, CancellationToken ct)

@@ -41,7 +41,8 @@ public class LocalCustomAgent : ICustomAgent
 
     public Task<AgentResponse> RunAsync(string message, CancellationToken ct) => policy.RunAsync(async token =>
     {
-        if (agent == null) throw new Exception("agent cannot be null");
+        if (agent == null)
+            throw new Exception("agent cannot be null");
         token.ThrowIfCancellationRequested();
         var response = await agent.RunAsync(message, cancellationToken: token);
         token.ThrowIfCancellationRequested();
@@ -53,7 +54,8 @@ public class LocalCustomAgent : ICustomAgent
 
     public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => policy.RunAsync(async token =>
     {
-        if (agent == null) throw new Exception("agent cannot be null");
+        if (agent == null)
+            throw new Exception("agent cannot be null");
         token.ThrowIfCancellationRequested();
         var response = await agent.RunAsync<T>(message, cancellationToken: token);
         token.ThrowIfCancellationRequested();
@@ -64,7 +66,8 @@ public class LocalCustomAgent : ICustomAgent
     public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class =>
         policy.RunAsync(async token =>
         {
-            if (agent == null) throw new Exception("agent cannot be null");
+            if (agent == null)
+                throw new Exception("agent cannot be null");
             token.ThrowIfCancellationRequested();
             var runOptions = new ChatClientAgentRunOptions(options.ChatOptions)
             {
@@ -75,9 +78,14 @@ public class LocalCustomAgent : ICustomAgent
             var serializer = new JsonSerializerOptions(options.SerializerOptions);
             serializer.MakeReadOnly(populateMissingResolver: true);
             var typed = new AgentResponse<T>(response, serializer);
-            try { _ = typed.Result ?? throw new JsonException(); }
+            try
+            {
+                _ = typed.Result ?? throw new JsonException();
+            }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
-            { throw options.InvalidResult(); }
+            {
+                throw options.InvalidResult();
+            }
             token.ThrowIfCancellationRequested();
             AnalyzeContent(response.Messages);
             return typed;

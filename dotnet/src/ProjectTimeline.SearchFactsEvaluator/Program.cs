@@ -9,18 +9,32 @@ public static class Program
     public static async Task<int> Main(string[] args)
     {
         using var cancellation = new CancellationTokenSource();
-        ConsoleCancelEventHandler handler = (_, e) => { e.Cancel = true; cancellation.Cancel(); };
+        ConsoleCancelEventHandler handler = (_, e) =>
+        {
+            e.Cancel = true;
+            cancellation.Cancel();
+        };
         Console.CancelKeyPress += handler;
-        try { return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, ct: cancellation.Token,
-            loadSettings: () => EvaluationDirectorySettings.Load(AppContext.BaseDirectory, "ProjectTimeline.SearchFactsEvaluator.appsettings.json")); }
-        finally { Console.CancelKeyPress -= handler; }
+        try
+        {
+            return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, ct: cancellation.Token,
+                loadSettings: () => EvaluationDirectorySettings.Load(AppContext.BaseDirectory, "ProjectTimeline.SearchFactsEvaluator.appsettings.json"));
+        }
+        finally
+        {
+            Console.CancelKeyPress -= handler;
+        }
     }
 
     public static async Task<int> ExecuteAsync(string[] args, Func<string, string?> environment, TextWriter output,
         Func<string, string?, IEvaluationBackend>? backendFactory = null, CancellationToken ct = default,
         Func<EvaluationDirectorySettings>? loadSettings = null)
     {
-        if (args is ["--help"]) { await output.WriteLineAsync(EvaluatorCommand.Usage); return 0; }
+        if (args is ["--help"])
+        {
+            await output.WriteLineAsync(EvaluatorCommand.Usage);
+            return 0;
+        }
         EvaluatorCommand command;
         ScenarioInput? input = null;
         SearchComparisonExporter? comparison = null;
@@ -48,11 +62,13 @@ public static class Program
             connection = environment("ConnectionStrings__ProjectTimeline") ?? "";
             var parsed = new NpgsqlConnectionStringBuilder(connection);
             if (string.IsNullOrWhiteSpace(parsed.Host) || string.IsNullOrWhiteSpace(parsed.Database)
-                || string.IsNullOrWhiteSpace(parsed.Username)) throw new ArgumentException();
+                || string.IsNullOrWhiteSpace(parsed.Username))
+                throw new ArgumentException();
             if (!command.Preflight && !command.ListScopes)
             {
                 key = environment("OPENAI_API_KEY");
-                if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException();
+                if (string.IsNullOrWhiteSpace(key))
+                    throw new ArgumentException();
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return 130; }

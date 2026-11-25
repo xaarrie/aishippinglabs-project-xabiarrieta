@@ -71,6 +71,7 @@ class Source:
         return self.content.splitlines(keepends=True)[self.original.index(original)].rstrip('\r\n')
 
     def reference(self, anchors=(), derivation='Unmodified sanitized source'):
+        # Anchors use original 1-based line numbers; sanitized coordinates skip exclusions.
         selected = [number for number in self.original if any(a <= number <= b for a, b in anchors)]
         return dict(path=self.path, sanitizedSha256=self.sha256,
                     originalRanges=ranges(self.original), sanitizedRanges=ranges(range(1, len(self.original) + 1)),

@@ -5,7 +5,18 @@ namespace ProjectTimeline.DataAccessLogic;
 
 public sealed partial class ProjectTimelineDbContext(DbContextOptions<ProjectTimelineDbContext> options) : DbContext(options)
 {
-    public DbSet<User> Users => Set<User>(); public DbSet<UserRole> UserRoles => Set<UserRole>(); public DbSet<Project> Projects => Set<Project>(); public DbSet<ProjectParticipant> ProjectParticipants => Set<ProjectParticipant>(); public DbSet<ProjectRole> ProjectRoles => Set<ProjectRole>(); public DbSet<Timeline> Timelines => Set<Timeline>(); public DbSet<TimelineEntry> TimelineEntries => Set<TimelineEntry>(); public DbSet<TimelineArtifact> TimelineArtifacts => Set<TimelineArtifact>(); public DbSet<TimelineSnapshot> TimelineSnapshots => Set<TimelineSnapshot>(); public DbSet<TimelineSnapshotEntry> TimelineSnapshotEntries => Set<TimelineSnapshotEntry>(); public DbSet<MergeRequest> MergeRequests => Set<MergeRequest>(); public DbSet<PasswordRecoveryState> PasswordRecoveryStates => Set<PasswordRecoveryState>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectParticipant> ProjectParticipants => Set<ProjectParticipant>();
+    public DbSet<ProjectRole> ProjectRoles => Set<ProjectRole>();
+    public DbSet<Timeline> Timelines => Set<Timeline>();
+    public DbSet<TimelineEntry> TimelineEntries => Set<TimelineEntry>();
+    public DbSet<TimelineArtifact> TimelineArtifacts => Set<TimelineArtifact>();
+    public DbSet<TimelineSnapshot> TimelineSnapshots => Set<TimelineSnapshot>();
+    public DbSet<TimelineSnapshotEntry> TimelineSnapshotEntries => Set<TimelineSnapshotEntry>();
+    public DbSet<MergeRequest> MergeRequests => Set<MergeRequest>();
+    public DbSet<PasswordRecoveryState> PasswordRecoveryStates => Set<PasswordRecoveryState>();
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (optionsBuilder.Options.Extensions.Any(x => x.GetType().Name == "NpgsqlOptionsExtension"))
@@ -15,7 +26,8 @@ public sealed partial class ProjectTimelineDbContext(DbContextOptions<ProjectTim
     {
         TimelineFactModel.Configure(b, Database.IsNpgsql());
         TimelineEntryClarificationModel.Configure(b);
-        if (Database.IsNpgsql()) b.HasPostgresExtension("vector");
+        if (Database.IsNpgsql())
+            b.HasPostgresExtension("vector");
         foreach (var type in new[] { typeof(User), typeof(UserRole), typeof(Project), typeof(ProjectParticipant), typeof(ProjectRole), typeof(Timeline), typeof(TimelineEntry), typeof(TimelineArtifact), typeof(TimelineSnapshot), typeof(TimelineSnapshotEntry), typeof(MergeRequest), typeof(PasswordRecoveryState) }) b.Entity(type).Property<DateTime>(nameof(AuditedEntity.CreatedAtUtc)).IsRequired();
         b.Entity<User>().Property(x => x.Email).HasMaxLength(320).IsRequired(); b.Entity<User>().HasIndex(x => x.Email).IsUnique(); b.Entity<User>().Property(x => x.DisplayName).HasMaxLength(160).IsRequired(); b.Entity<User>().Property(x => x.PasswordHash).HasMaxLength(512).IsRequired(); b.Entity<User>().Property(x => x.IDUserRole).IsRequired();
         b.Entity<UserRole>().Property(x => x.RoleName).HasMaxLength(40).IsRequired(); b.Entity<UserRole>().HasIndex(x => x.RoleName).IsUnique(); b.Entity<User>().HasOne(x => x.UserRole).WithMany(x => x.Users).HasForeignKey(x => x.IDUserRole).OnDelete(DeleteBehavior.Restrict);
@@ -49,5 +61,15 @@ public sealed partial class ProjectTimelineDbContext(DbContextOptions<ProjectTim
         stagedClarification = null;
         return count;
     }
-    private void Stamp() { var now = DateTime.UtcNow; foreach (var e in ChangeTracker.Entries<AuditedEntity>()) { if (e.State == EntityState.Added) e.Entity.CreatedAtUtc = now; if (e.State is EntityState.Added or EntityState.Modified) e.Entity.UpdatedAtUtc = now; } }
+    private void Stamp()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var e in ChangeTracker.Entries<AuditedEntity>())
+        {
+            if (e.State == EntityState.Added)
+                e.Entity.CreatedAtUtc = now;
+            if (e.State is EntityState.Added or EntityState.Modified)
+                e.Entity.UpdatedAtUtc = now;
+        }
+    }
 }

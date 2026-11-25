@@ -2,11 +2,22 @@ using System.Text;
 
 namespace DocumentConversion;
 
-public enum DocumentType { Text, Docx, Pdf }
+public enum DocumentType
+{
+    Text,
+    Docx,
+    Pdf
+}
 
 public enum DocumentConversionError
 {
-    EmptyInput, InputTooLarge, UnsupportedFormat, InvalidDocument, InvalidText, LimitExceeded, EmptyContent
+    EmptyInput,
+    InputTooLarge,
+    UnsupportedFormat,
+    InvalidDocument,
+    InvalidText,
+    LimitExceeded,
+    EmptyContent
 }
 
 public sealed class DocumentConversionException(DocumentConversionError error, string message, Exception? innerException = null)
@@ -113,8 +124,10 @@ internal static class DocumentInput
             cancellationToken.ThrowIfCancellationRequested();
             var count = await input.ReadAsync(chunk.AsMemory(0,
                 Math.Min(chunk.Length, DocumentConversionLimits.MaxInputBytes + 1 - (int)buffer.Length)), cancellationToken);
-            if (count == 0) break;
+            if (count == 0)
+                break;
             buffer.Write(chunk, 0, count);
+            // Read one byte past the limit so oversized input cannot be mistaken for a complete document.
             if (buffer.Length > DocumentConversionLimits.MaxInputBytes)
                 throw new DocumentConversionException(DocumentConversionError.InputTooLarge, "Input exceeds 4 MiB.");
         }
@@ -147,7 +160,8 @@ internal static class TextDocument
         }
         for (var i = 0; i < text.Length; i++)
         {
-            if ((i & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((i & 1023) == 0)
+                cancellationToken.ThrowIfCancellationRequested();
             if (char.IsControl(text[i]) && text[i] is not ('\r' or '\n' or '\t'))
                 throw new DocumentConversionException(DocumentConversionError.InvalidText, "Binary control characters are not text.");
         }

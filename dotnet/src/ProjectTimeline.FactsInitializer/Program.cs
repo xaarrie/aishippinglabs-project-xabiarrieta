@@ -12,10 +12,20 @@ public static class Program
     public static async Task<int> Main(string[] args)
     {
         using var cancellation = new CancellationTokenSource();
-        ConsoleCancelEventHandler handler = (_, e) => { e.Cancel = true; cancellation.Cancel(); };
+        ConsoleCancelEventHandler handler = (_, e) =>
+        {
+            e.Cancel = true;
+            cancellation.Cancel();
+        };
         Console.CancelKeyPress += handler;
-        try { return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, cancellation.Token); }
-        finally { Console.CancelKeyPress -= handler; }
+        try
+        {
+            return await ExecuteAsync(args, Environment.GetEnvironmentVariable, Console.Out, cancellation.Token);
+        }
+        finally
+        {
+            Console.CancelKeyPress -= handler;
+        }
     }
 
     public static async Task<int> ExecuteAsync(string[] args, Func<string, string?> environment,
@@ -36,12 +46,15 @@ public static class Program
                 retry = InitializerCommand.ParseRetry(args);
                 options = new(retry.ActorId, retry.Apply, retry.PageSize);
             }
-            else options = InitializerCommand.Parse(args);
+            else
+                options = InitializerCommand.Parse(args);
             connection = environment("ConnectionStrings__ProjectTimeline") ?? "";
             var parsed = new NpgsqlConnectionStringBuilder(connection);
             if (string.IsNullOrWhiteSpace(parsed.Host) || string.IsNullOrWhiteSpace(parsed.Database)
-                || string.IsNullOrWhiteSpace(parsed.Username)) throw new ArgumentException();
-            if (options.Apply && string.IsNullOrWhiteSpace(environment("OPENAI_API_KEY"))) throw new ArgumentException();
+                || string.IsNullOrWhiteSpace(parsed.Username))
+                throw new ArgumentException();
+            if (options.Apply && string.IsNullOrWhiteSpace(environment("OPENAI_API_KEY")))
+                throw new ArgumentException();
         }
         catch (Exception)
         {
@@ -91,7 +104,8 @@ public static class Program
         }
         finally
         {
-            foreach (var (outcome, count) in counts) await output.WriteLineAsync($"{outcome}: {count}");
+            foreach (var (outcome, count) in counts)
+                await output.WriteLineAsync($"{outcome}: {count}");
         }
     }
 }

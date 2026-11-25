@@ -31,7 +31,12 @@ public sealed class GuidedPairJudge
         Do not return questions, approval, installation or progress. Do not rewrite claims or quotes.
         """;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    { MaxDepth = 16, RespectNullableAnnotations = true, AllowDuplicateProperties = false, PropertyNameCaseInsensitive = false };
+    {
+        MaxDepth = 16,
+        RespectNullableAnnotations = true,
+        AllowDuplicateProperties = false,
+        PropertyNameCaseInsensitive = false
+    };
     public static readonly JsonElement Schema = JsonSerializer.Deserialize<JsonElement>("""
         {"type":"object","additionalProperties":false,"required":["inputId","viewId","leftId","rightId","state","rationale"],
         "properties":{"inputId":{"type":"string"},"viewId":{"type":"string"},"leftId":{"type":"string"},
@@ -98,7 +103,8 @@ public sealed class GuidedPairJudge
     {
         using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 });
         var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object) throw invalid();
+        if (root.ValueKind != JsonValueKind.Object)
+            throw invalid();
         var fields = root.EnumerateObject().ToArray();
         string[] names = ["inputId", "viewId", "leftId", "rightId", "state", "rationale"];
         if (fields.Length != names.Length || fields.Select(x => x.Name).Distinct().Count() != names.Length

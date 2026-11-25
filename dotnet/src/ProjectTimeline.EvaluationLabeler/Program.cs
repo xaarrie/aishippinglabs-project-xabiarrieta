@@ -13,7 +13,11 @@ public static class Program
 
     public static async Task<int> Main(string[] args)
     {
-        if (args is ["--help"] or ["-h"]) { Console.WriteLine(Help); return 0; }
+        if (args is ["--help"] or ["-h"])
+        {
+            Console.WriteLine(Help);
+            return 0;
+        }
         try
         {
             var options = LabelerOptions.Parse(args);

@@ -17,12 +17,19 @@ public static class DatabaseSetup
             if (!await db.UserRoles.AnyAsync(x => x.RoleName == roleName, ct))
                 db.UserRoles.Add(new UserRole { RoleName = roleName });
         await db.SaveChangesAsync(ct);
-        if (await db.Users.AnyAsync(ct)) return;
+        if (await db.Users.AnyAsync(ct))
+            return;
         if (string.IsNullOrWhiteSpace(adminPasswordHash))
             throw new InvalidOperationException("First development initialization requires PROJECT_TIMELINE_ADMIN_PASSWORD; no administrator was created.");
 
         var adminRole = await db.UserRoles.SingleAsync(x => x.RoleName == "Admin", ct);
-        db.Users.Add(new User { Email = "x.arrieta@ibernova.com", DisplayName = "Development Administrator", PasswordHash = adminPasswordHash, IDUserRole = adminRole.Id });
+        db.Users.Add(new User
+        {
+            Email = "x.arrieta@ibernova.com",
+            DisplayName = "Development Administrator",
+            PasswordHash = adminPasswordHash,
+            IDUserRole = adminRole.Id
+        });
         await db.SaveChangesAsync(ct);
     }
 }
