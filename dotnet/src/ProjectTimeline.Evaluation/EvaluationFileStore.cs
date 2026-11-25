@@ -3,11 +3,31 @@ using System.Text;
 
 namespace ProjectTimeline.Evaluation;
 
+/// <summary>Evaluation entries paired with the version of the content they were read from or written as.</summary>
+/// <param name="Version">The content version used to detect conflicting edits.</param>
+/// <param name="Entries">The entries represented by the snapshot.</param>
 public sealed record EvaluationSnapshot(string Version, IReadOnlyList<EvaluationEntry> Entries);
+
+/// <summary>Reports a conflict with existing evaluation data, such as a stale file version.</summary>
+/// <param name="message">The description of the conflict.</param>
 public sealed class EvaluationConcurrencyException(string message) : IOException(message);
+
+/// <summary>An annotation update for a single case in a role selected by the concrete edit type.</summary>
+/// <param name="Number">The case number to edit.</param>
+/// <param name="Explanation">The new explanation.</param>
 public abstract record EvaluationAnnotationEdit(int Number, string Explanation);
+
+/// <summary>Changes a human entry's rating and explanation.</summary>
+/// <param name="Number">The case number of the human entry.</param>
+/// <param name="Rating">The new rating, or null to clear it.</param>
+/// <param name="Explanation">The new explanation.</param>
 public sealed record HumanRatingEdit(int Number, EvaluationRating? Rating, string Explanation)
     : EvaluationAnnotationEdit(Number, Explanation);
+
+/// <summary>Changes an LLM entry's correction and explanation without replacing its original rating.</summary>
+/// <param name="Number">The case number of the LLM entry.</param>
+/// <param name="Correction">The new correction, or null to clear it.</param>
+/// <param name="Explanation">The new explanation.</param>
 public sealed record LlmCorrectionEdit(int Number, EvaluationRating? Correction, string Explanation)
     : EvaluationAnnotationEdit(Number, Explanation);
 
@@ -17,58 +37,84 @@ public sealed record LlmCorrectionEdit(int Number, EvaluationRating? Correction,
 /// </summary>
 public sealed class EvaluationFileStore
 {
+    /// <summary>UTF-8 without a BOM, rejecting invalid data instead of substituting replacement characters.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private readonly string path;
 
+    /// <summary>Stores the full path used for both file operations and lock selection.</summary>
     public EvaluationFileStore(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         this.path = Path.GetFullPath(path);
     }
 
+    /// <summary>Reads the version and entries under the standalone or managed-run lock.</summary>
     public async Task<EvaluationSnapshot> ReadAsync(CancellationToken cancellationToken = default)
     {
+        // Managed files use the suite lock and may need recovery before a read.
         if (EvaluationTestRun.ForFile(path) is { } run)
             return await run.ReadFileAsync(path, cancellationToken);
+
         await using var held = await AcquireLockAsync(cancellationToken);
         return Snapshot(await ReadContentAsync(cancellationToken));
     }
 
-    public Task<EvaluationSnapshot> ReplaceJudgeEntriesAsync(JudgeType judgeType,
-        IEnumerable<EvaluationEntry> entries, string expectedVersion, CancellationToken cancellationToken = default)
+    /// <summary>Replaces one judge's entries in a standalone file if its version matches.</summary>
+    public Task<EvaluationSnapshot> ReplaceJudgeEntriesAsync(
+        JudgeType judgeType,
+        IEnumerable<EvaluationEntry> entries,
+        string expectedVersion,
+        CancellationToken cancellationToken = default)
     {
         if (EvaluationTestRun.ForFile(path) != null)
             throw new InvalidOperationException("Managed test runs publish completed cases incrementally; batch replacement is not supported.");
-        if (!Enum.IsDefined(judgeType)) throw new ArgumentException("Unknown judge type.", nameof(judgeType));
+        if (!Enum.IsDefined(judgeType))
+            throw new ArgumentException("Unknown judge type.", nameof(judgeType));
+
+
         var batch = EvaluationEntry.MaterializeUnique(entries);
         if (batch.Any(entry => entry.JudgeType != judgeType))
             throw new ArgumentException("Every replacement entry must belong to the selected judge.", nameof(entries));
+
         // Reset even when the caller passed previously rated Human entries.
         if (judgeType == JudgeType.Human)
             batch = batch.Select(entry => entry.WithAnnotations(null, null, entry.Explanation)).ToArray();
-        return UpdateAsync(expectedVersion, current => current.Where(entry => entry.JudgeType != judgeType)
-            .Concat(batch).ToArray(), cancellationToken);
+
+        return UpdateAsync(
+            expectedVersion,
+            current => current.Where(entry => entry.JudgeType != judgeType).Concat(batch).ToArray(),
+            cancellationToken);
     }
 
-    public Task<EvaluationSnapshot> EditAnnotationAsync(EvaluationAnnotationEdit edit,
-        string expectedVersion, CancellationToken cancellationToken = default)
+    /// <summary>Applies a role-specific annotation to the selected case at the expected version.</summary>
+    public Task<EvaluationSnapshot> EditAnnotationAsync(
+        EvaluationAnnotationEdit edit,
+        string expectedVersion,
+        CancellationToken cancellationToken = default)
     {
+        // Managed comparisons are projections; the run handles edits to the underlying role source.
         if (EvaluationTestRun.ForFile(path) is { } run)
             return run.EditAnnotationAsync(path, edit, expectedVersion, cancellationToken);
+
         ArgumentNullException.ThrowIfNull(edit);
         ArgumentNullException.ThrowIfNull(edit.Explanation);
-        if (edit.Number <= 0) throw new ArgumentException("Number must be positive.", nameof(edit));
+        if (edit.Number <= 0)
+            throw new ArgumentException("Number must be positive.", nameof(edit));
+
         var judge = edit switch
         {
             HumanRatingEdit human => ValidateEdit(human.Rating, JudgeType.Human),
             LlmCorrectionEdit llm => ValidateEdit(llm.Correction, JudgeType.LLM),
             _ => throw new ArgumentException("Unknown annotation edit type.", nameof(edit))
         };
+
         return UpdateAsync(expectedVersion, current =>
         {
             var result = current.ToArray();
             var index = Array.FindIndex(result, entry => entry.Number == edit.Number && entry.JudgeType == judge);
-            if (index < 0) throw new KeyNotFoundException($"No entry ({edit.Number}, {judge}).");
+            if (index < 0)
+                throw new KeyNotFoundException($"No entry ({edit.Number}, {judge}).");
+
             var original = result[index];
             result[index] = edit switch
             {
@@ -80,19 +126,25 @@ public sealed class EvaluationFileStore
         }, cancellationToken);
     }
 
+    /// <summary>Checks the supplied rating or correction before returning the edit's target judge.</summary>
     private static JudgeType ValidateEdit(EvaluationRating? rating, JudgeType judge)
     {
         EvaluationEntry.ValidateRating(rating, nameof(rating));
         return judge;
     }
 
-    private async Task<EvaluationSnapshot> UpdateAsync(string expectedVersion,
-        Func<IReadOnlyList<EvaluationEntry>, EvaluationEntry[]> update, CancellationToken cancellationToken)
+    /// <summary>Checks the version, prepares replacement bytes, and publishes the replacement under the sidecar lock.</summary>
+    private async Task<EvaluationSnapshot> UpdateAsync(
+        string expectedVersion,
+        Func<IReadOnlyList<EvaluationEntry>, EvaluationEntry[]> update,
+        CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedVersion);
         await using var held = await AcquireLockAsync(cancellationToken);
         var original = await ReadContentAsync(cancellationToken);
         CheckVersion(expectedVersion, original.Version);
+
+        // Validate the resulting snapshot before touching the target file.
         var entries = update(Snapshot(original).Entries);
         var bytes = StrictUtf8.GetBytes(EvaluationJsonl.SerializeFile(entries));
         var result = Snapshot(new Content(true, bytes));
@@ -106,6 +158,7 @@ public sealed class EvaluationFileStore
                 await stream.FlushAsync(cancellationToken);
                 stream.Flush(flushToDisk: true);
             }
+
             // Catch non-cooperating edits during preparation too, including formatting-only changes.
             CheckVersion(expectedVersion, (await ReadContentAsync(cancellationToken)).Version);
             cancellationToken.ThrowIfCancellationRequested();
@@ -116,13 +169,16 @@ public sealed class EvaluationFileStore
         }
         finally
         {
-            if (File.Exists(temporary)) File.Delete(temporary);
+            if (File.Exists(temporary))
+                File.Delete(temporary);
         }
     }
 
+    /// <summary>Acquires the persistent lock for this store's path.</summary>
     private Task<FileStream> AcquireLockAsync(CancellationToken cancellationToken) =>
         AcquirePathLockAsync(path, cancellationToken);
 
+    /// <summary>Opens the path's sidecar exclusively, retrying recognized contention errors until canceled.</summary>
     internal static async Task<FileStream> AcquirePathLockAsync(string path, CancellationToken cancellationToken)
     {
         while (true)
@@ -140,6 +196,7 @@ public sealed class EvaluationFileStore
         }
     }
 
+    /// <summary>Reads raw bytes for versioning, distinguishing a missing file from an empty one.</summary>
     private async Task<Content> ReadContentAsync(CancellationToken cancellationToken)
     {
         try
@@ -156,6 +213,7 @@ public sealed class EvaluationFileStore
         }
     }
 
+    /// <summary>Decodes strict UTF-8 and parses entries while retaining the raw byte version.</summary>
     private static EvaluationSnapshot Snapshot(Content content)
     {
         try
@@ -168,14 +226,19 @@ public sealed class EvaluationFileStore
         }
     }
 
+    /// <summary>Rejects a stale version using an ordinal comparison.</summary>
     private static void CheckVersion(string expected, string actual)
     {
         if (!string.Equals(expected, actual, StringComparison.Ordinal))
             throw new EvaluationConcurrencyException("Evaluation file changed. Reload before saving.");
     }
 
+    /// <summary>The raw file bytes and whether the file was present at read time.</summary>
+    /// <param name="Exists">Whether the file exists in this snapshot.</param>
+    /// <param name="Bytes">The exact bytes read, or an empty array for a missing file.</param>
     private sealed record Content(bool Exists, byte[] Bytes)
     {
+        /// <summary>Gets the SHA-256 of the file bytes or the missing-file marker.</summary>
         public string Version { get; } = Exists ? Convert.ToHexString(SHA256.HashData(Bytes)) : "missing";
     }
 }

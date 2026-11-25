@@ -7,13 +7,17 @@ namespace ProjectTimeline.Evaluation;
 /// <summary>Strict, case-sensitive typed-root JSONL serialization. Input and Response JSON stay opaque.</summary>
 public static class EvaluationJsonl
 {
+    /// <summary>The invariant, second-precision format for UTC timestamps on disk.</summary>
     private const string DateFormat = "yyyyMMdd-HH:mm:ss";
+
+    /// <summary>The allowed case-sensitive property names at the entry root.</summary>
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal)
     {
         "Date", "Number", "Question", "Category", "ScenarioType", "Rating", "Correction",
         "Explanation", "JudgeType", "Response", "Input"
     };
 
+    /// <summary>Writes one entry as a JSON object without a trailing line terminator.</summary>
     public static string Serialize(EvaluationEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -30,9 +34,13 @@ public static class EvaluationJsonl
             WriteRating(writer, "Correction", entry.Correction);
             writer.WriteString("Explanation", entry.Explanation);
             writer.WriteString("JudgeType", entry.JudgeType.ToString());
+
+            // Preserve the JSON payloads without imposing the typed entry schema on their contents.
             writer.WritePropertyName("Input");
-            if (entry.Input.HasValue) entry.Input.Value.WriteTo(writer);
-            else writer.WriteNullValue();
+            if (entry.Input.HasValue)
+                entry.Input.Value.WriteTo(writer);
+            else
+                writer.WriteNullValue();
             writer.WritePropertyName("Response");
             entry.Response.WriteTo(writer);
             writer.WriteEndObject();
@@ -40,6 +48,7 @@ public static class EvaluationJsonl
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
+    /// <summary>Reads one entry, requiring exact root names and validating the typed fields.</summary>
     public static EvaluationEntry Deserialize(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -47,19 +56,27 @@ public static class EvaluationJsonl
         {
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object) throw new FormatException("Entry must be an object.");
+            if (root.ValueKind != JsonValueKind.Object)
+                throw new FormatException("Entry must be an object.");
+
+            // Enumerate first: keyed JSON lookups alone would not reveal duplicate properties.
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var property in root.EnumerateObject())
             {
-                if (!Properties.Contains(property.Name)) throw new FormatException($"Unknown root property: {property.Name}.");
-                if (!seen.Add(property.Name)) throw new FormatException($"Duplicate root property: {property.Name}.");
+                if (!Properties.Contains(property.Name))
+                    throw new FormatException($"Unknown root property: {property.Name}.");
+                if (!seen.Add(property.Name))
+                    throw new FormatException($"Duplicate root property: {property.Name}.");
             }
+
             if (Properties.Any(name => name != "Input" && !seen.Contains(name)))
                 throw new FormatException("All root properties except Input are required.");
+
             var dateText = ReadString(root, "Date");
             if (!DateTimeOffset.TryParseExact(dateText, DateFormat, CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date))
                 throw new FormatException("Date must be a valid UTC yyyyMMdd-HH:mm:ss value.");
+
             var judge = ReadString(root, "JudgeType") switch
             {
                 "Human" => JudgeType.Human,
@@ -69,9 +86,19 @@ public static class EvaluationJsonl
             var number = root.GetProperty("Number");
             if (number.ValueKind != JsonValueKind.Number || !number.TryGetInt32(out var id))
                 throw new FormatException("Number must be a positive integer.");
-            return new EvaluationEntry(date, id, ReadString(root, "Question"), ReadString(root, "Category"),
-                ReadString(root, "ScenarioType"), ReadRating(root, "Rating"), ReadRating(root, "Correction"),
-                ReadString(root, "Explanation"), judge, root.GetProperty("Response"),
+
+            // The entry constructor validates shared invariants and clones the JSON before this document is disposed.
+            return new EvaluationEntry(
+                date,
+                id,
+                ReadString(root, "Question"),
+                ReadString(root, "Category"),
+                ReadString(root, "ScenarioType"),
+                ReadRating(root, "Rating"),
+                ReadRating(root, "Correction"),
+                ReadString(root, "Explanation"),
+                judge,
+                root.GetProperty("Response"),
                 root.TryGetProperty("Input", out var input) ? input : null);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException)
@@ -80,12 +107,14 @@ public static class EvaluationJsonl
         }
     }
 
+    /// <summary>Writes unique entries in input order with LF separators and a final LF for nonempty output.</summary>
     public static string SerializeFile(IEnumerable<EvaluationEntry> entries)
     {
         var materialized = EvaluationEntry.MaterializeUnique(entries);
         return materialized.Length == 0 ? "" : string.Join('\n', materialized.Select(Serialize)) + "\n";
     }
 
+    /// <summary>Reads unique entries in file order, skipping blank lines and reporting malformed line numbers.</summary>
     public static IReadOnlyList<EvaluationEntry> DeserializeFile(string jsonl)
     {
         ArgumentNullException.ThrowIfNull(jsonl);
@@ -96,7 +125,9 @@ public static class EvaluationJsonl
         while (reader.ReadLine() is { } line)
         {
             lineNumber++;
-            if (string.IsNullOrWhiteSpace(line)) continue;
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
             try
             {
                 var entry = Deserialize(line);
@@ -109,21 +140,28 @@ public static class EvaluationJsonl
                 throw new FormatException($"Invalid JSONL line {lineNumber}: {exception.Message}", exception);
             }
         }
+
         return entries.AsReadOnly();
     }
 
+    /// <summary>Reads a required JSON string without coercing other JSON kinds.</summary>
     private static string ReadString(JsonElement root, string name)
     {
         var value = root.GetProperty(name);
-        return value.ValueKind == JsonValueKind.String ? value.GetString()! :
-            throw new FormatException($"{name} must be a string.");
+        return value.ValueKind == JsonValueKind.String
+            ? value.GetString()!
+            : throw new FormatException($"{name} must be a string.");
     }
 
+    /// <summary>Reads a rating by exact name, treating JSON null and the empty string as absent.</summary>
     private static EvaluationRating? ReadRating(JsonElement root, string name)
     {
         var value = root.GetProperty(name);
-        if (value.ValueKind == JsonValueKind.Null) return null;
-        if (value.ValueKind != JsonValueKind.String) throw new FormatException($"{name} must be Good, Bad, or null.");
+        if (value.ValueKind == JsonValueKind.Null)
+            return null;
+        if (value.ValueKind != JsonValueKind.String)
+            throw new FormatException($"{name} must be Good, Bad, or null.");
+
         return value.GetString() switch
         {
             "Good" => EvaluationRating.Good,
@@ -133,9 +171,12 @@ public static class EvaluationJsonl
         };
     }
 
+    /// <summary>Writes a named rating as an enum string or an explicit JSON null.</summary>
     private static void WriteRating(Utf8JsonWriter writer, string name, EvaluationRating? rating)
     {
-        if (rating.HasValue) writer.WriteString(name, rating.Value.ToString());
-        else writer.WriteNull(name);
+        if (rating.HasValue)
+            writer.WriteString(name, rating.Value.ToString());
+        else
+            writer.WriteNull(name);
     }
 }
