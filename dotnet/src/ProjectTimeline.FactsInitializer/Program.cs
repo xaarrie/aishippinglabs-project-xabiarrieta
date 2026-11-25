@@ -7,8 +7,10 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.FactsInitializer;
 
+/// <summary>Connects the command-line initializer to the console and process environment.</summary>
 public static class Program
 {
+    /// <summary>Translates Ctrl+C into cooperative cancellation and returns the command exit code.</summary>
     public static async Task<int> Main(string[] args)
     {
         using var cancellation = new CancellationTokenSource();
@@ -28,14 +30,20 @@ public static class Program
         }
     }
 
-    public static async Task<int> ExecuteAsync(string[] args, Func<string, string?> environment,
-        TextWriter output, CancellationToken ct = default)
+    /// <summary>Validates configuration, runs the selected mode, and writes a sanitized report.</summary>
+    /// <returns>Zero for help or benign outcomes, one for invalid arguments or configuration, two for other failures or outcomes, or 130 for cancellation.</returns>
+    public static async Task<int> ExecuteAsync(
+        string[] args,
+        Func<string, string?> environment,
+        TextWriter output,
+        CancellationToken ct = default)
     {
         if (args is ["--help"])
         {
             await output.WriteLineAsync(InitializerCommand.Usage);
             return 0;
         }
+
         InitializerOptions options;
         TimelineFactRetryOptions? retry = null;
         string connection;
@@ -48,6 +56,8 @@ public static class Program
             }
             else
                 options = InitializerCommand.Parse(args);
+
+            // Parse the connection settings without opening a connection during validation.
             connection = environment("ConnectionStrings__ProjectTimeline") ?? "";
             var parsed = new NpgsqlConnectionStringBuilder(connection);
             if (string.IsNullOrWhiteSpace(parsed.Host) || string.IsNullOrWhiteSpace(parsed.Database)
@@ -68,24 +78,37 @@ public static class Program
         {
             var dbOptions = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseNpgsql(connection).Options;
             var model = environment("TimelineFacts__ExtractionModel") ?? ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel;
+
+            // Pass a factory so the runner can defer provider construction until eligible apply work.
             ITimelineFactProvider CreateProvider()
             {
                 var client = new CustomOpenAIClient(environment("OPENAI_API_KEY")!);
-                return new TimelineFactOpenAIProvider(new TimelineFactExtractionAgent(client, model),
-                    new TimelineFactSemanticVerifierAgent(client, model), client);
+                return new TimelineFactOpenAIProvider(
+                    new TimelineFactExtractionAgent(client, model),
+                    new TimelineFactSemanticVerifierAgent(client, model),
+                    client);
             }
-            await output.WriteLineAsync(options.Apply ? "APPLY: persist pending extraction candidates only. Saved means nonempty pending evidence, not active facts; activation requires explicit reconciliation acceptance elsewhere. No acceptance or embeddings here." : "DRY RUN: no extraction calls or writes.");
+
+            await output.WriteLineAsync(options.Apply
+                ? "APPLY: persist pending extraction candidates only. Saved means nonempty pending evidence, not active facts; activation requires explicit reconciliation acceptance elsewhere. No acceptance or embeddings here."
+                : "DRY RUN: no extraction calls or writes.");
+
+            // Count and print public outcome codes without including source text.
             void Report(EntryResult result)
             {
                 counts[result.Outcome] = counts.GetValueOrDefault(result.Outcome) + 1;
                 output.WriteLine($"{result.EntryId:D} {result.Outcome}" +
                     (result.DiagnosticCode is { } diagnostic ? $" Diagnostic={diagnostic}" : ""));
             }
+
             if (retry is not null)
                 await new TimelineFactRetryRunner(() => new(dbOptions), CreateProvider, model).RunAsync(retry, Report, ct);
             else
                 await new FactInitializer(() => new(dbOptions), CreateProvider).RunAsync(options, Report, ct);
-            return counts.Keys.Any(x => x is not ("Saved" or "WouldSave" or "WouldRetry" or "ExistingWork" or "Empty")) ? 2 : 0;
+
+            return counts.Keys.Any(x => x is not ("Saved" or "WouldSave" or "WouldRetry" or "ExistingWork" or "Empty"))
+                ? 2
+                : 0;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
