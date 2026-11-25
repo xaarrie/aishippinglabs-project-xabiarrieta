@@ -8,6 +8,12 @@ using System.Text;
 
 namespace ProjectTimeline.BusinessLogic.Agents.Framework
 {
+    public interface IJudgeAgent
+    {
+        void Init(string agentName, string model, string instructions);
+        Task<AgentResponse<JudgeFeedback>> RunAsync(string prevAgentOutput, string criteria, List<FunctionCall> functions);
+    }
+
     public class JudgeAgent:IJudgeAgent
     {
         public string JudgeInstructions { get; set; }

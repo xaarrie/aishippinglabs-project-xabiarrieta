@@ -1,8 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><RootNamespace>ProjectTimeline.BusinessLogic</RootNamespace></PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj" />
     <ProjectReference Include="..\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj" />
     <ProjectReference Include="..\DocumentConversion\DocumentConversion.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Agents\Framework\CustomAgent.cs;Agents\Framework\StructuredAgentRunOptions.cs;Agents\Models\FunctionCall.cs" />
   </ItemGroup>
   <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
   <ItemGroup>

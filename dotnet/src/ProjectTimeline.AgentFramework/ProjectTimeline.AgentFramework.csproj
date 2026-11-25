@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" Version="1.24.0" />
+  </ItemGroup>
+  <!-- These sources retain their existing paths while the generic contracts compile only here. -->
+  <ItemGroup>
+    <Compile Include="..\ProjectTimeline.BusinessLogic\Agents\Framework\CustomAgent.cs" Link="CustomAgent.cs" />
+    <Compile Include="..\ProjectTimeline.BusinessLogic\Agents\Framework\StructuredAgentRunOptions.cs" Link="StructuredAgentRunOptions.cs" />
+    <Compile Include="..\ProjectTimeline.BusinessLogic\Agents\Models\FunctionCall.cs" Link="FunctionCall.cs" />
+  </ItemGroup>
+</Project>
