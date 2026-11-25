@@ -7,19 +7,57 @@ using ProjectTimeline.BusinessLogic.Agents.Framework;
 
 namespace ProjectTimeline.Judges.GuidedPair;
 
-// These are untrusted DATA references, not domain identities or publication authority.
+/// <summary>Identifies the source view as untrusted data, not as publication authority.</summary>
+/// <param name="AnchorId">The anchor identifier recorded by the source view.</param>
+/// <param name="ViewId">The identifier of this view.</param>
+/// <param name="Version">The version of the source view used for the pair.</param>
 public sealed record GuidedPairView(Guid AnchorId, Guid ViewId, long Version);
+
+/// <summary>References a virtual output in a guided session, not a durable fact.</summary>
+/// <param name="SessionId">The session associated with the output.</param>
+/// <param name="Value">The output identifier within the reference.</param>
 public sealed record GuidedPairOutputId(Guid SessionId, Guid Value);
+
+/// <summary>Groups an ordered pair of virtual outputs with its view. Both view and output references are untrusted data, not domain identities or publication authority.</summary>
+/// <param name="SourceView">The view under which the pair is compared.</param>
+/// <param name="Left">The reference for the left claim.</param>
+/// <param name="Right">The reference for the right claim.</param>
 public sealed record GuidedPairReferences(GuidedPairView SourceView, GuidedPairOutputId Left, GuidedPairOutputId Right);
+
+/// <summary>One virtual claim and its source evidence, supplied only for comparison.</summary>
+/// <param name="Claim">The assertion to compare.</param>
+/// <param name="EntityKey">The key identifying the claim's subject.</param>
+/// <param name="EntityType">The category of the subject.</param>
+/// <param name="SourceQuote">The literal supporting quote.</param>
+/// <param name="SourceKind">The reported origin of the quote.</param>
 public sealed record GuidedPairClaim(string Claim, string EntityKey, string EntityType, string SourceQuote, string SourceKind);
+
+/// <summary>Binds two claim snapshots to the input and pair references the judge must echo.</summary>
+/// <param name="InputId">A nonce for this input snapshot, not a durable identifier or permission.</param>
+/// <param name="Pair">The ordered pair and view references.</param>
+/// <param name="Left">The claim corresponding to the left reference.</param>
+/// <param name="Right">The claim corresponding to the right reference.</param>
 public sealed record GuidedPairRequest(string InputId, GuidedPairReferences Pair, GuidedPairClaim Left, GuidedPairClaim Right);
-public sealed record GuidedPairResponse(string InputId, string ViewId, string LeftId, string RightId,
+
+/// <summary>A semantic judgment that identifies the exact input and pair it describes.</summary>
+/// <param name="InputId">The input nonce echoed from the request.</param>
+/// <param name="ViewId">The echoed source view identifier.</param>
+/// <param name="LeftId">The echoed identifier of the left output.</param>
+/// <param name="RightId">The echoed identifier of the right output.</param>
+/// <param name="State">Compatibility, conflict, or genuine semantic ambiguity.</param>
+/// <param name="Rationale">The nonblank explanation grounded in the supplied claims and quotes.</param>
+public sealed record GuidedPairResponse(
+    string InputId,
+    string ViewId,
+    string LeftId,
+    string RightId,
     [property: SchemaValues("Compatible", "Conflict", "Unresolved")] string State,
     [property: System.ComponentModel.DataAnnotations.MinLength(1)] string Rationale);
 
 /// <summary>Judges supplied data only; ownership and freshness remain the host's responsibility.</summary>
 public sealed class GuidedPairJudge
 {
+    /// <summary>The rubric for comparing the meaning of two virtual claims without granting authority.</summary>
     public const string Instructions = """
         # timelineFactGuidedPairJudgment
         Compare BOTH supplied virtual claims and literal quotes, preserving scope, conditions, time and uncertainty.
@@ -32,6 +70,8 @@ public sealed class GuidedPairJudge
         The nonce binds only this input snapshot, NOT a durable extraction/answer identity or permission.
         Do not return questions, approval, installation or progress. Do not rewrite claims or quotes.
         """;
+
+    /// <summary>JSON settings shared by request serialization and strict response deserialization.</summary>
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         MaxDepth = 16,
@@ -39,19 +79,34 @@ public sealed class GuidedPairJudge
         AllowDuplicateProperties = false,
         PropertyNameCaseInsensitive = false
     };
+
+    /// <summary>The strict output schema for a pair judgment.</summary>
     public static readonly JsonElement Schema = StrictResponseSchema.For<GuidedPairResponse>();
+
+    /// <summary>Creates the chat client when the default agent is needed.</summary>
     private readonly Func<ICustomAgentClient> provider;
+
+    /// <summary>The run policy for the default agent.</summary>
     private readonly IAgentRunPolicy policy;
+
+    /// <summary>Optionally creates an agent in place of the default.</summary>
     private readonly Func<ICustomAgent>? factory;
+
+    /// <summary>Creates the failure used when a response cannot be admitted.</summary>
     private readonly Func<Exception> invalid;
 
+    /// <summary>Creates a judge using the supplied chat client and run policy.</summary>
     public GuidedPairJudge(ICustomAgentClient provider, IAgentRunPolicy policy, Func<Exception> invalid)
         : this(() => provider, policy, invalid)
     {
         ArgumentNullException.ThrowIfNull(provider);
     }
 
-    public GuidedPairJudge(Func<ICustomAgentClient> provider, IAgentRunPolicy policy, Func<Exception> invalid,
+    /// <summary>Creates a judge with deferred chat client creation and an optional agent factory.</summary>
+    public GuidedPairJudge(
+        Func<ICustomAgentClient> provider,
+        IAgentRunPolicy policy,
+        Func<Exception> invalid,
         Func<ICustomAgent>? factory = null)
     {
         this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
@@ -60,12 +115,18 @@ public sealed class GuidedPairJudge
         this.factory = factory;
     }
 
-    public async Task<GuidedPairResponse> RunAsync(GuidedPairRequest request, string model, ChatOptions chat,
-        Action<string, ChatOptions, CancellationToken> admitInput, CancellationToken ct)
+    /// <summary>Admits the serialized pair, runs a tool-free judgment, and returns the validated result.</summary>
+    public async Task<GuidedPairResponse> RunAsync(
+        GuidedPairRequest request,
+        string model,
+        ChatOptions chat,
+        Action<string, ChatOptions, CancellationToken> admitInput,
+        CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var payload = JsonSerializer.Serialize(request, Json);
         admitInput(payload, chat, ct);
+
         GuidedPairResponse? admitted = null;
         var options = new StructuredAgentRunOptions
         {
@@ -74,6 +135,7 @@ public sealed class GuidedPairJudge
             InvalidResult = invalid,
             ValidateResponse = response =>
             {
+                // Admit one complete, text-only provider response before using its typed result.
                 if (admitted is not null || response.RawRepresentation is not ChatCompletion raw
                     || raw.FinishReason != OpenAI.Chat.ChatFinishReason.Stop || raw.Refusal is not null
                     || response.Messages.Count != 1 || response.Messages[0].Role != ChatRole.Assistant
@@ -85,10 +147,13 @@ public sealed class GuidedPairJudge
                 admitted = Validate(response.Text, request);
             }
         };
+
         var agent = factory?.Invoke() ?? new ProjectTimeline.AgentFramework.LocalCustomAgent(provider(), policy);
         agent.Init("timelineFactGuidedPairJudgment", model, Instructions, []);
         var result = await agent.RunAsync<GuidedPairResponse>(payload, options, ct);
         ct.ThrowIfCancellationRequested();
+
+        // Require the structured agent to return the same decision that passed admission.
         if (admitted is null || result.Result is null || admitted != result.Result)
         {
             throw invalid();
@@ -96,6 +161,7 @@ public sealed class GuidedPairJudge
         return admitted;
     }
 
+    /// <summary>Validates the exact JSON shape and binds the decision to the input nonce and pair IDs.</summary>
     private GuidedPairResponse Validate(string text, GuidedPairRequest request)
     {
         using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 });
@@ -109,6 +175,7 @@ public sealed class GuidedPairJudge
         {
             throw invalid();
         }
+
         var response = JsonSerializer.Deserialize<GuidedPairResponse>(text, Json) ?? throw invalid();
         if (response.InputId != request.InputId || response.ViewId != request.Pair.SourceView.ViewId.ToString("D")
             || response.LeftId != request.Pair.Left.Value.ToString("D") || response.RightId != request.Pair.Right.Value.ToString("D")

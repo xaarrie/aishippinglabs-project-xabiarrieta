@@ -7,17 +7,45 @@ using ProjectTimeline.BusinessLogic.Agents.Framework;
 
 namespace ProjectTimeline.Judges.Reconciliation;
 
+/// <summary>A candidate or accepted fact projected into the reconciliation evidence frame.</summary>
+/// <param name="Id">The fact identifier available for reference in the judgment.</param>
+/// <param name="Claim">The assertion under comparison.</param>
+/// <param name="EntityKey">The key identifying the claim's subject.</param>
+/// <param name="EntityType">The category of the subject.</param>
+/// <param name="SourceQuote">The quoted evidence supporting the claim.</param>
 public sealed record ReconciliationFact(Guid Id, string Claim, string EntityKey, string EntityType, string SourceQuote);
+
+/// <summary>Supplies one candidate and the accepted facts available for comparison.</summary>
+/// <param name="InputId">The input identifier the response must echo.</param>
+/// <param name="Candidate">The fact being judged.</param>
+/// <param name="EffectiveAccepted">The effective accepted facts supplied by the caller.</param>
 public sealed record ReconciliationRequest(string InputId, ReconciliationFact Candidate, IReadOnlyList<ReconciliationFact> EffectiveAccepted);
-public sealed record ReconciliationResponse(string InputId, string CandidateId,
+
+/// <summary>A decision on the supplied evidence, not an authorization to change a fact.</summary>
+/// <param name="InputId">The echoed identifier of the request.</param>
+/// <param name="CandidateId">The echoed identifier of the candidate.</param>
+/// <param name="State">Acceptance or conflict under the reconciliation rubric.</param>
+/// <param name="Reason">A nonblank reason for conflict; null for acceptance.</param>
+/// <param name="RelatedIds">Unique IDs from the supplied accepted facts; empty for acceptance or ambiguity without a contradiction.</param>
+public sealed record ReconciliationResponse(
+    string InputId,
+    string CandidateId,
     [property: SchemaValues("Accepted", "Conflict")] string State,
     [property: System.ComponentModel.DataAnnotations.MinLength(1), System.ComponentModel.DataAnnotations.MaxLength(4000)] string? Reason,
     [property: SchemaMaxItems(200)] string[] RelatedIds);
 
 /// <summary>Judges an immutable data frame without granting domain authority.</summary>
-public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgentRunPolicy policy,
-    Func<Exception> invalid, Func<ICustomAgent>? factory = null)
+/// <param name="provider">Creates the chat client for the default agent.</param>
+/// <param name="policy">The run policy used by the default agent.</param>
+/// <param name="invalid">Creates a failure for a response that cannot be admitted.</param>
+/// <param name="factory">Optionally supplies an agent in place of the default.</param>
+public sealed class ReconciliationJudge(
+    Func<ICustomAgentClient> provider,
+    IAgentRunPolicy policy,
+    Func<Exception> invalid,
+    Func<ICustomAgent>? factory = null)
 {
+    /// <summary>The rubric for judging whether claims can coexist in the supplied evidence frame.</summary>
     public const string Instructions = """
         # timelineFactReconciliation
         Judge whether the candidate can coexist with the supplied effective accepted facts. Preserve subject,
@@ -30,7 +58,11 @@ public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgen
         Technical failure, missing data or uncertainty about the task is not semantic ambiguity: do not fabricate
         any judgment. Copy inputId and candidateId exactly. Do not rewrite the evidence.
         """;
+
+    /// <summary>The strict provider schema for a reconciliation decision.</summary>
     public static readonly JsonElement Schema = StrictResponseSchema.For<ReconciliationResponse>();
+
+    /// <summary>JSON settings for the evidence frame and local response parser.</summary>
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         MaxDepth = 16,
@@ -39,12 +71,20 @@ public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgen
         PropertyNameCaseInsensitive = false
     };
 
-    public async Task<ReconciliationResponse> RunAsync(ReconciliationRequest request, string model, ChatOptions chat,
-        Action<string, ChatOptions, CancellationToken> admitInput, Action throwIfStopped, CancellationToken ct)
+    /// <summary>Admits the input, runs one tool-free reconciliation, and returns only the validated decision.</summary>
+    public async Task<ReconciliationResponse> RunAsync(
+        ReconciliationRequest request,
+        string model,
+        ChatOptions chat,
+        Action<string, ChatOptions, CancellationToken> admitInput,
+        Action throwIfStopped,
+        CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var payload = JsonSerializer.Serialize(request, Json);
         admitInput(payload, chat, ct);
+
+        // Admit related IDs only from the accepted facts actually supplied in this frame.
         var known = request.EffectiveAccepted.Select(fact => fact.Id).ToHashSet();
         ReconciliationResponse? admitted = null;
         var options = new StructuredAgentRunOptions
@@ -63,11 +103,14 @@ public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgen
                 admitted = Validate(response.Text, request, known);
             }
         };
+
         var agent = factory?.Invoke() ?? new LocalCustomAgent(provider(), policy);
         agent.Init("timelineFactReconciliation", model, Instructions, []);
         var response = await agent.RunAsync<ReconciliationResponse>(payload, options, ct);
         throwIfStopped();
         ct.ThrowIfCancellationRequested();
+
+        // Compare the related IDs by value; the record contains a mutable array.
         if (admitted is null || response.Result is null
             || admitted.InputId != response.Result.InputId || admitted.CandidateId != response.Result.CandidateId
             || admitted.State != response.Result.State || admitted.Reason != response.Result.Reason
@@ -76,17 +119,20 @@ public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgen
         return admitted;
     }
 
+    /// <summary>Checks the exact JSON fields, echoed identities, and state-specific rules before deserializing.</summary>
     private ReconciliationResponse Validate(string text, ReconciliationRequest request, HashSet<Guid> known)
     {
         using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 });
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object)
             throw invalid();
+
         string[] names = ["inputId", "candidateId", "state", "reason", "relatedIds"];
         var properties = root.EnumerateObject().ToArray();
         if (properties.Length != names.Length || properties.Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() != names.Length
             || properties.Any(x => !names.Contains(x.Name, StringComparer.Ordinal)))
             throw invalid();
+
         var input = root.GetProperty("inputId");
         var candidate = root.GetProperty("candidateId");
         var state = root.GetProperty("state");
@@ -97,6 +143,8 @@ public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgen
             || state.ValueKind != JsonValueKind.String || state.GetString() is not ("Accepted" or "Conflict")
             || related.ValueKind != JsonValueKind.Array || related.GetArrayLength() > 200)
             throw invalid();
+
+        // Require canonical GUID text and reject duplicate or out-of-frame references.
         var selected = new HashSet<Guid>();
         foreach (var value in related.EnumerateArray())
         {
@@ -104,6 +152,7 @@ public sealed class ReconciliationJudge(Func<ICustomAgentClient> provider, IAgen
                 || value.GetString() != id.ToString("D") || !known.Contains(id) || !selected.Add(id))
                 throw invalid();
         }
+
         if (state.GetString() == "Accepted")
         {
             if (reason.ValueKind != JsonValueKind.Null || selected.Count != 0)
