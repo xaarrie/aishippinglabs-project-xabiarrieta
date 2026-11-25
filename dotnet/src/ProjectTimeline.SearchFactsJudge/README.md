@@ -46,7 +46,7 @@ Run from the repository root. All paths are resolved to absolute paths. The outp
 | `--input <jsonl>` | Required saved source responses. |
 | `--output <directory>` | Required new report directory; no overwrite or resume. |
 | `--labels <csv>` | Defaults to the input's sibling `.labels.csv`. Only this file is loaded; no synthetic annotation discovery. |
-| `--model <id>` | Defaults to `gpt-4o-mini`. |
+| `--model <id>` | Defaults to `gpt-5.6-luna`. |
 | `--prompt <md>` | Defaults to copied `Prompts/SearchResponseJudge.md` beside the executable. |
 | `--expected-sha256 <64 hex>` | Optional additional pin for the source dataset. CSV dataset hashes are always checked. |
 | `--timeout-seconds <1..600>` | Per-row deadline; default 60 seconds. |

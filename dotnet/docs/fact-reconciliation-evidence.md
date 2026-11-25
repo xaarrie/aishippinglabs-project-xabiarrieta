@@ -1,6 +1,59 @@
-# Context-aware reconciliation: C1 evidence
+# Context-aware reconciliation: behavior and evidence
 
-## Contract and boundary
+## Historical proposal-review behavior
+
+This section describes the proposal-planner checkpoint, not the current per-fact reconciliation path
+or a current integrated test gate. Current source also supports reconciliation of persisted Draft facts;
+see [token-bounded reconciliation](token-bounded-reconciliation.md). The optimizer now selects
+`AgentModelPolicy.ChatModel` (`gpt-5.6-luna` in current source), not the historical model below.
+
+Reconciliation now connects independent batch assembly to bounded adjudication of known competing
+target/replacement intents. Every original quote, assessment, cause and provenance binding is validated
+before canonical citation reuse or selection. A resolved component retains selected operations; an
+unresolved component removes disputed operations and dependency closure while preserving unaffected
+work and truthful unanswered questions for every deferred replacement and invalidation intention.
+
+**Planning does not activate facts.** The application prepares one pending proposal. Manual Accept
+rejects unanswered questions before active-fact mutation, even when an undisputed subset is executable.
+Actual human answers remain verbatim stored evidence. Replanning can still find ambiguity and must
+then add distinct unanswered follow-ups; a model decision is never stored as a human answer.
+
+### Safety and limits
+
+- All batches, SDK continuations and adjudication share **32 underlying requests / five minutes**;
+  output is **4,096 per leaf call**, not an aggregate. Review retries remain zero.
+- Bounded literal current/historical proof retains field, UTF-16 offset and answer identities. A fresh
+  adjudication ledger must receive its own Complete historical scope; a shared cache is not delivery.
+- Only known-edge conflicts are adjudicated. This is not exhaustive contradiction discovery or proof
+  that model same-scope judgments are correct.
+- Valid semantic ambiguity may become blocked questions. Attempted admission/reservation/read/provider/
+  JSON/tool errors, cancellation, deadline, stale identities or missing proof are hard failures, never
+  partial valid drafts. Zero-headroom deferral is allowed only before an optional attempt.
+- Questions: at most **100**, each **2,000 characters**; answers: **4,000 characters**.
+  `JsonSerializer.Serialize(questions).Length <= 20000` limits the **questions array only**, not the
+  whole Draft or UTF-8 bytes. Overflow fails safely without truncation or a new persisted ledger.
+- Every final source/revision/permission/generation/result/status/durable candidate/answer/historical
+  target check remains before publication. Ordinary Prepare and manual atomic Accept are unchanged.
+- At this checkpoint **gpt-4o-mini** was configured. Conservative policy units were not exact tokens:
+  input 128,000, output 4,096, safety 2,048 and continuation reserve 12,288. These historical
+  measurements do not imply current model capacity or a universal-fit guarantee; larger fixtures could refuse safely.
+
+The checkpoint tests used **synthetic native HTTP/agents and InMemory**. They prove plumbing, evidence binding
+and pre-mutation guards, not live-provider semantic quality, live SQL isolation, browser or full-stack
+behavior. The historical Stage C work did not change the public proposal schema, SQL schema or durable assessment ledger; the later fact-clarification work separately adds migration `20261026000400_FactClarificationAudit` and its audit records.
+See [token-bounded reconciliation](token-bounded-reconciliation.md) for the request and ledger contracts.
+Stage C writer gates observed: integration **180 passed / 0 failed / 0 skipped**; remaining guards
+**448 / 0 / 0**; full backend **2,524 / 0 / 28** (2,552 total), run once after both focused gates.
+All used PostgreSQL/live-agent gates `0`, `--no-restore -p:SkipClientBuild=true`, sequentially. Skips
+are 11 PostgreSQL and 17 live-agent cases, never passes. This does not prove historical Labeler IO fixed.
+Independent final verification and whole-R4 disposition remain parent-owned.
+
+## Historical C1 evidence (not current gate results)
+
+The following records describe earlier checkpoints, including their failures, rather than current
+Stage C validation. They are retained to avoid presenting a later green run as proof of a historical fix.
+
+### Contract and boundary
 
 The optimizer must compare both claims with their original contexts. Independent requirements coexist;
 a later entry's silence is not contradiction. Uncertain scope or supersession should produce a question,

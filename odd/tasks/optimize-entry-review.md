@@ -1,6 +1,10 @@
 # Optimize entry review
 
-## Objective
+## Current disposition — retired optimizer
+
+User selected “Archivarlos como obsoletos (recomendado)” for T5–T7. These tasks are dropped, not implemented or verified: the current flow uses fact review, and `dotnet/tests/ProjectTimeline.Tests/LegacyEntryReviewRemovalTests.cs` explicitly asserts removal of the old services/types and 404 responses for legacy review/audit endpoints. Preserve the historical specification and evidence below; do not restore the old optimizer from these requirements. User additionally selected “Archivar pendiente de recurrencia (recomendado)” for T8. It is archived as an unresolved historical incident, not a fixed root cause. A future 502 in the current flow requires fresh sanitized evidence; do not assume the same cause. Historical next-step instructions below are not active work. This archival changed documentation only; no runtime checks were rerun.
+
+## Historical objective
 Expose timeline-scoped context tools to OptimizeEntryAgent and provide interactive review for a new-entry draft or the latest persisted timeline entry. Generated content remains a draft until explicit Save; discard preserves stored content and unrelated editor state.
 
 ## Scope and decisions
@@ -28,10 +32,10 @@ Expose timeline-scoped context tools to OptimizeEntryAgent and provide interacti
 - [x] T2 (verified; commit pending authorization): Add authorized, non-persisting review API with structured input/output and tests using a fake reviewer.
 - [x] T3 (verified; commit pending authorization): Add persisted-entry Review UI, questions/answers, editable draft and explicit save/discard; run applicable UI/build and regression checks.
 - [x] T4 (writer and independent verifier passed): Added sanitized actionable problem fields and event 4101 diagnostics, with failure-stage/category classification and deterministic regression checks. Live provider root cause remains unknown and is NOT fixed; tracked in T8.
-- [ ] T5 (pending): Add explicit new/current-latest draft and latest-timeline-entry backend review modes with target metadata, authorization, older-entry rejection, context isolation, input validation and non-persistence tests. Latest resolution must be server-side; new-entry drafts must not require persistence.
-- [ ] T6 (pending): Add explicit UI source selection, actual-target preview/actions, safe server-error display and stale/mismatched-result protection. Enable only new/latest editor entries, disable older entries with an explanation. Preserve drafts and test eligibility/request/flow behavior.
-- [ ] T7 (pending): Independently verify solution build/tests, Node tests and mocked browser interactions, preserve original hosted assets, and report live-provider limitations.
-- [ ] T8 (pending; awaiting live diagnostic): Actual reported 502 cause remains unknown. User was asked to restart the serving API and provide safe stage/category/traceId; no such evidence yet. New explicit priority is detail preservation/audit. Deterministic tests alone cannot close this item.
+- [ ] T5 (dropped: user-authorized archival of obsolete optimizer requirement): Add explicit new/current-latest draft and latest-timeline-entry backend review modes with target metadata, authorization, older-entry rejection, context isolation, input validation and non-persistence tests. Latest resolution must be server-side; new-entry drafts must not require persistence.
+- [ ] T6 (dropped: user-authorized archival of obsolete optimizer requirement): Add explicit UI source selection, actual-target preview/actions, safe server-error display and stale/mismatched-result protection. Enable only new/latest editor entries, disable older entries with an explanation. Preserve drafts and test eligibility/request/flow behavior.
+- [ ] T7 (dropped: user-authorized archival of obsolete optimizer verification): Independently verify solution build/tests, Node tests and mocked browser interactions, preserve original hosted assets, and report live-provider limitations.
+- [ ] T8 (archived by user; unresolved historical incident, reopen only on relevant recurrence): Actual reported 502 cause remains unknown. User was asked to restart the serving API and provide safe stage/category/traceId; no such evidence yet. New explicit priority is detail preservation/audit. Deterministic tests alone cannot close this item.
 - [x] T9 (writer functional checks passed; independent integration verification in T12): Strengthened preservation/provenance/no-invention instructions and additive detail schema with compatible positional constructors. Relevant scoped checks passed; global whitespace check fails only in untouched user CustomOpenAIClient changes, recorded below.
 - [x] T10 (writer checks passed; independent integration verification in T12): Added independent exact-text auditor, authorized source-bound endpoint, conservative quote validation, deterministic estimated coverage and server-owned review source metadata. Full suite 156 passed; live-provider semantics remain untested.
 - [x] T11 (writer functional checks passed; independent integration verification in T12): Added immutable original comparison, bounded lossless line diff, audit evidence/coverage/issue display, one audit per generation, explicit re-audit, synchronous stale-response guards and preserved explicit Save/Discard.
