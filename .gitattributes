@@ -7,3 +7,8 @@ dotnet/**/*.props text eol=lf
 dotnet/**/*.targets text eol=lf
 dotnet/**/*.sln text eol=lf
 dotnet/**/*.slnx text eol=lf
+# The offline synthetic probe verifies the canonical committed SHA-256 on Linux and Windows.
+evals/search_facts_synthetic_scenarios.csv text eol=lf
+/Dockerfile text eol=lf
+/Makefile text eol=lf
+/compose.yaml text eol=lf

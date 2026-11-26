@@ -76,13 +76,13 @@ Agreed task list for incremental work. Check items only when supported by verifi
 
 ### Priority 1 — Reproducibility and automation
 
-Container preparation: [instructions](installation/containers.md) and a multistage Dockerfile are available. Static review passed; Docker/Podman were unavailable, so build and runtime acceptance remain unverified.
+Docker implementation: [Linux stack instructions](installation/containers.md), app/PostgreSQL-pgvector Compose services, readiness, persistent volumes, opt-in project/timeline demo, Make targets, and [locked dependencies](installation/dependencies.md) are implemented. Independent static review found no remaining blocker. Docker/Compose and GNU Make were unavailable on this host: IMP-02/03/04 operational acceptance remains pending, not silently checked off. No paid evaluation or historical database restore is automatic. Local full-suite evidence: 5,799 passed, 27 skipped, one unchanged labeler test failed with Windows native sharing code 32; the suite is not green and Linux execution remains unverified.
 
 - [ ] **IMP-02 — Containerize application and dependencies (+1).** Multi-stage React/ASP.NET Core build and PostgreSQL with pgvector. **Done when:** reproducible build and operation require no host SDK beyond container tooling.
 - [ ] **IMP-03 — Complete Compose startup (+2).** Application/database, readiness checks, initialization and demonstration data. **Done when:** `docker compose up --build` supports login and sample queries on a clean setup; secrets remain outside Git, test access is documented and external attachments are addressed.
 - [ ] **IMP-04 — Makefile (+1).** Provide `make up`, `make down`, `make test`, `make judge`, `make logs`. **Done when:** documented commands pass; paid calls are explicit and data is never implicitly deleted.
 - [ ] **IMP-05 — Build and test CI (+2).** Build .NET/React and run offline tests on PRs; paid evaluations only through manual invocation with protected secrets. **Done when:** an actual pipeline passes without developer credentials or a developer database.
-- [ ] **IMP-06 — Reproducible dependencies and isolation (+1 subject to interpretation).** Pin SDK with `global.json`, NuGet/npm versions and locks, and document container isolation. **Done when:** locked restoration is reproducible and the reviewer can assess equivalence. NuGet is not a virtual environment; do not double-count the existing uv candidate point.
+- [x] **IMP-06 — Reproducible dependencies and isolation (+1 subject to interpretation).** Pin SDK with `global.json`, NuGet/npm versions and locks, and document container isolation. **Done when:** locked restoration is reproducible and the reviewer can assess equivalence. NuGet is not a virtual environment; do not double-count the existing uv candidate point.
 
 ### Priority 2 — Human evaluation evidence
 

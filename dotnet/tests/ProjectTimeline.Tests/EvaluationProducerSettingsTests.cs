@@ -19,7 +19,7 @@ public sealed class EvaluationProducerSettingsTests
     {
         var filename = $"ProjectTimeline.{application}.appsettings.json";
         Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, filename)), filename + " must be deployed.");
-        Assert.Equal(Path.GetFullPath("C:/Data/formacion/aishippinglabs-project-xabiarrieta/Evaluations/JsonFiles"),
+        Assert.Equal(Path.GetFullPath(Environment.GetEnvironmentVariable("PROJECT_TIMELINE_TEST_SETTINGS_DIRECTORY") ?? "C:/Data/formacion/aishippinglabs-project-xabiarrieta/Evaluations/JsonFiles"),
             EvaluationDirectorySettings.Load(AppContext.BaseDirectory, filename).JsonFilesDirectory);
     }
 

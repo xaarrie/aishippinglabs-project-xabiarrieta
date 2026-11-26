@@ -435,7 +435,7 @@ public sealed class EvaluationComparisonWebTests
         var path = Path.Combine(AppContext.BaseDirectory, "ProjectTimeline.EvaluationWeb.appsettings.json");
         Assert.True(File.Exists(path), "Web-specific directory settings must reach the consuming application output.");
         using var json = JsonDocument.Parse(File.ReadAllText(path));
-        Assert.Equal("C:/Data/formacion/aishippinglabs-project-xabiarrieta/Evaluations/JsonFiles",
+        Assert.Equal(Environment.GetEnvironmentVariable("PROJECT_TIMELINE_TEST_SETTINGS_DIRECTORY") ?? "C:/Data/formacion/aishippinglabs-project-xabiarrieta/Evaluations/JsonFiles",
             json.RootElement.GetProperty("Evaluation").GetProperty("JsonFilesDirectory").GetString());
     }
 

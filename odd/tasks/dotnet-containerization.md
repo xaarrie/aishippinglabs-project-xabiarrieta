@@ -10,7 +10,7 @@ Scope: next runnable item IMP-02 in eval.md: multistage React/ASP.NET build and 
 
 ## Tasks
 
-T1 | S1 | inline | done | commit: pending | Add multistage image, minimal build context, offline checks and bilingual usage notes; exclude credential-bearing config.
+T1 | S1 | inline | done | commit: 21877cd | Add multistage image, minimal build context, offline checks and bilingual usage notes; exclude credential-bearing config.
 T2 | S1 | independent verification | blocked | commit: pending | Review image boundaries and check available evidence; actual build/run requires container tooling.
 
 ## Log

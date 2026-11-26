@@ -1,0 +1,64 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: projecttimeline
+      POSTGRES_USER: projecttimeline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the private environment file}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projecttimeline -d projecttimeline"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [private]
+  app:
+    platform: linux/amd64
+    build: .
+    environment:
+      ConnectionStrings__ProjectTimeline: ${CONNECTION_STRING:?Set CONNECTION_STRING in the private environment file}
+      Authentication__SigningKey: ${SIGNING_KEY:?Set SIGNING_KEY in the private environment file}
+      PROJECT_TIMELINE_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the private environment file}
+      PROJECT_TIMELINE_DEMO: ${PROJECT_TIMELINE_DEMO:-false}
+      Recovery__BaseUrl: ${RECOVERY_BASE_URL:-http://localhost:8080}
+      TimelineFacts__ProcessingEnabled: "false"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - artifacts:/data/artifacts
+      - recovery:/data/recovery
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "dotnet", "ProjectTimeline.UI.WebApi.dll", "--health-probe"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [private]
+  test:
+    platform: linux/amd64
+    profiles: [tools]
+    build:
+      context: .
+      target: test
+    entrypoint: ["dotnet"]
+    command: ["test", "dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj", "--no-build", "--no-restore", "--filter", "Category!=LiveModel"]
+    network_mode: none
+  judge:
+    platform: linux/amd64
+    profiles: [tools]
+    build:
+      context: .
+      target: test
+    entrypoint: ["dotnet"]
+    networks: [private]
+networks:
+  private:
+volumes:
+  database:
+  artifacts:
+  recovery:
