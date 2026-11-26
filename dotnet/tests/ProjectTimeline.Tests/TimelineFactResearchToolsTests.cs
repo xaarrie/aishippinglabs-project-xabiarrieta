@@ -12,13 +12,15 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises research tool binding, bounded evidence accounting and final validation without a model.</summary>
 public sealed class TimelineFactResearchToolsTests
 {
+    /// <summary>Builds a run scoped to the fixture owner and timeline with optional limits and cancellation.</summary>
     private static Task<TimelineFactInformationTools> Tools(TimelineFactReviewFixture f,
         TimelineFactResearchOptions? options = null, CancellationToken ct = default) =>
         TimelineFactInformationTools.CreateAsync(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, options, ct);
 
-    // Reflection keeps these tests compilable before the standalone search mode exists.
+    /// <summary>Checks the public standalone function list and returns its sole registered search tool.</summary>
     private static AIFunction S1SearchFunction(TimelineFactInformationTools tools)
     {
         var property = typeof(TimelineFactInformationTools).GetProperty("SearchFunctions", BindingFlags.Instance | BindingFlags.Public);
@@ -29,6 +31,7 @@ public sealed class TimelineFactResearchToolsTests
         return function;
     }
 
+    /// <summary>Invokes the SDK function with the model-facing argument names and without a default limit override.</summary>
     private static async Task<JsonElement> S1Invoke(AIFunction function, string query, int? limit = null)
     {
         var arguments = new AIFunctionArguments { ["query"] = query };
@@ -36,6 +39,7 @@ public sealed class TimelineFactResearchToolsTests
         return Assert.IsType<JsonElement>(await function.InvokeAsync(arguments));
     }
 
+    /// <summary>Requires the minimal budget marker with no previously emitted fact identity.</summary>
     private static void S1AssertDenied(JsonElement result, Guid factId)
     {
         var text = result.GetRawText();
@@ -43,6 +47,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal("{\"Status\":\"BudgetExceeded\"}", text);
     }
 
+    /// <summary>Standalone search exposes separate context evidence anchored to an accepted fact without hidden provenance.</summary>
     [Fact]
     public async Task S1_context_standalone_emits_separate_validated_source_context()
     {
@@ -74,6 +79,7 @@ public sealed class TimelineFactResearchToolsTests
             Assert.DoesNotContain(field, payload.GetRawText());
     }
 
+    /// <summary>Rediscovery reuses the context identity but counts each serialized reply against the budget.</summary>
     [Fact]
     public async Task S1_context_rediscovery_reuses_emitted_context_and_counts_both_payloads()
     {
@@ -99,6 +105,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(first.GetRawText().Length + second.GetRawText().Length, ledger.EmittedEvidenceChars);
     }
 
+    /// <summary>When evidence cannot fit, the current contract emits a terminal budget marker rather than a partial ledger.</summary>
     [Fact]
     public async Task S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context()
     {
@@ -123,6 +130,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal("BudgetExceeded", error.Code);
     }
 
+    /// <summary>A previously emitted context cannot be validated after its source content changes.</summary>
     [Fact]
     public async Task S1_context_source_mutation_invalidates_emitted_context()
     {
@@ -141,6 +149,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Contains(error.Code, new[] { "SourceContextUnavailable", "EvidenceChanged", "FactRevisionChanged" });
     }
 
+    /// <summary>A terminal marker fits only when its serialized length fits the same remaining budget as evidence.</summary>
     [Fact]
     public async Task S1_context_evidence_and_terminal_control_share_exact_boundary()
     {
@@ -152,6 +161,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Single(success.GetProperty("Contexts").EnumerateArray());
         var control = await S1Invoke(probeFunction, "alice");
         Assert.Equal("BudgetExceeded", control.GetProperty("Status").GetString());
+        // Measure both wire replies to test the exact shared budget and one character below it.
         var successLength = success.GetRawText().Length;
         var controlLength = control.GetRawText().Length;
         foreach (var delta in new[] { -1, 0 })
@@ -186,6 +196,7 @@ public sealed class TimelineFactResearchToolsTests
         }
     }
 
+    /// <summary>Standalone attempts are limited by the lower of the configuration and the four-call ceiling.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -212,6 +223,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
     }
 
+    /// <summary>Attempt accounting occurs before SDK binding can reject malformed arguments.</summary>
     [Fact]
     public async Task S1_direct_malformed_binding_debits_an_attempt_before_binding()
     {
@@ -232,6 +244,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(fact.Id, Assert.Single(snapshot.Facts).Id);
     }
 
+    /// <summary>Parallel callers share one serialized attempt budget and can admit at most four searches.</summary>
     [Fact]
     public async Task S1_direct_parallel_searches_are_serialized_and_admit_only_four()
     {
@@ -258,6 +271,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>Once standalone search selects the run mode, neither legacy tool can execute.</summary>
     [Theory]
     [InlineData("batch")]
     [InlineData("fetch")]
@@ -274,6 +288,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.NotNull(await Record.ExceptionAsync(async () => await function.InvokeAsync(args)));
     }
 
+    /// <summary>Completing a legacy batch prevents switching the same run to standalone search.</summary>
     [Fact]
     public async Task S1_direct_search_mode_cannot_follow_legacy_batch()
     {
@@ -285,6 +300,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.NotNull(await Record.ExceptionAsync(async () => await S1Invoke(function, "alice")));
     }
 
+    /// <summary>Only the first denial returns a marker; later calls remain fatal and cannot mutate a captured snapshot.</summary>
     [Fact]
     public async Task S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot()
     {
@@ -314,6 +330,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(result.GetRawText().Length, before.EmittedEvidenceChars);
     }
 
+    /// <summary>Insufficient space for the terminal marker fails closed even with no fact payload.</summary>
     [Fact]
     public async Task S1_control_that_cannot_fit_is_fatal_even_with_no_facts()
     {
@@ -325,6 +342,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
     }
 
+    /// <summary>Checks that the same character budget admits the control at its exact size and rejects one character less.</summary>
     [Fact]
     public async Task S1_control_shares_total_budget_at_exact_and_one_below_boundaries()
     {
@@ -367,6 +385,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(successLength, ledger.EmittedEvidenceChars); // Immutable snapshot excludes the control.
     }
 
+    /// <summary>Evidence exhaustion and call exhaustion both make the same run terminal.</summary>
     [Fact]
     public async Task S1_control_is_terminal_across_budget_and_call_limit_reasons()
     {
@@ -388,6 +407,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Same(fatal, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
     }
 
+    /// <summary>Even unsuccessful standalone binding selects standalone mode and rules out legacy calls.</summary>
     [Fact]
     public async Task S1_control_malformed_binding_alone_selects_standalone_mode()
     {
@@ -403,6 +423,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(1, ledger.ToolCalls);
     }
 
+    /// <summary>Tool metadata describes the effective configured limits rather than outdated hard-coded caps.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -421,6 +442,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(limits.MaxTotalSerializedToolEvidenceChars, limits.MaxTotalSourceContextChars);
     }
 
+    /// <summary>The wire contract hides internal provenance and restricts entry IDs to facts while the ledger retains identity for validation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -472,6 +494,7 @@ public sealed class TimelineFactResearchToolsTests
         }
     }
 
+    /// <summary>Lexical match outranks recency, and the relational query translates with bounded ranking and projection.</summary>
     [Fact]
     public async Task Ranking_prefers_matched_terms_over_entry_recency_and_translates_to_bounded_SQL()
     {
@@ -493,6 +516,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.DoesNotContain("\"Content\"", sql); Assert.DoesNotContain("Embedding", sql);
     }
 
+    /// <summary>Evidence is withheld when source, fact, review, revision or access changes after retrieval.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("invalid")]
@@ -520,6 +544,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.DoesNotContain("PRIVATE", error.Message);
     }
 
+    /// <summary>A clarification quote derives its proof from the review answer, not from the raw source entry.</summary>
     [Fact]
     public async Task Clarification_quote_is_review_answer_evidence_not_raw_entry_proof()
     {
@@ -539,6 +564,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Single((await tools.ValidateLedgerAsync()).Contexts);
     }
 
+    /// <summary>Invalid facts and facts with pending or foreign provenance cannot enter the emitted evidence ledger.</summary>
     [Theory]
     [InlineData("invalid")]
     [InlineData("pending")]
@@ -567,6 +593,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Empty((await tools.ValidateLedgerAsync()).Facts);
     }
 
+    /// <summary>Truncated results still permit the source phase, and captured ledger snapshots cannot be mutated.</summary>
     [Fact]
     public async Task Hit_cap_marks_partial_but_still_allows_fetch_and_immutable_ledger_snapshots()
     {
@@ -586,6 +613,7 @@ public sealed class TimelineFactResearchToolsTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>A failed SDK argument bind spends the phase attempt and cannot be retried.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -606,6 +634,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(error.Code, (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>Duplicates do not hide malformed trailing source IDs from validation or preserve a retry.</summary>
     [Theory]
     [InlineData("sdk-array")]
     [InlineData("sdk-list")]
@@ -627,6 +656,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(error.Code, (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>A malformed or oversized expression terminates the legacy batch phase rather than allowing a corrected retry.</summary>
     [Theory]
     [InlineData("!?")]
     [InlineData("")]
@@ -644,6 +674,7 @@ public sealed class TimelineFactResearchToolsTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Tools recheck current role, participant access and timeline scope instead of retaining old authority.</summary>
     [Fact]
     public async Task Current_admin_role_project_access_and_timeline_ownership_are_not_captured_authority()
     {
@@ -667,6 +698,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal("ScopeUnavailable", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => owner.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>Options validate server bounds at construction and derive context metadata from those limits.</summary>
     [Fact]
     public void Options_are_immutable_validated_server_bounds_with_derived_context_metadata()
     {
@@ -685,6 +717,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactResearchOptions(deadline: TimeSpan.FromSeconds(61)));
     }
 
+    /// <summary>The standalone attempt ceiling does not shrink the legacy batch expression allowance.</summary>
     [Fact]
     public async Task Legacy_batch_keeps_more_than_four_search_expressions()
     {
@@ -698,6 +731,7 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal(queries.Length, (await tools.ValidateLedgerAsync()).SearchQueries);
     }
 
+    /// <summary>Positive model-call budgets up to and including twenty are accepted.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(6)]
@@ -706,12 +740,14 @@ public sealed class TimelineFactResearchToolsTests
     public void Model_call_budget_accepts_positive_values_through_twenty(int maxModelCalls) =>
         Assert.Equal(maxModelCalls, new TimelineFactResearchOptions(maxModelCalls: maxModelCalls).MaxModelCalls);
 
+    /// <summary>Zero and the first value above the ceiling are rejected at options construction.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(21)]
     public void Model_call_budget_rejects_values_outside_server_bounds(int maxModelCalls) =>
         Assert.Equal("maxModelCalls", Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactResearchOptions(maxModelCalls: maxModelCalls)).ParamName);
 
+    /// <summary>Search, source fetch and validation serialize while queued fetches retain their original bound arguments.</summary>
     [Theory]
     [InlineData("direct")]
     [InlineData("sdk-array")]
@@ -739,9 +775,15 @@ public sealed class TimelineFactResearchToolsTests
             var list = ids.ToList();
             using var json = JsonDocument.Parse(JsonSerializer.Serialize(ids));
             fetch = binding == "direct" ? tools.fetch_source_entry(ids) : Invoke();
+
+            // Exercise the SDK bind as well as the direct-call snapshot path.
             async Task<JsonElement> Invoke() => (JsonElement)(await tools.Functions[1].InvokeAsync(new AIFunctionArguments
                 { ["entryIds"] = binding switch { "sdk-list" => list, "sdk-json" => json.RootElement, _ => ids } }))!;
-            ids[1] = Guid.NewGuid(); list[1] = Guid.NewGuid(); json.Dispose();
+
+            // Mutate or dispose the caller's inputs before the queued fetch can run.
+            ids[1] = Guid.NewGuid();
+            list[1] = Guid.NewGuid();
+            json.Dispose();
             using var cts = new CancellationTokenSource();
             var cancelled = tools.fetch_source_entry([first.EntryId], cts.Token);
             cts.Cancel();
@@ -762,6 +804,7 @@ public sealed class TimelineFactResearchToolsTests
         finally { probe.Release.Set(); await search; if (fetch is not null) await fetch; }
     }
 
+    /// <summary>The gate preserves phase order: search can precede fetch but fetch cannot precede search.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -793,6 +836,7 @@ public sealed class TimelineFactResearchToolsTests
         finally { await first; await second; }
     }
 
+    /// <summary>Two queued calls to the same legacy phase yield only one successful attempt.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -802,6 +846,7 @@ public sealed class TimelineFactResearchToolsTests
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         using var tools = await Tools(f);
         if (source) await tools.search_facts_batch(["alice"]);
+        // Both queued attempts must address the same phase.
         Task<JsonElement> Invoke() => source ? tools.fetch_source_entry([fact.EntryId]) : tools.search_facts_batch(["alice"]);
         var operationGate = (SemaphoreSlim)typeof(TimelineFactInformationTools).GetField("gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tools)!;
         await operationGate.WaitAsync();
@@ -815,6 +860,7 @@ public sealed class TimelineFactResearchToolsTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>The source phase remains mandatory for final validation even when the tool budget prevents it.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -834,6 +880,7 @@ public sealed class TimelineFactResearchToolsTests
         else { await tools.fetch_source_entry([fact.EntryId]); Assert.Single((await tools.ValidateLedgerAsync()).Contexts); }
     }
 
+    /// <summary>Caller cancellation prevents both evidence retrieval and final release.</summary>
     [Fact]
     public async Task Cancelled_operation_never_releases_evidence()
     {
@@ -845,6 +892,7 @@ public sealed class TimelineFactResearchToolsTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Safe tool error codes preserve cause identity and retain the fatal error for final validation.</summary>
     [Theory]
     [InlineData("authorization", "AccessDenied", false)]
     [InlineData("scope", "ScopeUnavailable", false)]
@@ -877,26 +925,43 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Same(error, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
     }
 
+    /// <summary>Injects a known exception into query compilation after setup is complete.</summary>
     private sealed class ThrowingQuery(Exception error) : IQueryExpressionInterceptor
     {
         public bool Armed;
+
+        /// <summary>Allows unarmed setup queries to complete and preserves the identity of the injected failure.</summary>
         public Expression QueryCompilationStarting(Expression expression, QueryExpressionEventData eventData) => Armed ? throw error : expression;
     }
 
+    /// <summary>Pauses the first armed query at a deterministic point while other operations queue.</summary>
     private sealed class BlockingQuery : IQueryExpressionInterceptor, IDisposable
     {
         public bool Armed;
+
+        /// <summary>Signals that the first armed query holds the operation open.</summary>
         public ManualResetEventSlim Started { get; } = new();
+
+        /// <summary>Lets the test resume the paused query after arranging contention.</summary>
         public ManualResetEventSlim Release { get; } = new();
+
+        /// <summary>Disarms before blocking and uses a bounded wait if the test cannot release it.</summary>
         public Expression QueryCompilationStarting(Expression expression, QueryExpressionEventData eventData)
         {
             if (Armed)
             {
-                Armed = false; Started.Set();
+                Armed = false;
+                Started.Set();
                 if (!Release.Wait(TimeSpan.FromSeconds(15))) throw new TimeoutException("Test query barrier timed out.");
             }
             return expression;
         }
-        public void Dispose() { Started.Dispose(); Release.Dispose(); }
+
+        /// <summary>Releases the synchronization handles after the queued operations complete.</summary>
+        public void Dispose()
+        {
+            Started.Dispose();
+            Release.Dispose();
+        }
     }
 }

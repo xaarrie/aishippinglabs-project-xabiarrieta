@@ -11,16 +11,25 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests strict schemas on serialized native agent requests using scripted HTTP responses.</summary>
 public sealed class TimelineFactStrictSchemaTests
 {
-    // Exercise the native agent and SDK serialization, not a typed-agent/options spy.
+    /// <summary>Examines the native extraction schema and replies with scripted current or legacy output.</summary>
     private sealed class StrictProvider(string responseKind) : HttpMessageHandler
     {
+        /// <summary>Captured extraction request independent of the parsed body's lifetime.</summary>
         public JsonElement Request { get; private set; }
+
+        /// <summary>Schema diagnostic sent in a simulated bad request, or null for an accepted schema.</summary>
         public string? Rejection { get; private set; }
+
+        /// <summary>ID copied from the final source span in the request.</summary>
         public string? EvidenceId { get; private set; }
+
+        /// <summary>Number of extraction requests observed.</summary>
         public int Calls { get; private set; }
 
+        /// <summary>Checks the actual SDK payload, then returns a completion or a schema error.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -59,9 +68,12 @@ public sealed class TimelineFactStrictSchemaTests
         }
     }
 
+    /// <summary>Checks the native verifier question schema and scripts a supported verdict with optional clarification.</summary>
     private sealed class VerifierStrictProvider(bool legacy, bool question) : HttpMessageHandler
     {
         public int Calls;
+
+        /// <summary>Validates the verifier schema and binds its scripted verdict to a source span supplied in the request.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -69,7 +81,8 @@ public sealed class TimelineFactStrictSchemaTests
             var contract = body.RootElement.GetProperty("response_format").GetProperty("json_schema");
             Assert.True(contract.GetProperty("strict").GetBoolean());
             Assert.Equal("fact_semantic_assessments", contract.GetProperty("name").GetString());
-            var schema = contract.GetProperty("schema"); Assert.Null(StrictSchemaError(schema));
+            var schema = contract.GetProperty("schema");
+            Assert.Null(StrictSchemaError(schema));
             Assert.Contains("questions", schema.GetProperty("required").EnumerateArray().Select(x => x.GetString()));
             var item = schema.GetProperty("properties").GetProperty("questions").GetProperty("items");
             Assert.Equal(new[] { "evidenceIds", "key", "reason", "text" }, item.GetProperty("required")
@@ -86,6 +99,7 @@ public sealed class TimelineFactStrictSchemaTests
         }
     }
 
+    /// <summary>Requires question fields in the verifier's request schema while accepting a legacy reply that omits questions.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -101,12 +115,19 @@ public sealed class TimelineFactStrictSchemaTests
             outcome.Disposition);
     }
 
+    /// <summary>Checks optimizer requests, optionally requests historical evidence, and scripts the final result.</summary>
     private sealed class OptimizerStrictProvider(TimelineFactReviewResult result, bool toolTurn, string finish = "stop") : HttpMessageHandler
     {
+        /// <summary>Most recent optimizer request, including any returned tool context.</summary>
         public JsonElement Request { get; private set; }
+
+        /// <summary>Schema error reported to the caller, or null when the request passes the fixture check.</summary>
         public string? Rejection { get; private set; }
+
+        /// <summary>Number of optimizer requests, counting both tool and final turns.</summary>
         public int Calls { get; private set; }
 
+        /// <summary>Checks the native schema and returns the next envelope in the scripted conversation.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -147,6 +168,7 @@ public sealed class TimelineFactStrictSchemaTests
         }
     }
 
+    /// <summary>Checks the optimizer's strict nested assessment fields and resulting draft, with and without a tool turn.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -193,6 +215,7 @@ public sealed class TimelineFactStrictSchemaTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks that truncation and refusal finish reasons fail even when the response schema is accepted.</summary>
     [Theory]
     [InlineData("length")]
     [InlineData("content_filter")]
@@ -211,9 +234,13 @@ public sealed class TimelineFactStrictSchemaTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Builds a JSON response with the test-selected HTTP status.</summary>
     private static HttpResponseMessage Json(HttpStatusCode status, object value) => new(status)
-    { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
+    {
+        Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json")
+    };
 
+    /// <summary>Recursively reports the first object that allows extra fields or fails to require every declared field.</summary>
     private static string? StrictSchemaError(JsonElement node, string path = "$")
     {
         if (node.ValueKind == JsonValueKind.Object)
@@ -246,6 +273,7 @@ public sealed class TimelineFactStrictSchemaTests
         return null;
     }
 
+    /// <summary>Checks strict outbound extraction requirements and compatible inbound parsing of absent, empty, and populated question arrays.</summary>
     [Theory]
     [InlineData("empty")]
     [InlineData("question")]
@@ -277,6 +305,7 @@ public sealed class TimelineFactStrictSchemaTests
             Assert.Empty(outcome.Questions);
     }
 
+    /// <summary>Checks that the fixture's schema validator detects both root and nested contract violations.</summary>
     [Theory]
     [InlineData("root-required")]
     [InlineData("nested-required")]

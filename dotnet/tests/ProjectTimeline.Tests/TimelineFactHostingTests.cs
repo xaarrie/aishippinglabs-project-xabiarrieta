@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Covers opt-in background processing, explicit generation, and backfill using local fixtures.</summary>
 public sealed class TimelineFactHostingTests
 {
+    /// <summary>Checks the opt-in switch, the per-cycle job cap, and cancellation before any additional extraction.</summary>
     [Theory]
     [InlineData(false, 0)]
     [InlineData(true, 2)]
@@ -38,11 +40,14 @@ public sealed class TimelineFactHostingTests
         var poller = new TimelineFactPoller(root.GetRequiredService<IServiceScopeFactory>(), config, NullLogger<TimelineFactPoller>.Instance);
         await poller.PollOnceAsync(CancellationToken.None);
         Assert.Equal(expected, provider.Calls);
-        using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => poller.PollOnceAsync(cancelled.Token));
         Assert.Equal(expected, provider.Calls);
     }
 
+    /// <summary>Checks that due retries and expired leases run while future, terminal, and clarification jobs are skipped.</summary>
     [Fact]
     public async Task Poller_only_selects_pending_due_retries_and_expired_leases()
     {
@@ -93,6 +98,7 @@ public sealed class TimelineFactHostingTests
         Assert.Equal("Failed", (await f.Db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == jobs[5].Id)).State);
     }
 
+    /// <summary>Checks authorization, page bounds, and repeat enqueue behavior without resolving an extraction provider.</summary>
     [Fact]
     public async Task Backfill_is_explicit_authorized_bounded_enqueue_without_provider_resolution()
     {
@@ -103,6 +109,7 @@ public sealed class TimelineFactHostingTests
         services.AddSingleton(options);
         services.AddScoped(_ => new ProjectTimelineDbContext(options));
         services.AddTimelineFacts(config);
+        // This registration makes accidental provider resolution fail the enqueue test.
         services.AddScoped<ITimelineFactProvider>(_ => throw new Exception("Provider must not be resolved for enqueue"));
         await using var root = services.BuildServiceProvider();
         using var scope = root.CreateScope();
@@ -117,6 +124,7 @@ public sealed class TimelineFactHostingTests
         Assert.Equal("Pending", (await f.Db.TimelineFactJobs.SingleAsync()).State);
     }
 
+    /// <summary>Checks that explicit generation is independent of the poller and records provider unavailability as a retry.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -140,12 +148,23 @@ public sealed class TimelineFactHostingTests
         Assert.Equal(unavailable ? "Unavailable" : null, Assert.Single(state.Processing).ErrorCode);
     }
 
+    /// <summary>Counts extractions and returns no candidates so hosting behavior can be tested in isolation.</summary>
     private sealed class HostingProvider : ITimelineFactProvider
     {
+        /// <summary>Number of extraction attempts observed by the fixture.</summary>
         public int Calls;
+
+        /// <summary>Model label persisted by the fake extraction provider.</summary>
         public string ExtractionModel => "fake";
+
+        /// <summary>Records one attempt and returns an empty result.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
-        { Calls++; return Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([]); }
+        {
+            Calls++;
+            return Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([]);
+        }
+
+        /// <summary>Fails if the fixture unexpectedly tries to embed a claim.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
     }
 }

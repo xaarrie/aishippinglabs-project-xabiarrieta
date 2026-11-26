@@ -8,18 +8,32 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks extraction and embedding transport contracts and safe errors with scripted HTTP responses.</summary>
 public sealed class TimelineFactProviderTests
 {
+    /// <summary>Routes HTTP requests to a test callback instead of a server.</summary>
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
+        /// <summary>Returns the response selected by the test callback.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(reply(request));
     }
+
+    /// <summary>Serializes the supplied value into a successful JSON response.</summary>
     private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK)
-    { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
+    {
+        Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json")
+    };
+
+    /// <summary>Wraps content and a configurable finish reason in a completion response.</summary>
     private static HttpResponseMessage Claims(string content, string finish = "stop") => Json(new
-    { id = "offline", model = "gpt-4o-mini", created = 0, choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content } } } });
-    // Existing extraction/embedding transport cases get an explicitly supporting fake verifier.
-    // Semantic rejection and two-call orchestration are exercised independently, not inferred here.
+    {
+        id = "offline",
+        model = "gpt-4o-mini",
+        created = 0,
+        choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content } } }
+    });
+
+    /// <summary>Routes extraction and embedding to the test script and supplies a supporting fake verifier.</summary>
     private static TimelineFactOpenAIProvider Provider(Func<HttpRequestMessage, HttpResponseMessage> reply) =>
         CreateProvider(new HttpClient(new Handler(request =>
         {
@@ -27,6 +41,7 @@ public sealed class TimelineFactProviderTests
             using var body = JsonDocument.Parse(text);
             if (!body.RootElement.TryGetProperty("response_format", out var format)
                 || format.GetProperty("json_schema").GetProperty("name").GetString() != "fact_semantic_assessments") return reply(request);
+            // Stub semantic support so these cases isolate extraction and embedding contracts.
             using var input = JsonDocument.Parse(body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!);
             var id = input.RootElement.GetProperty("sourceSpans").EnumerateArray().Last().GetProperty("id").GetString();
             return Claims(JsonSerializer.Serialize(new { assessments = input.RootElement.GetProperty("candidates").EnumerateArray().Select(x => new
@@ -35,12 +50,15 @@ public sealed class TimelineFactProviderTests
                 issues = Array.Empty<string>(), evidenceIds = new[] { id }
             }) }));
         })));
+
+    /// <summary>Uses the same scripted transport for the extractor, verifier, and embedding client.</summary>
     private static TimelineFactOpenAIProvider CreateProvider(HttpClient transport)
     {
         var client = new CustomOpenAIClient("fake-offline-credential", transport);
         return new(new TimelineFactExtractionAgent(client), new TimelineFactSemanticVerifierAgent(client), client);
     }
 
+    /// <summary>Checks that verification can resolve an approximate quote but extra response fields are rejected.</summary>
     [Fact]
     public async Task Structured_claims_allow_approximate_citations_but_require_exact_properties()
     {
@@ -58,6 +76,7 @@ public sealed class TimelineFactProviderTests
         await Assert.ThrowsAsync<TimelineFactProviderException>(() => provider.ExtractAsync(new("Title", "Source"), default));
     }
 
+    /// <summary>Checks that malformed or truncated completions produce a generic error with no inner exception.</summary>
     [Theory]
     [InlineData("{not-json", "stop")]
     [InlineData("{\"claims\":[]}", "length")]
@@ -70,10 +89,12 @@ public sealed class TimelineFactProviderTests
     {
         var provider = Provider(_ => Claims(content, finish));
         var error = await Assert.ThrowsAsync<TimelineFactProviderException>(() => provider.ExtractAsync(new("Title", "Content"), default));
-        Assert.Equal("InvalidResponse", error.Code); Assert.Equal("Fact provider failed.", error.Message);
+        Assert.Equal("InvalidResponse", error.Code);
+        Assert.Equal("Fact provider failed.", error.Message);
         Assert.Null(error.InnerException);
     }
 
+    /// <summary>Checks detailed extraction prompts, strict schema and output limits, and preservation of every scripted claim.</summary>
     [Fact]
     public async Task Detailed_fixture_preserves_each_supported_statement_and_prompt_requires_coverage()
     {
@@ -126,6 +147,7 @@ public sealed class TimelineFactProviderTests
         Assert.All(result, x => Assert.Contains(x.SourceQuote, source.Content, StringComparison.Ordinal));
     }
 
+    /// <summary>Checks cause-specific diagnostics while keeping the public retry category stable and suppressing payload details.</summary>
     [Theory]
     [InlineData("{not-json", "stop", "ResponseSchema")]
     [InlineData("{\"claims\":[]}", "length", "ResponseTruncated")]
@@ -142,6 +164,7 @@ public sealed class TimelineFactProviderTests
         Assert.Null(error.InnerException);
     }
 
+    /// <summary>Checks that either oversized source field prevents any transport request rather than being cut short.</summary>
     [Theory]
     [InlineData(201, 1)]
     [InlineData(1, 20001)]
@@ -156,6 +179,7 @@ public sealed class TimelineFactProviderTests
         Assert.Equal(0, calls);
     }
 
+    /// <summary>Checks that filling all 200 candidate slots yields a capacity diagnostic rather than appearing complete.</summary>
     [Fact]
     public async Task Capacity_saturation_rejects_possible_silent_claim_loss()
     {
@@ -168,6 +192,7 @@ public sealed class TimelineFactProviderTests
         Assert.Equal("CandidateLimit", error.Data["DiagnosticCode"]);
     }
 
+    /// <summary>Checks distinct diagnostics for repeated candidates and an entity key beyond its size bound.</summary>
     [Fact]
     public async Task Duplicate_and_invalid_candidate_fields_are_rejected_without_echoing_details()
     {
@@ -182,6 +207,7 @@ public sealed class TimelineFactProviderTests
         Assert.Equal("InvalidResponse", invalid.Code);
     }
 
+    /// <summary>Checks that envelope errors and refusals expose only safe diagnostic categories.</summary>
     [Theory]
     [InlineData("{not-json", "ResponseEnvelope")]
     [InlineData("{\"choices\":[]}", "ResponseEnvelope")]
@@ -197,6 +223,7 @@ public sealed class TimelineFactProviderTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Checks that maximum-length source fields reach the transport intact and that all 199 returned claims survive.</summary>
     [Fact]
     public async Task Maximum_input_and_below_capacity_output_are_transmitted_intact()
     {
@@ -216,6 +243,7 @@ public sealed class TimelineFactProviderTests
         Assert.Equal(199, result.Count);
     }
 
+    /// <summary>Checks that unknown provider error values are replaced by the safe unavailable category.</summary>
     [Fact]
     public void Diagnostic_vocabulary_cannot_echo_unknown_provider_values()
     {
@@ -226,6 +254,7 @@ public sealed class TimelineFactProviderTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Accepts a 1,536-element vector from the expected model and rejects the same vector with a different model label.</summary>
     [Fact]
     public async Task Embedding_requires_model_provenance_and_expected_dimension()
     {
@@ -237,6 +266,7 @@ public sealed class TimelineFactProviderTests
         Assert.Equal("InvalidResponse", (await Assert.ThrowsAsync<TimelineFactProviderException>(() => provider.EmbedAsync("A claim", default))).Code);
     }
 
+    /// <summary>Checks that rate limiting does not expose the response body and that an oversized response is invalid.</summary>
     [Fact]
     public async Task Errors_and_oversized_responses_do_not_expose_provider_payload()
     {

@@ -8,15 +8,24 @@ using InitializerProgram = ProjectTimeline.FactsInitializer.Program;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Covers initializer eligibility, bounded selection, dry runs and durable extraction outcome reporting.</summary>
 public sealed class TimelineFactInitializerTests
 {
+    /// <summary>Scripts offline extraction and fails if the initializer ever tries to run embedding work.</summary>
     private sealed class Provider : ITimelineFactProvider
     {
+        /// <summary>Tags extraction jobs without using a live model identifier.</summary>
         public string ExtractionModel => "fake";
+
+        // Count actual invocations independently of factory construction.
         public int Calls;
+
+        /// <summary>Injects an intervening write, cancellation or failure before candidates return.</summary>
         public Func<Task>? DuringExtraction { get; set; }
+
         public IReadOnlyList<TimelineFactCandidate> Claims = [new("Alice owns delivery", "alice", "Person", "Alice owns delivery.")];
 
+        /// <summary>Records the call and executes the script before returning the configured candidates.</summary>
         public async Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             Calls++;
@@ -24,14 +33,19 @@ public sealed class TimelineFactInitializerTests
             return Claims;
         }
 
+        /// <summary>Fails if the runner drains the embedding queue.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException("Must not drain embeddings.");
     }
 
+    /// <summary>Shares an isolated InMemory store with the real initializer and captures per-entry outcomes.</summary>
     private sealed class Fixture : IAsyncDisposable
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
+        /// <summary>Runs once after completion is saved but before the runner reports it.</summary>
         public Func<Task>? AfterCompletion { get; set; }
+
+        /// <summary>Opens a guarded context and installs the completion hook on that tracker.</summary>
         public ProjectTimelineDbContext NewContext()
         {
             var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
@@ -40,11 +54,16 @@ public sealed class TimelineFactInitializerTests
             {
                 if (AfterCompletion is { } callback && db.ChangeTracker.Entries<TimelineFactJob>()
                     .Any(x => x.Entity.Kind == "Extraction" && x.Entity.State == "Completed"))
-                { AfterCompletion = null; callback().GetAwaiter().GetResult(); }
+                {
+                    // Clear before invoking: the callback can save through another fixture context.
+                    AfterCompletion = null;
+                    callback().GetAwaiter().GetResult();
+                }
             };
             return db;
         }
-        // Historical rows are deliberately seeded outside current write guards, never by weakening them.
+
+        /// <summary>Seeds historical or inconsistent rows through the same model without weakening current write guards.</summary>
         public DbContext Raw()
         {
             using var db = NewContext();
@@ -56,8 +75,14 @@ public sealed class TimelineFactInitializerTests
         public readonly Project Project = new() { Code = "P", Name = "Project" };
         public readonly Timeline Timeline = new() { Code = "T", Name = "Timeline" };
         public int ProviderCreations;
-        public FactInitializer Runner => new(NewContext, () => { ProviderCreations++; return Provider; });
+        /// <summary>Creates a runner whose lazy provider factory records construction separately from execution.</summary>
+        public FactInitializer Runner => new(NewContext, () =>
+        {
+            ProviderCreations++;
+            return Provider;
+        });
 
+        /// <summary>Persists a regular user who can already write as the fixture project owner.</summary>
         public async Task InitializeAsync()
         {
             await using var db = NewContext();
@@ -69,24 +94,32 @@ public sealed class TimelineFactInitializerTests
             await db.SaveChangesAsync();
         }
 
+        /// <summary>Persists a legacy entry without enqueuing work, with optional timeline and ordering controls.</summary>
         public async Task<TimelineEntry> AddAsync(int number, Guid? timelineId = null)
         {
             await using var db = NewContext();
             var entry = new TimelineEntry
             {
-                TimelineId = timelineId ?? Timeline.Id, AuthorId = Actor.Id, EntryNumber = number,
-                Title = "Title", Content = "Alice owns delivery."
+                TimelineId = timelineId ?? Timeline.Id,
+                AuthorId = Actor.Id,
+                EntryNumber = number,
+                Title = "Title",
+                Content = "Alice owns delivery."
             };
             db.Add(entry); // Legacy entries deliberately have no extraction jobs.
             await db.SaveChangesAsync();
             return entry;
         }
 
+        /// <summary>Runs one pass with explicit apply mode and captures each reported result.</summary>
         public Task RunAsync(bool apply = true, int pageSize = 1, CancellationToken ct = default) =>
             Runner.RunAsync(new(Actor.Id, apply, pageSize), Results.Add, ct);
+
+        /// <summary>Has no context to release because callers own each context they open.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    /// <summary>Apply persists matching draft provenance once, without acceptance, embeddings or repeat extraction.</summary>
     [Fact]
     public async Task Apply_saves_pending_candidates_and_repeat_never_bills_or_drains_embeddings()
     {
@@ -121,6 +154,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal(draft.Id, (await db.TimelineFacts.AsNoTracking().SingleAsync()).Id);
     }
 
+    /// <summary>Reporting rechecks persisted generation identity and evidence instead of trusting worker completion alone.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("proposal")]
@@ -147,6 +181,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
+    /// <summary>A completed job is reported stale when any physical draft no longer matches its generated addition.</summary>
     [Theory]
     [InlineData("claim")]
     [InlineData("status")]
@@ -175,6 +210,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("Generated", (await db.TimelineFactProposals.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Effective historical extraction remains intact without even constructing a provider.</summary>
     [Fact]
     public async Task Historical_effective_extraction_is_untouched_without_provider_calls()
     {
@@ -194,6 +230,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Dry run reports eligibility without writing facts, jobs, proposals or a new revision.</summary>
     [Fact]
     public async Task Dry_run_is_read_only_and_does_not_even_construct_provider()
     {
@@ -211,6 +248,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal(revision, await db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
     }
 
+    /// <summary>Pre-existing work remains owned by its original workflow regardless of job state.</summary>
     [Theory]
     [InlineData("Pending")]
     [InlineData("Running")]
@@ -247,6 +285,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal(0, stored.Attempts);
     }
 
+    /// <summary>Existing reviews are reported according to question state without resolving or accepting them.</summary>
     [Theory]
     [InlineData(false, "ExistingWork")]
     [InlineData(true, "Questions")]
@@ -269,6 +308,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFactJobs.ToListAsync());
     }
 
+    /// <summary>A physical fact prevents selection even after it ceases to be effective.</summary>
     [Fact]
     public async Task Invalid_physical_facts_disqualify_an_entry()
     {
@@ -316,6 +356,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal(1, f.Provider.Calls);
     }
 
+    /// <summary>Admission needs a current active account before any provider can be constructed.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -334,6 +375,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFactJobs.ToListAsync());
     }
 
+    /// <summary>Only the stored administrator role grants admin access to an otherwise unrelated project.</summary>
     [Theory]
     [InlineData("Reader", false)]
     [InlineData("User", false)]
@@ -366,6 +408,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFactJobs.AsNoTracking().Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
+    /// <summary>Permission at selection time does not authorize saving candidates after access is revoked.</summary>
     [Fact]
     public async Task Revoked_access_during_extraction_prevents_candidate_persistence()
     {
@@ -386,6 +429,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("Retry", (await db.TimelineFactJobs.SingleAsync()).State);
     }
 
+    /// <summary>The source author's surviving access cannot substitute for the invoking contributor's revoked access.</summary>
     [Fact]
     public async Task Revoked_invoking_contributor_cannot_persist_using_still_authorized_source_author()
     {
@@ -415,6 +459,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("Retry", (await completed.TimelineFactJobs.SingleAsync()).State);
     }
 
+    /// <summary>Project creators and contributors can apply initialization without a global administrator role.</summary>
     [Theory]
     [InlineData("Creator")]
     [InlineData("Contributor")]
@@ -431,6 +476,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("Saved", Assert.Single(f.Results).Outcome);
     }
 
+    /// <summary>An empty completed extraction has a reportable outcome and does not trigger a new attempt on replay.</summary>
     [Fact]
     public async Task Empty_extraction_is_reported_and_not_rebilled_on_repeat()
     {
@@ -449,6 +495,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>A provider failure yields a safe per-entry result and does not prevent the next eligible entry from completing.</summary>
     [Fact]
     public async Task Per_entry_provider_failure_is_sanitized_and_does_not_stop_later_entries()
     {
@@ -473,6 +520,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFactJobs.AsNoTracking().Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
+    /// <summary>Invalid candidates produce a payload-free diagnostic and no partial fact batch.</summary>
     [Fact]
     public async Task Invalid_batch_reports_payload_free_diagnostic_without_saving_partial_facts()
     {
@@ -493,6 +541,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("InvalidResponse", job.LastErrorCode);
     }
 
+    /// <summary>A competing proposal remains authoritative and is not replaced by extraction work.</summary>
     [Fact]
     public async Task Concurrent_proposal_is_preserved_and_no_extraction_proposal_is_created()
     {
@@ -514,6 +563,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Completing extraction cannot count as a successful initializer save after a competing fact is accepted.</summary>
     [Fact]
     public async Task Concurrent_accepted_fact_disqualifies_entry_even_when_our_extraction_completes()
     {
@@ -538,6 +588,7 @@ public sealed class TimelineFactInitializerTests
         Assert.All(await db.TimelineFacts.ToListAsync(), x => Assert.Null(x.ExtractionJobId));
     }
 
+    /// <summary>A source edit after page selection invalidates the snapshot before the provider is called.</summary>
     [Fact]
     public async Task Source_changed_after_page_selection_is_skipped_before_extraction()
     {
@@ -560,6 +611,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("Retry", (await db.TimelineFactJobs.SingleAsync()).State);
     }
 
+    /// <summary>One pass follows entry order and defers inserts beyond its captured upper bound.</summary>
     [Fact]
     public async Task Pagination_orders_entries_and_defers_entries_beyond_fixed_upper_bound()
     {
@@ -587,6 +639,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal(4, f.Provider.Calls); // New entry processed; first entry's retry is not silently resumed.
     }
 
+    /// <summary>Paging across timelines processes the bounded selection without picking up unrelated queued work.</summary>
     [Fact]
     public async Task Timeline_keyset_pages_are_bounded_and_do_not_drain_an_unrelated_job()
     {
@@ -610,6 +663,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Equal("Pending", (await db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == job.Id)).State);
     }
 
+    /// <summary>Cancellation during a call halts selection and leaves a retryable job rather than a saved candidate batch.</summary>
     [Fact]
     public async Task Cancellation_during_provider_call_preserves_retry_job_and_stops_selection()
     {
@@ -627,6 +681,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Command parsing requires explicit apply and rejects repeated options and caller-admin overrides.</summary>
     [Fact]
     public void Command_defaults_to_dry_run_and_rejects_admin_overrides_and_duplicate_options()
     {
@@ -640,6 +695,7 @@ public sealed class TimelineFactInitializerTests
         Assert.Throws<ArgumentException>(() => InitializerCommand.Parse([]));
     }
 
+    /// <summary>Missing explicit configuration cannot fall back, and command errors do not echo supplied values.</summary>
     [Fact]
     public async Task Missing_connection_has_no_fallback_and_errors_never_echo_arguments_or_credentials()
     {
@@ -666,6 +722,7 @@ public sealed class TimelineFactInitializerTests
         Assert.DoesNotContain("automatic acceptance", output.ToString());
     }
 
+    /// <summary>Checks translation of UUID pagination and the physical-fact exclusion predicate without executing SQL.</summary>
     [Fact]
     public void Uuid_keyset_and_zero_physical_rows_query_translate_without_connecting()
     {
@@ -684,9 +741,10 @@ public sealed class TimelineFactInitializerTests
     }
 }
 
+/// <summary>Creates intervening evidence changes between a durable worker save and initializer reporting.</summary>
 internal static class GeneratedCompletionChanges
 {
-    // Inject after the worker's successful durable save but before the runner reads its outcome.
+    /// <summary>Applies the selected post-completion edit through the fixture's guarded or raw context as appropriate.</summary>
     public static async Task ApplyAsync(Func<ProjectTimelineDbContext> create, Func<DbContext> raw,
         TimelineFactScope scope, Guid actor, string change)
     {

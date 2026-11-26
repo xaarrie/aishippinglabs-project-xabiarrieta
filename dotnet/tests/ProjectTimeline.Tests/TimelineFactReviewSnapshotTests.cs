@@ -11,8 +11,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests that review plans remain bound to the read-only inputs captured before the model runs.</summary>
 public sealed class TimelineFactReviewSnapshotTests
 {
+    /// <summary>Checks that changing the captured result, candidate, or generation rejects even a question-only model reply.</summary>
     [Theory]
     [InlineData("result")]
     [InlineData("candidateIdentity")]
@@ -43,7 +45,8 @@ public sealed class TimelineFactReviewSnapshotTests
             }
             if (change is "generationIdentity" or "missingGeneration")
             {
-                job.State = "Superseded"; proposal.Status = "Superseded";
+                job.State = "Superseded";
+                proposal.Status = "Superseded";
                 if (change == "generationIdentity")
                 {
                     var id = Guid.NewGuid();
@@ -61,6 +64,7 @@ public sealed class TimelineFactReviewSnapshotTests
         Assert.NotNull(fake.Message);
     }
 
+    /// <summary>Checks that a changed claim does not enter the frozen search and causes the final plan to be rejected.</summary>
     [Fact]
     public async Task Effective_metadata_change_without_revision_is_not_a_new_search_baseline()
     {
@@ -80,6 +84,7 @@ public sealed class TimelineFactReviewSnapshotTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    /// <summary>Changes source, fact, timeline, or permission state while the model runs and checks that no plan returns.</summary>
     [Theory]
     [InlineData("newFact")]
     [InlineData("newFactAccepted")]
@@ -141,6 +146,7 @@ public sealed class TimelineFactReviewSnapshotTests
         Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException, error?.ToString() ?? "Plan unexpectedly published.");
     }
 
+    /// <summary>Mutates tracked source and answer inputs after capture and verifies that the snapshot retains its originals.</summary>
     [Fact]
     public async Task Snapshot_deep_copies_tracked_source_and_actual_answer_collections()
     {
@@ -159,6 +165,7 @@ public sealed class TimelineFactReviewSnapshotTests
         Assert.Equal("Carol owns release.", snapshot.PreviousProposal!.Value.GetProperty("questions")[0].GetProperty("Answer").GetString());
     }
 
+    /// <summary>Verifies that exceeding the fact count or serialization budget prevents model dispatch.</summary>
     [Theory]
     [InlineData("facts")]
     [InlineData("bytes")]
@@ -176,6 +183,7 @@ public sealed class TimelineFactReviewSnapshotTests
         Assert.Null(fake.Message);
     }
 
+    /// <summary>Checks that a newly completed extraction invalidates a snapshot that captured no generation, even without a revision change.</summary>
     [Fact]
     public async Task New_valid_generation_without_revision_change_rejects_an_absent_generation_baseline()
     {
@@ -197,6 +205,7 @@ public sealed class TimelineFactReviewSnapshotTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    /// <summary>Rejects changes to a persisted clarification answer, its support, or the actor's authorization during review.</summary>
     [Theory]
     [InlineData("answer")]
     [InlineData("support")]
@@ -211,6 +220,7 @@ public sealed class TimelineFactReviewSnapshotTests
         Assert.Equal("AwaitingClarification", await worker.ProcessAsync(first, "test"));
         var row = await f.Db.TimelineEntryClarifications.AsNoTracking().SingleAsync();
         await new TimelineEntryClarificationService(f.Db).AnswerAsync(f.Scope, first, row.Id, f.Actor.Id, false, "Carol owns release.");
+        // Regenerate against the recorded answer so the snapshot has genuine clarification support to bind.
         var next = await worker.RequestGenerationAsync(f.Scope, f.Actor.Id, false, true, first);
         Assert.Equal("Completed", await worker.ProcessAsync(next, "test"));
         var fake = new FactReviewFakeAgent { Result = new() { Questions = [new("Which milestone?", null)] }, Script = async () =>
@@ -226,6 +236,7 @@ public sealed class TimelineFactReviewSnapshotTests
         Assert.NotNull(fake.Message);
     }
 
+    /// <summary>Changes the entry during capture and verifies that no request reaches the fake model.</summary>
     [Fact]
     public async Task A_source_mutation_between_capture_reads_is_rejected_before_model_start()
     {
@@ -242,9 +253,11 @@ public sealed class TimelineFactReviewSnapshotTests
         var fake = new FactReviewFakeAgent();
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactReviewPlanner(db, f.Scope, f.Actor.Id,
             false, new TimelineFactOptimizationAgent(fake)).PlanAsync());
-        Assert.True(probe.Fired); Assert.Null(fake.Message);
+        Assert.True(probe.Fired);
+        Assert.Null(fake.Message);
     }
 
+    /// <summary>Shows that historical fact metadata can be captured even when fetching the associated body would exceed its limit.</summary>
     [Fact]
     public async Task Capture_does_not_require_loading_all_historical_document_bodies()
     {
@@ -262,23 +275,38 @@ public sealed class TimelineFactReviewSnapshotTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => tools.fetch_fact_contexts([fact.Id]));
     }
 
+    /// <summary>Injects a source mutation once while the captured fact-hit query is being compiled.</summary>
     private sealed class CaptureMutation(Action mutate) : IQueryExpressionInterceptor
     {
+        /// <summary>Indicates whether the mutation callback ran.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Triggers the first matching query without replacing its expression.</summary>
         public Expression QueryCompilationStarting(Expression expression, QueryExpressionEventData eventData)
         {
             if (!Fired && expression.ToString().Contains("TimelineFactSearchHit", StringComparison.Ordinal))
-            { Fired = true; mutate(); }
+            {
+                Fired = true;
+                mutate();
+            }
             return expression;
         }
     }
 
+    /// <summary>Scripts a clarification question and a later candidate grounded in the recorded answer.</summary>
     private sealed class AnsweredProvider : ITimelineFactProvider
     {
+        /// <summary>Model label recorded for this offline extraction.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Rejects extraction through the legacy candidates-only interface.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
             => throw new NotSupportedException();
+
+        /// <summary>Fails if review snapshot capture unexpectedly requests an embedding.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Asks for the owner if no answer exists, otherwise binds a candidate to the answer span.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             var spans = TimelineFactSourceEvidence.Create(source);
@@ -289,6 +317,7 @@ public sealed class TimelineFactReviewSnapshotTests
         }
     }
 
+    /// <summary>Creates a planner with the fixture's authorization scope and the scripted optimization agent.</summary>
     private static TimelineFactReviewPlanner Planner(TimelineFactReviewFixture f, FactReviewFakeAgent fake)
         => new(f.Db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(fake));
 }

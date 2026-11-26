@@ -23,25 +23,39 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Covers scoped fact retrieval, evidence-grounded synthesis and revalidation before HTTP publication.</summary>
 public sealed class TimelineFactInformationTests
 {
+    /// <summary>Searches the fixture timeline with the owner by default and optional caller overrides for authorization tests.</summary>
     private static TimelineFactInformationSearch Search(TimelineFactReviewFixture f, Guid? actor = null, bool admin = false) =>
         new(f.Db, new(f.Project.Id, f.Timeline.Id), actor ?? f.Actor.Id, admin);
 
+    /// <summary>Adds a later entry with known text and prepares one quoted addition against its current timeline revision.</summary>
     private static async Task<TimelineFactProposal> PrepareNewSourceAsync(TimelineFactReviewFixture f, string quote, string entity)
     {
-        var source = new TimelineEntry { TimelineId = f.Timeline.Id, AuthorId = f.Actor.Id,
-            EntryNumber = await f.Db.TimelineEntries.MaxAsync(x => x.EntryNumber) + 1, Title = f.Entry.Title, Content = f.Entry.Content };
-        f.Db.Add(source); await f.Db.SaveChangesAsync();
+        var source = new TimelineEntry
+        {
+            TimelineId = f.Timeline.Id,
+            AuthorId = f.Actor.Id,
+            EntryNumber = await f.Db.TimelineEntries.MaxAsync(x => x.EntryNumber) + 1,
+            Title = f.Entry.Title,
+            Content = f.Entry.Content
+        };
+        f.Db.Add(source);
+        await f.Db.SaveChangesAsync();
+
         return await new TimelineFactService(f.Db).PrepareAsync(new(f.Project.Id, f.Timeline.Id, source.Id), f.Actor.Id, false,
             await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync(), new([new(quote, entity, "Person", quote)], [], []));
     }
+
+    /// <summary>Advances the revision by accepting review evidence on a distinct later source.</summary>
     private static async Task AcceptNewSourceAsync(TimelineFactReviewFixture f, string quote, string entity)
     {
         var proposal = await PrepareNewSourceAsync(f, quote, entity);
         await new TimelineFactService(f.Db).AcceptAsync(new(f.Project.Id, f.Timeline.Id, proposal.EntryId), proposal.Id, f.Actor.Id, false);
     }
 
+    /// <summary>Information search can find later accepted evidence that an entry-anchored review cannot see.</summary>
     [Fact]
     public async Task Latest_valid_search_is_timeline_wide_while_review_anchor_remains_chronological()
     {
@@ -67,6 +81,7 @@ public sealed class TimelineFactInformationTests
         Assert.Contains(found.Coverage.Warnings, x => x.Contains("not exhaustive"));
     }
 
+    /// <summary>Search excludes pending and invalid facts, including persisted provenance from the wrong timeline or project.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -98,6 +113,7 @@ public sealed class TimelineFactInformationTests
         Assert.NotEqual(Guid.Empty, accepted.Id);
     }
 
+    /// <summary>Verifies truncation reporting and lexical SQL filtering without projecting the source body or vector.</summary>
     [Fact]
     public async Task Bounds_coverage_and_SQL_filter_before_limit_without_raw_or_embedding_projection()
     {
@@ -117,13 +133,18 @@ public sealed class TimelineFactInformationTests
         var search = new TimelineFactInformationSearch(db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false);
         var method = typeof(TimelineFactInformationSearch).GetMethod("SearchQuery", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var query = (IQueryable<TimelineFactSearchHit>)method.Invoke(search, [new[] { "deliv" }, 2])!;
+        // Inspect translated SQL without opening the configured connection.
         var sql = query.ToQueryString();
-        Assert.Contains("LIMIT", sql); Assert.Contains("@@", sql); Assert.Contains("ts_rank(", sql);
+        Assert.Contains("LIMIT", sql);
+        Assert.Contains("@@", sql);
+        Assert.Contains("ts_rank(", sql);
         Assert.Contains("Accepted", sql);
-        Assert.DoesNotContain("\"Content\"", sql); Assert.DoesNotContain("Embedding", sql);
+        Assert.DoesNotContain("\"Content\"", sql);
+        Assert.DoesNotContain("Embedding", sql);
         Assert.DoesNotContain("EntryNumber\" <=", sql);
     }
 
+    /// <summary>Invalid question text is rejected before the lazy agent factory can execute.</summary>
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -143,6 +164,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(0, calls);
     }
 
+    /// <summary>Failed extraction cannot trigger raw-content fallback; missing evidence or permission avoids agent creation.</summary>
     [Fact]
     public async Task Empty_failed_processing_and_unauthorized_never_construct_agents_or_fallback_to_raw_content()
     {
@@ -164,6 +186,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(0, calls);
     }
 
+    /// <summary>Synthesis sees the original question and retrieves evidence through the tool without changing source or fact state.</summary>
     [Fact]
     public async Task Synthesis_preserves_question_uses_only_retrieved_facts_and_returns_citations_without_mutation()
     {
@@ -171,6 +194,7 @@ public sealed class TimelineFactInformationTests
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         var fake = new InformationFakeAgent { Result = new() { Content = "Alice owns delivery.", CitedFactIds = [fact.Id] } };
         var before = await f.Db.Timelines.Select(x => x.FactRevision).SingleAsync();
+        // Preserve the case and surrounding whitespace to detect normalization of the model's question.
         const string question = "  What does ALICE own?  ";
         var result = await new SearchEntriesAgent(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, () => fake).RunAsync(question);
         Assert.Equal(question, JsonDocument.Parse(fake.Message!).RootElement.GetProperty("question").GetString());
@@ -188,6 +212,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal("Alice owns delivery.\nBob owns testing.  ", (await f.Db.TimelineEntries.SingleAsync()).Content);
     }
 
+    /// <summary>Malformed results and invalid evidence references fail at their respective parsing or synthesis stage.</summary>
     [Theory]
     [InlineData("unsupported")]
     [InlineData("empty")]
@@ -239,6 +264,7 @@ public sealed class TimelineFactInformationTests
             TimelineFactFailureContext.Stage(error));
     }
 
+    /// <summary>Factory and execution failures expose a safe message while retaining the identical internal cause.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -254,6 +280,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal("Fact information synthesis unavailable or invalid.", error.Message);
     }
 
+    /// <summary>Domain and cancellation failures retain cause identity when translated into typed model-stage errors.</summary>
     [Theory]
     [InlineData("AccessDenied", typeof(UnauthorizedAccessException))]
     [InlineData("ScopeUnavailable", typeof(KeyNotFoundException))]
@@ -272,6 +299,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(TimelineFactExecutionStage.Model, TimelineFactFailureContext.Stage(error));
     }
 
+    /// <summary>An existing synthesis exception passes through without an additional wrapper.</summary>
     [Fact]
     public async Task Already_meaningful_synthesis_failure_is_not_normalized_twice()
     {
@@ -284,6 +312,7 @@ public sealed class TimelineFactInformationTests
         Assert.Same(original, error);
     }
 
+    /// <summary>A model answer is withheld if accepted evidence changes or the actor is deactivated during synthesis.</summary>
     [Fact]
     public async Task Reauthorization_and_revision_change_during_synthesis_prevent_stale_answer()
     {
@@ -297,6 +326,7 @@ public sealed class TimelineFactInformationTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => agent.RunAsync("Alice"));
     }
 
+    /// <summary>Cooperative cancellation rejects the result and removes the tracker even after a tool event was recorded.</summary>
     [Fact]
     public async Task Cancellation_during_cancellable_call_discards_result_and_detaches_tracker()
     {
@@ -313,6 +343,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(0, fake.HandlerCount);
     }
 
+    /// <summary>A failed replacement is counted as incomplete even when an older extraction completed.</summary>
     [Fact]
     public async Task Latest_extraction_state_not_historical_completion_controls_coverage()
     {
@@ -332,6 +363,7 @@ public sealed class TimelineFactInformationTests
         Assert.Empty((await Search(f).SearchAsync("alice")).Facts);
     }
 
+    /// <summary>Search rejects mismatched scope and the application checks the stored role on each request.</summary>
     [Fact]
     public async Task Trusted_scope_rejects_project_timeline_mismatch_and_current_database_admin_is_authoritative()
     {
@@ -352,9 +384,11 @@ public sealed class TimelineFactInformationTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => application.SearchAsync(f.Timeline.Id, admin.Id, "alice"));
     }
 
+    /// <summary>Shares storage but not tracked identities so an in-flight request can observe external writes.</summary>
     private static ProjectTimelineDbContext SeparateContext(TimelineFactReviewFixture f) =>
         new((DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>());
 
+    /// <summary>Publication uses persisted permissions after synthesis; a demoted actor needs surviving owner or participant access.</summary>
     [Theory]
     [InlineData("demoted", false)]
     [InlineData("deactivated", false)]
@@ -419,6 +453,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(adminRole.Id, admin.IDUserRole);
     }
 
+    /// <summary>Direct search, the tool and synthesis all reject an unrelated user despite a caller-supplied admin flag.</summary>
     [Fact]
     public async Task Direct_search_and_tool_true_flag_cannot_grant_unrelated_nonadmin_access()
     {
@@ -436,6 +471,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(0, calls);
     }
 
+    /// <summary>Revocation during lazy construction leaves the model uninitialized and never sends it evidence.</summary>
     [Fact]
     public async Task Access_revoked_during_lazy_construction_is_rechecked_before_model_receives_evidence()
     {
@@ -462,6 +498,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(0, fake.HandlerCount);
     }
 
+    /// <summary>Each wire hit and citation reports the same entry and exactly its applicable extraction or review origin.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -516,6 +553,7 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(1, root.GetProperty("coverage").GetProperty("acceptedValidFacts").GetInt32());
     }
 
+    /// <summary>The real route uses server scope, avoids unnecessary model creation and maps failures without exposing private details.</summary>
     [Fact]
     public async Task Actual_HTTP_contract_authorizes_before_model_uses_server_scope_and_safe_errors()
     {
@@ -581,29 +619,71 @@ public sealed class TimelineFactInformationTests
     }
 }
 
+/// <summary>Exercises the real search tool while scripting synthesis responses and in-flight state changes offline.</summary>
 internal sealed class InformationFakeAgent : ICustomAgent
 {
+    /// <summary>Provides the structured result when no raw JSON override is set.</summary>
     public TimelineFactInformationResult Result { get; set; } = new();
+
+    /// <summary>Injects exact model output, including JSON the typed result cannot express.</summary>
     public string? Json { get; set; }
+
+    /// <summary>Captures the envelope actually sent to synthesis.</summary>
     public string? Message { get; private set; }
+
+    /// <summary>Captures the real tool response so tests can distinguish fact and context payloads.</summary>
     public JsonElement? SearchReply { get; private set; }
+
+    /// <summary>Retains the instructions supplied at initialization.</summary>
     public string Instructions { get; private set; } = "";
+
+    /// <summary>Retains the registered tools so the fake can invoke and inspect the actual search function.</summary>
     public List<AITool> Tools { get; private set; } = [];
+
+    /// <summary>Runs after evidence retrieval and before the fake returns its result.</summary>
     public Func<Task>? Script { get; set; }
+
     private EventHandler<FunctionCallEventArgs>? handlers;
+
+    /// <summary>Tracks outstanding subscriptions, including cleanup after cancellation.</summary>
     public int HandlerCount { get; private set; }
+
+    /// <summary>Enables a synthetic tracker event without replacing the actual search tool call.</summary>
     public bool EmitEvent { get; set; }
+
+    /// <summary>Records subscriptions so tests can detect a leaked tracker.</summary>
     public event EventHandler<FunctionCallEventArgs>? FunctionCalled
     {
-        add { handlers += value; HandlerCount++; }
-        remove { handlers -= value; HandlerCount--; }
+        add
+        {
+            handlers += value;
+            HandlerCount++;
+        }
+        remove
+        {
+            handlers -= value;
+            HandlerCount--;
+        }
     }
+
+    /// <summary>Captures the configured prompt and tools instead of opening a model session.</summary>
     public void Init(string agentName, string model, string instructions, List<AITool> tools)
-    { Instructions = instructions; Tools = tools; }
+    {
+        Instructions = instructions;
+        Tools = tools;
+    }
+
+    /// <summary>Fails if synthesis accidentally selects the unstructured API.</summary>
     public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+
+    /// <summary>Runs the structured script without caller cancellation.</summary>
     public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => RunAsync<T>(message, CancellationToken.None);
+
+    /// <summary>Routes the options-bearing interface call through the same cancellable script.</summary>
     public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class =>
         RunAsync<T>(message, ct);
+
+    /// <summary>Retrieves real evidence before applying the scripted mutation or cancellation and emitting a structured reply.</summary>
     public async Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class
     {
         Message = message;

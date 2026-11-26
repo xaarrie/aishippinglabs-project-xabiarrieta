@@ -9,8 +9,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests that a review snapshot is bound to the project authorized at capture time without changing its public JSON.</summary>
 public sealed class TimelineFactReviewSnapshotProjectTests
 {
+    /// <summary>Verifies the private project identity, public projection, exact capture limit, and absence of writes.</summary>
     [Fact]
     public async Task Genuine_capture_retains_project_without_changing_public_json_or_capture_budget()
     {
@@ -30,6 +32,8 @@ public sealed class TimelineFactReviewSnapshotProjectTests
             snapshot.Answers, snapshot.PreviousProposal, snapshot.Coverage };
         var projection = new { snapshot.Source, snapshot.Generation, snapshot.Facts, sourceFacts = Array.Empty<object>(),
             snapshot.Questions, snapshot.Answers, snapshot.PreviousProposal, snapshot.Coverage };
+
+        // Use the larger representation so either serializer's naming policy fits the budget.
         static int SerializedBytes<T>(T value) => Math.Max(JsonSerializer.SerializeToUtf8Bytes(value).Length,
             JsonSerializer.SerializeToUtf8Bytes(value, JsonSerializerOptions.Web).Length);
         var oldBytes = SerializedBytes(oldProjection);
@@ -52,6 +56,7 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         Assert.Equal(0, writes.Attempts);
     }
 
+    /// <summary>Shows that authorization in the new project permits a fresh capture, not reuse of the original snapshot.</summary>
     [Fact]
     public async Task Another_permitted_search_cannot_replace_the_original_project()
     {
@@ -75,6 +80,7 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         Assert.Equal(0, writes.Attempts);
     }
 
+    /// <summary>Moves the timeline during capture and verifies that the final authorization check rejects the snapshot.</summary>
     [Fact]
     public async Task Actual_project_move_during_capture_is_rejected_by_the_capture_bracket()
     {
@@ -93,6 +99,7 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         Assert.Equal(0, writes.Attempts);
     }
 
+    /// <summary>Seeds one completed extraction with a generated candidate, but no accepted fact.</summary>
     private static async Task<TimelineFactReviewFixture> SeedAsync()
     {
         var f = await TimelineFactReviewFixture.CreateAsync();
@@ -111,6 +118,7 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         return f;
     }
 
+    /// <summary>Creates another project owned by the same test actor.</summary>
     private static async Task<Project> AddDestinationAsync(TimelineFactReviewFixture f)
     {
         var destination = new Project { Code = "B", Name = "Other permitted project", OwnerId = f.Actor.Id };
@@ -120,6 +128,7 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         return destination;
     }
 
+    /// <summary>Moves the fixture timeline without changing entry content or using the guarded context.</summary>
     private static void Move(TimelineFactReviewFixture f, Guid projectId)
     {
         using var raw = f.Unguarded();
@@ -127,13 +136,18 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         raw.SaveChanges();
     }
 
+    /// <summary>Opens a context on the fixture store with the supplied observation interceptors.</summary>
     private static ProjectTimelineDbContext Guarded(TimelineFactReviewFixture f, params IInterceptor[] interceptors)
         => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>(
             (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>()).AddInterceptors(interceptors).Options);
 
+    /// <summary>Injects a single concurrent mutation at the first fact-hit query.</summary>
     private sealed class CaptureMutation(Action mutate) : IQueryExpressionInterceptor
     {
+        /// <summary>Number of injected mutations.</summary>
         public int Fired { get; private set; }
+
+        /// <summary>Runs the mutation once for the matching query and returns the original expression.</summary>
         public Expression QueryCompilationStarting(Expression expression, QueryExpressionEventData eventData)
         {
             if (Fired == 0 && expression.ToString().Contains("TimelineFactSearchHit", StringComparison.Ordinal))
@@ -145,14 +159,20 @@ public sealed class TimelineFactReviewSnapshotProjectTests
         }
     }
 
+    /// <summary>Rejects save attempts from the context used to measure capture and revalidation.</summary>
     private sealed class WriteGuard : SaveChangesInterceptor
     {
+        /// <summary>Number of attempted saves, including rejected ones.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Records and rejects a synchronous save attempt.</summary>
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             Attempts++;
             throw new InvalidOperationException("Capture/revalidation must not write.");
         }
+
+        /// <summary>Records and rejects an asynchronous save attempt.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {

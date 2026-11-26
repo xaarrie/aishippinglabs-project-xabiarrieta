@@ -21,11 +21,14 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the clarification HTTP routes and their generation, authorization, and evidence boundaries with an in-process host.</summary>
 public sealed class TimelineEntryClarificationApiTests
 {
+    /// <summary>Builds fixture identities from test-only headers, including an optional administrator claim.</summary>
     private sealed class ClarificationAuthentication(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
+        /// <summary>Returns no identity without an actor header; otherwise creates the claims for that test request.</summary>
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
             if (!Request.Headers.TryGetValue("X-Test-Actor", out var actor)) return Task.FromResult(AuthenticateResult.NoResult());
@@ -35,18 +38,31 @@ public sealed class TimelineEntryClarificationApiTests
         }
     }
 
+    /// <summary>Supplies UTF-8 JSON without advertising its length for streaming body-limit tests.</summary>
     private sealed class UnknownLengthJson(string text) : HttpContent
     {
-        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+        /// <summary>Forces the request body to be measured as it is read.</summary>
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+
+        /// <summary>Writes the supplied text as UTF-8 bytes.</summary>
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
             stream.WriteAsync(Encoding.UTF8.GetBytes(text)).AsTask();
     }
 
+    /// <summary>Owns the test server, isolated store, and scripted extraction and reconciliation behavior.</summary>
     private sealed class Host : IAsyncDisposable, ITimelineFactProvider
     {
         private readonly string database = Guid.NewGuid().ToString();
+
+        /// <summary>Options that let each request open a context on the same fixture store.</summary>
         public DbContextOptions<ProjectTimelineDbContext> Options => new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(database).Options;
+
+        /// <summary>Creates a guarded context for fixture setup or verification.</summary>
         public ProjectTimelineDbContext Db() => new(Options);
         public User Actor = new() { Email = "clarification-api@example.test", DisplayName = "Writer", PasswordHash = "test" };
         public Project Project = new() { Code = "P", Name = "Project" };
@@ -61,13 +77,29 @@ public sealed class TimelineEntryClarificationApiTests
         public Func<TimelineFactExtraction, TimelineFactExtractionOutcome>? OnExtract;
         public FactReviewFakeAgent Agent = new();
         public TimelineFactExtractionOutcome Outcome = new([], [new("owner", "Who owns delivery?"), new("date", "When is delivery?")], []);
+
+        /// <summary>Base clarification route for the seeded entry.</summary>
         public string Path => $"/api/entries/{Entry.Id}/fact-clarifications";
+
+        /// <summary>Model label stored by the offline extraction fixture.</summary>
         public string ExtractionModel => "offline-clarification";
+
+        /// <summary>Rejects dispatch through the candidates-only extraction path.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             throw new InvalidOperationException("Structured extraction must be forwarded.");
+
+        /// <summary>Records the frozen input and returns the configured structured outcome.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
-        { Calls++; Seen = source.Freeze(); return Task.FromResult(OnExtract?.Invoke(source) ?? Outcome); }
+        {
+            Calls++;
+            Seen = source.Freeze();
+            return Task.FromResult(OnExtract?.Invoke(source) ?? Outcome);
+        }
+
+        /// <summary>Fails if a route unexpectedly requests an embedding.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException("No embeddings.");
+
+        /// <summary>Seeds the initial entry and starts the real route pipeline with fixture-only dependencies.</summary>
         public static async Task<Host> Create()
         {
             var h = new Host();
@@ -84,25 +116,43 @@ public sealed class TimelineEntryClarificationApiTests
             b.Services.AddAuthorization(); b.Services.AddRouting();
             b.Services.AddSingleton(h.Options); b.Services.AddScoped(_ => h.Db());
             b.Services.AddTimelineFacts(new ConfigurationBuilder().Build());
+            // Register the adapter; request scope disposal must not shut down the whole test host.
             b.Services.AddScoped<ITimelineFactProvider>(_ => new Provider(h));
             b.Services.AddScoped(sp => new TimelineFactApplication(sp.GetRequiredService<ProjectTimelineDbContext>(), () => h.Agent,
                 sp.GetRequiredService<TimelineFactProcessing>(),
                 () => new CustomOpenAIClient("offline-test", h.reconciliationTransport)));
             h.App = b.Build();
-            h.App.UseRouting(); h.App.UseAuthentication(); h.App.UseAuthorization();
-            h.App.UseTimelineFactBodyBounds(); h.App.MapTimelineFacts(); await h.App.StartAsync();
-            h.Client = h.App.GetTestClient(); h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Actor.Id.ToString());
+            h.App.UseRouting();
+            h.App.UseAuthentication();
+            h.App.UseAuthorization();
+            h.App.UseTimelineFactBodyBounds();
+            h.App.MapTimelineFacts();
+            await h.App.StartAsync();
+
+            h.Client = h.App.GetTestClient();
+            h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Actor.Id.ToString());
             return h;
         }
+
+        /// <summary>Opens the same model and store without write guards to seed deliberately inconsistent data.</summary>
         public DbContext Raw()
         {
             using var db = Db();
             return new(new DbContextOptionsBuilder().UseInMemoryDatabase(database).UseModel(db.Model).Options);
         }
+
+        /// <summary>Sends a serialized JSON POST and leaves response disposal to the caller.</summary>
         public Task<HttpResponseMessage> Post(string path, object body) => Client.PostAsync(path,
             new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json"));
+
+        /// <summary>Reads and parses the successful clarification state response.</summary>
         public async Task<JsonElement> Read()
-        { using var response = await Client.GetAsync(Path); return await Json(response); }
+        {
+            using var response = await Client.GetAsync(Path);
+            return await Json(response);
+        }
+
+        /// <summary>Starts generation, verifies that it is blocked on answers, and returns the IDs from the read route.</summary>
         public async Task<(Guid Generation, Guid[] Questions)> Pause()
         {
             using var response = await Post($"/api/entries/{Entry.Id}/fact-generation", new { });
@@ -114,13 +164,24 @@ public sealed class TimelineEntryClarificationApiTests
             Assert.False(read.GetProperty("canResume").GetBoolean());
             return (read.GetProperty("generationId").GetGuid(), read.GetProperty("current").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToArray());
         }
+
+        /// <summary>Posts answer text bound to a specific generation and question.</summary>
         public Task<HttpResponseMessage> Answer(Guid generation, Guid question, string answer) =>
             Post(Path + $"/{question}/answer", new { expectedGenerationId = generation, answer });
-        public async ValueTask DisposeAsync() { Client.Dispose(); await App.DisposeAsync(); reconciliationTransport.Dispose(); }
+
+        /// <summary>Disposes the test client, server, and scripted reconciliation transport.</summary>
+        public async ValueTask DisposeAsync()
+        {
+            Client.Dispose();
+            await App.DisposeAsync();
+            reconciliationTransport.Dispose();
+        }
     }
 
+    /// <summary>Scripts a search tool request and an accepted reconciliation decision without network calls.</summary>
     private sealed class ReconciliationHandler(Host host) : HttpMessageHandler
     {
+        /// <summary>Returns the next completion based on whether the request already includes a tool result.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             host.ReconciliationCalls++;
@@ -150,27 +211,38 @@ public sealed class TimelineEntryClarificationApiTests
             return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(envelope), Encoding.UTF8, "application/json") };
         }
     }
-    // Do not register the disposable host itself as a scoped provider: scope disposal would abort its HTTP client.
+
+    /// <summary>Adapts the host to a scoped provider without tying the host's lifetime to a request scope.</summary>
     private sealed class Provider(Host host) : ITimelineFactProvider
     {
+        /// <summary>Exposes the host's offline model label.</summary>
         public string ExtractionModel => host.ExtractionModel;
+
+        /// <summary>Forwards legacy extraction so the fixture can detect unexpected use.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) => host.ExtractAsync(source, ct);
+
+        /// <summary>Forwards structured extraction to the host's scripted outcome.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct) => host.ExtractOutcomeAsync(source, ct);
+
+        /// <summary>Forwards embedding to the host, which rejects it in this fixture.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => host.EmbedAsync(claim, ct);
     }
 
+    /// <summary>Asserts HTTP 200 before parsing an owned response body as JSON.</summary>
     private static async Task<JsonElement> Json(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Checks that only explicit resume with all recorded answers starts a new generation carrying frozen answer evidence.</summary>
     [Fact]
     public async Task Current_questions_answers_and_explicit_resume_use_server_identity_and_frozen_carry()
     {
         await using var h = await Host.Create();
-        // This read is the first RED boundary: no route existed before C3b.
-        var initial = await h.Read(); Assert.Empty(initial.GetProperty("current").EnumerateArray());
+        // Before generation, the route exists but has no current clarification questions.
+        var initial = await h.Read();
+        Assert.Empty(initial.GetProperty("current").EnumerateArray());
         var (generation, questions) = await h.Pause(); Assert.Equal(1, h.Calls);
         using (var unanswered = await h.Post(h.Path + "/resume", new { expectedGenerationId = generation }))
             Assert.Equal(HttpStatusCode.Conflict, unanswered.StatusCode);
@@ -201,6 +273,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Distinguishes anonymous, inactive, foreign, and read-only reviewer access to the clarification routes.</summary>
     [Theory]
     [InlineData("anonymous", HttpStatusCode.Unauthorized)]
     [InlineData("inactive", HttpStatusCode.Forbidden)]
@@ -231,6 +304,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Equal(denied, answer.StatusCode); Assert.Equal(denied, resume.StatusCode); Assert.Equal(1, h.Calls);
     }
 
+    /// <summary>Checks that an administrator claim does not bypass the persisted active-account or entry lookup checks.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -250,6 +324,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Equal(1, h.Calls);
     }
 
+    /// <summary>Checks request bounds and generation and question mismatches without saving answers or restarting extraction.</summary>
     [Theory]
     [InlineData("empty", HttpStatusCode.BadRequest)]
     [InlineData("long", HttpStatusCode.BadRequest)]
@@ -264,6 +339,7 @@ public sealed class TimelineEntryClarificationApiTests
         await using var db = h.Db(); Assert.All(await db.TimelineEntryClarifications.ToListAsync(), x => Assert.Null(x.Answer));
     }
 
+    /// <summary>Checks that callers cannot supply server-owned provenance, readiness, or snapshot fields.</summary>
     [Theory]
     [InlineData("answer", "author")]
     [InlineData("answer", "sourceFingerprint")]
@@ -277,6 +353,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode); Assert.Equal(1, h.Calls);
     }
 
+    /// <summary>Checks that null and incomplete JSON fail before any extraction dispatch.</summary>
     [Theory]
     [InlineData("null")]
     [InlineData("{")]
@@ -287,6 +364,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode); Assert.Equal(0, h.Calls);
     }
 
+    /// <summary>Checks that both fixed-length and chunked bodies over the limit return HTTP 413 without extraction.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -300,6 +378,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode); Assert.Equal(0, h.Calls);
     }
 
+    /// <summary>Corrupts one part of persisted proof and checks conflict responses and the facts route's refresh flag.</summary>
     [Theory]
     [InlineData("input")]
     [InlineData("source")]
@@ -324,6 +403,7 @@ public sealed class TimelineEntryClarificationApiTests
         var state = await Json(facts); Assert.True(state.GetProperty("refreshRequired").GetBoolean());
     }
 
+    /// <summary>Races two answer requests and checks that one wins and a fresh read shows exactly one answer.</summary>
     [Fact]
     public async Task Concurrent_human_requests_never_replace_the_winner_and_fresh_read_recovers()
     {
@@ -340,6 +420,7 @@ public sealed class TimelineEntryClarificationApiTests
         finally { foreach (var response in responses) response.Dispose(); }
     }
 
+    /// <summary>Verifies that truncating historical rows does not truncate the current questions or make them unanswerable.</summary>
     [Fact]
     public async Task Bounded_history_cannot_hide_current_questions()
     {
@@ -359,6 +440,7 @@ public sealed class TimelineEntryClarificationApiTests
         using var answer = await h.Answer(generation, questions[0], "Friday"); await Json(answer);
     }
 
+    /// <summary>Resumes from actual answers and verifies that acceptance leaves them visible but no longer writable.</summary>
     [Fact]
     public async Task Actual_answers_remain_visible_after_normal_review_acceptance_and_lock_further_writes()
     {
@@ -397,6 +479,7 @@ public sealed class TimelineEntryClarificationApiTests
         Assert.Equal(h.Entry.Content, (await db.TimelineEntries.SingleAsync()).Content);
     }
 
+    /// <summary>Checks that replacing an answer fails and that editing and restoring the source leaves only read-only history.</summary>
     [Fact]
     public async Task Append_once_answers_and_source_edit_restore_preserve_read_only_history()
     {

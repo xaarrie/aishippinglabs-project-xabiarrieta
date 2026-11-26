@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests scoped fact tool reads, cancellation and budget accounting, and literal evidence delivery for adjudication.</summary>
 public sealed class TimelineFactReviewToolsTests
 {
+    /// <summary>Checks that batch replies keep each caller query and limit while normalized duplicates reuse the same hits.</summary>
     [Fact]
     public async Task Groups_preserve_query_identity_independent_rank_limits_and_scalar_cache()
     {
@@ -39,6 +41,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks that cached queries do not spend backend reads and that an unaffordable batch fails before doing partial work.</summary>
     [Fact]
     public async Task Batch_counts_each_uncached_read_and_preflights_remaining_budget_without_partial_work()
     {
@@ -64,6 +67,7 @@ public sealed class TimelineFactReviewToolsTests
         await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => preflight.search_facts("one"));
     }
 
+    /// <summary>Checks invalid query arrays, query text, and limits while verifying that the subsequent read budget remains intact.</summary>
     [Theory]
     [InlineData("nullBatch")]
     [InlineData("empty")]
@@ -88,11 +92,13 @@ public sealed class TimelineFactReviewToolsTests
         await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => tools.fetch_facts([]));
     }
 
+    /// <summary>Checks that batching preserves scalar search behavior for blank queries and queries whose matching term is beyond the term cap.</summary>
     [Fact]
     public async Task Backend_term_truncation_and_blank_query_semantics_are_unchanged()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         await f.AcceptAsync("Alice owns delivery.", "alice");
+        // Put the only matching word after the terms that the backend keeps.
         const string terms = "aa bb cc dd ee ff gg hh ii jj kk ll alice";
         var tools = new TimelineFactReviewTools(f.Search);
         var groups = await tools.search_facts_batch([terms, "", "alice"], 50);
@@ -102,6 +108,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Equal(await f.Search.SearchAsync(terms, 50), groups[0].Hits);
     }
 
+    /// <summary>Checks that an unauthorized read spends budget without caching a result for a later authorized read.</summary>
     [Fact]
     public async Task Failed_reads_are_not_cached_and_still_consume_backend_budget()
     {
@@ -120,6 +127,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Equal(accepted.Id, Assert.Single(await new TimelineFactReviewTools(f.Search).search_facts("ALICE")).Id);
     }
 
+    /// <summary>Checks that each batch group excludes future, foreign, invalid, or pending evidence.</summary>
     [Theory]
     [InlineData("future")]
     [InlineData("foreign")]
@@ -152,6 +160,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.All(groups, x => Assert.Empty(x.Hits));
     }
 
+    /// <summary>Checks that cancellation prevents cached as well as uncached batch and fetch reads.</summary>
     [Fact]
     public async Task Cancellation_applies_to_cached_hits_batches_and_fetch()
     {
@@ -165,6 +174,7 @@ public sealed class TimelineFactReviewToolsTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => tools.fetch_facts([]));
     }
 
+    /// <summary>Holds an active batch in the backend and verifies that scalar search and fetch wait for its gate.</summary>
     [Fact]
     public async Task Gate_serializes_batch_scalar_and_fetch_backend_reads()
     {
@@ -185,12 +195,15 @@ public sealed class TimelineFactReviewToolsTests
             Assert.False(scalar.IsCompleted);
             Assert.False(fetch.IsCompleted);
             probe.Release.Set();
-            await first; await scalar; await fetch;
+            await first;
+            await scalar;
+            await fetch;
             Assert.Empty(db.ChangeTracker.Entries());
         }
         finally { probe.Release.Set(); await first; if (scalar is not null) await scalar; if (fetch is not null) await fetch; }
     }
 
+    /// <summary>Cancels queued operations while the first read is still held by the fixture barrier.</summary>
     [Fact]
     public async Task Cancellation_interrupts_queued_reads_without_releasing_another_calls_gate()
     {
@@ -221,6 +234,7 @@ public sealed class TimelineFactReviewToolsTests
         }
     }
 
+    /// <summary>Checks that context reads distinguish unauthorized scope, stale evidence, and ineligible facts without exposing their content.</summary>
     [Theory]
     [InlineData("future")]
     [InlineData("foreign")]
@@ -261,6 +275,7 @@ public sealed class TimelineFactReviewToolsTests
         else Assert.Empty(await tools.fetch_fact_contexts([fact.Id]));
     }
 
+    /// <summary>Checks context-request bounds, reauthorization, shared read exhaustion, cancellation, and absence of writes.</summary>
     [Fact]
     public async Task Context_tool_reauthorizes_is_bounded_and_obeys_cancellation_and_shared_budget()
     {
@@ -285,6 +300,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks that repeated context reads omit title and body text already delivered to the same view.</summary>
     [Fact]
     public async Task Repeated_context_reads_reference_instead_of_repeating_document_bodies()
     {
@@ -297,6 +313,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Empty(repeated.Title);
     }
 
+    /// <summary>Measures the actual UTF-8 serialized reply for a large non-ASCII source against the byte cap.</summary>
     [Fact]
     public async Task Large_unicode_context_reply_is_explicitly_bounded()
     {
@@ -309,10 +326,12 @@ public sealed class TimelineFactReviewToolsTests
         Assert.True(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result).Length <= 128 * 1024);
     }
 
+    /// <summary>Checks that adjudication delivers the selected literal occurrence across passage boundaries, not equal text elsewhere.</summary>
     [Fact]
     public async Task Adjudication_current_proof_uses_original_offsets_not_canonical_or_equal_text_origins()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
+        // Repeat this quote in the title and body so text equality alone cannot establish origin.
         const string quote = "literal modeled quote";
         f.Entry.Title = quote;
         f.Entry.Content = new string('x', 250) + quote + new string('z', 800) + quote;
@@ -342,6 +361,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Equal(60, operation.RemainingReads);
     }
 
+    /// <summary>Checks that answer IDs, not matching answer text, determine delivery and that each conversation retains its own origins.</summary>
     [Fact]
     public async Task Adjudication_delivers_only_selected_answer_identities_and_preserves_all_recorded_origins()
     {
@@ -370,6 +390,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Empty(Origins(operation.CreateConversation(), original));
     }
 
+    /// <summary>Rejects absent or inconsistent literal origins and unrelated durable inputs before recording any delivery.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("unknown")]
@@ -392,6 +413,7 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Empty(Origins(tools, original));
     }
 
+    /// <summary>Checks that a fresh adjudication view activates its own historical evidence and shares terminal budget failure with other views.</summary>
     [Fact]
     public async Task Adjudication_fresh_conversation_supplies_own_complete_seed_scope_and_shared_read_failure()
     {
@@ -423,13 +445,16 @@ public sealed class TimelineFactReviewToolsTests
         Assert.Same(failure, Record.Exception(prior.ThrowIfFailed));
     }
 
+    /// <summary>Returns the current-source passage catalogue calculated from the captured snapshot.</summary>
     internal static TimelineFactReviewPassage[] CurrentCatalogue(TimelineFactReviewSnapshot snapshot) =>
         ((IReadOnlyList<TimelineFactReviewPassage>)TimelineFactReviewAdjudicationTests.Internal("TimelineFactReviewCurrentSource")
             .GetMethod("Catalogue", TimelineFactReviewAdjudicationTests.Static)!.Invoke(null, [snapshot])!).ToArray();
 
+    /// <summary>Reads origin IDs delivered for a candidate in the selected tool view.</summary>
     internal static string[] Origins(TimelineFactReviewTools tools, TimelineFactCandidate candidate) =>
         ((IReadOnlyList<string>)TimelineFactReviewAdjudicationTests.Call(tools, "CurrentOrigins", candidate)).ToArray();
 
+    /// <summary>Builds an internal original-addition record and serializes the current-proof envelope prepared for it.</summary>
     internal static System.Text.Json.JsonElement PrepareAdjudicationCurrent(TimelineFactReviewTools tools,
         TimelineFactReviewSnapshot snapshot, TimelineFactCandidate addition, string[] origins, TimelineFactReviewCandidate[] inputs)
     {
@@ -440,11 +465,18 @@ public sealed class TimelineFactReviewToolsTests
             "PrepareAdjudicationCurrentSource", snapshot, originals));
     }
 
+    /// <summary>Temporarily holds the first query so concurrent reads can be observed waiting.</summary>
     private sealed class BlockingQuery : IQueryExpressionInterceptor, IDisposable
     {
         private int armed = 1;
+
+        /// <summary>Signals that the first query reached the barrier.</summary>
         public ManualResetEventSlim Started { get; } = new();
+
+        /// <summary>Lets the test release the blocked query.</summary>
         public ManualResetEventSlim Release { get; } = new();
+
+        /// <summary>Blocks only the first compilation, with a timeout for a stuck fixture, and returns the original query.</summary>
         public Expression QueryCompilationStarting(Expression expression, QueryExpressionEventData eventData)
         {
             if (Interlocked.Exchange(ref armed, 0) == 1)
@@ -454,6 +486,12 @@ public sealed class TimelineFactReviewToolsTests
             }
             return expression;
         }
-        public void Dispose() { Started.Dispose(); Release.Dispose(); }
+
+        /// <summary>Disposes both test barrier signals.</summary>
+        public void Dispose()
+        {
+            Started.Dispose();
+            Release.Dispose();
+        }
     }
 }

@@ -7,8 +7,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests retry command parsing, eligibility, and durable extraction outcomes using local fixtures.</summary>
 public sealed class TimelineFactRetryTests
 {
+    /// <summary>Checks that retry requires both its mode flag and explicit timeline and remains a dry run by default.</summary>
     [Fact]
     public void Retry_requires_explicit_timeline_and_preserves_legacy_defaults()
     {
@@ -22,11 +24,16 @@ public sealed class TimelineFactRetryTests
         Assert.Throws<ArgumentException>(() => InitializerCommand.Parse(["--actor-id", actor, "--timeline-id", timeline.ToString()]));
     }
 
+    /// <summary>Seeds retryable work and controls when simulated competing writes or provider failures occur.</summary>
     private sealed class Fixture : IAsyncDisposable, ITimelineFactProvider
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
+
+        /// <summary>One-shot callback used when a save observes a completed extraction job.</summary>
         public Func<Task>? AfterCompletion { get; set; }
+
+        /// <summary>Opens a guarded context that can run the configured completion callback after a save.</summary>
         public ProjectTimelineDbContext Db()
         {
             var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
@@ -35,11 +42,15 @@ public sealed class TimelineFactRetryTests
             {
                 if (AfterCompletion is { } callback && db.ChangeTracker.Entries<TimelineFactJob>()
                     .Any(x => x.Entity.Kind == "Extraction" && x.Entity.State == "Completed"))
-                { AfterCompletion = null; callback().GetAwaiter().GetResult(); }
+                {
+                    AfterCompletion = null;
+                    callback().GetAwaiter().GetResult();
+                }
             };
             return db;
         }
-        // Simulate legacy/stale rows or external concurrent writers without weakening production guards.
+
+        /// <summary>Opens the same store without guards to represent legacy data or competing writes.</summary>
         public DbContext Raw()
         {
             using var db = Db();
@@ -54,6 +65,8 @@ public sealed class TimelineFactRetryTests
         public Func<Task>? DuringCreation;
         public Func<Task>? BeforeClaim;
         private int contextsAfterCreation;
+
+        /// <summary>Opens a runner context and injects the optional race before the claim at its expected context boundary.</summary>
         private ProjectTimelineDbContext RunnerContext()
         {
             if (Creations > 0 && ++contextsAfterCreation == 2 && BeforeClaim is not null)
@@ -61,8 +74,14 @@ public sealed class TimelineFactRetryTests
             return Db();
         }
         public List<EntryResult> Results = [];
+
+        /// <summary>Model label shared by the retry runner and the scripted provider.</summary>
         public string ExtractionModel => "fake";
+
+        /// <summary>Candidates returned by extraction when the in-flight hook does not throw.</summary>
         public IReadOnlyList<TimelineFactCandidate> Claims { get; set; } = [new("Alice owns delivery", "alice", "Person", "Alice owns delivery.")];
+
+        /// <summary>Seeds an owned timeline and one source with a single prior extraction attempt in retry state.</summary>
         public async Task Initialize()
         {
             await using var db = Db();
@@ -70,12 +89,18 @@ public sealed class TimelineFactRetryTests
             Actor.IDUserRole = role.Id;
             var project = new Project { Code = "P", Name = "Project", OwnerId = Actor.Id };
             Timeline.ProjectId = project.Id;
-            Entry.TimelineId = Timeline.Id; Entry.AuthorId = Actor.Id;
+            Entry.TimelineId = Timeline.Id;
+            Entry.AuthorId = Actor.Id;
             Job = TimelineFactProcessing.NewExtractionJob(Entry);
-            Job.State = "Retry"; Job.Model = "fake"; Job.Attempts = 1; Job.LastErrorCode = "InvalidResponse";
+            Job.State = "Retry";
+            Job.Model = "fake";
+            Job.Attempts = 1;
+            Job.LastErrorCode = "InvalidResponse";
             db.AddRange(role, Actor, project, Timeline, Entry, Job);
             await db.SaveChangesAsync();
         }
+
+        /// <summary>Supersedes the seed job, simulates a failed attempt on the new generation, and makes that retry due.</summary>
         public async Task<Guid> RegeneratedRetry()
         {
             var worker = new TimelineFactProcessing(Db, this);
@@ -88,22 +113,31 @@ public sealed class TimelineFactRetryTests
             await elapsed.SaveChangesAsync(); // Simulate elapsed backoff without changing the retry's identity or attempts.
             return id;
         }
+
+        /// <summary>Runs retry for the fixture timeline and records provider construction and entry results.</summary>
         public Task Run(bool apply = true) => new TimelineFactRetryRunner(RunnerContext, () =>
         {
             Creations++;
             DuringCreation?.Invoke().GetAwaiter().GetResult();
             return this;
         }, "fake").RunAsync(new(Actor.Id, Timeline.Id, apply, 1), Results.Add);
+
+        /// <summary>Counts provider calls and executes the optional in-flight hook before returning claims.</summary>
         public async Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             Calls++;
             if (DuringCall is not null) await DuringCall();
             return Claims;
         }
+
+        /// <summary>Rejects any embedding request in the retry fixture.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new Exception("No embeddings");
+
+        /// <summary>Completes disposal without closing any independently opened contexts.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    /// <summary>Checks that dry run reports eligibility without resolving a provider or changing the job, proposals, facts, or revision.</summary>
     [Fact]
     public async Task Dry_run_preserves_all_durable_state_without_constructing_provider()
     {
@@ -120,6 +154,7 @@ public sealed class TimelineFactRetryTests
         Assert.Equal(0, (await db.Timelines.SingleAsync()).FactRevision);
     }
 
+    /// <summary>Checks that retry completes the existing job, stores one grounded draft, and does not dispatch again on replay.</summary>
     [Fact]
     public async Task Retry_reuses_job_increments_attempts_saves_pending_candidates_and_never_replays()
     {
@@ -144,6 +179,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
+    /// <summary>Checks that both preview and execution select the current generation and preserve the old job's superseded state and history.</summary>
     [Fact]
     public async Task Regenerated_retry_selects_only_current_generation_preserves_history_and_reports_pending_saved()
     {
@@ -171,6 +207,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
+    /// <summary>Checks that a current empty result reports empty despite older superseded candidates.</summary>
     [Fact]
     public async Task Superseded_generated_candidates_do_not_turn_current_empty_retry_into_saved()
     {
@@ -199,6 +236,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks that ambiguous, stale, or superseded retry work does not resolve a provider or advance attempt history.</summary>
     [Theory]
     [InlineData("ambiguous")]
     [InlineData("source")]
@@ -230,6 +268,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync()); Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks that an empty retry records successful completion without creating facts or dispatching again on replay.</summary>
     [Fact]
     public async Task Empty_retry_is_durable_without_facts_embeddings_or_rebilling()
     {
@@ -243,6 +282,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFactAdditions.ToListAsync()); Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Mutates completion proof before reporting and verifies that the runner reports stale work instead of counting the draft.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("proposal")]
@@ -266,6 +306,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFactJobs.Where(x => x.Kind == "Embedding").ToListAsync());
     }
 
+    /// <summary>Checks that existing accepted evidence prevents provider resolution even when an extraction remains retryable.</summary>
     [Fact]
     public async Task Existing_accepted_fact_blocks_retry_even_if_job_is_retry()
     {
@@ -289,6 +330,7 @@ public sealed class TimelineFactRetryTests
         Assert.Equal(1, (await check.TimelineFactJobs.SingleAsync(x => x.Id == f.Job.Id)).Attempts);
     }
 
+    /// <summary>Checks that ineligible states and mismatched scope or provenance do not trigger retry; a superseded proposal alone does not block it.</summary>
     [Theory]
     [InlineData("Completed")]
     [InlineData("Superseded")]
@@ -352,6 +394,7 @@ public sealed class TimelineFactRetryTests
         }
     }
 
+    /// <summary>Changes the version after precheck and verifies that a stale claim cannot call the provider or store a fact.</summary>
     [Theory]
     [InlineData("Pending")]
     [InlineData("Retry")]
@@ -373,6 +416,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await check.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks stored role and ownership rules, then revokes the actor to show that inactive accounts are always denied.</summary>
     [Theory]
     [InlineData("User", true, true)]
     [InlineData("User", false, false)]
@@ -396,6 +440,7 @@ public sealed class TimelineFactRetryTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Run());
     }
 
+    /// <summary>Fails the first entry's extraction, then checks the same job's backoff and continued processing in entry order.</summary>
     [Fact]
     public async Task Failure_keeps_same_retry_history_and_continues_in_bounded_entry_order()
     {
@@ -419,6 +464,7 @@ public sealed class TimelineFactRetryTests
         Assert.Equal("InvalidResponse", failed.LastErrorCode); Assert.True(failed.NextAttemptAtUtc > DateTime.UtcNow);
     }
 
+    /// <summary>Checks that the detailed validation code appears in the retry result while the durable retry category stays compatible.</summary>
     [Fact]
     public async Task Retry_reports_validation_diagnostic_but_retains_compatible_failure_category()
     {
@@ -438,6 +484,7 @@ public sealed class TimelineFactRetryTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Injects a permission, source, or competing-work change before dispatch or during extraction and checks that no candidates are saved.</summary>
     [Theory]
     [InlineData("access")]
     [InlineData("source")]
@@ -455,7 +502,9 @@ public sealed class TimelineFactRetryTests
                 else db.Add(new TimelineFactJob { EntryId = f.Entry.Id, Kind = "Embedding", WorkKey = "competing" });
                 await db.SaveChangesAsync();
             }
-            if (beforeCall) f.DuringCreation = Mutate; else f.DuringCall = Mutate;
+            // Reuse the same mutation at both fences to distinguish pre-dispatch from pre-persistence checks.
+            if (beforeCall) f.DuringCreation = Mutate;
+            else f.DuringCall = Mutate;
             await f.Run();
             Assert.Equal(beforeCall ? 0 : 1, f.Calls);
             if (change == "access") Assert.Equal("AccessDenied", Assert.Single(f.Results).Outcome);

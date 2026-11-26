@@ -13,14 +13,21 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests the verifier's wire contract, evidence reconstruction, and persistence outcomes using scripted assessments.</summary>
 public sealed class TimelineFactSemanticVerifierTests
 {
+    /// <summary>Routes requests to the test callback instead of a live model.</summary>
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
+        /// <summary>Checks cancellation before dispatching the request to the script.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        { ct.ThrowIfCancellationRequested(); return Task.FromResult(reply(request)); }
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(reply(request));
+        }
     }
 
+    /// <summary>Wraps scripted content in a native completion with the selected finish reason and refusal.</summary>
     private static HttpResponseMessage Completion(string content, string finish = "stop", string? refusal = null) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(JsonSerializer.Serialize(new {
@@ -29,15 +36,20 @@ public sealed class TimelineFactSemanticVerifierTests
         }), Encoding.UTF8, "application/json")
     };
 
+    /// <summary>Source containing a measured order and a negated approval.</summary>
     private static readonly TimelineFactExtraction Source = new("Delivery", "Alice ordered 24 sensors on 12 March 2026. Bob did not approve delivery.");
+
+    /// <summary>Claims with approximate citations that the verifier must bind to the original source.</summary>
     private static readonly TimelineFactCandidate[] Candidates = [
         new("Alice ordered two dozen sensors on 12 March 2026.", "alice", "Person", "Alice placed an order for 24 sensors on March 12, 2026."),
         new("Bob withheld delivery approval.", "bob", "Person", "Bob did not authorize delivery.")
     ];
 
+    /// <summary>Creates the normal client using only the scripted HTTP transport.</summary>
     private static CustomOpenAIClient Client(Func<HttpRequestMessage, HttpResponseMessage> reply) =>
         new("fake-offline-credential", new HttpClient(new Handler(reply)));
 
+    /// <summary>Builds two supported assessments with endpoint scores and binds both to a selected source span.</summary>
     private static JsonObject Valid(TimelineFactExtraction? source = null, string? evidenceId = null)
     {
         var id = evidenceId ?? TimelineFactSourceEvidence.Create(source ?? Source).Last().Id;
@@ -47,6 +59,7 @@ public sealed class TimelineFactSemanticVerifierTests
         } })!.AsObject();
     }
 
+    /// <summary>Checks that a second request assesses the extraction and a supported low-score paraphrase retains its claim and gains the literal citation.</summary>
     [Fact]
     public async Task Supported_paraphrase_gets_independent_assessment_and_original_evidence_without_score_threshold()
     {
@@ -73,6 +86,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal("alice", result.EntityKey);
     }
 
+    /// <summary>Checks that neither an explicit blocker nor a negative verdict can be overridden by a maximal numeric score.</summary>
     [Theory]
     [InlineData("Numeric", "Alice ordered 25 sensors on 12 March 2026.")]
     [InlineData("Date", "Alice ordered 24 sensors on 13 March 2026.")]
@@ -98,6 +112,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.DoesNotContain(claim, error.ToString());
     }
 
+    /// <summary>Checks the server's disposition matrix for support and questions and the strict API's approval-only behavior.</summary>
     [Theory]
     [InlineData(false, false, TimelineFactVerificationDisposition.Rejected)]
     [InlineData(false, true, TimelineFactVerificationDisposition.NeedsClarification)]
@@ -118,13 +133,15 @@ public sealed class TimelineFactSemanticVerifierTests
         })) : new JsonArray();
         var verifier = new TimelineFactSemanticVerifierAgent(Client(_ => Completion(response.ToJsonString())));
         var outcome = await verifier.VerifyOutcomeAsync(Source, Candidates, default);
-        Assert.Equal(disposition, outcome.Disposition); Assert.Equal(2, outcome.Result.Assessments.Count);
+        Assert.Equal(disposition, outcome.Disposition);
+        Assert.Equal(2, outcome.Result.Assessments.Count);
         Assert.Equal(questions ? 1 : 0, outcome.Result.Questions.Count);
         if (disposition == TimelineFactVerificationDisposition.Approved) await verifier.VerifyAsync(Source, Candidates, default);
         else Assert.Equal("SemanticUnsupported", (await Assert.ThrowsAsync<TimelineFactProviderException>(() =>
             verifier.VerifyAsync(Source, Candidates, default))).DiagnosticCode);
     }
 
+    /// <summary>Checks question shape, count, and source binding, including evidence cited by a rejected assessment.</summary>
     [Theory]
     [InlineData("answer", "MalformedAssessment")]
     [InlineData("reason", "InvalidQuestions")]
@@ -159,6 +176,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(diagnostic, error.DiagnosticCode);
     }
 
+    /// <summary>Checks exact assessment fields, complete unique candidate coverage, allowed issues, and bounded numeric scores.</summary>
     [Theory]
     [InlineData("missing-index")]
     [InlineData("duplicate-index")]
@@ -219,6 +237,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Null(error.InnerException);
     }
 
+    /// <summary>Checks that nonfinite, overflowing, and null scores are malformed assessments.</summary>
     [Theory]
     [InlineData("NaN")]
     [InlineData("Infinity")]
@@ -233,6 +252,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal("MalformedAssessment", error.DiagnosticCode);
     }
 
+    /// <summary>Rejects empty, malformed, duplicate, mixed-field, or out-of-source evidence IDs without echoing them.</summary>
     [Theory]
     [InlineData("empty")]
     [InlineData("unknown")]
@@ -263,6 +283,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Checks safe diagnostic categories for malformed, truncated, refused, and nonfinal completions.</summary>
     [Theory]
     [InlineData("{not-json", "stop", null, "MalformedAssessment")]
     [InlineData("{\"assessments\":[]}", "length", null, "ResponseTruncated")]
@@ -278,6 +299,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Checks the complete indexed request, strict schema, and typed response without adding persistence fields for verification scores.</summary>
     [Fact]
     public async Task Typed_result_is_transient_and_schema_and_prompt_cover_full_untrusted_batch()
     {
@@ -307,7 +329,10 @@ public sealed class TimelineFactSemanticVerifierTests
             Assert.Equal(12000, root.GetProperty("max_completion_tokens").GetInt32());
             var result = Valid();
             var list = result["assessments"]!.AsArray();
-            var first = list[0]!.DeepClone(); list[0] = list[1]!.DeepClone(); list[1] = first;
+            // Reverse the reply order to show that assessments are accepted by candidate index, not position.
+            var first = list[0]!.DeepClone();
+            list[0] = list[1]!.DeepClone();
+            list[1] = first;
             return Completion(result.ToJsonString());
         });
         var typed = await new TimelineFactSemanticVerifierAgent(client).VerifyAsync(Source, Candidates, default);
@@ -318,6 +343,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.DoesNotContain(typeof(TimelineFactCandidate).GetProperties(), p => p.Name.Contains("Score"));
     }
 
+    /// <summary>Checks zero transport calls for no candidates, a cancelled token, and oversized source or aggregate inputs.</summary>
     [Fact]
     public async Task Empty_cancelled_and_oversized_input_do_not_send_verifier_requests()
     {
@@ -334,6 +360,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(0, calls);
     }
 
+    /// <summary>Cancels during verification and checks that the provider returns no partial extraction.</summary>
     [Fact]
     public async Task Cancellation_during_second_call_does_not_return_an_extraction_prefix()
     {
@@ -351,6 +378,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(2, calls);
     }
 
+    /// <summary>Checks that source spans reconstruct each field exactly, stay within bounds, and have stable IDs across cultures.</summary>
     [Fact]
     public void Source_spans_are_lossless_stable_bounded_and_do_not_split_unicode_or_fields()
     {
@@ -386,6 +414,7 @@ public sealed class TimelineFactSemanticVerifierTests
         finally { System.Globalization.CultureInfo.CurrentCulture = culture; }
     }
 
+    /// <summary>Checks that the raw extractor preserves approximate citations so a later verifier can resolve them.</summary>
     [Fact]
     public async Task Raw_extractor_admits_approximate_citation_for_verifier_without_early_literal_rejection()
     {
@@ -401,6 +430,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.All(result, candidate => Assert.DoesNotContain(candidate.SourceQuote, Source.Content, StringComparison.Ordinal));
     }
 
+    /// <summary>Rejects duplicate claims, wrong source kind, and missing entity keys before dispatch.</summary>
     [Theory]
     [InlineData("duplicate")]
     [InlineData("sourcekind")]
@@ -418,6 +448,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(0, calls);
     }
 
+    /// <summary>Checks that an empty extraction needs no separate verification request.</summary>
     [Fact]
     public async Task Empty_extraction_makes_only_one_call_and_never_invokes_verifier()
     {
@@ -427,6 +458,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(1, calls);
     }
 
+    /// <summary>Checks that title evidence resolves to the literal title without appending content.</summary>
     [Fact]
     public async Task Title_only_evidence_is_reconstructed_from_title_without_content_concatenation()
     {
@@ -439,6 +471,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(Source.Title, Assert.Single(await new TimelineFactOpenAIProvider(new(client), new(client), client).ExtractAsync(Source, default)).SourceQuote);
     }
 
+    /// <summary>Checks diagnostic distinctions for duplicate properties, oversized content, and a missing completion choice.</summary>
     [Theory]
     [InlineData("duplicate-property")]
     [InlineData("oversized-response")]
@@ -455,6 +488,7 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Equal(mutation switch { "duplicate-property" => "MalformedAssessment", "oversized-response" => "ResponseLimit", _ => "ResponseEnvelope" }, error.DiagnosticCode);
     }
 
+    /// <summary>Checks that nonadjacent selected spans produce the original range including intervening text.</summary>
     [Fact]
     public async Task Multiple_selected_spans_produce_contiguous_original_envelope_not_concatenation()
     {
@@ -470,12 +504,16 @@ public sealed class TimelineFactSemanticVerifierTests
         Assert.Contains(new string('b', 256), result.SourceQuote);
     }
 
+    /// <summary>Runs the actual provider path over a fake transport and verifies all-or-nothing grounded draft persistence with no embeddings.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task Real_provider_path_persists_one_grounded_batch_or_no_facts_and_never_executes_embeddings(bool rejectSecond)
     {
-        var name = Guid.NewGuid().ToString(); var root = new InMemoryDatabaseRoot();
+        var name = Guid.NewGuid().ToString();
+        var root = new InMemoryDatabaseRoot();
+
+        // Seed, process, and verify through separate contexts sharing just this store.
         ProjectTimelineDbContext Db() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(name, root).Options);
         var actor = new User { Email = "semantic@example.test", DisplayName = "Author", PasswordHash = "test" };
         var project = new Project { Code = "P", Name = "Project", OwnerId = actor.Id };

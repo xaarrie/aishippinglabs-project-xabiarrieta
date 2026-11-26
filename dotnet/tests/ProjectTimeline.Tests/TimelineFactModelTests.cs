@@ -6,8 +6,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks EF Core fact mappings and generated migration SQL without opening a database connection.</summary>
 public sealed class TimelineFactModelTests
 {
+    /// <summary>Checks that facts, review records, and jobs are separate entities, and that key revision fields are concurrency tokens.</summary>
     [Fact]
     public void Facts_proposals_and_jobs_have_separate_persistent_models()
     {
@@ -20,6 +22,7 @@ public sealed class TimelineFactModelTests
         Assert.True(db.Model.FindEntityType(typeof(TimelineFactJob))!.FindProperty(nameof(TimelineFactJob.Version))!.IsConcurrencyToken);
     }
 
+    /// <summary>Verifies the version and conflict-reason fields and the restricted foreign keys on fact relations.</summary>
     [Fact]
     public void Reconciliation_model_persists_version_reason_and_restricted_relationships()
     {
@@ -38,6 +41,7 @@ public sealed class TimelineFactModelTests
         Assert.All(relation.GetForeignKeys(), key => Assert.Equal(DeleteBehavior.Restrict, key.DeleteBehavior));
     }
 
+    /// <summary>Checks the physical fact table and constraint names while keeping the existing CLR type and context set.</summary>
     [Fact]
     public void Effective_facts_use_requested_physical_table_without_renaming_CLR_contract()
     {
@@ -45,6 +49,7 @@ public sealed class TimelineFactModelTests
             .UseNpgsql("Host=localhost;Database=unused;Username=unused", x => x.MigrationsAssembly("ProjectTimeline.Database")).Options);
         var target = new ProjectTimeline.Database.Migrations.TimelineFacts().TargetModel;
         var snapshot = db.GetService<IMigrationsAssembly>().ModelSnapshot!.Model;
+        // Check the live mapping, historical migration target, and current snapshot together.
         foreach (var model in new[] { db.Model, target, snapshot })
         {
             var fact = model.FindEntityType(typeof(TimelineFact).FullName!)!;
@@ -58,6 +63,7 @@ public sealed class TimelineFactModelTests
         Assert.Same(db.Set<TimelineFact>(), db.TimelineFacts);
     }
 
+    /// <summary>Checks that forward SQL adds reconciliation metadata and that reverse SQL refuses to discard it.</summary>
     [Fact]
     public void Reconciliation_migration_is_additive_and_down_fails_closed_offline()
     {
@@ -80,6 +86,7 @@ public sealed class TimelineFactModelTests
         Assert.DoesNotContain("DROP COLUMN", down);
     }
 
+    /// <summary>Checks that both migration directions use the intended fact table name and that the forward SQL matches its mapped indexes and constraints.</summary>
     [Fact]
     public void Facts_migration_scripts_only_create_reference_and_drop_requested_physical_table()
     {
@@ -108,6 +115,7 @@ public sealed class TimelineFactModelTests
         }
     }
 
+    /// <summary>Checks the PostgreSQL vector mapping and compares the latest migration target against the snapshot.</summary>
     [Fact]
     public void Npgsql_model_has_real_vector_mapping_and_migration_snapshot_matches_without_connecting()
     {

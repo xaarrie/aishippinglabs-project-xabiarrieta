@@ -8,15 +8,21 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
-// Curated outputs and fake assessments prove transport/prompt contracts, not live-model coverage.
+/// <summary>Uses curated completions to test extraction and verification contracts, not live-model behavior.</summary>
 public sealed class TimelineFactSelfContainedTests
 {
+    /// <summary>Routes model requests to a test-supplied reply without opening a connection.</summary>
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
+        /// <summary>Checks cancellation before invoking the scripted reply.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        { ct.ThrowIfCancellationRequested(); return Task.FromResult(reply(request)); }
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(reply(request));
+        }
     }
 
+    /// <summary>Wraps test data in the chat completion envelope expected by the client.</summary>
     private static HttpResponseMessage Completion(object response) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(JsonSerializer.Serialize(new {
@@ -26,16 +32,19 @@ public sealed class TimelineFactSelfContainedTests
         }), Encoding.UTF8, "application/json")
     };
 
+    /// <summary>Pairs a source document with the distinct, self-contained claims it supports.</summary>
     private static (TimelineFactExtraction Source, TimelineFactCandidate[] Claims) Fixture(bool schema)
     {
         if (!schema)
         {
+            // Keep the original language and the condition attached to the weight claim.
             const string source = "En el proyecto Atlas, el coche C-7 es rojo. En el proyecto Atlas, el coche C-7 pesa 1200 kg sin carga desde el 12 de marzo de 2026.";
             return (new("Proyecto Atlas", source), [
                 new("En el proyecto Atlas, el coche C-7 es rojo.", "atlas/c-7", "Coche", source),
                 new("En el proyecto Atlas, el coche C-7 pesa 1200 kg sin carga desde el 12 de marzo de 2026.", "atlas/c-7", "Coche", source)
             ]);
         }
+        // Multiple independently testable constraints share one table definition.
         const string definition = "In project Atlas, billing system table Invoice stores customer invoices for the EU tenant only. " +
             "For the EU tenant in Atlas billing, Invoice.id is uuid NOT NULL PRIMARY KEY with default gen_random_uuid(); " +
             "Invoice.customer_id is uuid NOT NULL and REFERENCES Customer(id); " +
@@ -43,6 +52,7 @@ public sealed class TimelineFactSelfContainedTests
             "Invoice.amount is decimal(12,2) NOT NULL, measured in EUR, with CHECK (amount >= 0); " +
             "Invoice.due_on is date NULL; Invoice.invoice_no is varchar(30) NOT NULL UNIQUE. " +
             "This Invoice definition applies from 2026-03-12 only when EU billing is enabled.";
+        // Repeat the applicability condition in each claim so it stands on its own.
         const string scope = "In project Atlas billing, for the EU tenant only, from 2026-03-12 when EU billing is enabled, table Invoice";
         return (new("Atlas billing schema", definition), [
             new($"{scope} stores customer invoices.", "atlas/billing/invoice", "Table", definition),
@@ -55,6 +65,7 @@ public sealed class TimelineFactSelfContainedTests
         ]);
     }
 
+    /// <summary>Verifies that extract and verify prompts ask for self-contained details, and that distinct claims about one entity survive unchanged.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -76,6 +87,8 @@ public sealed class TimelineFactSelfContainedTests
                 Assert.Equal(source.Content, input.RootElement.GetProperty("source").GetProperty("content").GetString());
                 return Completion(new { claims = claims.Select(c => new { c.Claim, c.EntityKey, c.EntityType, c.SourceQuote }) });
             }
+
+            // Verification must receive the entire extraction batch in the same index order.
             Assert.Equal(2, calls);
             Assert.Equal(source.Content, input.RootElement.GetProperty("source").GetProperty("content").GetString());
             var indexed = input.RootElement.GetProperty("candidates").EnumerateArray().ToArray();
@@ -105,6 +118,7 @@ public sealed class TimelineFactSelfContainedTests
         Assert.All(result, x => Assert.InRange(x.Claim.Length, 1, 4000));
     }
 
+    /// <summary>Shows that one unsupported claim invalidates the batch even when every numeric support score is maximal.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

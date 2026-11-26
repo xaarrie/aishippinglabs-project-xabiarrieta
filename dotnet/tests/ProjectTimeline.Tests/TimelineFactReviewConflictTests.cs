@@ -8,8 +8,10 @@ using static ProjectTimeline.Tests.TimelineFactReviewAssemblyTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests how review conflict components retain evidence, defer unresolved intent, and apply explicit selections.</summary>
 public sealed class TimelineFactReviewConflictTests
 {
+    /// <summary>Checks that replacements shared by different intents join one component while unrelated additions retain correctly remapped indices.</summary>
     [Fact]
     public async Task Cross_key_components_close_over_shared_replacements_and_remap_unaffected_intents()
     {
@@ -24,7 +26,9 @@ public sealed class TimelineFactReviewConflictTests
         var first = Conversation(f, snapshot); var second = Conversation(f, snapshot);
         await first.fetch_fact_contexts([target.Id, dependent.Id, unaffected.Id]);
         await second.fetch_fact_contexts([target.Id, dependent.Id]);
-        var a = Addition("disputed A", "key-A"); var b = Addition("disputed B", "key-B");
+        // Shared replacement associations, not entity-key equality, connect these disputes.
+        var a = Addition("disputed A", "key-A");
+        var b = Addition("disputed B", "key-B");
         var c = Addition("dependent alternative C", "key-C");
         var keep = Addition("unrelated same key", "key-A");
         var left = new TimelineFactReviewResult { Additions = [a, keep],
@@ -61,6 +65,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(JsonSerializer.Serialize(deferred), JsonSerializer.Serialize(Defer(await AssembleObject(f, snapshot, batches.Reverse().ToArray()), [])));
     }
 
+    /// <summary>Retains trusted answers while generating distinct unanswered follow-ups for the unresolved conflict.</summary>
     [Fact]
     public async Task Answered_but_unresolved_question_is_preserved_and_followup_is_distinct_and_unanswered()
     {
@@ -76,6 +81,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(JsonSerializer.Serialize(next), JsonSerializer.Serialize(Property(Defer(assembly, answered), "Draft")));
     }
 
+    /// <summary>Checks that shared text or an entity key does not create a conflict when the replacements have no competing invalidation.</summary>
     [Fact]
     public async Task Equal_claim_distinct_origins_and_unrelated_same_key_are_not_automatic_conflicts()
     {
@@ -92,6 +98,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.NotEqual(originals[0].GetProperty("Origins").GetRawText(), originals[1].GetProperty("Origins").GetRawText());
     }
 
+    /// <summary>Checks the combined 100-question limit without dropping earlier questions to fit.</summary>
     [Theory]
     [InlineData(100)]
     [InlineData(101)]
@@ -105,6 +112,7 @@ public sealed class TimelineFactReviewConflictTests
         else Assert.Equal(100, ((TimelineFactDraft)Property(Defer(assembly, prior), "Draft")).Questions.Count);
     }
 
+    /// <summary>Checks that a generated question of 2,000 characters fits and that one extra character fails without mutating the assembly.</summary>
     [Theory]
     [InlineData(2000)]
     [InlineData(2001)]
@@ -124,11 +132,13 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(before, JsonSerializer.Serialize(assembly));
     }
 
+    /// <summary>Checks the aggregate serialized length at exactly 20,000 characters and verifies that overflow does not mutate trusted questions.</summary>
     [Fact]
     public async Task Serialized_question_bound_is_exact_and_overflow_never_truncates()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var assembly = await Conflict(f);
+        // Account for JSON overhead so the fixture reaches the serialized boundary exactly.
         var trusted = new List<TimelineFactQuestion>();
         while (true)
         {
@@ -149,6 +159,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(before, JsonSerializer.Serialize(trusted));
     }
 
+    /// <summary>Rejects an unrepresentably long deferred claim and contradictory trusted answers.</summary>
     [Fact]
     public async Task Long_replacement_claim_fails_safely_and_contradictory_trusted_answers_are_technical_errors()
     {
@@ -158,6 +169,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Throws<TimelineFactConflictException>(() => Defer(assembly, [new("same?", "one"), new("same?", "two")]));
     }
 
+    /// <summary>Checks that independent conflicts remain separate and preserve even duplicate original intents in their deferred questions.</summary>
     [Fact]
     public async Task Independent_components_and_compatible_duplicate_original_intents_are_all_retained()
     {
@@ -194,6 +206,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(JsonSerializer.Serialize(draft), JsonSerializer.Serialize(Property(Defer(assembly, draft.Questions), "Draft")));
     }
 
+    /// <summary>Checks that malformed cause indices or missing original evidence cause a technical failure instead of a clarification question.</summary>
     [Theory]
     [InlineData("cause")]
     [InlineData("assessment")]
@@ -220,10 +233,14 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Throws<TimelineFactConflictException>(() => Defer(corrupted, []));
     }
 
+    /// <summary>Builds a replacement using the shared testing quote and a caller-selected claim and entity key.</summary>
     internal static TimelineFactCandidate Addition(string claim, string key = "key") => new(claim, key, "Requirement", "Bob owns testing.");
+
+    /// <summary>Associates the assessment of a fact and replacement with the requested batch-local index.</summary>
     internal static TimelineFactInvalidationAssessment Proof(TimelineFact fact, TimelineFactCandidate addition, int index)
         => TimelineFactContextReconciliationTests.Assessment(fact, addition) with { InvalidatingAdditionIndex = index };
 
+    /// <summary>Builds one conflict by giving two batches different replacements for the same accepted fact.</summary>
     internal static async Task<object> Conflict(TimelineFactReviewFixture f, string claim = "alternative", string reason = "intent")
     {
         var target = await f.AcceptAsync("Alice owns delivery.", "alice");
@@ -240,6 +257,7 @@ public sealed class TimelineFactReviewConflictTests
         return await AssembleObject(f, snapshot, batches.ToArray());
     }
 
+    /// <summary>Checks that keep, reject, and defer selections respectively retain proof, drop hypotheses, or ask questions without mutating the assembly.</summary>
     [Theory]
     [InlineData("keep")]
     [InlineData("reject")]
@@ -263,6 +281,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(before, JsonSerializer.Serialize(assembly));
     }
 
+    /// <summary>Rejects selections whose component outcome, cause, and applied invalidations contradict one another.</summary>
     [Theory]
     [InlineData("resolvedDefer")]
     [InlineData("unresolvedKeep")]
@@ -277,6 +296,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Throws<TimelineFactConflictException>(() => Apply(assembly, response));
     }
 
+    /// <summary>Checks that duplicate operations have separate original IDs but require consistent decisions before coalescing.</summary>
     [Fact]
     public async Task Every_original_duplicate_has_unique_ID_and_coalesced_operations_require_consistent_choices()
     {
@@ -302,6 +322,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Single(result.Additions); Assert.Single(result.Invalidations);
     }
 
+    /// <summary>Resolves one component and defers another while retaining unaffected work, answered intent, and aligned proof indices.</summary>
     [Fact]
     public async Task Mixed_selection_rebuilds_once_preserving_unaffected_order_and_answered_unresolved_intent()
     {
@@ -324,6 +345,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Throws<TimelineFactConflictException>(() => Apply(assembly, selection, Enumerable.Range(0, 100).Select(i => new TimelineFactQuestion("prior" + i, null)).ToArray()));
     }
 
+    /// <summary>Checks that repeated original intent records have distinct selectable IDs and each produces a deferred question.</summary>
     [Fact]
     public async Task Repeated_original_intent_identity_gets_distinct_ID_and_distinct_truthful_deferred_intent()
     {
@@ -343,6 +365,7 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Equal(5, draft.Questions.Count); // Two original replacements and THREE original intentions, despite repeated identities.
     }
 
+    /// <summary>Checks that the derived selection contract requires each known original ID exactly once.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("unknown")]
@@ -360,12 +383,18 @@ public sealed class TimelineFactReviewConflictTests
         Assert.Throws<TimelineFactConflictException>(() => TimelineFactReviewAdjudicationTests.Call(Property(Catalogue(assembly), "Contract"), "Parse", node.ToJsonString()));
     }
 
+    /// <summary>Creates the internal selection catalogue for an assembled review.</summary>
     internal static object Catalogue(object assembly)
     {
-        var type = Internal("TimelineFactReviewSelectionCatalogue"); Assert.NotNull(type);
+        var type = Internal("TimelineFactReviewSelectionCatalogue");
+        Assert.NotNull(type);
         return type.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [assembly])!;
     }
+
+    /// <summary>Exposes the catalogue's components as JSON for assertions.</summary>
     internal static JsonElement Describe(object assembly) => JsonSerializer.SerializeToElement(Property(Catalogue(assembly), "Components"));
+
+    /// <summary>Constructs a selection with actual catalogue IDs and parses it through the derived response contract.</summary>
     internal static object Selection(object assembly, Func<int, int, string> alternatives, Func<int, int, string> intents, Func<int, string>? outcome = null)
     {
         var catalogue = Catalogue(assembly);
@@ -376,6 +405,8 @@ public sealed class TimelineFactReviewConflictTests
             intents = component.GetProperty("Intents").EnumerateArray().Select((a, i) => new { id = a.GetProperty("Id").GetString(), decision = intents(c, i) }) }) });
         return TimelineFactReviewAdjudicationTests.Call(Property(catalogue, "Contract"), "Parse", text);
     }
+
+    /// <summary>Applies a parsed selection through the internal resolver and propagates its original exception.</summary>
     internal static object Apply(object assembly, object response, IReadOnlyList<TimelineFactQuestion>? trusted = null)
     {
         var method = Internal("TimelineFactReviewConflictResolver").GetMethod("ApplySelections", BindingFlags.Static | BindingFlags.NonPublic);
@@ -384,6 +415,8 @@ public sealed class TimelineFactReviewConflictTests
         catch (TargetInvocationException ex) when (ex.InnerException is not null)
         { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw(); throw; }
     }
+
+    /// <summary>Seeds two independently contested targets and one unopposed target, then returns their assembly and snapshot.</summary>
     internal static async Task<(object Assembly, TimelineFactReviewSnapshot Snapshot)> TwoComponents(TimelineFactReviewFixture f)
     {
         var targets = new List<TimelineFact>();
@@ -401,6 +434,7 @@ public sealed class TimelineFactReviewConflictTests
         return (await AssembleObject(f, snapshot, batches.ToArray()), snapshot);
     }
 
+    /// <summary>Invokes the internal deferral path with the supplied trusted questions and propagates its original exception.</summary>
     private static object Defer(object assembly, IReadOnlyList<TimelineFactQuestion> trusted)
     {
         var type = Internal("TimelineFactReviewConflictResolver");

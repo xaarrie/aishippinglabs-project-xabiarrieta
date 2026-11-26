@@ -7,30 +7,45 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests the persistence, authorization, and provenance rules for human answers to extraction questions.</summary>
 public sealed class TimelineEntryClarificationTests
 {
+    /// <summary>Creates an isolated store with a source entry and a controllable extraction lease.</summary>
     private sealed class Fixture
     {
         private readonly DbContextOptions<ProjectTimelineDbContext> options = new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+
+        /// <summary>Opens a fresh context on this fixture's store for independent reads or writes.</summary>
         public ProjectTimelineDbContext Db() => new(options);
         public User Actor = new() { Email = "clarify@example.test", DisplayName = "Author", PasswordHash = "test" };
         public Project Project = new() { Code = "P", Name = "Project" };
         public Timeline Timeline = new() { Code = "T", Name = "Timeline" };
         public TimelineEntry Source = null!;
         public Guid Generation;
+
+        /// <summary>Identifies the source and its enclosing timeline and project.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Source.Id);
+
+        /// <summary>Seeds the source and puts its extraction job under a current worker lease.</summary>
         public async Task Initialize()
         {
             await using var db = Db();
-            Project.OwnerId = Actor.Id; Timeline.ProjectId = Project.Id;
-            db.AddRange(Actor, Project, Timeline); await db.SaveChangesAsync();
+            Project.OwnerId = Actor.Id;
+            Timeline.ProjectId = Project.Id;
+            db.AddRange(Actor, Project, Timeline);
+            await db.SaveChangesAsync();
             Source = await new TimelineService(db).AddEntryAsync(Timeline.Id, Actor.Id, "Delivery", "They own delivery.", default);
             var job = await db.TimelineFactJobs.SingleAsync();
-            Generation = job.Id; job.State = "Running"; job.LeaseOwner = "worker";
-            job.LeaseExpiresAtUtc = DateTime.UtcNow.AddMinutes(5); job.ExtractionRevision = (await db.Timelines.SingleAsync()).FactRevision;
+            Generation = job.Id;
+            job.State = "Running";
+            job.LeaseOwner = "worker";
+            job.LeaseExpiresAtUtc = DateTime.UtcNow.AddMinutes(5);
+            job.ExtractionRevision = (await db.Timelines.SingleAsync()).FactRevision;
             await db.SaveChangesAsync();
         }
+
+        /// <summary>Stages trusted questions through the lease-aware path and returns their IDs in question-key order.</summary>
         public async Task<Guid[]> Pause()
         {
             await using var db = Db();
@@ -42,6 +57,7 @@ public sealed class TimelineEntryClarificationTests
         }
     }
 
+    /// <summary>Checks that setting extraction provenance on a row cannot substitute for staging it under a valid lease.</summary>
     [Fact]
     public async Task Direct_ORM_question_creation_cannot_forge_trusted_extraction_origin()
     {
@@ -51,6 +67,7 @@ public sealed class TimelineEntryClarificationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 
+    /// <summary>Checks recorded actor and time, order-independent effective fingerprints, detached snapshots, and unchanged source text.</summary>
     [Fact]
     public async Task Persisted_human_provenance_and_ordered_immutable_snapshot_preserve_source_and_legacy_hash()
     {
@@ -59,6 +76,7 @@ public sealed class TimelineEntryClarificationTests
         var originalHash = TimelineFactEvidence.Fingerprint(f.Source);
         Assert.Equal(originalHash, TimelineEntryClarificationEvidence.EffectiveFingerprint(f.Source, []));
         var before = DateTime.UtcNow;
+        // Answer in reverse key order to distinguish storage order from snapshot order.
         await service.AnswerAsync(f.Scope, f.Generation, ids[1], f.Actor.Id, false, "Alice");
         var first = await service.AnswersAsync(f.Scope, f.Actor.Id, false);
         Assert.Single(first); Assert.Equal(f.Actor.Id, first[0].AnsweredById);
@@ -85,6 +103,7 @@ public sealed class TimelineEntryClarificationTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks that answering twice with the same text leaves version and timestamp unchanged, while conflicting or out-of-scope requests fail.</summary>
     [Fact]
     public async Task Consistent_duplicate_is_idempotent_but_replacement_or_foreign_scope_is_rejected()
     {
@@ -104,6 +123,7 @@ public sealed class TimelineEntryClarificationTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.AnswersAsync(f.Scope with { ProjectId = Guid.NewGuid() }, f.Actor.Id, false));
     }
 
+    /// <summary>Checks that a source edit revokes the generation's answerability even if the exact text is later restored.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -122,6 +142,7 @@ public sealed class TimelineEntryClarificationTests
         Assert.Equal(2, await db.TimelineEntryClarifications.CountAsync());
     }
 
+    /// <summary>Checks that direct ORM writes cannot change, delete, or reattribute answered evidence.</summary>
     [Theory]
     [InlineData("answer")]
     [InlineData("question")]
@@ -140,11 +161,13 @@ public sealed class TimelineEntryClarificationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 
+    /// <summary>Stages different answers in two contexts and verifies that a stale save fails without overwriting the winner.</summary>
     [Fact]
     public async Task Competing_context_answers_cannot_overwrite_the_winner()
     {
         var f = new Fixture(); await f.Initialize(); var ids = await f.Pause();
-        await using var left = f.Db(); await using var right = f.Db();
+        await using var left = f.Db();
+        await using var right = f.Db();
         await left.StageEntryAnswerAsync(ids[0], f.Actor.Id, "Friday");
         await right.StageEntryAnswerAsync(ids[0], f.Actor.Id, "Monday");
         await left.SaveChangesAsync();
@@ -153,6 +176,7 @@ public sealed class TimelineEntryClarificationTests
         Assert.Equal("Friday", (await verify.TimelineEntryClarifications.SingleAsync(x => x.Id == ids[0])).Answer);
     }
 
+    /// <summary>Checks that staged questions cannot persist after the worker loses the lease or the lease expires.</summary>
     [Fact]
     public async Task Competing_lease_or_expired_lease_cannot_persist_questions()
     {
@@ -170,6 +194,7 @@ public sealed class TimelineEntryClarificationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => expired.SaveChangesAsync());
     }
 
+    /// <summary>Exercises malformed and over-limit questions and answers, then rejects inconsistent snapshot evidence.</summary>
     [Fact]
     public async Task Bounded_questions_answers_and_malformed_snapshots_fail_closed()
     {
@@ -193,6 +218,7 @@ public sealed class TimelineEntryClarificationTests
         Assert.Throws<TimelineFactConflictException>(() => TimelineEntryClarificationEvidence.Snapshot(f.Source, [null!]));
     }
 
+    /// <summary>Checks both service and save-time authorization for foreign or revoked actors.</summary>
     [Fact]
     public async Task Active_foreign_actor_and_revoked_writer_cannot_answer_or_forge_ORM_provenance()
     {
@@ -213,6 +239,7 @@ public sealed class TimelineEntryClarificationTests
             .AnswerAsync(f.Scope, f.Generation, ids[0], f.Actor.Id, false, "Friday"));
     }
 
+    /// <summary>Changes staged answer text or time before saving and verifies that the write is rejected.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -227,6 +254,7 @@ public sealed class TimelineEntryClarificationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 
+    /// <summary>Checks that an answer staged against a generation cannot be saved after another context supersedes it.</summary>
     [Fact]
     public async Task Concurrent_generation_revocation_conflicts_with_staged_answer()
     {
@@ -241,6 +269,7 @@ public sealed class TimelineEntryClarificationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => answer.SaveChangesAsync());
     }
 
+    /// <summary>Inspects generated SQL and migration metadata for an additive clarification table, unchanged origin checks, and the full-text index.</summary>
     [Fact]
     public void Migration_only_adds_clarification_storage_and_preserves_legacy_origin_and_FTS()
     {
@@ -250,7 +279,9 @@ public sealed class TimelineEntryClarificationTests
         var sql = migrator.GenerateScript("20261025163000_TimelineFactFullTextIndex", "20261025223000_EntryExtractionClarifications");
         Assert.Contains("CREATE TABLE \"TimelineEntryClarifications\"", sql);
         Assert.Contains("CK_EntryClarification_Answer", sql);
-        Assert.DoesNotContain("UPDATE ", sql); Assert.DoesNotContain("DELETE FROM ", sql); Assert.DoesNotContain("DROP ", sql);
+        Assert.DoesNotContain("UPDATE ", sql);
+        Assert.DoesNotContain("DELETE FROM ", sql);
+        Assert.DoesNotContain("DROP ", sql);
         var target = new ProjectTimeline.Database.Migrations.EntryExtractionClarifications().TargetModel;
         var facts = target.FindEntityType(typeof(TimelineFact).FullName!)!;
         Assert.Contains(facts.GetIndexes(), x => x.GetDatabaseName() == "IX_TimelineEntryFacts_FullText");
@@ -258,6 +289,7 @@ public sealed class TimelineEntryClarificationTests
         Assert.False(db.Database.HasPendingModelChanges());
     }
 
+    /// <summary>Checks that answering a current generation question does not mutate separately accepted historical evidence.</summary>
     [Fact]
     public async Task Adding_actual_answer_preserves_existing_accepted_facts_and_their_evidence()
     {

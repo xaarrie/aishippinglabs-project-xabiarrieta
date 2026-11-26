@@ -14,11 +14,14 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests the planner's read-only proposal, clarification, evidence, and tool boundaries.</summary>
 public sealed class TimelineFactReviewPlannerTests
 {
+    /// <summary>Creates a planner with the fixture's source and authorization scope and a scripted review agent.</summary>
     private static TimelineFactReviewPlanner Planner(TimelineFactReviewFixture f, FactReviewFakeAgent fake)
         => new(f.Db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(fake));
 
+    /// <summary>Checks that source text, accepted seed facts, and pending candidates stay distinct without persisting a review.</summary>
     [Fact]
     public async Task Planner_keeps_source_pending_candidates_and_incomplete_coverage_without_writes()
     {
@@ -26,7 +29,8 @@ public sealed class TimelineFactReviewPlannerTests
         var accepted = await f.AcceptAsync("Alice owns delivery.", "alice");
         var entry = new TimelineEntry { TimelineId = f.Timeline.Id, AuthorId = f.Actor.Id, EntryNumber = 3,
             Title = f.Entry.Title, Content = f.Entry.Content };
-        f.Db.Add(entry); await f.Db.SaveChangesAsync();
+        f.Db.Add(entry);
+        await f.Db.SaveChangesAsync();
         await PendingGenerationProvider.GenerateAsync(f.Db, entry, f.Actor.Id, f.Project.Id);
         var pending = await f.Db.TimelineFactProposals.SingleAsync(x => x.EntryId == entry.Id);
         var fake = new FactReviewFakeAgent { Result = new() { Additions = [new("Bob owns testing.", "bob", "Person", "Bob owns testing.")] } };
@@ -48,6 +52,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.Equal(typeof(TimelineFactReviewResult), fake.ResponseType);
     }
 
+    /// <summary>Rejects invented quotes, invented answers, and unknown invalidation targets without storing a proposal.</summary>
     [Theory]
     [InlineData("quote")]
     [InlineData("answer")]
@@ -63,12 +68,14 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.Empty(await f.Db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Checks verbatim answer preservation from the request through proposal preparation while keeping unanswered questions pending.</summary>
     [Fact]
     public async Task Clarifications_use_stored_questions_and_actual_verbatim_answers_preserving_unanswered_questions()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var previous = await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision,
             new([], [], [new("Who owns release?", null), new("Which milestone?", null)]));
+        // Significant whitespace detects trimming or line folding anywhere in the answer path.
         const string answer = "  Carol owns release.\nNot Dave.  ";
         var fake = new FactReviewFakeAgent { Result = new() { Additions = [new("Carol owns release.", "carol", "Person", "Carol owns release.", "Clarification")] } };
         var plan = await Planner(f, fake).PlanAsync(previous.Id, [new(0, answer)]);
@@ -86,6 +93,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.Equal(answer, JsonSerializer.Deserialize<TimelineFactQuestion[]>(prepared.QuestionsJson)![0].Answer);
     }
 
+    /// <summary>Checks rejected clarification rounds with invented evidence, invalid answer indices, or unusable prior proposals.</summary>
     [Theory]
     [InlineData("fabricatedAnswer")]
     [InlineData("fabricatedQuote")]
@@ -112,6 +120,7 @@ public sealed class TimelineFactReviewPlannerTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync(id, answers));
     }
 
+    /// <summary>Checks that a supported invalidation points to the proposed replacement but leaves the accepted fact untouched at planning and preparation.</summary>
     [Fact]
     public async Task Existing_fact_invalidation_is_validated_and_preparable_without_mutation()
     {
@@ -138,6 +147,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.True(accepted.Valid);
     }
 
+    /// <summary>Checks that incomplete extraction produces explicit coverage and no new draft facts without altering the job.</summary>
     [Theory]
     [InlineData("Pending")]
     [InlineData("Failed")]
@@ -156,6 +166,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.Equal(state, (await f.Db.TimelineFactJobs.SingleAsync()).State);
     }
 
+    /// <summary>Invokes the exposed SDK functions and checks that their schema cannot override server-owned scope or actor identity.</summary>
     [Fact]
     public async Task Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup()
     {
@@ -190,6 +201,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Reuses one planner after several failure paths and checks that the next run receives fresh tools and a full post-seed read budget.</summary>
     [Theory]
     [InlineData("success")]
     [InlineData("provider")]
@@ -251,6 +263,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Rejects repeated invalidation targets, oversized collections, unsupported source kinds, and empty required fields.</summary>
     [Theory]
     [InlineData("duplicateInvalidation")]
     [InlineData("oversizedAdditions")]
@@ -272,6 +285,7 @@ public sealed class TimelineFactReviewPlannerTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    /// <summary>Injects stale evidence and operational failures during native adjudication and verifies that neither partial reviews nor fact changes persist.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("revision")]
@@ -341,6 +355,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Changes the revision while the fake model runs and checks that planning fails without saving.</summary>
     [Fact]
     public async Task Concurrent_revision_change_stops_planning_without_saving_a_proposal()
     {
@@ -348,13 +363,15 @@ public sealed class TimelineFactReviewPlannerTests
         var fake = new FactReviewFakeAgent { Script = async () =>
         {
             await using var raw = f.Unguarded();
-            var timeline = await raw.Set<Timeline>().SingleAsync(); timeline.FactRevision++;
+            var timeline = await raw.Set<Timeline>().SingleAsync();
+            timeline.FactRevision++;
             await raw.SaveChangesAsync();
         } };
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
         Assert.Empty(await f.Db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Checks that an exact candidate match reuses the stored quote while preserving reply order, questions, and the original model response.</summary>
     [Fact]
     public async Task Exact_generated_identity_reuses_only_quote_preserving_response_order_and_questions()
     {
@@ -374,6 +391,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks that a clarification-sourced addition still needs a literal human answer even with verified extraction evidence.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -391,6 +409,7 @@ public sealed class TimelineFactReviewPlannerTests
         else await Assert.ThrowsAsync<TimelineFactConflictException>(Plan);
     }
 
+    /// <summary>Checks that changes to candidate identity, including case and whitespace, cannot qualify an invalid quote for reuse.</summary>
     [Theory]
     [InlineData("claim")]
     [InlineData("key")]
@@ -415,6 +434,7 @@ public sealed class TimelineFactReviewPlannerTests
             new() { Result = new() { Additions = [candidate] } }).PlanAsync());
     }
 
+    /// <summary>Checks that invalid generation records stop planning before any model request, even when the scripted addition has literal support.</summary>
     [Theory]
     [InlineData("hash")]
     [InlineData("row")]
@@ -458,6 +478,7 @@ public sealed class TimelineFactReviewPlannerTests
         Assert.Null(fake.Message);
     }
 
+    /// <summary>Checks that ambiguous, stale, superseded, or nonliteral stored evidence cannot ground a paraphrased quote.</summary>
     [Theory]
     [InlineData("ambiguous")]
     [InlineData("unsupported")]
@@ -496,6 +517,7 @@ public sealed class TimelineFactReviewPlannerTests
         }
     }
 
+    /// <summary>Checks candidate-set hashing, count limits, and input budgets without sending invalid or oversized evidence to the agent.</summary>
     [Theory]
     [InlineData(2, false)]
     [InlineData(200, false)]
@@ -532,10 +554,12 @@ public sealed class TimelineFactReviewPlannerTests
         }
     }
 
+    /// <summary>Reconstructs a source field from its literal passages in source position order.</summary>
     private static string CurrentText(JsonElement envelope, string field) => string.Concat(envelope.GetProperty("current_source")
         .GetProperty("passages").EnumerateArray().Where(x => x.GetProperty("Field").GetString() == field)
         .OrderBy(x => x.GetProperty("Start").GetInt32()).Select(x => x.GetProperty("Text").GetString()));
 
+    /// <summary>Checks that no proposed changes still reports missing extraction coverage and the need for explicit backfill.</summary>
     [Fact]
     public async Task Missing_extraction_is_explicit_not_a_claim_of_no_conflicts()
     {
@@ -547,22 +571,49 @@ public sealed class TimelineFactReviewPlannerTests
     }
 }
 
+/// <summary>Captures review input and returns a scripted typed response without a live provider.</summary>
 internal sealed class FactReviewFakeAgent : ICustomAgent
 {
+    /// <summary>Result serialized after the optional script runs.</summary>
     public TimelineFactReviewResult Result { get; set; } = new();
+
+    /// <summary>Tool list supplied by the latest initialization.</summary>
     public List<AITool> Tools { get; private set; } = [];
+
+    /// <summary>Structured input from the latest typed run, or null before dispatch.</summary>
     public string? Message { get; private set; }
+
+    /// <summary>Instructions supplied by the latest initialization.</summary>
     public string Instructions { get; private set; } = "";
+
+    /// <summary>Generic result type requested by the latest run.</summary>
     public Type? ResponseType { get; private set; }
+
+    /// <summary>Number of times dispatch configured this agent.</summary>
     public int InitCalls { get; private set; }
+
+    /// <summary>Optional callback for inspecting the request, invoking tools, or injecting fixture changes before the reply.</summary>
     public Func<Task>? Script { get; set; }
+
+    /// <summary>Accepts subscriptions without emitting events from this fake.</summary>
     public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
+
+    /// <summary>Captures tools and instructions and increments the configuration count.</summary>
     public void Init(string agentName, string model, string instructions, List<AITool> tools)
-    { Tools = tools; Instructions = instructions; InitCalls++; }
+    {
+        Tools = tools;
+        Instructions = instructions;
+        InitCalls++;
+    }
+
+    /// <summary>Rejects untyped review dispatch.</summary>
     public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+
+    /// <summary>Captures the input and result type, runs the script, and wraps the configured reply as a typed response.</summary>
     public async Task<AgentResponse<T>> RunAsync<T>(string message) where T : class
     {
-        Message = message; ResponseType = typeof(T);
+        Message = message;
+        ResponseType = typeof(T);
         if (Script is not null) await Script();
         return new AgentResponse<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, JsonSerializer.Serialize(Result))), JsonSerializerOptions.Default);
     }

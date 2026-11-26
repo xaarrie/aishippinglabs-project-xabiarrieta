@@ -11,13 +11,19 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests durable reconciliation decisions, stale-evidence fences, and normalization of selected save failures.</summary>
 public sealed class TimelineFactPersistedReconciliationTests
 {
+    /// <summary>Fixture diagnostic text used to distinguish backend details from the public conflict.</summary>
     internal const string SerializationSentinel = "SERIALIZATION_SECRET_SENTINEL";
 
+    /// <summary>Derived EF exception for verifying exact wrapper-type matching.</summary>
     private sealed class DerivedUpdate(Exception inner) : DbUpdateException(SerializationSentinel, inner);
+
+    /// <summary>Derived outer exception for verifying exact wrapper-type matching.</summary>
     private sealed class DerivedInvalid(Exception inner) : InvalidOperationException(SerializationSentinel, inner);
 
+    /// <summary>Constructs the requested serialization, deadlock, wrapper, or unrelated failure without contacting PostgreSQL.</summary>
     internal static Exception SerializationFailure(string shape)
     {
         var serialization = new PostgresException(SerializationSentinel, "ERROR", "ERROR", "40001");
@@ -46,14 +52,28 @@ public sealed class TimelineFactPersistedReconciliationTests
         };
     }
 
+    /// <summary>Injects a failure after judgment has staged acceptance but before the write reaches the store.</summary>
     internal sealed class SerializationSaveProbe : SaveChangesInterceptor
     {
+        /// <summary>Enables interception checks and failure injection.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Identifier of the fact that must be staged for acceptance.</summary>
         public Guid FactId { get; set; }
+
+        /// <summary>Original version expected in the tracked update.</summary>
         public Guid BeforeVersion { get; set; }
+
+        /// <summary>Predicate used to verify that the judge ran before saving.</summary>
         public Func<bool> JudgeCompleted { get; set; } = () => false;
+
+        /// <summary>Exception thrown once the staged update has been verified.</summary>
         public Exception Failure { get; set; } = new Exception();
+
+        /// <summary>Number of save attempts observed while armed.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Checks the staged status and version transition before throwing the selected failure.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken ct = default)
         {
@@ -69,10 +89,12 @@ public sealed class TimelineFactPersistedReconciliationTests
         }
     }
 
+    /// <summary>Serializes stored rows in deterministic order for before-and-after checks, optionally including clarification audit rows.</summary>
     internal static async Task<string> SerializationSnapshotAsync(DbContextOptions<ProjectTimelineDbContext> options,
         bool includeClarificationAudit = false)
     {
         await using var db = new ProjectTimelineDbContext(options);
+        // Compare scalar values, not navigation references or provider-specific vector identity.
         static SortedDictionary<string, object?> Scalars(ProjectTimelineDbContext context, object entity) =>
             new(context.Entry(entity).Properties.ToDictionary(x => x.Metadata.Name,
                 x => x.CurrentValue is Pgvector.Vector vector ? (object?)vector.ToArray() : x.CurrentValue));
@@ -92,6 +114,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         });
     }
 
+    /// <summary>Checks which exact save exceptions become refresh conflicts and verifies that all injected failures preserve stored state.</summary>
     [Theory]
     [InlineData("raw", true)] [InlineData("update", true)] [InlineData("observed", true)]
     [InlineData("raw-deadlock", false)] [InlineData("update-deadlock", false)] [InlineData("wrapped-deadlock", false)]
@@ -130,6 +153,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.True(before == await SerializationSnapshotAsync(baseOptions));
     }
 
+    /// <summary>Throws the same exception shape from the judge and checks that it remains a provider failure without a save attempt.</summary>
     [Fact]
     public async Task Reconciliation_serialization_judge_failure_remains_provider_failure()
     {
@@ -153,10 +177,13 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.True(before == await SerializationSnapshotAsync(options));
     }
 
+    /// <summary>Captures the initial provider request and simulates rate limiting.</summary>
     private sealed class RejectUnexpectedProviderCall : HttpMessageHandler
     {
         internal int Calls;
         internal string? Body;
+
+        /// <summary>Records the serialized request and returns HTTP 429.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -165,6 +192,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         }
     }
 
+    /// <summary>Builds history beyond the full-frame budget and checks that it is not sent before search or changed by a provider failure.</summary>
     [Fact]
     public async Task Large_history_is_not_preselected_and_provider_failure_preserves_durable_state()
     {
@@ -200,24 +228,37 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal(before, await SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Produces two grounded drafts for sequential reconciliation tests.</summary>
     private sealed class TwoCandidates : ITimelineFactProvider
     {
+        /// <summary>Model label for this local extraction fixture.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Returns both claims supported by the review fixture's source.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([
                 new("Alice owns delivery.", "alice", "Person", "Alice owns delivery."),
                 new("Bob owns testing.", "bob", "Person", "Bob owns testing.")]);
+
+        /// <summary>Rejects any embedding execution while generating drafts.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException();
     }
 
+    /// <summary>Produces a grounded draft whose claim and entity key contain no useful lexical terms.</summary>
     private sealed class NoSearchTerms : ITimelineFactProvider
     {
+        /// <summary>Model label for the lexical-seed fixture.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Returns a candidate with a literal quote but punctuation-only search inputs.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([new("--", "__", "Person", "Alice owns delivery.")]);
+
+        /// <summary>Rejects embedding execution in the lexical-seed fixture.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException();
     }
 
+    /// <summary>Completes extraction through the worker and reads back a detached draft for the fixture entry.</summary>
     private static async Task<TimelineFact> GenerateAsync(TimelineFactReviewFixture f, bool two = false)
     {
         var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
@@ -228,11 +269,13 @@ public sealed class TimelineFactPersistedReconciliationTests
         return await f.Db.TimelineFacts.AsNoTracking().FirstAsync(x => x.EntryId == f.Entry.Id);
     }
 
+    /// <summary>Adapts a scripted verdict callback to the persisted reconciliation service.</summary>
     private static TimelineFactPersistedReconciliation Service(TimelineFactReviewFixture f,
         Func<TimelineFactReconciliationAgent.Fact, IReadOnlyList<TimelineFactReconciliationAgent.Fact>, CancellationToken,
             Task<ReconciliationVerdict>> judge) => new(f.Db, async (candidate, history, ct) =>
                 new TimelineFactReconciliationAgent.Judgment(await judge(candidate, history, ct), null));
 
+    /// <summary>Checks acceptance queues exactly one embedding job and that replay leaves durable state unchanged.</summary>
     [Fact]
     public async Task Reconciliation_embedding_service_acceptance_enqueues_once_and_replay_does_not_duplicate()
     {
@@ -252,6 +295,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal($"embedding:{draft.Id:N}", job.WorkKey); Assert.Equal(draft.SourceFingerprint, job.SourceFingerprint);
     }
 
+    /// <summary>Checks that empty search can yield accepted status while still reporting bounded, nonexhaustive coverage.</summary>
     [Fact]
     public async Task Accepted_with_successful_empty_search_is_persisted_with_explicit_coverage()
     {
@@ -272,6 +316,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Accepted", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Persists conflict with its reason whether or not the judgment cites an accepted fact.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -293,6 +338,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Conflict", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)).Status);
     }
 
+    /// <summary>Mutates version, revision, provenance, or permissions during judgment and verifies the fact remains a draft.</summary>
     [Theory]
     [InlineData("version")]
     [InlineData("revision")]
@@ -317,6 +363,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Changes the version of an uncited fact from the judged history and checks that the whole judgment fails.</summary>
     [Fact]
     public async Task Every_supplied_historical_fact_is_rechecked_even_when_not_cited()
     {
@@ -339,6 +386,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)).Status);
     }
 
+    /// <summary>Changes the source of a supplied historical fact and rejects even a verdict that cites no historical IDs.</summary>
     [Fact]
     public async Task Changed_uncited_historical_source_rejects_the_whole_frame()
     {
@@ -358,6 +406,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)).Status);
     }
 
+    /// <summary>Checks that an outsider cannot use an administrator argument in place of stored authorization.</summary>
     [Fact]
     public async Task Forged_admin_does_not_authorize_read_or_judgment()
     {
@@ -373,6 +422,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Reconciles one draft successfully and verifies that an independent later judge failure does not undo it.</summary>
     [Fact]
     public async Task Sequential_first_commit_survives_later_provider_failure()
     {
@@ -387,6 +437,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == other.Id)).Status);
     }
 
+    /// <summary>Checks that missing lexical terms prevent dispatch and leave the generated fact unaccepted.</summary>
     [Fact]
     public async Task Unusable_lexical_seed_does_not_call_judge_or_accept()
     {
@@ -404,6 +455,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Checks that moving the operation to a different source rejects the draft before judgment.</summary>
     [Fact]
     public async Task Draft_from_another_entry_cannot_be_reconciled_in_scope()
     {
@@ -418,6 +470,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == oldScope.EntryId)).Status);
     }
 
+    /// <summary>Checks that cancellation, budget failure, and an unknown relation never transition a draft to accepted.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("budget")]
@@ -437,6 +490,7 @@ public sealed class TimelineFactPersistedReconciliationTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Changes the current source while the judge runs and checks that stale acceptance does not persist.</summary>
     [Fact]
     public async Task Changed_source_after_judgment_does_not_persist()
     {

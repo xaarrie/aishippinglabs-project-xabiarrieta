@@ -13,14 +13,21 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests strict conflict selections and the budget, proof, and failure boundaries of native adjudication.</summary>
 public sealed class TimelineFactReviewAdjudicationTests
 {
+    /// <summary>Locates internal static properties and helpers exposed to the fixture through reflection.</summary>
     internal const BindingFlags Static = BindingFlags.Static | BindingFlags.NonPublic;
+
+    /// <summary>Locates internal instance methods used by the fixture.</summary>
     internal const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    /// <summary>A complete selection of two alternatives and one intent in the expected wire shape.</summary>
     internal const string Valid = """
         {"components":[{"id":"c1","outcome":"Resolved","alternatives":[{"id":"a1","decision":"Keep"},{"id":"a2","decision":"Reject"}],"intents":[{"id":"i1","decision":"Apply"}]}]}
         """;
 
+    /// <summary>Resolves a business logic type and checks that it remains nonpublic.</summary>
     internal static Type Internal(string name)
     {
         var type = typeof(TimelineFactReviewPlanner).Assembly.GetType("ProjectTimeline.BusinessLogic." + name);
@@ -29,6 +36,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         return type;
     }
 
+    /// <summary>Constructs the derived selection contract for one component with the supplied or default alternative IDs.</summary>
     internal static object Contract(string[]? alternatives = null)
     {
         var expected = Internal("TimelineFactReviewExpectedSelection");
@@ -37,6 +45,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         return Activator.CreateInstance(Internal("TimelineFactReviewSelectionContract"), [items])!;
     }
 
+    /// <summary>Invokes a nonpublic instance method and propagates its original exception for assertions.</summary>
     internal static object Call(object target, string name, params object?[] arguments)
     {
         var method = target.GetType().GetMethod(name, Instance);
@@ -46,6 +55,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error.InnerException).Throw(); throw; }
     }
 
+    /// <summary>Parses typed selections and checks that a decision to reject differs from deferring the component.</summary>
     [Theory]
     [InlineData("Resolved", "Keep", "Apply")]
     [InlineData("Resolved", "Reject", "Reject")]
@@ -63,6 +73,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Equal(intent, output.GetProperty("components")[0].GetProperty("intents")[0].GetProperty("decision").GetString());
     }
 
+    /// <summary>Supplies malformed wire shapes, invalid identifiers and decisions, and requests beyond the contract bounds.</summary>
     public static IEnumerable<object[]> InvalidShapes()
     {
         foreach (var text in new[]
@@ -100,6 +111,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         }) yield return [text];
     }
 
+    /// <summary>Checks that invalid selections fail with a safe conflict rather than being interpreted as a decision.</summary>
     [Theory]
     [MemberData(nameof(InvalidShapes))]
     public void Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(string text)
@@ -109,9 +121,13 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Captures native HTTP requests and returns test-selected JSON replies.</summary>
     private sealed class SelectionHttp(Func<JsonElement, Task<string>> reply) : HttpMessageHandler
     {
+        /// <summary>Detached copies of requests in arrival order.</summary>
         public List<JsonElement> Requests { get; } = [];
+
+        /// <summary>Captures the request body before passing it to the scripted reply.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct)).RootElement.Clone();
@@ -119,13 +135,19 @@ public sealed class TimelineFactReviewAdjudicationTests
             return new(HttpStatusCode.OK) { Content = new StringContent(await reply(body), Encoding.UTF8, "application/json") };
         }
     }
+
+    /// <summary>Builds either a final completion with usage figures or an unexpected tool call for rejection tests.</summary>
     private static string Completion(string text, bool tool = false) => tool ? """
         {"id":"offline","model":"gpt-4o-mini","created":0,"choices":[{"index":0,"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{"id":"c","type":"function","function":{"name":"unexpected","arguments":"{}"}}]}}]}
         """ : JsonSerializer.Serialize(new { id = "offline", model = "gpt-4o-mini", created = 0,
             choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } },
             usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 } });
+
+    /// <summary>Extracts the structured input from the last user message in the native request.</summary>
     private static JsonElement Envelope(JsonElement body) => JsonDocument.Parse(body.GetProperty("messages").EnumerateArray()
         .Last(x => x.GetProperty("role").GetString() == "user").GetProperty("content").GetString()!).RootElement.Clone();
+
+    /// <summary>Replies for the exact IDs in the request by selecting the first choices or deferring all of them.</summary>
     private static string Selected(JsonElement body, bool unresolved = false)
     {
         var expected = Envelope(body).GetProperty("expected_selection");
@@ -134,19 +156,28 @@ public sealed class TimelineFactReviewAdjudicationTests
             alternatives = c.GetProperty("AlternativeIds").EnumerateArray().Select((id, i) => new { id = id.GetString(), decision = unresolved ? "Defer" : i == 0 ? "Keep" : "Reject" }),
             intents = c.GetProperty("IntentIds").EnumerateArray().Select((id, i) => new { id = id.GetString(), decision = unresolved ? "Defer" : i == 0 ? "Apply" : "Reject" }) }) });
     }
+
+    /// <summary>Creates the same request counter used by fact review.</summary>
     private static IAgentRequestTokenCounter Counter() => (IAgentRequestTokenCounter)Activator.CreateInstance(Internal("TimelineFactReviewRequestCounter"), nonPublic: true)!;
+
+    /// <summary>Starts the fixture's shared execution budget with the supplied input counter.</summary>
     private static AgentExecutionBudget Budget(IAgentRequestTokenCounter counter, CancellationToken ct = default) =>
         AgentExecutionBudget.Start(new(32, 4096, TimeSpan.FromMinutes(5)) { InputBudget = AgentModelPolicy.InputBudget() with { Counter = counter } }, ct);
+
+    /// <summary>Spends provider calls through the tracked client so counters and usage reflect real harness reservations.</summary>
     private static async Task Consume(CustomOpenAIClient client, AgentExecutionBudget budget, int count)
     {
         var leaf = (IChatClient)typeof(CustomOpenAIClient).GetMethod("GetTrackedChatClient", Instance)!.Invoke(client, ["gpt-4o-mini"])!;
         for (var i = 0; i < count; i++) await leaf.GetResponseAsync([new(ChatRole.User, "{}")], cancellationToken: budget.Token);
     }
+
+    /// <summary>Invokes internal adjudication with the captured evidence, trusted questions, and shared execution budget.</summary>
     private static async Task<object> Adjudicate(object assembly, TimelineFactReviewSnapshot snapshot, TimelineFactReviewEvidence evidence,
         TimelineFactOptimizationAgent agent, IAgentRequestTokenCounter counter, AgentExecutionBudget budget, CancellationToken ct = default)
     {
         var type = Internal("TimelineFactReviewConflictAdjudicator");
-        var method = type.GetMethod("AdjudicateAsync", Static); Assert.NotNull(method);
+        var method = type.GetMethod("AdjudicateAsync", Static);
+        Assert.NotNull(method);
         Task task;
         try { task = (Task)method.Invoke(null, [assembly, snapshot, evidence, agent, counter, budget, snapshot.Questions, ct])!; }
         catch (TargetInvocationException error) when (error.InnerException is not null)
@@ -155,6 +186,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         return task.GetType().GetProperty("Result")!.GetValue(task)!;
     }
 
+    /// <summary>Varies remaining provider calls and checks attempted components, retained decisions, and scoped evidence.</summary>
     [Theory]
     [InlineData(0, false)]
     [InlineData(1, false)]
@@ -168,6 +200,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         using var handler = new SelectionHttp(body => Task.FromResult(Completion(Envelope(body).TryGetProperty("expected_selection", out _) ? Selected(body, unresolved) : "{}")));
         using var http = new HttpClient(handler);
         var client = CustomOpenAIClient.CreateReviewClient("offline-fake", http);
+        // Leave only the requested number of calls for optional component adjudication.
         await Consume(client, budget, 32 - headroom);
         var evidence = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db, cancellationToken: budget.Token);
         var result = await Adjudicate(assembly, snapshot, evidence, new(new LocalCustomHarnessAgent(client)), counter, budget);
@@ -191,6 +224,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         }
     }
 
+    /// <summary>Injects failures into the first adjudication attempt and checks that there is no retry or question-only recovery.</summary>
     [Theory]
     [InlineData("json")]
     [InlineData("tool")]
@@ -221,6 +255,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Equal(59 - (fault == "read" ? 1 : 0), evidence.RemainingReads);
     }
 
+    /// <summary>Checks for existing faults and invalid input even when there are no provider calls left to spend.</summary>
     [Theory]
     [InlineData("sticky")]
     [InlineData("cancel")]
@@ -248,6 +283,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Equal(32, handler.Requests.Count); Assert.Equal(32, budget.ProviderCallCount);
     }
 
+    /// <summary>Checks that input admission or seed activation failure occurs before transport and cannot be converted into questions.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -283,6 +319,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Empty(handler.Requests); Assert.Equal(0, budget.ProviderCallCount); Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that the adjudication request contains its own complete historical answer context for both targets.</summary>
     [Fact]
     public async Task Own_complete_shared_historical_answer_scope_resolves_literal_references_without_inherited_proof()
     {
@@ -312,16 +349,31 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Contains("actual historical answer", contexts.GetRawText());
     }
 
+    /// <summary>Injects a callback just before configuring the native agent, after the request was measured.</summary>
     private sealed class BeforeRun(LocalCustomHarnessAgent inner, Action before) : ICustomAgent
     {
+        /// <summary>Accepts subscriptions without forwarding events from the inner agent.</summary>
         public event EventHandler<ProjectTimeline.BusinessLogic.Agents.Models.FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
-        public void Init(string name, string model, string instructions, List<AITool> tools) { before(); inner.Init(name, model, instructions, tools); }
+
+        /// <summary>Runs the injected callback and then initializes the native agent with the original arguments.</summary>
+        public void Init(string name, string model, string instructions, List<AITool> tools)
+        {
+            before();
+            inner.Init(name, model, instructions, tools);
+        }
+
+        /// <summary>Rejects untyped dispatch in this fixture.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+
+        /// <summary>Rejects typed dispatch without structured run options.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
+
+        /// <summary>Forwards the structured dispatch to the native agent.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
             => inner.RunAsync<T>(message, options, ct);
     }
 
+    /// <summary>Exhausts the budget between measurement and dispatch and checks that the later reservation fails rather than deferring.</summary>
     [Fact]
     public async Task Exhaustion_after_successful_measurement_is_a_reservation_failure_not_deferral()
     {
@@ -338,6 +390,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Equal(59, evidence.RemainingReads);
     }
 
+    /// <summary>Checks the native request for literal modeled quotes and the scoped durable input relationship despite canonicalization in the draft.</summary>
     [Fact]
     public async Task Original_modeled_quote_and_scoped_durable_input_are_sent_instead_of_canonical_substitution()
     {
@@ -365,6 +418,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         Assert.Equal("LiteralEvidenceOverlapOnly", Assert.Single(data.GetProperty("current_source").GetProperty("scope_related_inputs").EnumerateArray()).GetProperty("relationship").GetString());
     }
 
+    /// <summary>Walks the wire schema to verify closed required objects, bounded arrays, and only enums or bounded IDs.</summary>
     [Fact]
     public void Selection_wire_schema_is_closed_required_and_has_no_unbounded_arrays_or_free_text()
     {
@@ -393,6 +447,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         }
     }
 
+    /// <summary>Checks that mutating caller-owned IDs does not affect the contract and that unsupported expected ID sets fail construction.</summary>
     [Fact]
     public void Expected_contract_is_owned_and_refuses_nonrepresentable_or_duplicate_identifiers()
     {

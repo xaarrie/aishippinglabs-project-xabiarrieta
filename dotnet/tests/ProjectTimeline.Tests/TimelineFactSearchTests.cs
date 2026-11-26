@@ -9,8 +9,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests authorized fact search, evidence eligibility, and offline PostgreSQL query translation.</summary>
 public sealed class TimelineFactSearchTests
 {
+    /// <summary>Checks case-insensitive whole-word matching and ensures a pending claim is not searchable evidence.</summary>
     [Fact]
     public async Task Whole_lexeme_search_returns_accepted_evidence_not_pending_candidates()
     {
@@ -30,6 +32,7 @@ public sealed class TimelineFactSearchTests
         Assert.Equal(fact.Id, Assert.Single(await f.Search.SearchAsync("delivery")).Id);
     }
 
+    /// <summary>Checks that search, fetch, and plan validation all exclude facts with invalid, pending, future, or foreign provenance.</summary>
     [Theory]
     [InlineData("future")]
     [InlineData("foreignTimeline")]
@@ -58,7 +61,8 @@ public sealed class TimelineFactSearchTests
                 if (kind == "foreignProject")
                 {
                     var project = new Project { OwnerId = f.Actor.Id, Code = "other", Name = "Other" };
-                    raw.Add(project); projectId = project.Id;
+                    raw.Add(project);
+                    projectId = project.Id;
                 }
                 timeline = new Timeline { ProjectId = projectId, Code = "other", Name = "Other" };
                 raw.Add(timeline);
@@ -82,6 +86,7 @@ public sealed class TimelineFactSearchTests
         Assert.Contains("authorized effective scope", error.Message);
     }
 
+    /// <summary>Checks input and read budgets, normalized query caching, and the effect of revoking access.</summary>
     [Fact]
     public async Task Read_limits_are_enforced_and_every_read_reauthorizes()
     {
@@ -109,12 +114,16 @@ public sealed class TimelineFactSearchTests
         var reads = new TimelineFactReviewTools(f.Search);
         for (var i = 0; i < TimelineFactReviewTools.MaximumCalls; i++) await reads.fetch_facts([]);
         await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => reads.fetch_facts([fact.Id]));
-        f.Actor.IsActive = false; await f.Db.SaveChangesAsync();
+
+        // Persist revocation after successful reads to ensure those reads do not confer lasting access.
+        f.Actor.IsActive = false;
+        await f.Db.SaveChangesAsync();
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Search.SearchAsync("alice"));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Search.FetchAsync([fact.Id]));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Search.CoverageAsync());
     }
 
+    /// <summary>Checks that an empty search still rejects a mismatched timeline or unknown actor.</summary>
     [Fact]
     public async Task Foreign_scope_and_unknown_actor_are_rejected_even_for_empty_search()
     {
@@ -125,6 +134,7 @@ public sealed class TimelineFactSearchTests
             f.Scope, Guid.NewGuid(), false).SearchAsync(""));
     }
 
+    /// <summary>Checks that a generated fact stops being effective when its matching extraction is no longer completed.</summary>
     [Fact]
     public async Task Generated_accepted_fact_requires_matching_completed_extraction_and_addition()
     {
@@ -151,6 +161,7 @@ public sealed class TimelineFactSearchTests
         Assert.False(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
     }
 
+    /// <summary>Checks that missing or inconsistent generation records and non-effective fact states cannot qualify as evidence.</summary>
     [Theory]
     [InlineData("jobMissing")]
     [InlineData("proposalMissing")]
@@ -197,6 +208,7 @@ public sealed class TimelineFactSearchTests
         Assert.False(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
     }
 
+    /// <summary>Checks that generated search SQL filters, ranks, and limits rows without projecting document content or embeddings.</summary>
     [Fact]
     public void Npgsql_search_translates_filter_and_limit_without_connection_or_full_history_projection()
     {
@@ -216,49 +228,80 @@ public sealed class TimelineFactSearchTests
     }
 }
 
+/// <summary>Seeds an isolated in-memory project, timeline, and source for fact review tests.</summary>
 internal sealed class TimelineFactReviewFixture : IAsyncDisposable
 {
     private readonly string database = Guid.NewGuid().ToString();
     private readonly InMemoryDatabaseRoot root = new();
+
+    /// <summary>Guarded context used for normal application calls.</summary>
     public ProjectTimelineDbContext Db { get; }
+
+    /// <summary>Creates a guarded context for this fixture's unique store.</summary>
     public TimelineFactReviewFixture() => Db = new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
         .UseInMemoryDatabase(database, root).Options);
+
+    /// <summary>Opens the same store and model without application write guards for deliberately inconsistent fixtures.</summary>
     public DbContext Unguarded() => new(new DbContextOptionsBuilder().UseInMemoryDatabase(database, root).UseModel(Db.Model).Options);
+
+    /// <summary>Actor seeded as both owner and source author.</summary>
     public User Actor { get; } = new() { Email = "review@example.test", DisplayName = "Author", PasswordHash = "test" };
+
+    /// <summary>Project that owns the fixture timeline.</summary>
     public Project Project { get; } = new() { Code = "P", Name = "Project" };
+
+    /// <summary>Timeline shared by the original and later fixture sources.</summary>
     public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+
+    /// <summary>Current source, with whitespace in the original text for provenance checks.</summary>
     public TimelineEntry Entry { get; private set; } = new() { EntryNumber = 2, Title = "  Original\nTitle  ", Content = "Alice owns delivery.\nBob owns testing.  " };
+
+    /// <summary>Identifiers that bind operations to the current source within the project and timeline.</summary>
     public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+
+    /// <summary>Creates a search scoped to the current source and the fixture actor.</summary>
     public TimelineFactSearch Search => new(Db, Scope, Actor.Id, false);
+
+    /// <summary>Creates and saves the connected actor, project, timeline, and source.</summary>
     public static async Task<TimelineFactReviewFixture> CreateAsync()
     {
         var f = new TimelineFactReviewFixture();
-        f.Project.OwnerId = f.Actor.Id; f.Timeline.ProjectId = f.Project.Id;
-        f.Entry.TimelineId = f.Timeline.Id; f.Entry.AuthorId = f.Actor.Id;
+        f.Project.OwnerId = f.Actor.Id;
+        f.Timeline.ProjectId = f.Project.Id;
+        f.Entry.TimelineId = f.Timeline.Id;
+        f.Entry.AuthorId = f.Actor.Id;
         f.Db.AddRange(f.Actor, f.Project, f.Timeline, f.Entry);
         await f.Db.SaveChangesAsync();
         return f;
     }
-    // Explicitly advance only tests that need a new reconciliation source; accepted evidence stays immutable.
+
+    /// <summary>Advances to a new reconciliation source without modifying the original accepted evidence.</summary>
     public async Task NewSourceAsync()
     {
         var source = new TimelineEntry { TimelineId = Timeline.Id, AuthorId = Actor.Id,
             EntryNumber = await Db.TimelineEntries.Where(x => x.TimelineId == Timeline.Id).MaxAsync(x => x.EntryNumber) + 1,
             Title = Entry.Title, Content = Entry.Content };
-        Db.Add(source); await Db.SaveChangesAsync();
+        Db.Add(source);
+        await Db.SaveChangesAsync();
         Entry = source;
     }
+
+    /// <summary>Prepares one quoted candidate against the persisted timeline revision.</summary>
     public async Task<TimelineFactProposal> PrepareAsync(string quote, string entity)
     {
         var revision = await Db.Timelines.AsNoTracking().Where(x => x.Id == Timeline.Id).Select(x => x.FactRevision).SingleAsync();
         return await new TimelineFactService(Db).PrepareAsync(Scope, Actor.Id, false, revision,
             new([new(quote, entity, "Person", quote)], [], []));
     }
+
+    /// <summary>Prepares and accepts one candidate, then returns the fact created by its review.</summary>
     public async Task<TimelineFact> AcceptAsync(string quote, string entity)
     {
         var proposal = await PrepareAsync(quote, entity);
         await new TimelineFactService(Db).AcceptAsync(Scope, proposal.Id, Actor.Id, false);
         return await Db.TimelineFacts.SingleAsync(x => x.CreationReviewId == proposal.Id);
     }
+
+    /// <summary>Disposes the fixture's guarded context.</summary>
     public ValueTask DisposeAsync() => Db.DisposeAsync();
 }

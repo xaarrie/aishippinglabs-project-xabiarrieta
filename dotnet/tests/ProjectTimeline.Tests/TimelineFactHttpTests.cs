@@ -16,14 +16,17 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises fact generation, reconciliation and continuation through the HTTP contract with offline providers.</summary>
 public sealed class TimelineFactHttpTests
 {
+    /// <summary>Requires a successful response before inspecting its JSON representation.</summary>
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Invalid explanation text avoids provider execution, and a provider failure leaves the stored conflict unchanged.</summary>
     [Theory]
     [InlineData("  ", HttpStatusCode.BadRequest, 0)]
     [InlineData("The roles refer to different years.", HttpStatusCode.BadGateway, 1)]
@@ -50,6 +53,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal("Conflict", (await h.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id)).Status);
     }
 
+    /// <summary>Reconciliation is bodyless even with chunked transfer, and rejected input cannot construct a provider.</summary>
     [Theory]
     [InlineData(false, "{}")]
     [InlineData(true, " ")]
@@ -66,6 +70,7 @@ public sealed class TimelineFactHttpTests
         Assert.Empty(await h.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Only an active actor with write access may reach reconciliation provider construction.</summary>
     [Theory]
     [InlineData("anonymous", HttpStatusCode.Unauthorized)]
     [InlineData("outsider", HttpStatusCode.Forbidden)]
@@ -97,9 +102,13 @@ public sealed class TimelineFactHttpTests
         Assert.Empty(await h.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Targets the fixture entry's continuation route, not its generation or acceptance routes.</summary>
     private static string DiscardPath(TimelineFactHttpHost h) => $"/api/entries/{h.Entry.Id}/fact-generation/discard-unsupported";
+
+    /// <summary>Sends only the expected generation identity; candidate authority remains on the server.</summary>
     private static string DiscardBody(Guid generationId) => JsonSerializer.Serialize(new { expectedGenerationId = generationId });
 
+    /// <summary>Checks one-to-one agreement between pending wire facts and stored additions, with no acceptance or embeddings.</summary>
     private static async Task AssertDraftsAsync(TimelineFactHttpHost h, Guid generation, JsonElement state, int count)
     {
         var additions = await h.Db.TimelineFactAdditions.AsNoTracking().Where(x => x.ProposalId == generation).ToArrayAsync();
@@ -129,6 +138,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.ReconciliationCalls);
     }
 
+    /// <summary>Creates rejected or clarification-bound feedback through guarded extraction, optionally carrying an actual recorded answer.</summary>
     internal static async Task<TimelineFactJob> SeedRejectedAsync(TimelineFactHttpHost h, int supported = 17,
         int unsupported = 1, bool clarification = false, bool carriedAnswer = false)
     {
@@ -139,6 +149,7 @@ public sealed class TimelineFactHttpTests
         await LeaseAsync(h, job);
         if (carriedAnswer)
         {
+            // Record a real answer before creating the generation that references its evidence.
             await h.Db.StageEntryQuestionsForLeaseAsync(job.Id, "http-fixture", job.Version, [new("owner", "Who owns delivery?")]);
             await h.Db.SaveChangesAsync();
             var question = await h.Db.TimelineEntryClarifications.SingleAsync();
@@ -167,6 +178,7 @@ public sealed class TimelineFactHttpTests
         return job;
     }
 
+    /// <summary>Assigns the fixture worker a live lease and reserves the current extraction revision.</summary>
     private static async Task LeaseAsync(TimelineFactHttpHost h, TimelineFactJob job)
     {
         job.State = "Running";
@@ -177,6 +189,7 @@ public sealed class TimelineFactHttpTests
         await h.Db.SaveChangesAsync();
     }
 
+    /// <summary>Reads complete findings, then creates exactly seventeen canonical drafts without a provider call or acceptance.</summary>
     [Fact]
     public async Task Discard_http_mixed_batch_exposes_findings_then_keeps_exactly_17_generated_without_provider_or_acceptance()
     {
@@ -257,6 +270,7 @@ public sealed class TimelineFactHttpTests
         Assert.All(await h.Db.TimelineFactJobs.ToListAsync(), x => Assert.Equal("Extraction", x.Kind));
     }
 
+    /// <summary>Excluding every finding yields an explicit empty result rather than an accepted fact set.</summary>
     [Fact]
     public async Task Discard_http_all_unsupported_returns_existing_explicit_empty_state()
     {
@@ -271,6 +285,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Uses the host store and model without domain save guards to stage deliberately inconsistent fixture data.</summary>
     private static DbContext RawDatabase(TimelineFactHttpHost h)
     {
         var builder = new DbContextOptionsBuilder();
@@ -279,6 +294,7 @@ public sealed class TimelineFactHttpTests
         return new(builder.UseModel(h.Db.Model).Options);
     }
 
+    /// <summary>Captures persisted generation and review state for side-effect checks around reads and rejected requests.</summary>
     private static async Task<string> StoreSnapshotAsync(TimelineFactHttpHost h) => JsonSerializer.Serialize(new
     {
         Jobs = await h.Db.TimelineFactJobs.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync(),
@@ -295,13 +311,17 @@ public sealed class TimelineFactHttpTests
             .Select(x => new { x.Id, x.Question, x.Answer, x.AnsweredById, x.AnsweredAtUtc, x.Version }).ToArrayAsync()
     });
 
+    /// <summary>Captures mapped persisted state with a fresh tracker so rejected reconciliation writes cannot hide in tracked values.</summary>
     private static async Task<string> ReconciliationStoreSnapshotAsync(TimelineFactHttpHost h)
     {
         var options = (DbContextOptions<ProjectTimelineDbContext>)h.Db.GetService<IDbContextOptions>();
         await using var db = new ProjectTimelineDbContext(options);
+
+        // Normalize vectors to their values so equality includes stored embedding contents.
         static SortedDictionary<string, object?> Scalars(ProjectTimelineDbContext context, object entity) =>
             new(context.Entry(entity).Properties.ToDictionary(x => x.Metadata.Name,
                 x => x.CurrentValue is Pgvector.Vector vector ? (object?)vector.ToArray() : x.CurrentValue));
+
         return JsonSerializer.Serialize(new
         {
             Facts = (await db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()).Select(x => Scalars(db, x)),
@@ -316,6 +336,7 @@ public sealed class TimelineFactHttpTests
         });
     }
 
+    /// <summary>Requires the continuation-specific refresh response rather than proposal regeneration advice.</summary>
     private static async Task AssertDiscardConflictAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -324,6 +345,7 @@ public sealed class TimelineFactHttpTests
         Assert.DoesNotContain("regenerate", error, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Reading findings is side-effect free and taking the successor path preserves verified answer lineage.</summary>
     [Fact]
     public async Task Discard_findings_get_is_side_effect_free_and_actual_answer_evidence_keeps_validated_lineage()
     {
@@ -356,6 +378,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Reports closed issue categories and unsupported findings precisely without rewriting the audit payload.</summary>
     [Theory]
     [InlineData("Numeric")]
     [InlineData("Date")]
@@ -395,6 +418,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(audit, (await h.Db.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == job.Id)).ExtractionFeedbackJson);
     }
 
+    /// <summary>A reader may inspect findings but cannot use them to authorize the continuation write.</summary>
     [Theory]
     [InlineData("anonymous", HttpStatusCode.Unauthorized)]
     [InlineData("outsider", HttpStatusCode.Forbidden)]
@@ -435,6 +459,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Earlier read eligibility does not carry authority if either the actor or source author loses access.</summary>
     [Theory]
     [InlineData("actor-permission")]
     [InlineData("author-inactive")]
@@ -464,6 +489,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(before, await StoreSnapshotAsync(h));
     }
 
+    /// <summary>Ineligible jobs or inconsistent persisted evidence cannot authorize continuation or change the store.</summary>
     [Theory]
     [InlineData("Pending")]
     [InlineData("Running")]
@@ -573,6 +599,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Neither a real open clarification nor forged answer lineage may be discarded via continuation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -602,6 +629,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(before, await StoreSnapshotAsync(h));
     }
 
+    /// <summary>Only a bounded request containing a valid expected generation ID can reach the continuation operation.</summary>
     [Theory]
     [InlineData(false, "missing")]
     [InlineData(false, "null")]
@@ -635,6 +663,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>The continuation body limit is inclusive with or without a known content length.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -648,6 +677,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Stale and replayed predecessor IDs produce conflicts without creating a second successor.</summary>
     [Fact]
     public async Task Discard_http_stale_and_repeated_generations_conflict_without_duplicate_successors()
     {
@@ -678,6 +708,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Disposing a host does not delete a store supplied and owned by its caller.</summary>
     [Fact]
     public async Task Http_host_disposal_preserves_externally_owned_database()
     {
@@ -693,17 +724,24 @@ public sealed class TimelineFactHttpTests
         finally { await owner.Database.EnsureDeletedAsync(); }
     }
 
+    /// <summary>Creates overlapping drafts so later reconciliation turns can test refreshed accepted history.</summary>
     private sealed class ThreeOverlappingFacts : ITimelineFactProvider
     {
+        /// <summary>Marks generation with an offline model identifier.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Returns three related, source-grounded candidates in fixture order.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([
                 new("Alice owns delivery.", "alice", "Person", "Alice owns delivery."),
                 new("Alice coordinates delivery.", "alice", "Person", "Alice coordinates delivery."),
                 new("Alice verifies delivery.", "alice", "Person", "Alice verifies delivery.")]);
+
+        /// <summary>Fails if a request tries to run embedding work synchronously.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException("No embedding execution");
     }
 
+    /// <summary>Generates three drafts through HTTP and returns their public IDs for reconciliation.</summary>
     private static async Task<Guid[]> GenerateThreeAsync(TimelineFactHttpHost h)
     {
         h.Entry.Content = "Alice owns delivery. Alice coordinates delivery. Alice verifies delivery.";
@@ -718,6 +756,7 @@ public sealed class TimelineFactHttpTests
         return facts.OrderBy(x => x.GetProperty("claim").GetString()).Select(x => x.GetProperty("id").GetGuid()).ToArray();
     }
 
+    /// <summary>Passes a scripted verdict through the bodyless route and checks the resulting status.</summary>
     private static async Task ReconcileHttpAsync(TimelineFactHttpHost h, Guid id, string status)
     {
         using var response = await h.PostAsync($"/api/entries/{h.Entry.Id}/fact-reconciliation/{id}");
@@ -730,6 +769,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal("BoundedLexicalSearchNotExhaustive", result.GetProperty("coverage").GetProperty("searchStatus").GetString());
     }
 
+    /// <summary>Checks the candidate in the new search frame and returns the frame's evidence identities.</summary>
     private static Guid[] AssertFreshFrame(TimelineFactHttpHost h, int start, Guid expectedCandidate, out string inputId)
     {
         var first = h.ReconciliationRequests[start]["messages"]!.AsArray();
@@ -747,6 +787,7 @@ public sealed class TimelineFactHttpTests
         return tool["facts"]!.AsArray().Select(x => Guid.Parse(x!["id"]!.GetValue<string>())).ToArray();
     }
 
+    /// <summary>Each draft gets a fresh accepted search, while the public entry remains pending until unresolved siblings are handled.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -803,6 +844,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(6, h.ReconciliationCalls);
     }
 
+    /// <summary>A genuinely invalidated sibling no longer prevents entry acceptance when the remaining draft is accepted.</summary>
     [Fact]
     public async Task Last_draft_accepts_entry_with_genuinely_clarification_invalidated_sibling()
     {
@@ -847,6 +889,7 @@ public sealed class TimelineFactHttpTests
         Assert.Empty(await final.TimelineFactInvalidations.ToListAsync()); // Clarification revision is the actual cause, not a legacy proposal invalidation.
     }
 
+    /// <summary>Separates generation from acceptance on the wire and locks accepted source evidence against later edits.</summary>
     [Fact]
     public async Task Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks()
     {
@@ -925,6 +968,7 @@ public sealed class TimelineFactHttpTests
         Assert.False(state.GetProperty("refreshRequired").GetBoolean());
     }
 
+    /// <summary>Authorized reads use persisted conflict reasons and related facts without recalling the provider.</summary>
     [Fact]
     public async Task Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall()
     {
@@ -1016,6 +1060,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(2, h.ReconciliationCalls);
     }
 
+    /// <summary>Ambiguous, draft or refresh-required states cannot expose conflict details as current evidence.</summary>
     [Fact]
     public async Task Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details()
     {
@@ -1057,8 +1102,11 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(2, h.ReconciliationCalls);
     }
 
+    /// <summary>Recognized serialization failures return a safe conflict while leaving the full persisted snapshot unchanged.</summary>
     [Theory]
-    [InlineData("raw")] [InlineData("update")] [InlineData("observed")]
+    [InlineData("raw")]
+    [InlineData("update")]
+    [InlineData("observed")]
     public async Task Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(string shape)
     {
         var probe = new TimelineFactPersistedReconciliationTests.SerializationSaveProbe();
@@ -1082,6 +1130,7 @@ public sealed class TimelineFactHttpTests
         Assert.True(before == await ReconciliationStoreSnapshotAsync(h));
     }
 
+    /// <summary>Provider failure returns a safe error without altering any stored reconciliation state.</summary>
     [Fact]
     public async Task Reconciliation_http_provider_failure_is_sanitized_and_preserves_all_state()
     {
@@ -1101,6 +1150,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(1, h.ReconciliationCalls);
     }
 
+    /// <summary>Unauthorized or inactive identities are rejected before the agent factory is touched.</summary>
     [Theory]
     [InlineData("anonymous", HttpStatusCode.Unauthorized)]
     [InlineData("outsider", HttpStatusCode.Forbidden)]
@@ -1129,6 +1179,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>HTTP enforces JSON shape and size independently of how the request body is transferred.</summary>
     [Theory]
     [InlineData(false, "malformed", HttpStatusCode.BadRequest)]
     [InlineData(true, "malformed", HttpStatusCode.BadRequest)]
@@ -1153,6 +1204,7 @@ public sealed class TimelineFactHttpTests
         Assert.Empty(await h.Db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Valid JSON at exactly the 64 KiB ceiling is admitted through both body transport paths.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1165,6 +1217,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(1, h.AgentConstructions);
     }
 
+    /// <summary>Acceptance is bodyless and does not allow request content to supply readiness or additions.</summary>
     [Theory]
     [InlineData(false, "{}")]
     [InlineData(true, "{}")]
@@ -1183,6 +1236,7 @@ public sealed class TimelineFactHttpTests
         Assert.Empty(await h.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Activation is a bodyless, source-preserving write; replay and reads do not duplicate it.</summary>
     [Fact]
     public async Task Activation_is_bodyless_idempotent_source_preserving_and_get_is_safe()
     {
@@ -1217,6 +1271,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(source, (await h.Db.TimelineEntries.AsNoTracking().SingleAsync()).Content);
     }
 
+    /// <summary>Answers are bound to the question index and prior proposal stored for the entry.</summary>
     [Fact]
     public async Task Clarification_binds_previous_id_and_question_index_to_stored_proposal()
     {
@@ -1239,6 +1294,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal("Clarification", Assert.Single(await h.Db.TimelineFacts.ToListAsync()).SourceKind);
     }
 
+    /// <summary>Only a current proposal belonging to the requested entry can activate facts.</summary>
     [Fact]
     public async Task Stale_missing_and_cross_entry_ids_do_not_activate_facts()
     {
@@ -1264,6 +1320,7 @@ public sealed class TimelineFactHttpTests
         Assert.Single(await h.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Neither lazy construction nor execution failures expose private error details in the HTTP response.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -1282,6 +1339,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal("Generated", (await h.Db.TimelineFactProposals.SingleAsync()).Status);
     }
 
+    /// <summary>Invalid backfill ranges or page sizes fail validation without provider construction.</summary>
     [Theory]
     [InlineData(-1, 2, 50)]
     [InlineData(3, 2, 50)]
@@ -1296,6 +1354,7 @@ public sealed class TimelineFactHttpTests
         Assert.Equal(0, h.AgentConstructions);
     }
 
+    /// <summary>Backfill queues only the bounded range, supports resumption and never duplicates or executes queued work.</summary>
     [Fact]
     public async Task Backfill_is_bounded_resumable_idempotent_enqueue_only()
     {

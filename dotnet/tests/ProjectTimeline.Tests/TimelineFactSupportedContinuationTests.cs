@@ -9,11 +9,15 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Covers continuation from rejected extraction evidence, including provenance, authorization and guarded writes.</summary>
 public sealed class TimelineFactSupportedContinuationTests
 {
+    /// <summary>Builds a rejected or clarification-bound generation through real staging APIs in an isolated store.</summary>
     private sealed class Fixture
     {
         private readonly string database = Guid.NewGuid().ToString();
+
+        /// <summary>Creates a guarded tracker and scopes each optional boundary probe to that context.</summary>
         public ProjectTimelineDbContext Db(params IInterceptor[] interceptors)
         {
             var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
@@ -21,6 +25,8 @@ public sealed class TimelineFactSupportedContinuationTests
             foreach (var probe in interceptors.OfType<BoundaryFailure>()) QueryFailure.Instance.Arm(db, probe);
             return db;
         }
+
+        /// <summary>Shares the EF model and store without save guards for deliberate fixture corruption.</summary>
         public DbContext Raw()
         {
             using var db = Db();
@@ -36,8 +42,11 @@ public sealed class TimelineFactSupportedContinuationTests
         public Guid? AnswerId;
         public string FeedbackJson = "";
         public string InputJson = "";
+
+        /// <summary>Uses the persisted source entry and its containing project and timeline.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
 
+        /// <summary>Persists a source, optionally carries a real answer, and saves feedback under a valid worker lease.</summary>
         public async Task Initialize(int supported = 17, int unsupported = 1, bool carriedAnswer = false,
             bool needsClarification = false)
         {
@@ -52,6 +61,7 @@ public sealed class TimelineFactSupportedContinuationTests
             await Lease(db, job);
             if (carriedAnswer)
             {
+                // Submit the answer through the service, then let the successor carry its stored lineage.
                 AnswerGenerationId = job.Id;
                 await db.StageEntryQuestionsForLeaseAsync(job.Id, "fixture", job.Version,
                     [new("owner", "Who owns delivery?")]);
@@ -80,6 +90,7 @@ public sealed class TimelineFactSupportedContinuationTests
             InputJson = job.ExtractionInputJson!;
         }
 
+        /// <summary>Reserves the current revision and grants the offline fixture a live lease for guarded staging.</summary>
         private static async Task Lease(ProjectTimelineDbContext db, TimelineFactJob job)
         {
             job.State = "Running";
@@ -90,6 +101,7 @@ public sealed class TimelineFactSupportedContinuationTests
             await db.SaveChangesAsync();
         }
 
+        /// <summary>Freezes successor input from its predecessor and supersedes the previous work before saving.</summary>
         public async Task<TimelineFactJob> PendingSuccessor(ProjectTimelineDbContext db, Guid? predecessorId = null)
         {
             var job = TimelineFactProcessing.NewExtractionJob(Entry);
@@ -101,6 +113,7 @@ public sealed class TimelineFactSupportedContinuationTests
             return job;
         }
 
+        /// <summary>Rewrites only persisted feedback to test validation of an inconsistent historical record.</summary>
         public async Task MutateFeedback(Func<TimelineExtractionFeedback, TimelineExtractionFeedback> mutate)
         {
             await using var raw = Raw();
@@ -110,6 +123,7 @@ public sealed class TimelineFactSupportedContinuationTests
             await raw.SaveChangesAsync();
         }
 
+        /// <summary>Calls continuation with the stored generation and owner unless the test overrides them.</summary>
         public Task<Guid> Continue(ProjectTimelineDbContext db, Guid? actor = null, bool administrator = false,
             Guid? expected = null) => new TimelineFactService(db).ContinueSupportedAsync(
                 Scope, actor ?? Actor.Id, administrator, expected ?? GenerationId);
@@ -117,20 +131,30 @@ public sealed class TimelineFactSupportedContinuationTests
 
     // These failures simulate typed provider exceptions without opening PostgreSQL. InMemory
     // proves only boundary translation here, never relational rollback or race semantics.
-    // EF caches materialization interceptors as singletons; keep the probe itself context-owned.
+    /// <summary>Routes materialization to context-owned probes despite EF caching the interceptor as a singleton.</summary>
     private sealed class QueryFailure : IMaterializationInterceptor
     {
+        /// <summary>Shares the dispatcher without sharing an armed probe between contexts.</summary>
         public static readonly QueryFailure Instance = new();
         private readonly ConditionalWeakTable<DbContext, BoundaryFailure> probes = new();
+
+        /// <summary>Registers the one probe allowed to observe this context's reads.</summary>
         public void Arm(DbContext db, BoundaryFailure probe) => probes.Add(db, probe);
+
+        /// <summary>Leaves unarmed reads unchanged and routes armed reads to the boundary check.</summary>
         public object InitializedInstance(MaterializationInterceptionData data, object entity) =>
             probes.TryGetValue(data.Context, out var probe) ? probe.InitializedInstance(data, entity) : entity;
     }
 
+    /// <summary>Injects the same exception instance at a selected read or save boundary.</summary>
     private sealed class BoundaryFailure(Exception failure, string boundary) : SaveChangesInterceptor
     {
         private int saves;
+
+        /// <summary>Confirms the selected boundary was actually reached.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Counts save attempts and throws only for the selected write boundary.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken ct = default)
         {
@@ -142,6 +166,7 @@ public sealed class TimelineFactSupportedContinuationTests
             }
             return ValueTask.FromResult(result);
         }
+        /// <summary>Distinguishes the initial read from reads after the first save attempt.</summary>
         public object InitializedInstance(MaterializationInterceptionData data, object entity)
         {
             if (boundary == "continue-query" || boundary == "continue-query-after-save" && saves == 1)
@@ -153,9 +178,11 @@ public sealed class TimelineFactSupportedContinuationTests
         }
     }
 
+    /// <summary>Lists the preparation and continuation boundaries exercised by the translation theories.</summary>
     private static readonly string[] FailureBoundaries =
         ["prepare-save", "continue-save-one", "continue-save-two", "continue-query", "continue-query-after-save"];
 
+    /// <summary>Builds typed provider failures and similarly worded controls without opening a connection.</summary>
     private static Exception ProviderFailure(string wrapper, string state)
     {
         var postgres = new PostgresException("PRIVATE_PROVIDER_DETAIL", "ERROR", "ERROR", state);
@@ -174,6 +201,7 @@ public sealed class TimelineFactSupportedContinuationTests
         };
     }
 
+    /// <summary>Chooses the public operation that reaches the configured interceptor boundary.</summary>
     private static async Task InvokeBoundary(Fixture f, ProjectTimelineDbContext db, string boundary)
     {
         if (boundary == "prepare-save")
@@ -183,6 +211,7 @@ public sealed class TimelineFactSupportedContinuationTests
         else await f.Continue(db);
     }
 
+    /// <summary>Crosses each boundary with the supported SQL states and exception shapes.</summary>
     public static IEnumerable<object[]> KnownProviderConflictCases()
     {
         foreach (var boundary in FailureBoundaries)
@@ -191,6 +220,7 @@ public sealed class TimelineFactSupportedContinuationTests
             yield return [boundary, state, wrapper];
     }
 
+    /// <summary>Recognized provider conflicts expose a refresh or regeneration message without the original payload.</summary>
     [Theory]
     [MemberData(nameof(KnownProviderConflictCases))]
     public async Task Known_typed_provider_conflicts_become_sanitized_service_conflicts(string boundary, string state, string wrapper)
@@ -209,6 +239,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Null(error.InnerException);
     }
 
+    /// <summary>Supplies negative controls for unrelated states, wrappers and misleading message text.</summary>
     public static IEnumerable<object[]> UnrelatedFailureCases()
     {
         foreach (var boundary in FailureBoundaries)
@@ -220,6 +251,7 @@ public sealed class TimelineFactSupportedContinuationTests
         }
     }
 
+    /// <summary>An unrecognized failure must propagate as the same exception object.</summary>
     [Theory]
     [MemberData(nameof(UnrelatedFailureCases))]
     public async Task Nonconflict_states_programming_errors_and_unknown_wrappers_preserve_the_actual_exception(
@@ -235,6 +267,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Same(original, actual);
     }
 
+    /// <summary>EF optimistic conflicts retain the same sanitized mapping on all three save paths.</summary>
     [Theory]
     [InlineData("prepare-save")]
     [InlineData("continue-save-one")]
@@ -250,6 +283,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal("Concurrent timeline change; regenerate the proposal.", error.Message);
     }
 
+    /// <summary>Creates one draft per supported finding with canonical quote provenance, without acceptance or embedding.</summary>
     [Fact]
     public async Task Mixed_batch_preserves_every_supported_candidate_as_generated_canonical_additions()
     {
@@ -313,6 +347,7 @@ public sealed class TimelineFactSupportedContinuationTests
             .AcceptAsync(f.Scope, successor, f.Actor.Id, false));
     }
 
+    /// <summary>An all-excluded batch still records explicit completion with no effective facts.</summary>
     [Fact]
     public async Task All_unsupported_is_an_explicit_empty_generated_result_not_effective_facts()
     {
@@ -332,6 +367,7 @@ public sealed class TimelineFactSupportedContinuationTests
         await db.ReadReconciliationEvidenceAsync(f.Entry, id);
     }
 
+    /// <summary>Open issues disqualify a nominally supported finding; surviving text stays intact as its indices are compacted.</summary>
     [Fact]
     public async Task Supported_with_issues_is_excluded_and_retained_indices_are_rebased_without_rewriting_text()
     {
@@ -351,6 +387,7 @@ public sealed class TimelineFactSupportedContinuationTests
             support.Select(x => additions[x.AdditionId!.Value].Claim));
     }
 
+    /// <summary>Successor spans change generation identity while retaining the actual question and answer lineage.</summary>
     [Fact]
     public async Task Carried_answers_keep_actual_lineage_but_every_span_is_rebound_to_successor_generation()
     {
@@ -390,6 +427,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal(f.FeedbackJson, (await db.TimelineFactJobs.SingleAsync(x => x.Id == f.GenerationId)).ExtractionFeedbackJson);
     }
 
+    /// <summary>Only an active actor with the required persisted role or project grant can continue.</summary>
     [Theory]
     [InlineData("None", false, true, false)]
     [InlineData("Reader", false, true, false)]
@@ -426,6 +464,7 @@ public sealed class TimelineFactSupportedContinuationTests
         }
     }
 
+    /// <summary>A valid request actor cannot substitute for an inactive or unauthorized source author.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -450,6 +489,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal(1, await db.TimelineFactJobs.CountAsync());
     }
 
+    /// <summary>Validation covers the entire feedback record before superseding it, including findings that would be excluded.</summary>
     [Theory]
     [InlineData("unknown-retained")]
     [InlineData("unknown-excluded")]
@@ -504,6 +544,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Only a qualifying rejected generation can continue; worker states and other failures cannot authorize it.</summary>
     [Theory]
     [InlineData("Pending")]
     [InlineData("Running")]
@@ -532,6 +573,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Continuation cannot discard a genuine pending question or change its generation.</summary>
     [Fact]
     public async Task Genuine_clarification_remains_waiting_and_no_answer_or_question_is_discarded()
     {
@@ -546,6 +588,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Matching source text alone cannot revive a stale generation after an intervening edit or revision change.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("restore")]
@@ -582,6 +625,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Replaying the predecessor ID cannot replace its completed successor or reinsert its additions.</summary>
     [Fact]
     public async Task Repeated_request_cannot_supersede_the_completed_successor_or_duplicate_additions()
     {
@@ -597,6 +641,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Single(await repeated.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Continuation must not commit unrelated tracked changes together with generation work.</summary>
     [Theory]
     [InlineData("unsaved-source")]
     [InlineData("unsaved-user")]
@@ -614,6 +659,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal(f.Entry.Title, (await verify.TimelineEntries.SingleAsync()).Title);
     }
 
+    /// <summary>A directly assembled completion cannot replace authorization obtained through the guarded staging flow.</summary>
     [Fact]
     public async Task Direct_pending_completion_cannot_forge_the_staged_authorization()
     {
@@ -636,6 +682,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await verify.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Trusted staging authorizes only its exact successor payload, not added writes or modified draft evidence.</summary>
     [Theory]
     [InlineData("claim")]
     [InlineData("quote")]
@@ -687,6 +734,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal("Writer", (await verify.Users.SingleAsync()).DisplayName);
     }
 
+    /// <summary>Saving revalidates the source, revision and both principals against independently persisted state.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("revision")]
@@ -727,6 +775,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await verify.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>The public service contract accepts a generation identity but leaves candidate selection and evidence on the server.</summary>
     [Fact]
     public void Continuation_contract_has_no_client_candidate_evidence_or_approval_parameters()
     {
@@ -739,6 +788,7 @@ public sealed class TimelineFactSupportedContinuationTests
             stage.GetParameters().Select(x => x.ParameterType));
     }
 
+    /// <summary>A scope mismatch must leave the persisted generation unchanged.</summary>
     [Theory]
     [InlineData("project")]
     [InlineData("timeline")]
@@ -763,6 +813,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Existing reconciliation or inconsistent frozen input disqualifies the source from continuation.</summary>
     [Theory]
     [InlineData("accepted")]
     [InlineData("fact")]
@@ -786,6 +837,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal(1, await db.TimelineFactJobs.CountAsync());
     }
 
+    /// <summary>Neither completed successor support nor historical predecessor input and feedback may be rewritten.</summary>
     [Theory]
     [InlineData("replace-feedback")]
     [InlineData("clear-feedback")]
@@ -810,6 +862,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Equal(f.InputJson, previous.ExtractionInputJson);
     }
 
+    /// <summary>Stored answer text and author permission are checked before creating a successor.</summary>
     [Theory]
     [InlineData("actual-answer")]
     [InlineData("answer-author")]
@@ -830,6 +883,7 @@ public sealed class TimelineFactSupportedContinuationTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>A second staged context cannot overwrite or duplicate a successor already completed by the first.</summary>
     [Fact]
     public async Task Two_staged_contexts_cannot_complete_the_same_successor_twice()
     {

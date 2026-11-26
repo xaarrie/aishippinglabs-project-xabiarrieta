@@ -7,8 +7,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests literal evidence delivery, read budgets, and fault sharing across fact-review conversations.</summary>
 public sealed class TimelineFactReviewEvidenceTests
 {
+    /// <summary>Checks that current-source paging preserves UTF-16 boundaries and applies byte and delivery limits independently per conversation.</summary>
     [Fact]
     public async Task Current_source_expansion_is_literal_surrogate_safe_bounded_and_conversation_local()
     {
@@ -17,8 +19,10 @@ public sealed class TimelineFactReviewEvidenceTests
         await f.Db.SaveChangesAsync();
         var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
         var operation = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db);
-        var first = operation.CreateConversation(); var second = operation.CreateConversation();
+        var first = operation.CreateConversation();
+        var second = operation.CreateConversation();
         var candidate = new TimelineFactCandidate("boundary", "x", "Requirement", f.Entry.Content.Substring(250, 30));
+        // Seed both views through the same preparation step used by the review operation.
         var method = typeof(TimelineFactReviewTools).GetMethod("PrepareCurrentSource", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var firstEnvelope = JsonSerializer.SerializeToElement(method.Invoke(first, [snapshot, new[] { new TimelineFactReviewCandidate(Guid.NewGuid(), candidate) }]));
         method.Invoke(second, [snapshot, new[] { new TimelineFactReviewCandidate(Guid.NewGuid(), candidate) }]);
@@ -46,6 +50,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Same(error, Record.Exception(second.ThrowIfFailed));
     }
 
+    /// <summary>Verifies that views share passage IDs and the read counter but track delivery separately.</summary>
     [Fact]
     public async Task Conversations_share_catalogue_and_budget_but_never_delivery_flags()
     {
@@ -66,6 +71,7 @@ public sealed class TimelineFactReviewEvidenceTests
         await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => second.fetch_fact_contexts([fact.Id]));
     }
 
+    /// <summary>Checks that two facts from one source share passage IDs while only one carries the complete body.</summary>
     [Fact]
     public async Task Multiple_facts_from_one_document_receive_only_one_full_body_in_the_reply()
     {
@@ -79,6 +85,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal(contexts[0].Passages!.Select(x => x.Id), contexts[1].Passages!.Select(x => x.Id));
     }
 
+    /// <summary>Reassembles a large source from literal pages and checks stable IDs, surrogate boundaries, and quote preservation.</summary>
     [Fact]
     public async Task Literal_catalogue_preserves_cross_boundary_quotes_surrogates_and_explicit_full_expansion()
     {
@@ -112,6 +119,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.All(independentlyDelivered.Passages, x => Assert.NotNull(x.Text));
     }
 
+    /// <summary>Checks that source and catalogue bounds produce conflicts instead of returning misleading evidence.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("catalogue")]
@@ -128,6 +136,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal(59, tools.RemainingReads);
     }
 
+    /// <summary>Exercises reply overflow and checks that an independent tool can still deliver the source body.</summary>
     [Fact]
     public async Task Oversized_reply_does_not_mark_any_undelivered_body_as_delivered()
     {
@@ -146,6 +155,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal(f.Entry.Content, retry.Content); Assert.Equal("Delivered", retry.Delivery);
     }
 
+    /// <summary>Checks a previously delivered context after a source change, scope move, or permission revocation.</summary>
     [Theory]
     [InlineData("changed")]
     [InlineData("foreign")]
@@ -173,6 +183,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.True(error is TimelineFactConflictException or UnauthorizedAccessException);
     }
 
+    /// <summary>Checks that evidence passages cite the historical answer, not the question that prompted it.</summary>
     [Fact]
     public async Task Historical_answer_passages_keep_attribution_and_questions_are_not_proof()
     {
@@ -196,6 +207,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.DoesNotContain(context.Passages, x => x.Text?.Contains("Who owns this?", StringComparison.Ordinal) == true);
     }
 
+    /// <summary>Builds an over-limit set of genuine hits and checks that both reply paths fail rather than truncate results.</summary>
     [Fact]
     public async Task Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts()
     {
@@ -229,6 +241,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal(59, searchTools.RemainingReads);
     }
 
+    /// <summary>Rejects malformed passage requests and then verifies that a valid request still delivers fresh context.</summary>
     [Theory]
     [InlineData(-2, 1)]
     [InlineData(0, 0)]
@@ -243,6 +256,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal("Delivered", Assert.Single(await tools.fetch_fact_contexts([fact.Id])).Delivery);
     }
 
+    /// <summary>Checks that an operation retains its first technical failure across conversation views but does not poison independent operations.</summary>
     [Theory]
     [InlineData("budget")]
     [InlineData("reply")]
@@ -308,6 +322,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal(59, independent.RemainingReads);
     }
 
+    /// <summary>Checks that partial and unavailable evidence are normal replies and do not prevent later revalidation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -332,6 +347,7 @@ public sealed class TimelineFactReviewEvidenceTests
         await independentView.RevalidateAsync(); independentView.ThrowIfFailed();
     }
 
+    /// <summary>Requests just the content passage first, then checks that a later complete reply adds the title without resending the content.</summary>
     [Fact]
     public async Task Explicit_small_document_expansion_respects_count_and_never_repeats_a_delivered_body()
     {
@@ -349,6 +365,7 @@ public sealed class TimelineFactReviewEvidenceTests
         tools.ThrowIfFailed();
     }
 
+    /// <summary>Accepts two facts from the same source and returns their IDs in a deterministic order.</summary>
     private static async Task<Guid[]> AcceptPairAsync(TimelineFactReviewFixture f)
     {
         var service = new TimelineFactService(f.Db);

@@ -11,17 +11,25 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
-// InMemory proves guard atomicity before SaveChanges, not PostgreSQL transaction rollback/isolation.
+/// <summary>Tests invalidation cause links, in-memory save guards, and migration SQL, not PostgreSQL transaction behavior.</summary>
 public sealed class TimelineFactInvalidationCauseTests
 {
+    /// <summary>Candidate grounded in the fixture's delivery statement.</summary>
     private static TimelineFactCandidate Alice => new("Alice owns delivery.", "alice", "Person", "Alice owns delivery.");
+
+    /// <summary>Candidate grounded in the fixture's testing statement.</summary>
     private static TimelineFactCandidate Bob => new("Bob owns testing.", "bob", "Person", "Bob owns testing.");
+
+    /// <summary>Prepares a draft against the current persisted revision in the fixture scope.</summary>
     private static async Task<TimelineFactProposal> Prepare(TimelineFactReviewFixture f, TimelineFactDraft draft) =>
         await new TimelineFactService(f.Db).PrepareAsync(f.Scope, f.Actor.Id, false,
             await f.Db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync(), draft);
+
+    /// <summary>Accepts a prepared proposal through the normal service path.</summary>
     private static Task<TimelineFactProposal> Accept(TimelineFactReviewFixture f, TimelineFactProposal proposal) =>
         new TimelineFactService(f.Db).AcceptAsync(f.Scope, proposal.Id, f.Actor.Id, false);
 
+    /// <summary>Checks that acceptance revalidates revision, permission, and cause even when native review has already resolved the selection.</summary>
     [Theory]
     [InlineData("revision")]
     [InlineData("permission")]
@@ -34,7 +42,8 @@ public sealed class TimelineFactInvalidationCauseTests
         using var http = new HttpClient(handler);
         var api = new TimelineFactApplication(f.Db, () => handler.Agent(http));
         var review = await api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, []));
-        Assert.True(review.Ready); Assert.Single(review.Invalidations);
+        Assert.True(review.Ready);
+        Assert.Single(review.Invalidations);
         var calls = handler.Budget!.ProviderCallCount;
         await using (var raw = f.Unguarded())
         {
@@ -58,6 +67,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Rejects an invalidation without an explicit replacement index, even when the draft has only one addition.</summary>
     [Fact]
     public async Task New_invalidation_without_explicit_replacement_is_rejected_even_with_one_addition()
     {
@@ -70,6 +80,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.Single(await f.Db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Verifies that the planner rejects an omitted cause rather than inferring one from addition order.</summary>
     [Fact]
     public async Task Planner_rejects_missing_cause_instead_of_guessing_first_addition()
     {
@@ -83,6 +94,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks that multiple targets retain the selected cause ID after reloading, repeated acceptance, and a later correction.</summary>
     [Fact]
     public async Task Explicit_second_addition_is_durable_cause_for_multiple_targets_and_retains_history_on_later_correction()
     {
@@ -124,6 +136,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.Equal(5, await f.Db.TimelineFacts.CountAsync());
     }
 
+    /// <summary>Checks service and planner rejection of an absent, negative, or out-of-range replacement index.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData(-1)]
@@ -142,6 +155,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks that a missing replacement can lead to clarification but cannot produce an invalidation-only proposal.</summary>
     [Fact]
     public async Task No_supported_replacement_can_be_a_question_but_cannot_be_an_invalidation_only_proposal()
     {
@@ -157,6 +171,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.True(old.Valid);
     }
 
+    /// <summary>Checks save-time rejection of missing, unknown, foreign, or self-referential cause associations on new proposals.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("unknown")]
@@ -182,6 +197,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.True((await reader.Set<TimelineFact>().SingleAsync()).Valid);
     }
 
+    /// <summary>Corrupts persisted cause links and checks that both service and direct acceptance fail without partial writes.</summary>
     [Theory]
     [InlineData("missing", false)]
     [InlineData("unknown", false)]
@@ -213,6 +229,7 @@ public sealed class TimelineFactInvalidationCauseTests
         await AssertUnchanged(f, proposal.Id, old.Id);
     }
 
+    /// <summary>Builds the pending acceptance write set directly so individual components can be corrupted before saving.</summary>
     private static void StageAcceptance(TimelineFactReviewFixture f, TimelineFactProposal proposal, TimelineFact old)
     {
         proposal.Status = "Accepted"; proposal.AcceptedAtUtc = DateTime.UtcNow; proposal.AcceptedById = f.Actor.Id;
@@ -229,6 +246,7 @@ public sealed class TimelineFactInvalidationCauseTests
         old.InvalidatedByFactId = proposal.Invalidations.Single().InvalidatingAdditionId;
     }
 
+    /// <summary>Checks that the save guard rejects inconsistent cause links, fact identity mismatches, and missing embedding jobs.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("arbitrary-first")]
@@ -264,6 +282,7 @@ public sealed class TimelineFactInvalidationCauseTests
         await AssertUnchanged(f, proposal.Id, old.Id);
     }
 
+    /// <summary>Reads through a fresh context to verify that a rejected save left the pending proposal and accepted evidence unchanged.</summary>
     private static async Task AssertUnchanged(TimelineFactReviewFixture f, Guid proposalId, Guid oldId)
     {
         await using var reader = f.Unguarded();
@@ -274,6 +293,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.Single(await reader.Set<TimelineFactJob>().ToListAsync());
     }
 
+    /// <summary>Checks that accepted provenance links and validity cannot be rewritten through later direct saves.</summary>
     [Theory]
     [InlineData("clear-link")]
     [InlineData("replace-link")]
@@ -297,6 +317,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.False(persisted.Valid); Assert.Equal(cause, persisted.InvalidatedByFactId);
     }
 
+    /// <summary>Checks that replaying legacy acceptance and completing a new review do not backfill historical cause IDs.</summary>
     [Fact]
     public async Task Legacy_accepted_null_causality_is_preserved_on_replay_and_new_reviews()
     {
@@ -324,6 +345,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.Equal(2, await f.Db.TimelineFacts.CountAsync());
     }
 
+    /// <summary>Checks that the planner maps persisted cause IDs to indices in the prior proposal's displayed addition order.</summary>
     [Fact]
     public async Task Previous_proposal_indices_are_rebuilt_from_stable_ids_in_its_display_order()
     {
@@ -342,6 +364,7 @@ public sealed class TimelineFactInvalidationCauseTests
         Assert.Equal(Bob.Claim, displayed.GetProperty("additions")[index].GetProperty("Claim").GetString());
     }
 
+    /// <summary>Inspects nullable, indexed, restricted cause links and the reverse migration's guard against discarding populated links.</summary>
     [Fact]
     public void Migration_is_nullable_preserving_restricted_indexed_and_refuses_lossy_down_offline()
     {

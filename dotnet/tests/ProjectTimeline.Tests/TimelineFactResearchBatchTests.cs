@@ -11,18 +11,25 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests one-shot research search and source batches, their evidence ledger, and aggregate output bounds.</summary>
 public sealed class TimelineFactResearchBatchTests
 {
+    /// <summary>Creates fresh research tools authorized for the fixture project and timeline.</summary>
     private static Task<TimelineFactInformationTools> Tools(TimelineFactReviewFixture f, TimelineFactResearchOptions? options = null) =>
         TimelineFactInformationTools.CreateAsync(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false, options);
+
+    /// <summary>Invokes the SDK-bound search function with the configured query list and hit limit.</summary>
     private static async Task<JsonElement> Batch(TimelineFactInformationTools tools, string[] queries, int limit = 10) =>
         (JsonElement)(await tools.Functions[0].InvokeAsync(new AIFunctionArguments { ["queries"] = queries, ["limit"] = limit }))!;
+
+    /// <summary>Fetches source contexts through the server or direct path, or through the requested SDK argument representation.</summary>
     private static async Task<JsonElement> Sources(TimelineFactInformationTools tools, object? ids, string binding = "sdk-json") =>
         binding == "server" ? await tools.FetchEmittedSourcesAsync() :
         binding == "direct" ? await tools.fetch_source_entry((Guid[])ids!) :
         (JsonElement)(await tools.Functions[1].InvokeAsync(new AIFunctionArguments { ["entryIds"] = binding switch
         { "sdk-array" => ids, "sdk-list" => ((Guid[])ids!).ToList(), _ => JsonSerializer.SerializeToElement(ids) } }))!;
 
+    /// <summary>Checks that server fetch follows the complete emission order and uses every emitted anchor, not the final ledger's sorted order.</summary>
     [Fact]
     public async Task Server_fetch_uses_complete_committed_emission_order_and_all_anchors_not_sorted_final_ledger()
     {
@@ -53,6 +60,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal("InvalidResearchPhase", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>Checks the two tool names and verifies that the source tool schema and citation description require entry IDs, not fact IDs.</summary>
     [Fact]
     public async Task Single_pass_exposes_only_two_tools_and_entryIds_source_schema()
     {
@@ -70,6 +78,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Contains("fetch_source_entry(entryIds)", citations.GetCustomAttribute<DescriptionAttribute>()!.Description);
     }
 
+    /// <summary>Checks that a 25-expression one-shot search reports no remaining-query count while still recording the expressions executed.</summary>
     [Fact]
     public async Task Single_batch_accepts_more_than_twenty_expressions_with_honest_unlimited_metadata()
     {
@@ -83,6 +92,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(Math.Min(4, tools.Options.MaxToolCalls), tools.Options.MaxSearchQueries);
     }
 
+    /// <summary>Checks that an empty result still uses the single allowed search phase and a second search invalidates the ledger.</summary>
     [Fact]
     public async Task One_shot_rejects_a_second_search_even_after_an_empty_first_batch()
     {
@@ -93,6 +103,7 @@ public sealed class TimelineFactResearchBatchTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Checks that all four distinct entries emitted by a search can be fetched together without omissions.</summary>
     [Fact]
     public async Task Aggregate_fetch_accepts_all_four_emitted_entryIds_once()
     {
@@ -112,6 +123,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(4, (await tools.ValidateLedgerAsync()).Contexts.Length);
     }
 
+    /// <summary>Checks that duplicate entry IDs collapse before validation while the wire order follows their first appearances.</summary>
     [Theory]
     [InlineData("direct", false)]
     [InlineData("sdk-array", false)]
@@ -158,6 +170,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(ledger.Contexts.Sum(x => x.Text.Length), ledger.SourceContextChars);
     }
 
+    /// <summary>Checks that normalizing repeated IDs never hides a missing, unknown, or over-limit distinct source set.</summary>
     [Theory]
     [InlineData("direct", "missing")]
     [InlineData("sdk-array", "missing")]
@@ -192,6 +205,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(error.Code, (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>Checks that one source context includes all of its fact anchors and that ledger counters reflect the actual serialized replies.</summary>
     [Theory]
     [InlineData("sdk-json")]
     [InlineData("server")]
@@ -223,6 +237,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.DoesNotContain("SourceFingerprint", batch.GetRawText());
     }
 
+    /// <summary>Checks that an incomplete or invalid entry set fails the whole source phase and prevents retry.</summary>
     [Theory]
     [InlineData("unknown")]
     [InlineData("factId")]
@@ -248,6 +263,7 @@ public sealed class TimelineFactResearchBatchTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Checks that malformed source arguments produce safe errors and spend the only permitted fetch phase.</summary>
     [Theory]
     [InlineData("null")]
     [InlineData("empty")]
@@ -276,6 +292,7 @@ public sealed class TimelineFactResearchBatchTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Measures full serialized search and source replies, then checks the exact limit and one-character shortfall.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -291,6 +308,7 @@ public sealed class TimelineFactResearchBatchTests
         using var baseline = await Tools(f);
         var searchSize = (await Batch(baseline, ["owns"])).GetRawText().Length;
         var full = await Sources(baseline, ids);
+        // Size the new run from actual wire JSON so escape sequences and envelope overhead count.
         var budget = searchSize + full.GetRawText().Length + delta;
         using var tools = await Tools(f, new(maxTotalSerializedToolEvidenceChars: budget));
         var search = await Batch(tools, ["owns"]);
@@ -306,6 +324,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(delta != 0, result.GetProperty("Truncated").GetBoolean());
     }
 
+    /// <summary>Checks that large source bodies are allowed within budget and that constrained replies account for every omitted entry.</summary>
     [Theory]
     [InlineData("sdk-json")]
     [InlineData("server")]
@@ -338,6 +357,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.InRange(ledger.EmittedEvidenceChars, 1, 1600);
     }
 
+    /// <summary>Checks that an invalid last source or changed authorization fails validation before the output budget could omit it.</summary>
     [Theory]
     [InlineData("unknown")]
     [InlineData("source")]
@@ -369,6 +389,7 @@ public sealed class TimelineFactResearchBatchTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Fits only omission metadata into the fetch reply and checks that an omitted source is still revalidated later.</summary>
     [Fact]
     public async Task Server_fetch_can_omit_all_contexts_but_still_finally_validates_every_emitted_source()
     {
@@ -390,6 +411,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal("SourceContextUnavailable", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
     }
 
+    /// <summary>Checks that normalized duplicate queries reuse hits while the ledger counts only distinct search work and actual output.</summary>
     [Fact]
     public async Task Groups_cache_normalization_within_batch_and_exact_aggregate_output()
     {
@@ -408,6 +430,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.Equal(batch.GetRawText().Length + source.GetRawText().Length, ledger.EmittedEvidenceChars);
     }
 
+    /// <summary>Checks that the fact cap records only emitted IDs and still allows fetching their required sources.</summary>
     [Fact]
     public async Task Aggregate_fact_cap_keeps_only_emitted_IDs_and_allows_required_fetch()
     {
@@ -426,6 +449,7 @@ public sealed class TimelineFactResearchBatchTests
         Assert.True(ledger.BudgetExhausted);
     }
 
+    /// <summary>Checks that hitting an earlier fact cap does not bypass validation of a later oversized query.</summary>
     [Fact]
     public async Task Per_expression_validation_cannot_be_skipped_by_earlier_resource_clipping()
     {
@@ -439,6 +463,7 @@ public sealed class TimelineFactResearchBatchTests
         await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
     }
 
+    /// <summary>Checks that clipping leaves no undisclosed hits in the ledger and that only executed queries are counted.</summary>
     [Fact]
     public async Task Output_clipping_never_commits_hidden_facts_and_reserves_fetch_omissions()
     {

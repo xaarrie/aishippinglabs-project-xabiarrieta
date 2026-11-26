@@ -9,12 +9,19 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the persistence guards that bind reconciliation to source, actor, revision and exact staged writes.</summary>
 public sealed class TimelineFactReconciliationGuardTests
 {
+    /// <summary>Runs a competing operation at the first timeline query compilation.</summary>
     private sealed class TimelineReadInterleaver(Action action) : IQueryExpressionInterceptor
     {
+        /// <summary>Distinguishes an executed interleaving from an unrelated rejection.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Retains observed query shapes to diagnose a missed timing window.</summary>
         public List<string> Queries { get; } = [];
+
+        /// <summary>Records each compilation and invokes the callback only on the first timeline-rooted query.</summary>
         public Expression QueryCompilationStarting(Expression queryExpression, QueryExpressionEventData eventData)
         {
             Queries.Add(queryExpression.ToString());
@@ -28,6 +35,7 @@ public sealed class TimelineFactReconciliationGuardTests
         }
     }
 
+    /// <summary>Acceptance during the timeline read must not let supersession adopt the newer revision or overwrite history.</summary>
     [Theory]
     [InlineData("helper")]
     [InlineData("proposal")]
@@ -46,6 +54,7 @@ public sealed class TimelineFactReconciliationGuardTests
         var builder = new DbContextOptionsBuilder<ProjectTimelineDbContext>();
         foreach (var extension in options.Extensions)
             ((IDbContextOptionsBuilderInfrastructure)builder).AddOrUpdateExtension(extension);
+        // Force a new provider so cached query compilation cannot skip the interleaving probe.
         builder.EnableServiceProviderCaching(false).AddInterceptors(probe);
         await using var other = new ProjectTimelineDbContext(builder.Options);
         if (path == "proposal") (await other.TimelineFactProposals.SingleAsync()).Status = "Superseded";
@@ -70,6 +79,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal(revision + 1, await f.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
     }
 
+    /// <summary>A commit after the guard check must leave the original revision reserved for the supersession write.</summary>
     [Theory]
     [InlineData("helper")]
     [InlineData("proposal")]
@@ -101,16 +111,23 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.True(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
     }
 
+    /// <summary>Produces two independently reconcilable drafts from the fixture entry without a model call.</summary>
     private sealed class TwoCandidateProvider : ITimelineFactProvider
     {
+        /// <summary>Identifies the synthetic provider in generated job metadata.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Returns the two supported claims in fixture order.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([
                 new("Alice owns delivery.", "alice", "Person", "Alice owns delivery."),
                 new("Bob owns testing.", "bob", "Person", "Bob owns testing.")]);
+
+        /// <summary>Fails if generation tries to execute embedding work.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException();
     }
 
+    /// <summary>Creates genuine extraction provenance through the worker rather than manufacturing accepted rows.</summary>
     private static async Task GenerateAsync(TimelineFactReviewFixture f, bool two = false)
     {
         var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
@@ -121,13 +138,16 @@ public sealed class TimelineFactReconciliationGuardTests
         f.Db.ChangeTracker.Clear();
     }
 
+    /// <summary>Captures the untracked fact and revision used for staging and concurrency assertions.</summary>
     private static async Task<(TimelineFact Fact, long Revision)> SnapshotAsync(TimelineFactReviewFixture f) =>
         (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id),
             await f.Db.Timelines.AsNoTracking().Where(x => x.Id == f.Timeline.Id).Select(x => x.FactRevision).SingleAsync());
 
+    /// <summary>Binds a verdict to the observed version and source fingerprint without saving it.</summary>
     private static Task StageAsync(TimelineFactReviewFixture f, TimelineFact fact, long revision, ReconciliationVerdict verdict) =>
         f.Db.StageFactReconciliationAsync(fact.Id, f.Actor.Id, false, fact.Version, revision, fact.SourceFingerprint, verdict);
 
+    /// <summary>Acceptance adds exactly the canonical pending embedding job and advances the timeline revision once.</summary>
     [Fact]
     public async Task Reconciliation_embedding_acceptance_creates_exact_pending_job()
     {
@@ -139,9 +159,13 @@ public sealed class TimelineFactReconciliationGuardTests
         var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
         await using var fresh = new ProjectTimelineDbContext(options);
         var job = await fresh.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.FactId == fact.Id);
-        Assert.Equal(f.Entry.Id, job.EntryId); Assert.Equal("Embedding", job.Kind);
-        Assert.Equal($"embedding:{fact.Id:N}", job.WorkKey); Assert.Equal(fact.SourceFingerprint, job.SourceFingerprint);
-        Assert.Equal("Pending", job.State); Assert.Equal("text-embedding-3-small", job.Model);
+        // Verify the durable queue identity before checking the uninitialized execution fields.
+        Assert.Equal(f.Entry.Id, job.EntryId);
+        Assert.Equal("Embedding", job.Kind);
+        Assert.Equal($"embedding:{fact.Id:N}", job.WorkKey);
+        Assert.Equal(fact.SourceFingerprint, job.SourceFingerprint);
+        Assert.Equal("Pending", job.State);
+        Assert.Equal("text-embedding-3-small", job.Model);
         Assert.Equal(0, job.Attempts); Assert.Null(job.NextAttemptAtUtc); Assert.Null(job.LastErrorCode);
         Assert.Null(job.LeaseOwner); Assert.Null(job.LeaseExpiresAtUtc);
         Assert.Null(job.ExtractionRevision); Assert.Null(job.ExtractionResultHash); Assert.Null(job.ExtractionInputJson);
@@ -151,6 +175,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal(revision + 1, await fresh.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
     }
 
+    /// <summary>Conflict does not queue embedding work; later acceptance queues it once and cannot be replayed.</summary>
     [Fact]
     public async Task Reconciliation_embedding_conflict_then_acceptance_enqueues_only_on_acceptance()
     {
@@ -171,8 +196,13 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal(1, await f.Db.TimelineFactJobs.AsNoTracking().CountAsync(x => x.FactId == draft.Id));
     }
 
+    /// <summary>Changing the staged job set or editing an existing job causes the entire save to leave persisted state unchanged.</summary>
     [Theory]
-    [InlineData("missing")] [InlineData("replaced")] [InlineData("tampered")] [InlineData("extra")] [InlineData("modified-existing")]
+    [InlineData("missing")]
+    [InlineData("replaced")]
+    [InlineData("tampered")]
+    [InlineData("extra")]
+    [InlineData("modified-existing")]
     public async Task Reconciliation_embedding_staged_job_changes_are_rejected_without_writes(string attack)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
@@ -192,8 +222,11 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.True(before == await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options));
     }
 
+    /// <summary>Unexpected stored embedding evidence blocks staging without being repaired as a side effect.</summary>
     [Theory]
-    [InlineData("job")] [InlineData("workkey")] [InlineData("vector")]
+    [InlineData("job")]
+    [InlineData("workkey")]
+    [InlineData("vector")]
     public async Task Reconciliation_embedding_existing_evidence_fails_closed_without_repair(string anomaly)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
@@ -217,6 +250,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.True(before == await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options));
     }
 
+    /// <summary>Each verdict changes the version, and a new conflict replaces rather than appends its links.</summary>
     [Fact]
     public async Task Conflict_replaces_relations_and_each_transition_changes_version()
     {
@@ -248,6 +282,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Accepted", (await f.Db.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == f.Entry.Id)).Status);
     }
 
+    /// <summary>Staging requires current evidence and a real authorized actor; a supplied admin flag is not sufficient.</summary>
     [Theory]
     [InlineData("version")]
     [InlineData("revision")]
@@ -267,6 +302,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Saving requires the original authorization and evidence snapshot as well as an exact change set.</summary>
     [Theory]
     [InlineData("version")]
     [InlineData("revision")]
@@ -300,6 +336,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Conflict links are limited to distinct effective facts from in-scope chronological history.</summary>
     [Theory]
     [InlineData("self")]
     [InlineData("duplicate")]
@@ -334,6 +371,7 @@ public sealed class TimelineFactReconciliationGuardTests
             ReconciliationVerdict.Conflict("Conflict", ids)));
     }
 
+    /// <summary>Assigning an accepted status or adding a relation directly does not establish a staged verdict.</summary>
     [Fact]
     public async Task Direct_relation_and_status_writes_are_rejected()
     {
@@ -347,6 +385,7 @@ public sealed class TimelineFactReconciliationGuardTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Db.SaveChangesAsync());
     }
 
+    /// <summary>An entry with two drafts does not become accepted after only its first transition.</summary>
     [Fact]
     public async Task Entry_remains_pending_until_the_last_fact_is_accepted()
     {
@@ -363,6 +402,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Accepted", (await f.Db.TimelineEntries.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>Historical generation remains reconcilable without fields introduced for newer extraction inputs.</summary>
     [Fact]
     public async Task Legacy_generated_draft_does_not_require_newer_input_or_support_fields()
     {
@@ -380,6 +420,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Accepted", (await f.Db.TimelineEntries.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>The draft cannot be accepted without compatible completed extraction, proposal and addition evidence.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("failed")]
@@ -405,6 +446,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Draft", (await f.Db.TimelineEntries.AsNoTracking().SingleAsync()).Status);
     }
 
+    /// <summary>A linked fact becoming ineffective after staging invalidates the pending write.</summary>
     [Fact]
     public async Task Related_fact_is_revalidated_at_save()
     {
@@ -422,6 +464,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal("Draft", (await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == fact.Id)).Status);
     }
 
+    /// <summary>The relational guard rejects staging without an active transaction before opening a connection.</summary>
     [Fact]
     public async Task Relational_staging_without_transaction_fails_before_connecting()
     {
@@ -431,6 +474,7 @@ public sealed class TimelineFactReconciliationGuardTests
             Guid.NewGuid(), false, Guid.NewGuid(), 0, "source", ReconciliationVerdict.Accepted()));
     }
 
+    /// <summary>Competing extraction makes the verdict ineligible before or after staging unless that work is superseded.</summary>
     [Theory]
     [InlineData("Completed", false)]
     [InlineData("Pending", false)]
@@ -468,6 +512,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal(revision, await f.Db.Timelines.AsNoTracking().Select(x => x.FactRevision).SingleAsync());
     }
 
+    /// <summary>Two contexts can stage against the same baseline, but only the first transition may persist.</summary>
     [Fact]
     public async Task Stale_concurrent_context_cannot_repeat_transition()
     {
@@ -486,6 +531,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.True(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
     }
 
+    /// <summary>A no-op save and rejected replay do not consume revisions reserved for distinct draft transitions.</summary>
     [Fact]
     public async Task Same_context_sequential_transitions_noop_and_replay_do_not_repeat_acceptance()
     {
@@ -505,6 +551,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.Equal(2, await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).CountAsync());
     }
 
+    /// <summary>Staging can reconcile uniquely proven historical work even when strict evidence lookup rejects its legacy key.</summary>
     [Fact]
     public async Task Unique_legacy_extraction_with_noncanonical_work_key_can_be_reconciled()
     {
@@ -522,6 +569,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.True(await TimelineFactEvidence.Effective(f.Db, f.Timeline.Id).AnyAsync(x => x.Id == fact.Id));
     }
 
+    /// <summary>Ambiguous or foreign work keys leave the revision, draft and embedding queue unchanged.</summary>
     [Theory]
     [InlineData("duplicate")]
     [InlineData("foreign")]
@@ -548,6 +596,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.False(await f.Db.TimelineFactJobs.AnyAsync(x => x.FactId == fact.Id));
     }
 
+    /// <summary>Both currently effective and later invalidated acceptance history block supersession without mixed writes.</summary>
     [Theory]
     [InlineData("helper", false)]
     [InlineData("proposal", false)]
@@ -588,6 +637,7 @@ public sealed class TimelineFactReconciliationGuardTests
         Assert.False(await f.Db.Users.AsNoTracking().AnyAsync(x => x.Id == unrelated.Id));
     }
 
+    /// <summary>A single properly proven draft makes both itself and its source accepted and advances the revision.</summary>
     [Fact]
     public async Task Accepting_the_only_genuine_draft_accepts_entry_and_makes_fact_effective()
     {

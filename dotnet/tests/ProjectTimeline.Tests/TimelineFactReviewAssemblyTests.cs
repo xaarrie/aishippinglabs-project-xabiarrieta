@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests how review batches are validated and combined into a bounded draft with traceable provenance.</summary>
 public sealed class TimelineFactReviewAssemblyTests
 {
+    /// <summary>Checks stable assembly order and remapping of a batch-local invalidation to the final addition index.</summary>
     [Fact]
     public async Task Reordered_results_map_second_local_cause_and_assessment_deterministically()
     {
@@ -21,7 +23,9 @@ public sealed class TimelineFactReviewAssemblyTests
         var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
         var tools = Conversation(f, snapshot);
         await tools.fetch_fact_contexts([fact.Id]);
-        var one = Addition("one"); var two = Addition("two"); var first = Addition("first");
+        var one = Addition("one");
+        var two = Addition("two");
+        var first = Addition("first");
         var assessment = TimelineFactContextReconciliationTests.Assessment(fact, two) with { InvalidatingAdditionIndex = 1 };
         var later = Batch(9, tools, new() { Additions = [one, two], Invalidations = [new(fact.Id, "replace", 1)], InvalidationAssessments = [assessment] });
         var earlier = Batch(2, Conversation(f, snapshot), new() { Additions = [first] });
@@ -36,6 +40,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Equal(1, assessment.InvalidatingAdditionIndex); // Never mutate local proof.
     }
 
+    /// <summary>Checks that identical evidence merges while competing replacements produce a separate conflict handoff.</summary>
     [Fact]
     public async Task Exact_provenance_duplicates_merge_and_competing_target_intent_remains_transient()
     {
@@ -60,6 +65,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Equal(new[] { 0, 1 }, handoff.GetProperty("ReplacementIndices").EnumerateArray().Select(x => x.GetInt32()));
     }
 
+    /// <summary>Submits one valid batch and one corrupt counterpart to show that a valid duplicate cannot cover invalid original evidence.</summary>
     [Theory]
     [InlineData("quote")]
     [InlineData("assessment")]
@@ -88,6 +94,7 @@ public sealed class TimelineFactReviewAssemblyTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Assemble(f, snapshot, [Batch(0, first, Result()), Batch(1, second, broken)]));
     }
 
+    /// <summary>Checks that matching claim text from an entry and an answer remains distinct while the trusted question set appears only once.</summary>
     [Fact]
     public async Task Equal_claim_different_entry_answer_provenance_is_not_a_duplicate_and_trusted_answers_merge_once()
     {
@@ -107,6 +114,7 @@ public sealed class TimelineFactReviewAssemblyTests
             [Batch(0, Conversation(f, snapshot), new() { Questions = [trusted with { Answer = "changed" }] })]));
     }
 
+    /// <summary>Checks the aggregate addition, question, and serialized question bounds across individually valid batches.</summary>
     [Theory]
     [InlineData("additions")]
     [InlineData("questions")]
@@ -133,6 +141,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Contains("global bounds", error.Message);
     }
 
+    /// <summary>Checks both sides of the 50-invalidation limit using proof delivered independently to each batch.</summary>
     [Theory]
     [InlineData(50)]
     [InlineData(51)]
@@ -151,7 +160,8 @@ public sealed class TimelineFactReviewAssemblyTests
         for (var i = 0; i < 2; i++)
         {
             var part = facts.Skip(i * 25).Take(i == 0 ? 25 : count - 25).ToArray();
-            var tools = Conversation(f, snapshot); await tools.fetch_fact_contexts(part.Select(x => x.Id).ToArray());
+            var tools = Conversation(f, snapshot);
+            await tools.fetch_fact_contexts(part.Select(x => x.Id).ToArray());
             batches.Add(Batch(i, tools, new() { Additions = [replacement],
                 Invalidations = part.Select(x => new TimelineFactRetraction(x.Id, "replace", 0)).ToList(),
                 InvalidationAssessments = part.Select(x => TimelineFactContextReconciliationTests.Assessment(x, replacement)).ToList() }));
@@ -161,6 +171,7 @@ public sealed class TimelineFactReviewAssemblyTests
         else Assert.Equal(50, Draft(await Assemble(f, snapshot, batches.ToArray())).Invalidations.Count);
     }
 
+    /// <summary>Checks that 200 distinct additions across two batches fit the global limit exactly.</summary>
     [Fact]
     public async Task Exactly_two_hundred_assembled_additions_are_allowed()
     {
@@ -171,6 +182,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Equal(200, Draft(await Assemble(f, snapshot, [Batch(0, Conversation(f, snapshot), a), Batch(1, Conversation(f, snapshot), b)])).Additions.Count);
     }
 
+    /// <summary>Checks that identical quote text in distinct answers does not collapse their provenance.</summary>
     [Fact]
     public async Task Identical_quote_in_different_actual_answers_does_not_establish_identical_provenance()
     {
@@ -187,6 +199,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Equal(2, Draft(result).Questions.Count);
     }
 
+    /// <summary>Rejects an empty batch when the snapshot contains durable generation inputs that were not processed.</summary>
     [Fact]
     public async Task Missing_processed_durable_input_is_not_a_valid_empty_plan()
     {
@@ -197,6 +210,7 @@ public sealed class TimelineFactReviewAssemblyTests
             [Batch(0, Conversation(f, snapshot), new())]));
     }
 
+    /// <summary>Checks that an otherwise valid replacement cannot invalidate a fact whose source was delivered only partially.</summary>
     [Fact]
     public async Task Partial_historical_delivery_never_authorizes_an_otherwise_bound_invalidation()
     {
@@ -204,7 +218,9 @@ public sealed class TimelineFactReviewAssemblyTests
         f.Entry.Content = "Alice owns delivery. " + new string('x', 12000);
         await f.Db.SaveChangesAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
-        await f.NewSourceAsync(); f.Entry.Content = "Bob owns testing."; await f.Db.SaveChangesAsync();
+        await f.NewSourceAsync();
+        f.Entry.Content = "Bob owns testing.";
+        await f.Db.SaveChangesAsync();
         var snapshot = await TimelineFactReviewSnapshot.CaptureAsync(f.Db, f.Search);
         var conversation = Conversation(f, snapshot);
         Assert.Equal("Partial", Assert.Single(await conversation.fetch_fact_contexts([fact.Id])).Scope);
@@ -215,6 +231,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Contains("delivered context", error.Message);
     }
 
+    /// <summary>Checks that no review run is an error even when there are no durable inputs.</summary>
     [Fact]
     public async Task A_missing_legacy_run_is_a_technical_failure_not_no_changes()
     {
@@ -223,6 +240,7 @@ public sealed class TimelineFactReviewAssemblyTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Assemble(f, snapshot, []));
     }
 
+    /// <summary>Checks that assembly retains immutable original quotes, evidence, inputs, and index associations after deduplication.</summary>
     [Fact]
     public async Task Original_bindings_own_quotes_durable_inputs_origins_and_duplicate_local_global_associations()
     {
@@ -253,8 +271,12 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Equal(proof, json.GetProperty("Invalidations")[0].GetProperty("Assessment").Deserialize<TimelineFactInvalidationAssessment>());
         Assert.Equal(0, json.GetProperty("Invalidations")[0].GetProperty("GlobalAdditionIndex").GetInt32());
         Assert.Equal("Alice owns", ((IReadOnlyList<TimelineFactInvalidationAssessment>)Property(assembly, "Assessments"))[0].ReplacementQuote);
+
+        // Prove the assembled bindings do not alias the caller's mutable batch collections.
         inputs[0] = originalInput with { Id = Guid.NewGuid() };
-        result.Additions.Clear(); result.Invalidations.Clear(); result.InvalidationAssessments.Clear();
+        result.Additions.Clear();
+        result.Invalidations.Clear();
+        result.InvalidationAssessments.Clear();
         Assert.Equal(json.GetRawText(), JsonSerializer.Serialize(bindings));
         Assert.Throws<NotSupportedException>(() => alternatives.Clear());
         var origins = (System.Collections.IList)Property(alternatives[0]!, "Origins");
@@ -263,6 +285,7 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Throws<NotSupportedException>(() => retainedInputs.Clear());
     }
 
+    /// <summary>Checks that a valid stored quote cannot make up for evidence invented by a batch.</summary>
     [Fact]
     public async Task Valid_canonical_quote_cannot_substitute_for_an_invalid_original_quote()
     {
@@ -276,21 +299,35 @@ public sealed class TimelineFactReviewAssemblyTests
         Assert.Contains("quote is not in source", error.Message);
     }
 
+    /// <summary>Reads a non-null property from an internal result or reports the missing contract in the test.</summary>
     internal static object Property(object value, string name)
         => value.GetType().GetProperty(name)?.GetValue(value) ?? throw new Xunit.Sdk.XunitException("Missing internal property: " + name);
 
+    /// <summary>Builds a candidate with the fixture's Bob source quote and the supplied claim text.</summary>
     private static TimelineFactCandidate Addition(string claim) => new(claim, "bob", "Person", "Bob owns testing.");
+
+    /// <summary>Locates nonpublic static assembly and request helpers.</summary>
     private const BindingFlags Static = BindingFlags.Static | BindingFlags.NonPublic;
+
+    /// <summary>Locates nonpublic instance helpers on a conversation.</summary>
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    /// <summary>Resolves an internal review type by its name in the business logic assembly.</summary>
     internal static Type Internal(string name) => typeof(TimelineFactReviewPlanner).Assembly.GetType("ProjectTimeline.BusinessLogic." + name)!;
+
+    /// <summary>Creates a conversation with snapshot-bound search and prepared current-source evidence.</summary>
     internal static TimelineFactReviewTools Conversation(TimelineFactReviewFixture f, TimelineFactReviewSnapshot snapshot)
     {
         var tools = new TimelineFactReviewEvidence(f.Search.Freeze(snapshot), f.Db).CreateConversation();
         PrepareCurrent(tools, snapshot);
         return tools;
     }
+
+    /// <summary>Invokes normal current-source preparation without adding review candidates.</summary>
     private static void PrepareCurrent(TimelineFactReviewTools tools, TimelineFactReviewSnapshot snapshot)
         => typeof(TimelineFactReviewTools).GetMethod("PrepareCurrentSource", Instance)!.Invoke(tools, [snapshot, Array.Empty<TimelineFactReviewCandidate>()]);
+
+    /// <summary>Builds the internal batch result around an input set, conversation, and scripted reply.</summary>
     internal static object Batch(int id, TimelineFactReviewTools conversation, TimelineFactReviewResult result,
         IReadOnlyList<TimelineFactReviewCandidate>? candidates = null)
     {
@@ -299,11 +336,15 @@ public sealed class TimelineFactReviewAssemblyTests
             [id, candidates ?? Array.Empty<TimelineFactReviewCandidate>(), conversation, new { }, request, 0L]);
         return Activator.CreateInstance(Internal("TimelineFactReviewBatchResult"), [batch, result])!;
     }
+
+    /// <summary>Serializes the internal assembly for assertions on its draft, conflicts, and assessments.</summary>
     private static async Task<JsonElement> Assemble(TimelineFactReviewFixture f, TimelineFactReviewSnapshot snapshot, object[] batches)
         => JsonSerializer.SerializeToElement(await AssembleObject(f, snapshot, batches));
 
+    /// <summary>Runs the nonpublic assembler using its exact batch result type and returns the completed result.</summary>
     internal static async Task<object> AssembleObject(TimelineFactReviewFixture f, TimelineFactReviewSnapshot snapshot, object[] batches)
     {
+        // Reflection needs the internal element type rather than the test's object array.
         var array = Array.CreateInstance(Internal("TimelineFactReviewBatchResult"), batches.Length);
         for (var i = 0; i < batches.Length; i++) array.SetValue(batches[i], i);
         var task = (Task)Internal("TimelineFactReviewAssembler").GetMethod("AssembleAsync", Static)!
@@ -311,5 +352,7 @@ public sealed class TimelineFactReviewAssemblyTests
         await task;
         return task.GetType().GetProperty("Result")!.GetValue(task)!;
     }
+
+    /// <summary>Reads the typed draft from the serialized assembly.</summary>
     private static TimelineFactDraft Draft(JsonElement assembly) => assembly.GetProperty("Draft").Deserialize<TimelineFactDraft>()!;
 }

@@ -7,13 +7,14 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests hybrid retrieval and its evidence fences in memory, plus PostgreSQL SQL translation without execution.</summary>
 public sealed class TimelineFactHybridSearchTests
 {
-    // Test-only vector mapping: default InMemory deliberately omits the production vector column.
-    // This proves numerical orchestration, never PostgreSQL execution.
+    /// <summary>Adds a test-only vector conversion to the in-memory model, which omits the production vector column.</summary>
     public sealed class VectorModelCustomizer(Microsoft.EntityFrameworkCore.Infrastructure.ModelCustomizerDependencies dependencies)
         : Microsoft.EntityFrameworkCore.Infrastructure.ModelCustomizer(dependencies)
     {
+        /// <summary>Applies normal mappings and adds a JSON conversion for the fixture's vectors.</summary>
         public override void Customize(ModelBuilder builder, DbContext context)
         {
             base.Customize(builder, context);
@@ -23,30 +24,52 @@ public sealed class TimelineFactHybridSearchTests
         }
     }
 
+    /// <summary>Seeds an isolated timeline whose fact vectors can be persisted and queried in memory.</summary>
     private sealed class HybridFixture : IAsyncDisposable
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly Microsoft.EntityFrameworkCore.Storage.InMemoryDatabaseRoot root = new();
+
+        /// <summary>Guarded context with the fixture's vector conversion.</summary>
         public ProjectTimelineDbContext Db { get; }
+
+        /// <summary>Ordinary user who owns the project and authored the entry.</summary>
         public User Actor { get; } = new() { Email = "hybrid@example.test", DisplayName = "Author", PasswordHash = "test" };
+
+        /// <summary>Project used to delimit information searches.</summary>
         public Project Project { get; } = new() { Code = "H", Name = "Hybrid" };
+
+        /// <summary>Timeline containing the facts under test.</summary>
         public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+
+        /// <summary>Original entry providing the literal evidence for accepted fixtures.</summary>
         public TimelineEntry Entry { get; } = new() { EntryNumber = 1, Title = "Source", Content = "Alice owns delivery." };
+
+        /// <summary>Opens a fresh in-memory store with the custom vector mapping.</summary>
         private HybridFixture() => Db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(database, root)
             .ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCustomizer, VectorModelCustomizer>().Options);
+
+        /// <summary>Opens the same store without write guards for seeding vectors or simulating competing changes.</summary>
         public DbContext Unguarded() => new(new DbContextOptionsBuilder().UseInMemoryDatabase(database, root).UseModel(Db.Model).Options);
+
+        /// <summary>Persists the role, actor, project, timeline, and source with their normal relationships.</summary>
         public static async Task<HybridFixture> CreateAsync()
         {
             var f = new HybridFixture();
-            f.Project.OwnerId = f.Actor.Id; f.Timeline.ProjectId = f.Project.Id;
-            f.Entry.TimelineId = f.Timeline.Id; f.Entry.AuthorId = f.Actor.Id;
+            f.Project.OwnerId = f.Actor.Id;
+            f.Timeline.ProjectId = f.Project.Id;
+            f.Entry.TimelineId = f.Timeline.Id;
+            f.Entry.AuthorId = f.Actor.Id;
             var role = new UserRole { RoleName = "User" };
-            f.Actor.UserRole = role; f.Actor.IDUserRole = role.Id;
+            f.Actor.UserRole = role;
+            f.Actor.IDUserRole = role.Id;
             f.Db.AddRange(role, f.Actor, f.Project, f.Timeline, f.Entry);
             await f.Db.SaveChangesAsync();
             return f;
         }
+
+        /// <summary>Creates a fact through regular proposal preparation and acceptance and returns the saved result.</summary>
         public async Task<TimelineFact> AcceptAsync(string quote, string entity)
         {
             var scope = new TimelineFactScope(Project.Id, Timeline.Id, Entry.Id);
@@ -57,25 +80,48 @@ public sealed class TimelineFactHybridSearchTests
             await service.AcceptAsync(scope, proposal.Id, Actor.Id, false);
             return await Db.TimelineFacts.SingleAsync(x => x.CreationReviewId == proposal.Id);
         }
+
+        /// <summary>Disposes the fixture's guarded context.</summary>
         public ValueTask DisposeAsync() => Db.DisposeAsync();
     }
 
+    /// <summary>Counts embedding operations and lets the script produce a vector, error, or concurrent mutation.</summary>
     private sealed class Embeddings(Func<CancellationToken, Task<float[]>> run) : ICustomEmbeddingClient
     {
+        /// <summary>Number of embedding invocations, including failures.</summary>
         public int Calls { get; private set; }
-        public Task<float[]> EmbedAsync(string input, CancellationToken ct) { Calls++; return run(ct); }
+
+        /// <summary>Records the call and passes its cancellation token to the script.</summary>
+        public Task<float[]> EmbedAsync(string input, CancellationToken ct)
+        {
+            Calls++;
+            return run(ct);
+        }
     }
-    private static float[] Vector() { var values = new float[1536]; values[0] = 1; return values; }
+
+    /// <summary>Returns a 1,536-element unit vector for deterministic similarity fixtures.</summary>
+    private static float[] Vector()
+    {
+        var values = new float[1536];
+        values[0] = 1;
+        return values;
+    }
+
+    /// <summary>Scopes information search to the fixture's timeline and the supplied or default actor.</summary>
     private static TimelineFactInformationSearch Search(HybridFixture f, Guid? actor = null) =>
         new(f.Db, new(f.Project.Id, f.Timeline.Id), actor ?? f.Actor.Id, false);
+
+    /// <summary>Seeds a fact's vector and model directly without invoking an embedding provider.</summary>
     private static async Task Embed(HybridFixture f, Guid id, string model = "text-embedding-3-small")
     {
         await using var raw = f.Unguarded();
         var fact = await raw.Set<TimelineFact>().SingleAsync(x => x.Id == id);
-        fact.Embedding = new Vector(Vector()); fact.EmbeddingModel = model;
+        fact.Embedding = new Vector(Vector());
+        fact.EmbeddingModel = model;
         await raw.SaveChangesAsync();
     }
 
+    /// <summary>Checks that a query with no lexical hit still finds a matching vector through the hybrid path only.</summary>
     [Fact]
     public async Task VectorOnlyHitIsRetrievedButLegacySearchRemainsLexical()
     {
@@ -90,6 +136,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.DoesNotContain(result.Coverage.Warnings, x => x.Contains("unavailable", StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Checks that missing or incompatible stored vectors preserve lexical hits and explain incomplete coverage.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("model")]
@@ -103,6 +150,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Contains(result.Coverage.Warnings, x => x.Contains("vector coverage", StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Checks sanitized lexical fallback when query embedding is unavailable or returns an invalid vector.</summary>
     [Theory]
     [InlineData("absent")]
     [InlineData("provider")]
@@ -124,6 +172,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.DoesNotContain(result.Coverage.Warnings, x => x.Contains("PRIVATE"));
     }
 
+    /// <summary>Checks that cancellation and unexpected exceptions propagate instead of silently returning lexical results.</summary>
     [Fact]
     public async Task CancellationAndUnexpectedErrorsAreNotFallback()
     {
@@ -137,10 +186,12 @@ public sealed class TimelineFactHybridSearchTests
             new Embeddings(_ => Task.FromException<float[]>(new InvalidOperationException("storage/programming failure")))));
     }
 
+    /// <summary>Inspects offline SQL for vector distance, compatible models, scope and eligibility filters, ranking, and limits.</summary>
     [Fact]
     public void PostgreSqlVectorQueryKeepsScopeAndEffectiveFiltersBeforeLimit()
     {
-        var project = Guid.NewGuid(); var timeline = Guid.NewGuid();
+        var project = Guid.NewGuid();
+        var timeline = Guid.NewGuid();
         using var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseNpgsql("Host=localhost;Database=offline_translation_only", options => options.UseVector()).Options);
         var search = new TimelineFactInformationSearch(db, new(project, timeline), Guid.NewGuid(), false);
@@ -171,6 +222,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Contains("Completed", eligibleSql);
     }
 
+    /// <summary>Checks that no query embedding is needed when the only stored vector belongs to an ineligible fact.</summary>
     [Theory]
     [InlineData("invalid")]
     [InlineData("pending")]
@@ -200,6 +252,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(0, client.Calls);
     }
 
+    /// <summary>Disables the actor during query embedding and checks that search returns no evidence.</summary>
     [Fact]
     public async Task AccessRevokedDuringEmbeddingCannotReturnEvidence()
     {
@@ -215,6 +268,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(1, client.Calls);
     }
 
+    /// <summary>Compares the standalone and legacy batch tools using a query whose only match is semantic.</summary>
     [Fact]
     public async Task StandaloneToolUsesHybridWhileLegacyBatchStaysLexical()
     {
@@ -234,6 +288,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(1, client.Calls);
     }
 
+    /// <summary>Checks that fallback keeps current fact references and exposes only the safe warning to both application and agent.</summary>
     [Fact]
     public async Task ApplicationPropagatesSafeFallbackWarningsAndCurrentCitations()
     {
@@ -250,6 +305,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.DoesNotContain("PRIVATE", agent.SearchReply.Value.GetRawText());
     }
 
+    /// <summary>Checks that a lazy embedding provider is resolved only for a non-cancelled request.</summary>
     [Fact]
     public async Task DeferredEmbeddingDoesNotResolveBeforeUseOrAfterCancellation()
     {
@@ -264,6 +320,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(1, resolutions); Assert.Equal(1, fake.Calls);
     }
 
+    /// <summary>Checks the four-attempt limit and shows that malformed tool input uses an attempt without calling embeddings.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -290,6 +347,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(allowed, client.Calls);
     }
 
+    /// <summary>Checks that a stored zero vector contributes no semantic hits and is not changed by lexical fallback.</summary>
     [Fact]
     public async Task StoredZeroVectorReportsPartialCoverageWithoutChangingFacts()
     {
@@ -314,6 +372,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(new float[1536], (await check.Set<TimelineFact>().SingleAsync()).Embedding!.ToArray());
     }
 
+    /// <summary>Checks that citations remain stable and coverage text accurately identifies hybrid or lexical retrieval.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -336,6 +395,7 @@ public sealed class TimelineFactHybridSearchTests
             x => x.Contains("lexical/entity matching"));
     }
 
+    /// <summary>Changes the timeline revision during embedding and checks that the stale search fails without mutating stored fact evidence.</summary>
     [Fact]
     public async Task RevisionChangeDuringEmbeddingRejectsStaleSearch()
     {
@@ -357,6 +417,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(Vector(), (await check.Set<TimelineFact>().SingleAsync()).Embedding!.ToArray());
     }
 
+    /// <summary>Changes a fact or its source after semantic retrieval and checks that ledger validation detects the exact stale evidence.</summary>
     [Theory]
     [InlineData("fact")]
     [InlineData("source")]
@@ -388,6 +449,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(before.InitialFactRevision, (await check.Set<Timeline>().SingleAsync()).FactRevision);
     }
 
+    /// <summary>Revokes the membership or admin role during embedding and verifies that the stale authorization cannot disclose evidence.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -418,6 +480,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(fact.Id, (await check.Set<TimelineFact>().SingleAsync()).Id);
     }
 
+    /// <summary>Checks semantic candidate limits and stable ranking in the presence of many lower-ID but ineligible decoys.</summary>
     [Theory]
     [InlineData(99)]
     [InlineData(100)]
@@ -441,6 +504,7 @@ public sealed class TimelineFactHybridSearchTests
             for (var i = 1; i < count; i++)
                 raw.Add(Copy(Guid.Parse($"10000000-0000-0000-0000-{i:D12}"), true, "ordinary"));
             raw.Add(Copy(target, true, "needle"));
+            // Invalid decoys would fill the cap if filtering happened after vector ranking.
             for (var i = 1; i <= 110; i++)
             {
                 var id = Guid.Parse($"00000000-0000-0000-0000-{i:D12}");
@@ -459,6 +523,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(1, client.Calls);
     }
 
+    /// <summary>Checks that authorization fails before any request can reach the embedding client.</summary>
     [Fact]
     public async Task UnauthorizedActorCannotInvokeEmbeddings()
     {

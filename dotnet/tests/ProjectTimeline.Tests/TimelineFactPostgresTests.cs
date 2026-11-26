@@ -17,8 +17,10 @@ using Xunit.Sdk;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Keeps PostgreSQL cases disabled unless the operator explicitly opts in.</summary>
 public sealed class TimelineFactPostgresFactAttribute : FactAttribute
 {
+    /// <summary>Skips the case at discovery without opening a connection when opt-in is absent.</summary>
     public TimelineFactPostgresFactAttribute()
     {
         if (!TimelineFactPostgresSafety.Enabled(Environment.GetEnvironmentVariable("PROJECT_TIMELINE_FACTS_POSTGRES_TESTS")))
@@ -26,13 +28,18 @@ public sealed class TimelineFactPostgresFactAttribute : FactAttribute
     }
 }
 
-// No IConfiguration, launchSettings, runsettings or application connection fallback.
+/// <summary>Enforces dedicated integration configuration, disposable database ownership and sanitized reporting.</summary>
 public static class TimelineFactPostgresSafety
 {
+    /// <summary>Accepts only the exact operator opt-in marker.</summary>
     public static bool Enabled(string? value) => value == "1";
+
+    /// <summary>Allows cleanup only for the exact internally generated name after acknowledged creation.</summary>
     public static bool Owns(string name, string generated, bool created) => created && name == generated
         && name.StartsWith("timeline_facts_test_", StringComparison.Ordinal)
         && name.Length == 52 && Guid.TryParseExact(name[20..], "N", out _);
+
+    /// <summary>Requires a dedicated maintenance connection with no application fallback or provider payload logging.</summary>
     public static string RequireConnection(string? flag, string? connection)
     {
         if (!Enabled(flag) || string.IsNullOrWhiteSpace(connection))
@@ -52,6 +59,7 @@ public static class TimelineFactPostgresSafety
         catch { throw new InvalidOperationException("Dedicated test connection must explicitly target the postgres maintenance database."); }
     }
 
+    /// <summary>Reports primary and cleanup failures separately using fixed labels and fixture line numbers.</summary>
     public static XunitException ReportFailure(string? phase, Exception? primary, Exception? cleanup, string? cleanupStatus)
     {
         var safePhase = primary is null && cleanup is not null ? "Cleanup" : phase is
@@ -63,6 +71,7 @@ public static class TimelineFactPostgresSafety
         return new XunitException($"PGSAFE phase={safePhase} types={failure.Types} sqlstate={failure.SqlState} line={failure.Line} cleanup={safeCleanup} cleanup_types={disposal.Types} cleanup_sqlstate={disposal.SqlState} cleanup_line={disposal.Line}");
     }
 
+    /// <summary>Walks inner exceptions to retain bounded type labels and canonical SQL states without copying messages.</summary>
     internal static (string Types, string SqlState, int Line) Classify(Exception? error)
     {
         var types = new List<string>();
@@ -111,6 +120,7 @@ public static class TimelineFactPostgresSafety
             states.Count == 0 ? "None" : string.Join(",", states), line);
     }
 
+    /// <summary>Returns a positive source location only for frames owned by the integration fixture.</summary>
     private static int FixtureLine(Exception error)
     {
         // Async/lambda state machines are nested in the fixture. Never read or emit file/member names.
@@ -122,8 +132,10 @@ public static class TimelineFactPostgresSafety
     }
 }
 
+/// <summary>Checks opt-in, cleanup ownership and diagnostic sanitization without connecting to PostgreSQL.</summary>
 public sealed class TimelineFactPostgresSafetyTests
 {
+    /// <summary>Only expected update exception shapes preserve a typed deadlock observation.</summary>
     [Theory]
     [InlineData("update", "40P01", true)]
     [InlineData("optional-outer", "40P01", true)]
@@ -162,14 +174,19 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Equal(expected, (bool)probeType.GetProperty("Wrapped")!.GetValue(probe)!);
     }
 
+    /// <summary>Missing or approximate opt-in cannot authorize use of a connection string.</summary>
     [Theory]
-    [InlineData(null)] [InlineData("")] [InlineData("true")] [InlineData("0")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("true")]
+    [InlineData("0")]
     public void Non_explicit_flags_cannot_reach_connection_parsing(string? flag)
     {
         Assert.False(TimelineFactPostgresSafety.Enabled(flag));
         Assert.Throws<InvalidOperationException>(() => TimelineFactPostgresSafety.RequireConnection(flag, "not a connection"));
     }
 
+    /// <summary>Opt-in alone cannot substitute for a valid explicit PostgreSQL maintenance target.</summary>
     [Fact]
     public void Opt_in_still_requires_dedicated_maintenance_connection()
     {
@@ -178,9 +195,11 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Throws<InvalidOperationException>(() => TimelineFactPostgresSafety.RequireConnection("1", "malformed"));
     }
 
+    /// <summary>Both failures retain safe fields while payloads are omitted from the message and exception chain.</summary>
     [Fact]
     public void Reporting_preserves_safe_primary_and_cleanup_fields_without_payloads()
     {
+        // Reuse the synthetic sentinel across payload fields so any accidental disclosure is visible.
         const string secret = "Host=secret-host;Username=secret-user;Password=secret-password;Database=raw-database-name";
         var primary = new DbUpdateException(secret,
             new PostgresException(secret, "ERROR", "ERROR", "40P01", detail: secret, tableName: secret));
@@ -192,6 +211,7 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.DoesNotContain(secret, diagnostic.Message);
     }
 
+    /// <summary>Only known phases are printed; arbitrary labels normalize to the fallback.</summary>
     [Theory]
     [InlineData("Configuration", "Configuration")]
     [InlineData("MaintenanceOpen", "MaintenanceOpen")]
@@ -209,6 +229,7 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Null(diagnostic.InnerException);
     }
 
+    /// <summary>Cleanup status does not replace the primary failure or imply cleanup threw an exception.</summary>
     [Theory]
     [InlineData("NotNeeded", "NotNeeded")]
     [InlineData("Dropped", "Dropped")]
@@ -221,6 +242,7 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Equal($"PGSAFE phase=Body types=XunitException sqlstate=None line=0 cleanup={expected} cleanup_types=None cleanup_sqlstate=None cleanup_line=0", diagnostic.Message);
     }
 
+    /// <summary>A cleanup-only exception is reported in the cleanup phase with no invented primary classification.</summary>
     [Fact]
     public void Reporting_classifies_cleanup_only_failure_separately()
     {
@@ -230,8 +252,10 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Null(diagnostic.InnerException);
     }
 
+    /// <summary>Provides an unknown exception name and message to verify neither can enter output.</summary>
     private sealed class SecretDatabasePasswordException(string message) : Exception(message);
 
+    /// <summary>Arbitrary exception names, data entries and frames outside the fixture cannot supply diagnostic fields.</summary>
     [Fact]
     public void Reporting_ignores_arbitrary_exception_names_data_and_nonfixture_source_lines()
     {
@@ -243,6 +267,7 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Equal("PGSAFE phase=Body types=OtherException sqlstate=None line=0 cleanup=Dropped cleanup_types=None cleanup_sqlstate=None cleanup_line=0", diagnostic.Message);
     }
 
+    /// <summary>Invalid SQL state shapes normalize to a safe label instead of being copied into output.</summary>
     [Theory]
     [InlineData("40p01")]
     [InlineData("400011")]
@@ -254,6 +279,7 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Equal("PGSAFE phase=Body types=DbUpdateException,PostgresException sqlstate=Unknown line=0 cleanup=Dropped cleanup_types=None cleanup_sqlstate=None cleanup_line=0", diagnostic.Message);
     }
 
+    /// <summary>Bounding the printed exception types must not prevent finding a deeper typed SQL state.</summary>
     [Fact]
     public void Reporting_bounds_type_output_without_losing_deeper_sqlstate()
     {
@@ -263,6 +289,7 @@ public sealed class TimelineFactPostgresSafetyTests
         Assert.Equal($"PGSAFE phase=Body types={string.Join(",", Enumerable.Repeat("InvalidOperationException", 8))} sqlstate=40001 line=0 cleanup=Dropped cleanup_types=None cleanup_sqlstate=None cleanup_line=0", diagnostic.Message);
     }
 
+    /// <summary>Cleanup requires the owned generated name and successful creation acknowledgement.</summary>
     [Fact]
     public void Cleanup_requires_exact_generated_name_and_successful_creation()
     {
@@ -276,20 +303,31 @@ public sealed class TimelineFactPostgresSafetyTests
     }
 }
 
-// These cases are intentionally unexecuted until administrator setup and explicit operator consent.
+/// <summary>Covers relational behavior only with administrator setup and explicit operator opt-in to a disposable database.</summary>
+/// <param name="output">Receives bounded diagnostics rather than raw provider failures.</param>
 public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
 {
+    /// <summary>Owns one generated database and never attempts cleanup after an unacknowledged creation.</summary>
     private sealed class DisposableDatabase : IAsyncDisposable
     {
         private readonly string generated = "timeline_facts_test_" + Guid.NewGuid().ToString("N");
         private readonly string maintenance;
         private bool created;
+        /// <summary>Tracks the current lifecycle phase for safe failure reporting.</summary>
         public string Phase { get; set; } = "Configuration";
+
+        /// <summary>Separates acknowledged cleanup from uncertain creation or cleanup.</summary>
         public string CleanupStatus { get; private set; } = "NotNeeded";
+
+        /// <summary>Loads the maintenance connection only through the explicit integration gate.</summary>
         public DisposableDatabase() => maintenance = TimelineFactPostgresSafety.RequireConnection(
             Environment.GetEnvironmentVariable("PROJECT_TIMELINE_FACTS_POSTGRES_TESTS"),
             Environment.GetEnvironmentVariable("PROJECT_TIMELINE_FACTS_TEST_CONNECTION"));
+
+        /// <summary>Opens a separate tracker for the owned database with optional timing or failure probes.</summary>
         public ProjectTimelineDbContext Context(params IInterceptor[] interceptors) => new(Options(interceptors));
+
+        /// <summary>Targets only an acknowledged owned database and uses production migrations.</summary>
         public DbContextOptions<ProjectTimelineDbContext> Options(params IInterceptor[] interceptors)
         {
             if (!TimelineFactPostgresSafety.Owns(generated, generated, created)) throw new InvalidOperationException("Test database not owned.");
@@ -298,6 +336,8 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
                 .UseNpgsql(connection.ConnectionString, x => x.MigrationsAssembly("ProjectTimeline.Database"))
                 .AddInterceptors(interceptors).Options;
         }
+
+        /// <summary>Creates the generated database, migrates it and reloads the provider's vector types.</summary>
         public async Task CreateAsync()
         {
             Phase = "MaintenanceOpen";
@@ -319,6 +359,8 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             try { await migrationConnection.ReloadTypesAsync(); }
             finally { await db.Database.CloseConnectionAsync(); }
         }
+
+        /// <summary>Drops only a database whose generated identity and creation were verified.</summary>
         public async ValueTask DisposeAsync()
         {
             Phase = "Cleanup";
@@ -332,7 +374,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
-    // No raw provider/connection exceptions (including cleanup failures) enter test output.
+    /// <summary>Runs each case in its own database and sanitizes both primary and cleanup failures before emitting output.</summary>
     private static async Task RunAsync(Func<DisposableDatabase, Task> body)
     {
         DisposableDatabase? database = null;
@@ -359,7 +401,12 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             throw TimelineFactPostgresSafety.ReportFailure(phase, primary, cleanup, database?.CleanupStatus ?? "NotNeeded");
     }
 
+    /// <summary>Identifies the common authenticated author and source scope.</summary>
+    /// <param name="Actor">The stored user who owns the project and authors the source.</param>
+    /// <param name="Scope">The persisted project, timeline and entry identity.</param>
     private sealed record Seed(Guid Actor, TimelineFactScope Scope);
+
+    /// <summary>Persists the source hierarchy with text supporting the fixture claims.</summary>
     private static async Task<Seed> SeedAsync(DisposableDatabase database)
     {
         await using var db = database.Context();
@@ -372,27 +419,48 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         await db.SaveChangesAsync();
         return new(actor.Id, new(project.Id, timeline.Id, entry.Id));
     }
+
+    /// <summary>Supplies a single addition backed by a verbatim quote in the baseline source.</summary>
     private static TimelineFactDraft Draft() => new([new("Alice owns delivery", "alice", "Person", "Alice owns delivery.")], [], []);
+
+    /// <summary>Prepares a real pending review using the stored timeline revision.</summary>
     private static async Task<Guid> PrepareAsync(DisposableDatabase database, Seed seed, TimelineFactDraft? draft = null)
     {
         await using var db = database.Context();
         var revision = await db.Timelines.Select(x => x.FactRevision).SingleAsync();
         return (await new TimelineFactService(db).PrepareAsync(seed.Scope, seed.Actor, false, revision, draft ?? Draft())).Id;
     }
+
+    /// <summary>Provides deterministic extraction and embedding for real persistence without a model call.</summary>
     private sealed class FakeProvider : ITimelineFactProvider
     {
         public int Extractions;
         public int Embeddings;
+
+        /// <summary>Labels stored generation jobs with a synthetic model.</summary>
         public string ExtractionModel => "fake-extractor";
+
+        /// <summary>Returns the fixture addition and counts invocations for replay assertions.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
-        { Extractions++; return Task.FromResult(Draft().Additions); }
+        {
+            Extractions++;
+            return Task.FromResult(Draft().Additions);
+        }
+
+        /// <summary>Returns a fixed vector of the mapped dimension and records embedding execution.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct)
-        { Embeddings++; return Task.FromResult(Enumerable.Repeat(0.25f, 1536).ToArray()); }
+        {
+            Embeddings++;
+            return Task.FromResult(Enumerable.Repeat(0.25f, 1536).ToArray());
+        }
     }
 
+    /// <summary>Uses a fixed query vector to isolate pgvector ranking from provider variability.</summary>
     private sealed class HybridQueryEmbedding : ProjectTimeline.BusinessLogic.Agents.Framework.ICustomEmbeddingClient
     {
         public int Calls;
+
+        /// <summary>Honors cancellation before counting the call or returning the vector.</summary>
         public Task<float[]> EmbedAsync(string input, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
@@ -401,6 +469,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Checks cosine ranking, usable-vector coverage and storage immutability on the relational path.</summary>
     [TimelineFactPostgresFact]
     public Task Hybrid_postgres_cosine_coverage_and_immutability() => RunAsync(async database =>
     {
@@ -456,13 +525,13 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(before, await ReconciliationSnapshotAsync(database));
     });
 
-    // Keep only the first sanitized observation from each interceptor; absence is not proof of no exception.
+    /// <summary>Keeps the first sanitized observation per interceptor; absence does not prove no exception occurred.</summary>
     private sealed class VectorFailureProbe : DbCommandInterceptor, ISaveChangesInterceptor
     {
         private (string Types, string SqlState, int Line)? commandFailure, saveFailure;
         private string commandSources = "None", saveSources = "None";
 
-        // One fixed category per exception, from its first frame with a declaring namespace.
+        /// <summary>Classifies each exception by its first frame with a declaring namespace without emitting the namespace itself.</summary>
         public static string Sources(Exception? error)
         {
             var sources = new List<string>();
@@ -470,6 +539,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             {
                 var ns = new System.Diagnostics.StackTrace(error, false).GetFrames()
                     .Select(x => x.GetMethod()?.DeclaringType?.Namespace).FirstOrDefault(x => x is not null);
+                // Match an exact namespace or descendant, not another name with the same prefix.
                 static bool InNamespace(string? value, string prefix) => value == prefix
                     || value?.StartsWith(prefix + ".", StringComparison.Ordinal) == true;
                 sources.Add(ns is null ? "None" : InNamespace(ns, "Npgsql") ? "Npgsql"
@@ -480,6 +550,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             return sources.Count == 0 ? "None" : string.Join(",", sources);
         }
 
+        /// <summary>Captures the first command failure without retaining SQL or raw messages.</summary>
         public override Task CommandFailedAsync(DbCommand command, CommandErrorEventData eventData, CancellationToken ct = default)
         {
             if (commandFailure is null)
@@ -490,6 +561,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
 
+        /// <summary>Captures the first save failure independently of command interception.</summary>
         public Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken ct = default)
         {
             if (saveFailure is null)
@@ -500,9 +572,11 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
 
+        /// <summary>Emits only sanitized command and save classifications with fixed missing-value labels.</summary>
         public string Diagnostic => $"PGVECTORFAIL command_types={commandFailure?.Types ?? "None"} command_sqlstate={commandFailure?.SqlState ?? "None"} command_sources={commandSources} save_types={saveFailure?.Types ?? "None"} save_sqlstate={saveFailure?.SqlState ?? "None"} save_sources={saveSources}";
     }
 
+    /// <summary>Verifies the migrated model can persist and read a vector using deterministic provider output.</summary>
     [TimelineFactPostgresFact]
     public Task Migrations_frozen_model_and_vector_roundtrip_with_fake_provider() => RunAsync(async database =>
     {
@@ -534,6 +608,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
                 "Timeout" or "RateLimited" or "InvalidResponse" or "Unavailable" or "Cancelled" => persisted.LastErrorCode,
                 _ => "Other"
             };
+            // Keep unexpected counters out of the diagnostic payload.
             static string Bounded(int value) => value is >= 0 and <= 8 ? value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "Other";
             output.WriteLine($"PGVECTOR result={safeResult} state={safeState} error={safeError} attempts={Bounded(persisted.Attempts)} embeddings={Bounded(provider.Embeddings)}");
         }
@@ -550,6 +625,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
     });
 
     // Opt-in only. Not part of the offline F1 filter: this fixture creates/migrates/drops a dedicated database.
+    /// <summary>Exercises PostgreSQL lexical matching, ranking and tie order with citation provenance.</summary>
     [TimelineFactPostgresFact]
     public Task Simple_FTS_lexemes_OR_rank_ties_chronology_and_citations() => RunAsync(async database =>
     {
@@ -603,6 +679,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Empty((await information.SearchAsync("missing | !absent:*")).Facts);
     });
 
+    /// <summary>Uses the durable rejected-generation setup shared with offline continuation tests.</summary>
     private static async Task<TimelineFactJob> SeedRejectedContinuationAsync(TimelineFactHttpHost host)
     {
         var job = await TimelineFactHttpTests.SeedRejectedAsync(host, 2, 1);
@@ -610,10 +687,12 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         return job;
     }
 
+    /// <summary>Calls the real route using only the expected generation ID.</summary>
     private static Task<HttpResponseMessage> ContinueHttpAsync(TimelineFactHttpHost host, Guid generation) =>
         host.PostAsync($"/api/entries/{host.Entry.Id}/fact-generation/discard-unsupported",
             JsonSerializer.Serialize(new { expectedGenerationId = generation }));
 
+    /// <summary>Requires the sanitized refresh response without provider failure details.</summary>
     private static async Task AssertRefreshAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -622,6 +701,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal("Fact state changed. Refresh before discarding unsupported candidates.", error.GetProperty("error").GetString());
     }
 
+    /// <summary>Reads persisted continuation state for exact rollback and replay comparisons.</summary>
     private static async Task<string> ContinuationSnapshotAsync(DisposableDatabase database)
     {
         await using var db = database.Context();
@@ -644,6 +724,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         });
     }
 
+    /// <summary>Checks one-to-one correspondence between generated additions and stored non-effective drafts.</summary>
     private static async Task AssertDraftsMatchAdditionsAsync(ProjectTimelineDbContext db,
         TimelineFactProposal proposal, TimelineFactAddition[] additions)
     {
@@ -670,12 +751,13 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
-    // Supersession may change only these lifecycle/concurrency fields, never the frozen audit.
+    /// <summary>Captures fields that supersession must preserve, including frozen audit evidence.</summary>
     private static string ImmutablePredecessor(TimelineFactJob job) => JsonSerializer.Serialize(
         JsonSerializer.SerializeToElement(job).EnumerateObject()
             .Where(x => x.Name is not ("State" or "Version" or "UpdatedAtUtc"))
             .ToDictionary(x => x.Name, x => x.Value));
 
+    /// <summary>Verifies the sole successor completed with canonical draft evidence and intact predecessor audit.</summary>
     private static async Task<Guid> AssertSupportedSuccessorAsync(DisposableDatabase database,
         TimelineFactHttpHost host, TimelineFactJob predecessor, long revision)
     {
@@ -720,13 +802,20 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         return successor.Id;
     }
 
+    /// <summary>Blocks each request's first save until both serializable transactions reach the same boundary.</summary>
     private sealed class ContinuationFirstSaveGate : SaveChangesInterceptor
     {
         private readonly ConcurrentDictionary<Guid, byte> contexts = new();
         private readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int arrivals;
+
+        /// <summary>Leaves setup and stale-request checks outside the barrier.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Counts distinct contexts, not repeated saves from one request.</summary>
         public int Arrivals => Volatile.Read(ref arrivals);
+
+        /// <summary>Verifies isolation and the pending successor before admitting either save.</summary>
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken ct = default)
         {
@@ -740,6 +829,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Concurrent requests commit one successor; later replays leave that state intact.</summary>
     [TimelineFactPostgresFact]
     public Task Discard_supported_http_concurrent_requests_and_replay_have_one_successor() => RunAsync(async database =>
     {
@@ -780,12 +870,22 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(2, await reader.TimelineFactJobs.CountAsync());
     });
 
+    /// <summary>Confirms SQL writes in the open transaction before injecting a failure at a selected save.</summary>
     private sealed class ContinuationRollbackProbe(int failAfterSave, string? sqlState = null) : SaveChangesInterceptor
     {
+        /// <summary>Lets fixture setup bypass observation when needed.</summary>
         public bool Armed { get; set; } = true;
+
+        /// <summary>Counts completed relational writes rather than merely staged changes.</summary>
         public int CompletedSaves { get; private set; }
+
+        /// <summary>Confirms the configured save boundary was reached.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Retains the server SQL state when a provider failure was requested.</summary>
         public string? ObservedSqlState { get; private set; }
+
+        /// <summary>Checks intermediate rows before failing inside the same transaction.</summary>
         public override async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result,
             CancellationToken ct = default)
         {
@@ -809,6 +909,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Checks full rollback at the selected save boundary, then verifies a retry can produce one successor.</summary>
     private static async Task AssertContinuationRollbackAsync(DisposableDatabase database, int afterSave)
     {
         await using var host = await TimelineFactHttpHost.CreateAsync(database.Options());
@@ -829,13 +930,15 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         await AssertSupportedSuccessorAsync(database, host, predecessor, revision);
     }
 
+    /// <summary>Rolls back supersession and the pending successor after the first relational save.</summary>
     [TimelineFactPostgresFact]
     public Task Discard_supported_rolls_back_after_SQL_save_one() => RunAsync(database => AssertContinuationRollbackAsync(database, 1));
 
+    /// <summary>Rolls back the completed successor and generated drafts even after the second relational save.</summary>
     [TimelineFactPostgresFact]
     public Task Discard_supported_rolls_back_after_SQL_save_two_before_commit() => RunAsync(database => AssertContinuationRollbackAsync(database, 2));
 
-    // Real server exceptions, never fabricated provider success or in-memory atomicity.
+    /// <summary>Produces a real, allowlisted PostgreSQL failure inside the probe's existing transaction.</summary>
     private static async Task RaiseSqlFailureAsync(DbConnection connection, DbTransaction transaction, string state, CancellationToken ct)
     {
         if (state is not ("40001" or "40P01")) throw new InvalidOperationException("Unexpected test SQL state.");
@@ -846,12 +949,22 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         await command.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>Fails an armed modification command and observes how EF exposes the typed provider failure.</summary>
     private sealed class ContinuationCommandFailureProbe : DbCommandInterceptor, ISaveChangesInterceptor
     {
+        /// <summary>Defers failure injection until fixture setup completes.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Ensures only one modification batch receives the failure.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Indicates a typed deadlock inside the expected EF update exception shape.</summary>
         public bool Wrapped { get; private set; }
+
+        /// <summary>Records the server state before EF wraps the error.</summary>
         public string? ObservedSqlState { get; private set; }
+
+        /// <summary>Checks the update wrapper without treating arbitrary messages as deadlocks.</summary>
         public Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken ct = default)
         {
             var error = eventData.Exception;
@@ -859,6 +972,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             Wrapped = error is DbUpdateException { InnerException: PostgresException { SqlState: "40P01" } };
             return Task.CompletedTask;
         }
+        /// <summary>Injects the fault only into the first armed save command to exercise normal EF wrapping.</summary>
         public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
             CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct = default)
         {
@@ -871,6 +985,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>A server serialization failure after the second write rolls back and maps to the refresh response.</summary>
     [TimelineFactPostgresFact]
     public Task Discard_supported_http_raw_SQL_40001_returns_refresh_and_rolls_back() => RunAsync(async database =>
     {
@@ -889,6 +1004,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(0, host.AgentConstructions);
     });
 
+    /// <summary>A deadlock wrapped by EF in a modification batch also produces a safe response and full rollback.</summary>
     [TimelineFactPostgresFact]
     public Task Discard_supported_http_wrapped_SQL_40P01_returns_refresh_and_rolls_back() => RunAsync(async database =>
     {
@@ -907,19 +1023,26 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(0, host.AgentConstructions);
     });
 
+    /// <summary>Distinguishes an intentional test abort from provider or assertion failures.</summary>
     private sealed class InjectedFailure : Exception;
+
+    /// <summary>Checks the acceptance transaction and forces failure after relational writes.</summary>
     private sealed class RollbackProbe : SaveChangesInterceptor
     {
+        /// <summary>Requires an open serializable transaction at the save boundary.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
         {
             Assert.Equal(IsolationLevel.Serializable, eventData.Context!.Database.GetDbConnection().State == ConnectionState.Open
                 ? eventData.Context.Database.CurrentTransaction!.GetDbTransaction().IsolationLevel : IsolationLevel.Unspecified);
             return ValueTask.FromResult(result);
         }
+
+        /// <summary>Aborts after SQL executes but before the surrounding operation commits.</summary>
         public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken ct = default)
             => throw new InjectedFailure();
     }
 
+    /// <summary>Aborting acceptance after its SQL writes restores the preceding persisted state.</summary>
     [TimelineFactPostgresFact]
     public Task Serializable_acceptance_rolls_back_after_SQL_writes_before_commit() => RunAsync(async database =>
     {
@@ -962,10 +1085,13 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(2, await reader.TimelineFactJobs.CountAsync());
     });
 
+    /// <summary>Synchronizes acceptance attempts before either issues its save.</summary>
     private sealed class ConcurrentSaveGate : SaveChangesInterceptor
     {
         private int arrived;
         private readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Waits for both contexts with a bounded, cancellable wait.</summary>
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
         {
             if (Interlocked.Increment(ref arrived) == 2) ready.SetResult();
@@ -974,12 +1100,15 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Racing acceptance and later replay leave one accepted fact and one embedding job.</summary>
     [TimelineFactPostgresFact]
     public Task Concurrent_acceptance_and_replay_have_no_duplicate_effects() => RunAsync(async database =>
     {
         var seed = await SeedAsync(database);
         var id = await PrepareAsync(database, seed);
         var gate = new ConcurrentSaveGate();
+
+        // Separate trackers ensure the barrier exercises database concurrency.
         async Task<bool> AcceptAsync()
         {
             await using var db = database.Context(gate);
@@ -995,6 +1124,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal("Accepted", (await reader.TimelineFactProposals.SingleAsync()).Status);
     });
 
+    /// <summary>Reprocessing durable completion skips extraction and preserves the original addition and draft.</summary>
     [TimelineFactPostgresFact]
     public Task Durable_extraction_replay_does_not_duplicate_pending_proposals() => RunAsync(async database =>
     {
@@ -1004,7 +1134,9 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         {
             var source = await db.TimelineEntries.SingleAsync();
             var work = TimelineFactProcessing.NewExtractionJob(source);
-            db.TimelineFactJobs.Add(work); await db.SaveChangesAsync(); job = work.Id;
+            db.TimelineFactJobs.Add(work);
+            await db.SaveChangesAsync();
+            job = work.Id;
         }
         var provider = new FakeProvider();
         var processor = new TimelineFactProcessing(() => database.Context(), provider);
@@ -1021,8 +1153,14 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(0, provider.Embeddings);
     });
 
+    /// <summary>Holds the baseline against which separate relational actors stage a verdict.</summary>
+    /// <param name="Seed">The authenticated author and source scope.</param>
+    /// <param name="FactId">The generated draft identity.</param>
+    /// <param name="Version">The draft version before staging.</param>
+    /// <param name="Revision">The timeline revision before staging.</param>
     private sealed record ReconciliationCase(Seed Seed, Guid FactId, Guid Version, long Revision);
 
+    /// <summary>Creates verifiable draft evidence through extraction and captures its persisted version and revision.</summary>
     private static async Task<ReconciliationCase> GenerateReconciliationDraftAsync(DisposableDatabase database, Seed seed)
     {
         var provider = new FakeProvider();
@@ -1048,11 +1186,12 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         return new(seed, fact.Id, fact.Version, revision);
     }
 
-    // Include every mapped scalar, including vector contents, without emitting snapshots on failure.
+    /// <summary>Includes all mapped scalars, including vector values, in comparisons kept out of test output.</summary>
     private static SortedDictionary<string, object?> ReconciliationScalars(ProjectTimelineDbContext db, object entity) =>
         new(db.Entry(entity).Properties.ToDictionary(x => x.Metadata.Name,
             x => x.CurrentValue is Pgvector.Vector vector ? (object?)vector.ToArray() : x.CurrentValue));
 
+    /// <summary>Reads ordered persisted rows so complete reconciliation state can be compared across transactions.</summary>
     private static async Task<string> ReconciliationSnapshotAsync(DisposableDatabase database)
     {
         await using var db = database.Context();
@@ -1070,6 +1209,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         });
     }
 
+    /// <summary>Exercises the real persistence service with a scripted judge and optional query embedding.</summary>
     private static TimelineFactPersistedReconciliation ReconciliationService(ProjectTimelineDbContext db,
         Func<TimelineFactReconciliationAgent.Fact, IReadOnlyList<TimelineFactReconciliationAgent.Fact>, CancellationToken,
             Task<ReconciliationVerdict>> judge) => new(db, async (candidate, history, ct) =>
@@ -1078,6 +1218,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         return new TimelineFactReconciliationAgent.Judgment(await judge(candidate, history, ct), null);
     });
 
+    /// <summary>Checks that a newly accepted fact has its canonical, unclaimed embedding job.</summary>
     private static async Task<TimelineFactJob> AssertPendingReconciliationEmbeddingAsync(ProjectTimelineDbContext db,
         TimelineFact fact, CancellationToken ct = default)
     {
@@ -1093,11 +1234,17 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         return job;
     }
 
+    /// <summary>Verifies verdict writes inside the open transaction before optionally aborting the operation.</summary>
     private sealed class ReconciliationSaveProbe(ReconciliationCase baseline, string status, Guid? related = null,
         bool fail = false, CancellationTokenSource? cancel = null, string? reason = null) : SaveChangesInterceptor
     {
+        /// <summary>Restricts observation to the reconciliation save under test.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Confirms the expected SQL effects were observed before any injected failure.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Reads back the verdict, revision, relations and queue before applying the requested abort.</summary>
         public override async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result,
             CancellationToken ct = default)
         {
@@ -1123,12 +1270,19 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Checks uncommitted relational effects and injects a controlled failure at the commit boundary.</summary>
     private sealed class ReconciliationPrecommitProbe(ReconciliationCase baseline, Func<int> judgeCalls) : DbTransactionInterceptor
     {
+        /// <summary>Leaves setup commits outside the probe.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Detects a retry at the commit boundary.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Confirms the expected transaction reached the injected failure.</summary>
         public bool Fired { get; private set; }
 
+        /// <summary>Reads accepted rows in the very transaction about to commit before raising the synthetic error.</summary>
         public override async ValueTask<InterceptionResult> TransactionCommittingAsync(DbTransaction transaction,
             TransactionEventData eventData, InterceptionResult result, CancellationToken ct = default)
         {
@@ -1144,7 +1298,9 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             command.Transaction = transaction;
             command.CommandText = "SELECT f.\"Status\", f.\"Version\", t.\"FactRevision\", e.\"Status\", e.\"Id\", t.\"Id\" FROM \"TimelineEntryFacts\" f JOIN \"TimelineEntries\" e ON e.\"Id\" = f.\"EntryId\" JOIN \"Timelines\" t ON t.\"Id\" = e.\"TimelineId\" WHERE f.\"Id\" = @fact";
             var parameter = command.CreateParameter();
-            parameter.ParameterName = "fact"; parameter.Value = baseline.FactId; command.Parameters.Add(parameter);
+            parameter.ParameterName = "fact";
+            parameter.Value = baseline.FactId;
+            command.Parameters.Add(parameter);
             await using (var reader = await command.ExecuteReaderAsync(ct))
             {
                 Assert.True(await reader.ReadAsync(ct));
@@ -1164,6 +1320,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>A typed pre-commit failure restores the full snapshot without repeating judgment.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_precommit_serialization_restores_full_state() => RunAsync(async database =>
     {
@@ -1187,6 +1344,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.True(before == await ReconciliationSnapshotAsync(database));
     });
 
+    /// <summary>Acceptance survives a fresh context with its revision, source status and pending embedding work.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_accepted_is_durable() => RunAsync(async database =>
     {
@@ -1243,6 +1401,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.True(completed == await ReconciliationSnapshotAsync(database));
     });
 
+    /// <summary>Conflict persists a reason and prior fact link without altering cited accepted history.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_conflict_cites_unchanged_history() => RunAsync(async database =>
     {
@@ -1261,6 +1420,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
         var setup = await GenerateReconciliationDraftAsync(database, seed);
         var probe = new ReconciliationSaveProbe(setup, "Conflict", priorId) { Armed = true };
+        // Use one expected reason for the judge reply and durable conflict assertions.
         const string reason = "The historical claim conflicts.";
         await using (var db = database.Context(probe))
         {
@@ -1286,6 +1446,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.True(priorSnapshot == JsonSerializer.Serialize(ReconciliationScalars(reader, historical)));
     });
 
+    /// <summary>Checks the worker skips queued embedding for an unresolved fact without producing a vector.</summary>
     private static async Task AssertReconciliationIneligibleEmbeddingSkippedAsync(DisposableDatabase database, bool conflict)
     {
         var setup = await GenerateReconciliationDraftAsync(database, await SeedAsync(database));
@@ -1314,12 +1475,15 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal("Skipped", (await reader.TimelineFactJobs.AsNoTracking().SingleAsync(x => x.Id == jobId && x.FactId == stored.Id && x.Kind == "Embedding")).State);
     }
 
+    /// <summary>A draft is ineligible for embedding execution even if a job exists.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_draft_embedding_work_is_skipped() => RunAsync(database => AssertReconciliationIneligibleEmbeddingSkippedAsync(database, false));
 
+    /// <summary>A conflict is ineligible for embedding execution even if a job exists.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_conflict_embedding_work_is_skipped() => RunAsync(database => AssertReconciliationIneligibleEmbeddingSkippedAsync(database, true));
 
+    /// <summary>Compares persisted state before and after a scripted judge abort without staging a verdict.</summary>
     private static async Task AssertReconciliationJudgeFailureAsync(DisposableDatabase database, bool cancel)
     {
         var setup = await GenerateReconciliationDraftAsync(database, await SeedAsync(database));
@@ -1341,12 +1505,15 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.True(before == await ReconciliationSnapshotAsync(database));
     }
 
+    /// <summary>A judge exception cannot change durable reconciliation state.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_judge_failure_has_no_writes() => RunAsync(database => AssertReconciliationJudgeFailureAsync(database, false));
 
+    /// <summary>Cancellation during judgment cannot change durable reconciliation state.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_judge_cancellation_has_no_writes() => RunAsync(database => AssertReconciliationJudgeFailureAsync(database, true));
 
+    /// <summary>Checks that already-written acceptance changes disappear after an in-transaction abort.</summary>
     private static async Task AssertReconciliationRollbackAsync(DisposableDatabase database, bool cancel)
     {
         var setup = await GenerateReconciliationDraftAsync(database, await SeedAsync(database));
@@ -1363,12 +1530,15 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.True(before == await ReconciliationSnapshotAsync(database));
     }
 
+    /// <summary>An injected post-save error rolls back the accepted verdict and its associated writes.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_rolls_back_after_sql_save_failure() => RunAsync(database => AssertReconciliationRollbackAsync(database, false));
 
+    /// <summary>Post-save cancellation rolls back the accepted verdict and its associated writes.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_rolls_back_after_sql_save_cancellation() => RunAsync(database => AssertReconciliationRollbackAsync(database, true));
 
+    /// <summary>Checks an uncommitted conflict replacement and compares durable state after the selected abort.</summary>
     private static async Task AssertReconciliationConflictRollbackAsync(DisposableDatabase database, bool cancel)
     {
         var seed = await SeedAsync(database);
@@ -1403,6 +1573,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
         var before = await ReconciliationSnapshotAsync(database);
         using var cancellation = new CancellationTokenSource();
+        // Give the probe the replacement reason so it can verify the uncommitted write before aborting.
         const string reason = "The historical claim conflicts.";
         var probe = new ReconciliationSaveProbe(setup, "Conflict", priorId, fail: !cancel,
             cancel: cancel ? cancellation : null, reason: reason) { Armed = true };
@@ -1423,12 +1594,15 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(Enumerable.Repeat(0.25f, 1536), historical.Embedding!.ToArray());
     }
 
+    /// <summary>An injected post-save error rolls back conflict reason and relation changes.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_conflict_rolls_back_after_sql_save_failure() => RunAsync(database => AssertReconciliationConflictRollbackAsync(database, false));
 
+    /// <summary>Post-save cancellation rolls back conflict reason and relation changes.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_conflict_rolls_back_after_sql_save_cancellation() => RunAsync(database => AssertReconciliationConflictRollbackAsync(database, true));
 
+    /// <summary>A competing commit invalidates the staged revision without undoing the winning state.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_stale_revision_is_rejected_after_competing_commit() => RunAsync(async database =>
     {
@@ -1454,6 +1628,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.True(afterCompetitor == await ReconciliationSnapshotAsync(database));
     });
 
+    /// <summary>The classifier accepts known concurrency shapes, not lookalike messages or unrelated failures.</summary>
     [Theory]
     [InlineData("observed", true)]
     [InlineData("raw", true)]
@@ -1498,6 +1673,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         Assert.Equal(expected, IsReconciliationConcurrencyFailure(error));
     }
 
+    /// <summary>Recognizes expected losing-transaction outcomes without accepting arbitrary wrappers.</summary>
     private static bool IsReconciliationConcurrencyFailure(Exception? error) => error switch
     {
         DbUpdateConcurrencyException => true,
@@ -1509,6 +1685,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         _ => false
     };
 
+    /// <summary>Two staged serializable writes cannot both commit; the losing verdict leaves the winner's snapshot intact.</summary>
     [TimelineFactPostgresFact]
     public Task Persisted_reconciliation_concurrent_staged_writes_preserve_winner() => RunAsync(async database =>
     {
@@ -1535,6 +1712,8 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         var loserReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseWinner = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseLoser = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        // Stage both verdicts against the same baseline and let the caller choose commit order.
         async Task<(bool Committed, Exception? Failure)> ActorAsync(bool winner)
         {
             try
@@ -1586,19 +1765,27 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
         }
     });
 
+    /// <summary>Runs a competing acceptance at the timeline move's supersession read.</summary>
     private sealed class AcceptBeforeSupersession(Func<Task> accept) : DbCommandInterceptor
     {
+        /// <summary>Marks the interleaving and prevents a second callback.</summary>
         public bool Fired { get; private set; }
+
+        /// <summary>Recognizes the supersession query before invoking the competing acceptance.</summary>
         public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
             CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct = default)
         {
             if (!Fired && command.CommandText.Contains("TimelineFactProposals")
                 && command.CommandText.Contains("'Pending'") && command.CommandText.Contains("'Generated'"))
-            { Fired = true; await accept(); }
+            {
+                Fired = true;
+                await accept();
+            }
             return result;
         }
     }
 
+    /// <summary>A competing empty acceptance makes the original revision stale and rolls back the entry move.</summary>
     [TimelineFactPostgresFact]
     public Task Timeline_move_racing_zero_addition_acceptance_rolls_back_on_original_timeline_CAS() => RunAsync(async database =>
     {
