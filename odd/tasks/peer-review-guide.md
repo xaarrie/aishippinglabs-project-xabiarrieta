@@ -338,13 +338,13 @@ S165: ## Show me in a message an estimated calification for my project with all 
 ## Tasks
 
 T1 | all applicable S# above | inline sequential | done | commit: 7b3cabf | Document problem, reviewer path and repository structure
-T2 | all applicable S# above | inline sequential | in_progress | commit: pending | Document applications, navigation and configuration
-T3 | all applicable S# above | inline sequential | pending | commit: pending | Document framework, agents, contracts and orchestration
-T4 | all applicable S# above | inline sequential | pending | commit: pending | Document database dictionary and safe installation
-T5 | all applicable S# above | inline sequential | pending | commit: pending | Document agent tests, judges and evaluation workflows
-T6 | all applicable S# above | inline sequential | pending | commit: pending | Generate search judge human and LLM artifacts
-T7 | all applicable S# above | inline sequential | pending | commit: pending | Document monitoring and evidence-based rubric assessment
-T8 | all applicable S# above | inline sequential | pending | commit: pending | Complete Spanish copies and verify documentation links
+T2 | all applicable S# above | inline sequential | done | commit: 20b634c | Document applications, navigation and configuration
+T3 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 0831241, 640aa14, 7d9ae70, 2dcfcba | Document framework, agents, contracts and orchestration
+T4 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 024bdb1 | Document database dictionary and safe installation
+T5 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 1dacfa4 | Document agent tests, judges and evaluation workflows
+T6 | all applicable S# above | sequential integration, bounded parallel documentation writers | blocked | commit: 98cc525, dfc77aa; partial execution exit 2, runtime diagnosis required outside documentation | Generate search judge human and LLM artifacts
+T7 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 6534969 | Document monitoring and evidence-based rubric assessment
+T8 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: final integration commit | Complete Spanish copies and verify documentation links
 
 ## Log
 
@@ -572,3 +572,13 @@ localy draw.io or how to see the diagrams in web.
 
 
 L2 — Exploration: .NET primary implementation, Python prototype; database contains account hashes and authored content. Search runner requires authorized actor/timeline/project IDs. Existing dirty files are out of scope.
+
+L3 — User: continua hasta el final, no pares para pedirme permiso
+
+L4 — User database authorization: puedes hacer backup de la base de datos a la que tiene que conexion la app web porque son datos de prueba
+
+L5 — Verification: 26 Markdown files, 448 relative links, Spanish pairs and balanced fences passed. Recorded CSV and Human/LLM SHA-256 values match bytes; local attributes preserve those bytes. Independent verifier found stale pending-run/backup prose; parent corrected and structurally checked it, without a second independent review. No provider-key pattern found in scanned new prose/artifacts.
+
+L6 — Backup: pg_dump/archive list/restore exit 0; isolated restored database retains 11 entries and 134 facts. Original untouched. Account access, external attachments and clean-machine startup remain unverified. Live search run exit 2, human13/LLM12/comparison25, 9 failed captures; artifacts preserved, no blind retry. T6 is blocked on runtime failure diagnosis, not awaiting permission. Existing unrelated dirty files remain preserved. No push or merge.
+
+L7 — Review slices: source documentation commits remain under approximately 400 authored lines; generated run records are larger evidence artifacts. Base branch already had unrelated historical commits relative to origin/main; no publishing/rebase performed. No meaningful RED for passive docs. Mermaid syntax was structurally checked, not visually rendered. No new full live-agent suite or dashboard-delivery check.
