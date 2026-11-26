@@ -21,4 +21,6 @@ The root defaults to `./Evaluations`. Managed judge mode reuses captured answers
 
 Managed search filesystem failures return exit 2 with `reason=IO`, a numeric native error code and an allowlisted operation label (`Unknown` when unavailable). No exception messages, paths or arbitrary exception data are printed. Prior results remain preserved; there is no automatic retry. This diagnostic does not establish the cause of older runs that recorded only generic failures.
 
+New managed search capture failures retain an optional `FailureCode` in `run.log.json`: `BudgetExceeded`, `Timeout`, `RateLimited`, `InvalidResponse`, `Unavailable` for normalized provider exceptions, otherwise `CaptureFailed`. Exception messages and arbitrary diagnostic data are never saved. Public failure output remains `CaptureFailed`; reopening any failed attempt still requires a new test ID and never repeats the call. Historical records without this field remain valid and their causes remain unknown. Exit 2 can also mean the suite finished with capture gaps, not necessarily a fatal interruption.
+
 Legacy `search-evaluate` and `search-judge` subcommands, arbitrary input/comparison files and calibration modes are not exposed by this runner. Historical data remains untouched.

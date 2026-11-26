@@ -35,7 +35,8 @@ public static class SearchManagedRunner
     /// <summary>Durable phase record for a search answer shared between judge roles.</summary>
     /// <param name="Status">Stored state of the capture attempt.</param>
     /// <param name="Response">Captured response, available for a completed attempt.</param>
-    private sealed record CapturePhase(string Status, JsonElement? Response = null);
+    /// <param name="FailureCode">Optional normalized provider code; absent in historical phase records.</param>
+    private sealed record CapturePhase(string Status, JsonElement? Response = null, string? FailureCode = null);
 
     /// <summary>Rejects mismatched scopes or prior work that cannot be attributed to a new scope.</summary>
     public static async Task ValidateScopeAsync(EvaluationTestRun run, SearchManagedScope? scope, CancellationToken ct)
@@ -180,7 +181,9 @@ public static class SearchManagedRunner
                 }
                 catch (Exception ex)
                 {
-                    await run.WriteLogSectionAsync(captureKey, new CapturePhase("Failed"), CancellationToken.None);
+                    // Provider.Code is a closed vocabulary established by its constructor, never exception text.
+                    var failureCode = ex is TimelineFactProviderException provider ? provider.Code : "CaptureFailed";
+                    await run.WriteLogSectionAsync(captureKey, new CapturePhase("Failed", FailureCode: failureCode), CancellationToken.None);
                     failures.Add(new(scenario.Number, "capture", "CaptureFailed"));
                     if (ex is UnauthorizedAccessException or KeyNotFoundException or ScopeSafetyException or DbException)
                         break;

@@ -57,6 +57,52 @@ public sealed class SearchTestRunTests
         Assert.Single(Directory.GetFiles(fixture.Root, "PRIVATE_PATH_MUST_NOT_LEAK"));
     }
 
+    /// <summary>Stores only normalized provider codes while keeping failed attempts non-replayable.</summary>
+    [Theory]
+    [InlineData("BudgetExceeded", "BudgetExceeded")]
+    [InlineData("Timeout", "Timeout")]
+    [InlineData("RateLimited", "RateLimited")]
+    [InlineData("InvalidResponse", "InvalidResponse")]
+    [InlineData("Unavailable", "Unavailable")]
+    [InlineData("PRIVATE_SENTINEL", "Unavailable")]
+    [InlineData("generic", "CaptureFailed")]
+    public async Task Capture_failure_preserves_safe_provider_code(string code, string expected)
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "safe-failure", "search");
+        var calls = 0;
+        Task<TimelineFactInformationResponse> Capture(EvaluationScenario row, CancellationToken ct)
+        {
+            calls++;
+            Exception failure = code == "generic" ? new IOException("PRIVATE_SENTINEL")
+                : new TimelineFactProviderException(code, "PRIVATE_SENTINEL");
+            failure.Data["Code"] = "PRIVATE_SENTINEL";
+            failure.Data["DiagnosticCode"] = "PRIVATE_SENTINEL";
+            failure.Data["PrivatePath"] = "PRIVATE_SENTINEL";
+            throw failure;
+        }
+        var result = await SearchManagedRunner.RunAsync(run, JudgeType.LLM, Capture,
+            (_, _) => throw new Exception("Judge must not run"));
+        Assert.Equal(2, result.ExitCode);
+        Assert.Equal(0, result.Published);
+        Assert.Equal("CaptureFailed", Assert.Single(result.Failures).Code);
+        var phase = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1");
+        Assert.Equal(expected, phase.GetProperty("FailureCode").GetString());
+        Assert.DoesNotContain("PRIVATE_SENTINEL", await File.ReadAllTextAsync(run.LogPath));
+        var before = await run.ReadAsync();
+        Assert.Empty(before.Entries);
+        var reopened = await EvaluationTestRun.OpenAsync(fixture.Root, "safe-failure", "search");
+        var replay = await SearchManagedRunner.RunAsync(reopened, JudgeType.LLM, Capture,
+            (_, _) => throw new Exception("Judge must not run"));
+        Assert.Equal(2, replay.ExitCode);
+        Assert.Equal(0, replay.Published);
+        Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(replay.Failures).Code);
+        Assert.Equal(1, calls);
+        Assert.Equal(before.Version, (await reopened.ReadAsync()).Version);
+    }
+
     private static readonly TimelineFactInformationCoverage Coverage = new(1, 0, 0, 1, false, []);
 
     /// <summary>Creates a recognizable answer for the scenario number without retrieved evidence.</summary>
