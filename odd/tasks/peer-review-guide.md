@@ -337,8 +337,8 @@ S165: ## Show me in a message an estimated calification for my project with all 
 
 ## Tasks
 
-T1 | all applicable S# above | inline sequential | pending | commit: pending | Document problem, reviewer path and repository structure
-T2 | all applicable S# above | inline sequential | pending | commit: pending | Document applications, navigation and configuration
+T1 | all applicable S# above | inline sequential | done | commit: 7b3cabf | Document problem, reviewer path and repository structure
+T2 | all applicable S# above | inline sequential | in_progress | commit: pending | Document applications, navigation and configuration
 T3 | all applicable S# above | inline sequential | pending | commit: pending | Document framework, agents, contracts and orchestration
 T4 | all applicable S# above | inline sequential | pending | commit: pending | Document database dictionary and safe installation
 T5 | all applicable S# above | inline sequential | pending | commit: pending | Document agent tests, judges and evaluation workflows

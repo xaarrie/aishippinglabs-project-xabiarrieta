@@ -19,6 +19,10 @@ No se necesita una clave para inspeccionar código, escenarios o resultados exis
 - [Monitorización](dotnet/docs/agent-telemetry-logfire.md).
 - [Escenarios](Evaluations/).
 
+## Guía de aplicaciones
+
+[Aplicaciones, pantallas, navegación y configuración](documentation/applications-es.md).
+
 ## Flujo conceptual
 
 ```mermaid
