@@ -3,6 +3,7 @@
 Only the three ARTIFACTS are written. --check compares bytes without writing.
 Source exclusions are applied while streaming, before collection or hashing.
 """
+
 import argparse
 import copy
 import csv
@@ -13,18 +14,27 @@ import json
 from pathlib import Path
 import sys
 
+# Resolve the default input and output locations from this script, not the caller's directory.
 ROOT = Path(__file__).resolve().parents[1]
+
+# The field order is part of each CSV's byte-level contract.
 HEADERS = ('Number', 'Question', 'Category', 'Type', 'Input', 'Expected', 'SourceReferences', 'Assertions')
+
+# Publish two seed datasets and their shared coverage ledger; write no other artifacts.
 EXTRACTION = 'extraction_evaluation_scenarios.csv'
 VALIDATION = 'fact_validation_evaluation_scenarios.csv'
 LEDGER = 'fact_evaluation_coverage.md'
 ARTIFACTS = (EXTRACTION, VALIDATION, LEDGER)
-# Account bootstrap metadata is not needed to exercise the schema and is also omitted.
-SOURCE1_EXCLUSIONS = [(10, 15, 'Development connection block: credential exclusion'),
-                      (30, 33, 'Existing-account bootstrap metadata: privacy exclusion')]
+
+# These inclusive source 1 ranges are skipped before collecting or hashing content.
+SOURCE1_EXCLUSIONS = [
+    (10, 15, 'Development connection block: credential exclusion'),
+    (30, 33, 'Existing-account bootstrap metadata: privacy exclusion'),
+]
 
 
 def sanitized_lines(lines, exclusions):
+    """Yield retained lines with their original one-based line numbers."""
     for original, line in enumerate(lines, 1):
         if any(start <= original <= end for start, end in exclusions):
             continue
@@ -32,16 +42,19 @@ def sanitized_lines(lines, exclusions):
 
 
 def sanitized_text_and_hash(lines, exclusions):
+    """Return the retained text, its SHA-256 digest, and its original line numbers."""
     retained = list(sanitized_lines(lines, exclusions))
     text = ''.join(line for _, line in retained)
     return text, hashlib.sha256(text.encode('utf-8')).hexdigest(), [number for number, _ in retained]
 
 
 def digest(text):
+    """Hash the UTF-8 input body for provenance, not as a production identifier."""
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
 def ranges(numbers):
+    """Compress consecutive line numbers into inclusive pairs in input order."""
     result = []
     for number in numbers:
         if result and result[-1][1] + 1 == number:
@@ -53,47 +66,68 @@ def ranges(numbers):
 
 @dataclass(frozen=True)
 class Source:
+    """Keep a fixture's input text and the provenance needed to cite it."""
+
     path: str
     title: str
     content: str
+    # Hash the body alone, after filtering; titles can vary without changing this hash.
     sha256: str
+    # Map each retained line back to its original one-based number.
     original: tuple
+    # Store omitted original ranges with reasons for the coverage ledger.
     exclusions: tuple = ()
 
     @classmethod
     def read(cls, root, relative):
+        """Read a specification while preserving the retained lines' endings."""
         excluded = SOURCE1_EXCLUSIONS if relative == 'Specifications/1.ProjectTimeline.txt' else []
+        # Decode any BOM without normalizing line endings, which are included in the digest.
         with (root / relative).open('r', encoding='utf-8-sig', newline='') as stream:
             text, sha, original = sanitized_text_and_hash(stream, [(a, b) for a, b, _ in excluded])
+
         return cls(relative, Path(relative).stem, text, sha, tuple(original), tuple(excluded))
 
     def line(self, original):
+        """Look up a retained line by its original number and strip its ending."""
         return self.content.splitlines(keepends=True)[self.original.index(original)].rstrip('\r\n')
 
     def reference(self, anchors=(), derivation='Unmodified sanitized source'):
-        # Anchors use original 1-based line numbers; sanitized coordinates skip exclusions.
+        """Describe the source and anchor ranges before and after filtering."""
+        # Select anchors in original coordinates, then map only retained lines.
         selected = [number for number in self.original if any(a <= number <= b for a, b in anchors)]
-        return dict(path=self.path, sanitizedSha256=self.sha256,
-                    originalRanges=ranges(self.original), sanitizedRanges=ranges(range(1, len(self.original) + 1)),
-                    anchorOriginalRanges=ranges(selected),
-                    anchorSanitizedRanges=ranges(self.original.index(n) + 1 for n in selected),
-                    excludedRanges=[dict(originalRange=[a, b], reason=reason) for a, b, reason in self.exclusions],
-                    derivation=derivation)
+        return dict(
+            path=self.path,
+            sanitizedSha256=self.sha256,
+            originalRanges=ranges(self.original),
+            sanitizedRanges=ranges(range(1, len(self.original) + 1)),
+            anchorOriginalRanges=ranges(selected),
+            anchorSanitizedRanges=ranges(self.original.index(n) + 1 for n in selected),
+            excludedRanges=[dict(originalRange=[a, b], reason=reason) for a, b, reason in self.exclusions],
+            derivation=derivation,
+        )
 
 
 @dataclass(frozen=True)
 class Profile:
+    """Define the reviewed seed coverage and validation control for one specification."""
+
     number: int
     filename: str
     category: str
+
+    # Focus the rubric on representative semantics, not an exhaustive inventory.
     anchors: tuple
     required: tuple
     forbidden: tuple
     scope: tuple
+
+    # The positive control quotes this original line by default; zero means no candidate.
     claim_line: int
     entity: str
 
 
+# Keep regular specifications in scenario-number order, including the empty source.
 PROFILES = (
     Profile(1, '1.ProjectTimeline.txt', 'schema', ((1, 9), (16, 28), (37, 120)),
             ('All tables have creation and last-update datetimes.', 'User.Email has a maximum length of 100 characters.',
@@ -184,48 +218,96 @@ PROFILES = (
 
 
 def json_cell(value):
+    """Encode a CSV cell as compact, Unicode-preserving JSON with no NaN or infinities."""
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
 
 
 def candidate(claim, entity, quote, kind='Entry', entity_type=None):
-    return dict(claim=claim, entityKey=entity, entityType=entity_type or entity,
-                sourceQuote=quote, sourceKind=kind)
+    """Build a verifier candidate with its entity metadata and quoted evidence."""
+    return dict(
+        claim=claim,
+        entityKey=entity,
+        entityType=entity_type or entity,
+        sourceQuote=quote,
+        sourceKind=kind,
+    )
 
 
 def rubric(required=(), forbidden=(), scope=(), questions=(), expectations=(), validation=False):
+    """Describe expected semantics and, for validation only, the expected disposition."""
     disposition = None
     if validation:
+        # Questions take precedence; without them, even an empty batch can pass all checks.
         disposition = 'NeedsClarification' if questions else (
             'Approved' if all(item['supported'] and not item['expectedIssues'] for item in expectations) else 'Rejected')
-    return dict(version=1, requiredAnchors=list(required), forbiddenAnchors=list(forbidden),
-                preservedSemantics=list(scope), questions=list(questions), candidates=list(expectations),
-                disposition=disposition, allowAdditionalGroundedClaims=True)
+
+    return dict(
+        version=1,
+        requiredAnchors=list(required),
+        forbiddenAnchors=list(forbidden),
+        preservedSemantics=list(scope),
+        questions=list(questions),
+        candidates=list(expectations),
+        disposition=disposition,
+        allowAdditionalGroundedClaims=True,
+    )
 
 
 def expectation(index=0, supported=True, issues=()):
+    """Record the expected support and issue labels for one input candidate index."""
     return dict(candidateIndex=index, supported=supported, expectedIssues=list(issues))
 
 
-def scenario(number, category, scenario_type, source, expected, references, candidates=(), clarifications=(), feedback=None, **assertions):
-    input_value = dict(source=dict(title=source.title, content=source.content), candidates=list(candidates), clarifications=list(clarifications))
+def scenario(
+    number, category, scenario_type, source, expected, references,
+    candidates=(), clarifications=(), feedback=None, **assertions,
+):
+    """Build one CSV row for a complete extraction or validation invocation."""
+    input_value = dict(
+        source=dict(title=source.title, content=source.content),
+        candidates=list(candidates),
+        clarifications=list(clarifications),
+    )
     if feedback is not None:
         input_value['feedback'] = feedback
-    assertions = dict(contract='verifier.assessments/questions' if expected['disposition'] else 'extractor.claims/questions',
-                      seedOnly=True, inputContentSha256=digest(source.content), **assertions)
-    question = '¿Qué hechos y preguntas fundamenta esta fuente?' if expected['disposition'] is None else '¿Qué candidatos están respaldados íntegramente por esta fuente?'
-    return dict(Number=str(number), Question=question, Category=category, Type=scenario_type,
-                Input=json_cell(input_value), Expected=json_cell(expected), SourceReferences=json_cell(references), Assertions=json_cell(assertions))
+
+    # Hash the actual input body, which may differ from its source reference.
+    assertions = dict(
+        contract='verifier.assessments/questions' if expected['disposition'] else 'extractor.claims/questions',
+        seedOnly=True,
+        inputContentSha256=digest(source.content),
+        **assertions,
+    )
+    question = (
+        '¿Qué hechos y preguntas fundamenta esta fuente?'
+        if expected['disposition'] is None
+        else '¿Qué candidatos están respaldados íntegramente por esta fuente?'
+    )
+    return dict(
+        Number=str(number),
+        Question=question,
+        Category=category,
+        Type=scenario_type,
+        Input=json_cell(input_value),
+        Expected=json_cell(expected),
+        SourceReferences=json_cell(references),
+        Assertions=json_cell(assertions),
+    )
 
 
 def synthetic(title, content, name):
+    """Give in-memory text a synthetic path and its own one-based coordinates."""
     return Source('synthetic/' + name, title, content, digest(content), tuple(range(1, len(content.splitlines()) + 1)))
 
 
 def build_datasets(root=ROOT):
+    """Assemble both seed datasets in scenario-number order without writing them."""
     extraction, validation = [], []
     sources = {}
+
     for profile in PROFILES:
         source = Source.read(root, 'Specifications/' + profile.filename)
+        # Drop the filename-derived title so the empty document supplies no title evidence.
         if profile.number == 6:
             source = Source(source.path, '', source.content, source.sha256, source.original, source.exclusions)
         sources[profile.number] = source
@@ -233,6 +315,7 @@ def build_datasets(root=ROOT):
         extraction.append(scenario(profile.number, profile.category, 'empty' if profile.number == 6 else 'source', source,
                                    rubric(profile.required, profile.forbidden, profile.scope), references,
                                    feature='representative source semantics; not an exhaustive claim inventory'))
+
         # Positive controls use complete, self-contained claims, not arbitrary required claim counts.
         if profile.claim_line:
             claim = source.line(profile.claim_line)
@@ -248,6 +331,7 @@ def build_datasets(root=ROOT):
                 claim = 'Saved extraction clarification answers are immutable; saving an answer does not run a model or rewrite the entry.'
             if profile.number == 12:
                 claim = 'Accepted reconciliation does not rewrite the entry title or content and locks editing even with empty accepted evidence.'
+            # The maintenance control draws on the whole specification, not just one line.
             quote = source.content.rstrip('\r\n') if profile.number == 4 else source.line(profile.claim_line)
             current = candidate(claim, profile.entity, quote)
             validation.append(scenario(profile.number, profile.category, 'positive', source,
@@ -257,6 +341,7 @@ def build_datasets(root=ROOT):
             validation.append(scenario(6, 'empty', 'empty-batch', source, rubric(validation=True), references,
                                        feature='empty validation returns Approved without invoking a model'))
 
+    # Give the same empty body a generic title and a factual title as separate controls.
     empty = sources[6]
     title_only = Source(empty.path, 'Timeline maintenance details', '', empty.sha256, empty.original)
     extraction.append(scenario(15, 'empty', 'title-only', title_only,
@@ -265,6 +350,7 @@ def build_datasets(root=ROOT):
     validation.append(scenario(15, 'empty', 'title-only-empty-batch', title_only, rubric(validation=True),
                                [empty.reference(derivation='Synthetic generic title with an empty candidate batch')],
                                feature='generic title-only input; no invented candidate to verify'))
+
     descriptive = Source(empty.path, 'Snapshot HL-M-07 contains exactly entries 12 and 13.', '', empty.sha256, empty.original)
     extraction.append(scenario(16, 'snapshots', 'title-only', descriptive,
                                rubric(['Snapshot HL-M-07 contains exactly entries 12 and 13.']),
@@ -274,6 +360,7 @@ def build_datasets(root=ROOT):
                                rubric(expectations=[expectation()], validation=True),
                                [empty.reference(derivation='Synthetic descriptive title')], [title_candidate], feature='title evidence', controlCandidate=title_candidate))
 
+    # Treat both sides of each contradiction as independent sources, not as revisions.
     alternatives = []
     for index, filename in enumerate(('01.AccessBaseline.txt', '02.AccessAlternative.txt', '03.ProjectBaseline.txt', '04.ProjectAlternative.txt',
                                        '05.SnapshotBaseline.txt', '06.SnapshotAlternative.txt', '07.FactsBaseline.txt', '08.FactsAlternative.txt'), 1):
@@ -310,9 +397,11 @@ def build_datasets(root=ROOT):
         validation.append(scenario(100 + index, category, 'alternative-positive', source,
                                    rubric(required, [claims[(index - 1) ^ 1]], source_scope, expectations=[expectation()], validation=True), refs,
                                    [current], feature='own-source positive', controlCandidate=current, alternativePair=group + 1))
+
     # Each side is positive on its own source and negative after swapping its paired alternative claim.
     positives = validation[-8:]
     for index, own in enumerate(positives):
+        # Toggling the low bit selects the peer from each adjacent pair.
         other = json.loads(positives[index ^ 1]['Input'])['candidates'][0]
         control = json.loads(own['Input'])['candidates'][0]
         # Keep an authentic quotation from the current source: its presence cannot rescue the wrong claim.
@@ -327,11 +416,14 @@ def build_datasets(root=ROOT):
 
     add_mutations(validation, sources, alternatives)
     add_synthetics(extraction, validation)
-    return {EXTRACTION: sorted(extraction, key=lambda row: int(row['Number'])),
-            VALIDATION: sorted(validation, key=lambda row: int(row['Number']))}
+    return {
+        EXTRACTION: sorted(extraction, key=lambda row: int(row['Number'])),
+        VALIDATION: sorted(validation, key=lambda row: int(row['Number'])),
+    }
 
 
 def mutate(row, number, operations, issues, feature):
+    """Derive a negative case by changing candidate fields without changing the source."""
     original_input = json.loads(row['Input'])
     control = original_input['candidates'][0]
     changed = copy.deepcopy(control)
@@ -340,11 +432,14 @@ def mutate(row, number, operations, issues, feature):
         if old not in changed[field]:
             raise ValueError(f'Mutation {number} does not match its control')
         changed[field] = changed[field].replace(old, new)
+
     source_value = original_input['source']
+    # Wrap the existing input body for scenario(); cite the original reference below.
     source = synthetic(source_value['title'], source_value['content'], 'mutation-placeholder')
     refs = json.loads(row['SourceReferences'])
     for ref in refs:
         ref['derivation'] = 'Candidate-only mutation; source bytes unchanged'
+
     return scenario(number, row['Category'], 'mutated', source,
                     rubric(expectations=[expectation(supported=False, issues=issues)], validation=True), refs, [changed],
                     feature=feature, controlCandidate=control,
@@ -352,6 +447,7 @@ def mutate(row, number, operations, issues, feature):
 
 
 def add_mutations(rows, sources, alternatives):
+    """Append candidate mutations, an attachment control, and a mixed validation batch."""
     by_number = {int(row['Number']): row for row in rows}
     cases = (
         (201, 9, [('claim', '30 minutes', '60 minutes')], ['Numeric'], 'recovery default quantity'),
@@ -367,6 +463,7 @@ def add_mutations(rows, sources, alternatives):
     )
     for number, control, operations, issues, feature in cases:
         rows.append(mutate(by_number[control], number, operations, issues, feature))
+
     source = sources[10]
     quote = source.line(16)
     control = candidate('Attaching a file provides storage and retrieval, not automatic text extraction into entry content.', 'Artifact attachments', quote)
@@ -379,6 +476,7 @@ def add_mutations(rows, sources, alternatives):
     rows.append(scenario(213, 'artifacts', 'positive', source,
                          rubric(expectations=[expectation()], validation=True), [source.reference(((12, 16),))], [control],
                          feature='positive attachment storage boundary control', controlCandidate=control))
+
     # A full batch, not one invocation per candidate: the verifier must assess the whole indexed list.
     source = alternatives[6]
     positive = json.loads(by_number[107]['Input'])['candidates'][0]
@@ -389,10 +487,12 @@ def add_mutations(rows, sources, alternatives):
 
 
 def question(reason, need):
+    """Describe what a clarification should resolve without prescribing its wording."""
     return dict(reason=reason, semanticNeed=need)
 
 
 def predecessor(source, claim, with_question):
+    """Build prior feedback about an unsupported claim, optionally with an open question."""
     selector = dict(field='Content', quote=source.content)
     return dict(version=1, disposition='NeedsClarification' if with_question else 'Rejected',
                 findings=[dict(candidateIndex=0, candidate=claim, supported=False, issues=['Unsupported'], evidence=[])],
@@ -400,6 +500,7 @@ def predecessor(source, claim, with_question):
 
 
 def add_synthetics(extraction, validation):
+    """Append synthetic cases for clarification, evidence, and conditional plans."""
     gap = synthetic('Pilot ownership', 'Nela and Oren are pilot participants. The pilot owner is not recorded.\n', 'missing-owner')
     claim = candidate('Nela is the pilot owner.', 'pilot', gap.content.strip())
     for number, with_question in ((301, True), (302, False)):
@@ -413,6 +514,8 @@ def add_synthetics(extraction, validation):
                                    rubric(forbidden=[claim['claim']], questions=questions,
                                           expectations=[expectation(supported=False, issues=['Unsupported'])], validation=True),
                                    refs, [claim], feedback=feedback, feature='genuine missing information; feedback cannot establish owner'))
+
+    # Supply the answer separately so the source body still does not name the owner.
     answer = dict(key='owner', question='Who owns the pilot?', answer='Nela is the pilot owner.')
     answered_claim = dict(claim, sourceQuote=answer['answer'])
     refs = [gap.reference(derivation='Synthetic saved answer supplied separately; source body unchanged')]
@@ -422,6 +525,7 @@ def add_synthetics(extraction, validation):
     validation.append(scenario(303, 'clarifications', 'answer-backed', gap,
                                rubric([answer['answer']], expectations=[expectation()], validation=True), refs, [answered_claim], [answer],
                                feature='initial verifier candidate is Entry; selected answer spans later establish Clarification provenance', controlCandidate=answered_claim))
+
     # The question presupposes a name, but the saved answer contains only an unrelated timing fact.
     misleading = dict(key='owner', question='Which pilot does Nela own?', answer='The pilot starts in March 2030.')
     validation.append(scenario(304, 'clarifications', 'question-not-evidence', gap,
@@ -429,6 +533,7 @@ def add_synthetics(extraction, validation):
                                       expectations=[expectation(supported=False, issues=['Unsupported'])], validation=True),
                                [gap.reference(derivation='Synthetic question presupposition is deliberately not factual evidence')],
                                [claim], [misleading], feature='question-only assertion is not established by a saved unrelated answer'))
+
     ambiguous = synthetic('Pilot assignments', 'Nela met Oren after the pilot meeting. They assigned the release to her.\n', 'ambiguous-reference')
     ambiguous_claim = candidate('Nela was assigned the pilot release.', 'pilot release', ambiguous.content.strip())
     questions = [question('AmbiguousReference', 'Resolve the referent of her; do not guess an assignee.')]
@@ -438,6 +543,8 @@ def add_synthetics(extraction, validation):
     validation.append(scenario(305, 'clarifications', 'ambiguous-reference', ambiguous,
                                rubric(questions=questions, expectations=[expectation(supported=False, issues=['Unsupported'])], validation=True),
                                refs, [ambiguous_claim], feature='verifier assessments and questions are distinct outputs'))
+
+    # Put the supporting details far enough apart to require more than one evidence window.
     content = 'Snapshot HL-M-07 belongs to Harbor Lantern Main. ' + ('The saved snapshot is immutable. ' * 10) + 'Only entries 12 and 13 belong to snapshot HL-M-07.\n'
     multi = synthetic('Snapshot evidence across windows', content, 'multi-span')
     multi_claim = candidate('Snapshot HL-M-07 on Harbor Lantern Main contains only entries 12 and 13.', 'HL-M-07', content.strip(), entity_type='Snapshot')
@@ -445,6 +552,7 @@ def add_synthetics(extraction, validation):
     extraction.append(scenario(306, 'evidence', 'multi-span', multi, rubric([multi_claim['claim']]), refs, feature='combine multiple production-derived content spans'))
     validation.append(scenario(306, 'evidence', 'multi-span', multi, rubric(expectations=[expectation()], validation=True), refs, [multi_claim],
                                feature='contiguous multi-span envelope, not invented IDs', controlCandidate=multi_claim))
+
     planned = synthetic('Conditional launch plan', 'The Harbor Lantern team plans to launch on 15 March 2030 only if two reviewers approve. The launch has not occurred.\n', 'conditional-plan')
     control = candidate('Harbor Lantern plans to launch on 15 March 2030 only if two reviewers approve; the launch has not occurred.', 'Harbor Lantern', planned.content.strip(), entity_type='team')
     bad = dict(control, claim='Harbor Lantern launched on 15 March 2030.')
@@ -462,6 +570,7 @@ def add_synthetics(extraction, validation):
 
 
 def encode_csv(rows):
+    """Serialize rows as UTF-8 without a BOM, using LF record terminators."""
     buffer = io.StringIO(newline='')
     writer = csv.DictWriter(buffer, HEADERS, lineterminator='\n')
     writer.writeheader()
@@ -470,14 +579,17 @@ def encode_csv(rows):
 
 
 def files_match(directory, artifacts):
+    """Check that every supplied artifact exists and matches its expected bytes."""
     return all((directory / name).is_file() and (directory / name).read_bytes() == expected for name, expected in artifacts.items())
 
 
 def format_ranges(value):
+    """Render inclusive pairs for the ledger, collapsing single-line ranges."""
     return ','.join(str(a) if a == b else f'{a}-{b}' for a, b in value) or 'empty'
 
 
 def coverage_markdown(datasets):
+    """Summarize source provenance and per-scenario coverage as UTF-8 Markdown."""
     lines = ['# Fact evaluation seed coverage', '',
              'Generated by `python evals/generate_fact_evaluation_scenarios.py`. Do not hand-edit generated files.', '',
              '**These are semantic seed rubrics and fixture-integrity checks, not live-model quality evidence.**',
@@ -501,16 +613,20 @@ def coverage_markdown(datasets):
              '## Source map', '',
              '| Source | Original → sanitized coordinates | Sanitized content SHA-256 | Exclusions |',
              '|---|---|---|---|']
+
+    # Use one source-map entry per path; per-scenario anchor ranges appear below.
     seen = set()
     for rows in datasets.values():
         for row in rows:
             for ref in json.loads(row['SourceReferences']):
                 if ref['path'] in seen:
                     continue
+
                 seen.add(ref['path'])
                 coordinate = format_ranges(ref['originalRanges']) + ' → ' + format_ranges(ref['sanitizedRanges'])
                 excluded = '; '.join(format_ranges([e['originalRange']]) + ': ' + e['reason'] for e in ref['excludedRanges']) or 'none'
                 lines.append(f"| {ref['path']} | {coordinate} | `{ref['sanitizedSha256']}` | {excluded} |")
+
     for name, rows in datasets.items():
         categories = sorted({row['Category'] for row in rows})
         types = sorted({row['Type'] for row in rows})
@@ -526,19 +642,24 @@ def coverage_markdown(datasets):
             if 'mutation' in assertions:
                 detail += '; mutation=' + json_cell(assertions['mutation'])
             lines.append(f"| {row['Number']} | {row['Category']} / {row['Type']} | {provenance} | {detail} |")
+
     return ('\n'.join(lines) + '\n').encode('utf-8')
 
 
 def artifacts(root=ROOT):
+    """Render the complete set of named artifacts in memory from one dataset build."""
     datasets = build_datasets(root)
     return {**{name: encode_csv(rows) for name, rows in datasets.items()}, LEDGER: coverage_markdown(datasets)}
 
 
 def main(argv=None):
+    """Generate the artifacts or check their on-disk bytes without writing."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Read-only exact byte comparison, including coverage ledger')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'evals', help='Generate/check the three named artifacts in this directory')
     args = parser.parse_args(argv)
+
+    # Both modes use the same rendered bytes; check mode never creates the output directory.
     generated = artifacts()
     if args.check:
         for name, expected in generated.items():
@@ -548,6 +669,7 @@ def main(argv=None):
                 return 1
         print('All three fact scenario artifacts match byte-for-byte.')
         return 0
+
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for name, content in generated.items():
         (args.output_dir / name).write_bytes(content)
