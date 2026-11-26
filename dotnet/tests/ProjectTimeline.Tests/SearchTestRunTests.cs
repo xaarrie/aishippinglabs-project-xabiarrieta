@@ -34,6 +34,29 @@ public sealed class SearchTestRunTests
         public void Dispose() => Directory.Delete(Root, true);
     }
 
+    /// <summary>Reports a safe filesystem failure code without exposing the configured path.</summary>
+    [Fact]
+    public async Task Managed_filesystem_failure_reports_safe_diagnostics_without_private_path()
+    {
+        using var fixture = new Fixture();
+        var root = Path.Combine(fixture.Root, "PRIVATE_PATH_MUST_NOT_LEAK");
+        await File.WriteAllTextAsync(root, "not a directory");
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var code = await SearchJudgeConsole.RunManagedSuiteAsync([
+            "--evaluations-root", root, "--test-id", "diagnostics",
+            "--actor-id", Guid.NewGuid().ToString(), "--timeline-id", Guid.NewGuid().ToString(),
+            "--expected-project-id", Guid.NewGuid().ToString()], output, error);
+        Assert.Equal(2, code);
+        Assert.Equal("", output.ToString());
+        var filesystemError = await Assert.ThrowsAsync<DirectoryNotFoundException>(() =>
+            EvaluationTestRun.OpenAsync(root, "diagnostics", "search"));
+        Assert.Equal($"Execution failed: reason=IO; nativeCode={filesystemError.HResult & 0xffff}; operation=Unknown. Prior results preserved; no automatic retry.{Environment.NewLine}", error.ToString());
+        Assert.DoesNotContain("PRIVATE_PATH_MUST_NOT_LEAK", error.ToString());
+        Assert.Equal("not a directory", await File.ReadAllTextAsync(root));
+        Assert.Single(Directory.GetFiles(fixture.Root, "PRIVATE_PATH_MUST_NOT_LEAK"));
+    }
+
     private static readonly TimelineFactInformationCoverage Coverage = new(1, 0, 0, 1, false, []);
 
     /// <summary>Creates a recognizable answer for the scenario number without retrieved evidence.</summary>

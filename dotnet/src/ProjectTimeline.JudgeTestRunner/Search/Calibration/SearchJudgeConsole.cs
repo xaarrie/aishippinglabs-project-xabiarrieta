@@ -40,6 +40,15 @@ public static class SearchJudgeConsole
         {
             await error.WriteLineAsync("Invalid managed search arguments.");
         }
+        catch (IOException e)
+        {
+            // Only fixed operation labels and the numeric OS code may cross the console boundary.
+            // Exception messages, paths, targets and arbitrary Data values can contain private content.
+            var operation = e.Data["Operation"] as string;
+            operation = operation is "CreateTemporary" or "WriteTemporary" or "FlushTemporary" or "AtomicReplace"
+                ? operation : "Unknown";
+            await error.WriteLineAsync($"Execution failed: reason=IO; nativeCode={e.HResult & 0xffff}; operation={operation}. Prior results preserved; no automatic retry.");
+        }
         catch (Exception)
         {
             await error.WriteLineAsync("Input/output or execution failed; inspect any reserved reports. No exception details are logged.");

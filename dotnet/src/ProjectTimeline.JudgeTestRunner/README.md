@@ -19,4 +19,6 @@ dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.
 
 The root defaults to `./Evaluations`. Managed judge mode reuses captured answers and captures missing answers before judging. The first invocation freezes all CSVs for the test ID; underlying runners own artifacts and preflight. Exit codes: 0 success, 2 invalid arguments or technical failure, 130 cancellation. Missing or unknown selection prints a diagnostic and help without running a suite.
 
+Managed search filesystem failures return exit 2 with `reason=IO`, a numeric native error code and an allowlisted operation label (`Unknown` when unavailable). No exception messages, paths or arbitrary exception data are printed. Prior results remain preserved; there is no automatic retry. This diagnostic does not establish the cause of older runs that recorded only generic failures.
+
 Legacy `search-evaluate` and `search-judge` subcommands, arbitrary input/comparison files and calibration modes are not exposed by this runner. Historical data remains untouched.
