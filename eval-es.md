@@ -76,6 +76,8 @@ Lista acordada para avanzar por tareas. Las casillas se marcarán únicamente cu
 
 ### Prioridad 1 — Reproducibilidad y automatización
 
+Preparación del contenedor: disponibles las [instrucciones](installation/containers-es.md) y el Dockerfile multietapa. Revisión estática aprobada; Docker/Podman no estaban disponibles y faltan las pruebas reales de construcción y ejecución.
+
 - [ ] **IMP-02 — Contenerizar la aplicación y dependencias (+1).** Dockerfile multietapa para React y ASP.NET Core; PostgreSQL con pgvector. **Cierre:** construcción reproducible y funcionamiento sin SDK instalado en el host, salvo herramientas de contenedores.
 - [ ] **IMP-03 — Arranque integral con Compose (+2).** Aplicación y base, comprobaciones de disponibilidad, inicialización y datos de demostración. **Cierre:** `docker compose up --build` permite iniciar sesión y consultar datos desde una instalación limpia; secretos fuera del repositorio, acceso de prueba documentado y adjuntos resueltos.
 - [ ] **IMP-04 — Makefile (+1).** Comandos `make up`, `make down`, `make test`, `make judge` y `make logs`. **Cierre:** comandos documentados y probados; llamadas pagas explícitas, sin borrado implícito de datos.

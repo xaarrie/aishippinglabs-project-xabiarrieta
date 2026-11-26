@@ -76,6 +76,8 @@ Agreed task list for incremental work. Check items only when supported by verifi
 
 ### Priority 1 — Reproducibility and automation
 
+Container preparation: [instructions](installation/containers.md) and a multistage Dockerfile are available. Static review passed; Docker/Podman were unavailable, so build and runtime acceptance remain unverified.
+
 - [ ] **IMP-02 — Containerize application and dependencies (+1).** Multi-stage React/ASP.NET Core build and PostgreSQL with pgvector. **Done when:** reproducible build and operation require no host SDK beyond container tooling.
 - [ ] **IMP-03 — Complete Compose startup (+2).** Application/database, readiness checks, initialization and demonstration data. **Done when:** `docker compose up --build` supports login and sample queries on a clean setup; secrets remain outside Git, test access is documented and external attachments are addressed.
 - [ ] **IMP-04 — Makefile (+1).** Provide `make up`, `make down`, `make test`, `make judge`, `make logs`. **Done when:** documented commands pass; paid calls are explicit and data is never implicitly deleted.
