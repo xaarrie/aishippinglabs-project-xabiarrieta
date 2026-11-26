@@ -25,6 +25,8 @@ No se necesita una clave para inspeccionar código, escenarios o resultados exis
 
 ## Guías de agentes
 
+- [Framework común](documentation/agent-framework-es.md): SDK, ejecución tipada, jueces opcionales y telemetría.
+
 - [Extracción y verificación semántica](documentation/extraction-verification-es.md): contratos, aclaraciones y límites.
 - [Agente de búsqueda](documentation/search-agent-es.md): herramienta, recuperación, citas y presupuestos.
 

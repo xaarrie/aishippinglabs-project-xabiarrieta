@@ -27,6 +27,8 @@ See [applications, screens, navigation and configuration](documentation/applicat
 
 ## Agent guides
 
+- [Shared agent framework](documentation/agent-framework.md): SDK boundary, typed execution, optional judging and telemetry.
+
 - [Extraction and independent semantic verification](documentation/extraction-verification.md): input/output fields, clarification, evidence and limits.
 - [Search agent](documentation/search-agent.md): model-driven read-only tool calls, PostgreSQL retrieval, citations and budgets.
 
