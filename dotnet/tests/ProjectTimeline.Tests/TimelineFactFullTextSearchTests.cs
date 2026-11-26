@@ -9,15 +9,24 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks the PostgreSQL fact-search SQL and the in-memory lexical approximation without opening PostgreSQL.</summary>
 public sealed class TimelineFactFullTextSearchTests
 {
+    /// <summary>Names the migration immediately before the full-text index for upgrade and downgrade comparisons.</summary>
     private const string Previous = "20261018000300_FactInvalidationCause";
+
+    /// <summary>Names the migration that installs the fact-search index.</summary>
     private const string Migration = "20261025163000_TimelineFactFullTextIndex";
+
+    /// <summary>Names the index expected in both generated migration scripts.</summary>
     private const string Index = "IX_TimelineEntryFacts_FullText";
+
+    /// <summary>Builds a PostgreSQL context used only for SQL generation and model inspection.</summary>
     private static ProjectTimelineDbContext Offline() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
         .UseNpgsql("Host=localhost;Database=offline_sql_only;Username=unused",
             x => x.MigrationsAssembly("ProjectTimeline.Database")).Options);
 
+    /// <summary>Obtains the exact query expression behind the selected search path without changing production visibility.</summary>
     private static IQueryable<TimelineFactSearchHit> Query(ProjectTimelineDbContext db, string path, string[] terms, int take,
         TimelineFactReviewFixture? fixture = null)
     {
@@ -28,6 +37,7 @@ public sealed class TimelineFactFullTextSearchTests
             .Invoke(search, path == "Review" ? [2, terms, take] : [terms, take])!;
     }
 
+    /// <summary>Requires parameterized OR matching, scope filters, and ranking against the exact indexed vector.</summary>
     [Theory]
     [InlineData("Review")]
     [InlineData("Information")]
@@ -60,6 +70,7 @@ public sealed class TimelineFactFullTextSearchTests
         Assert.Equal(System.Data.ConnectionState.Closed, db.Database.GetDbConnection().State);
     }
 
+    /// <summary>Checks that applying and rolling back the index do not change fact columns or rows.</summary>
     [Fact]
     public void Migration_is_index_only_reversible_and_matches_frozen_and_runtime_models()
     {
@@ -78,6 +89,7 @@ public sealed class TimelineFactFullTextSearchTests
         Assert.Equal(System.Data.ConnectionState.Closed, db.Database.GetDbConnection().State);
     }
 
+    /// <summary>Checks inclusive term matching, stable ties, result limits, and the exclusion of source text in the in-memory paths.</summary>
     [Theory]
     [InlineData("Review")]
     [InlineData("Information")]
@@ -85,7 +97,8 @@ public sealed class TimelineFactFullTextSearchTests
     public async Task Approximate_InMemory_seam_has_OR_lexical_rank_stable_ties_limits_and_excluded_fields(string path)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        f.Entry.Content += " Entrybodyonly."; await f.Db.SaveChangesAsync();
+        f.Entry.Content += " Entrybodyonly.";
+        await f.Db.SaveChangesAsync();
         var first = await f.AcceptAsync("Alice owns delivery.", "alice");
         await f.NewSourceAsync();
         var recent = await f.AcceptAsync("Bob owns testing.", "bob");
@@ -123,9 +136,11 @@ public sealed class TimelineFactFullTextSearchTests
         Assert.Equal(first.CreationReviewId, ranked[1].CreationReviewId);
     }
 
+    /// <summary>Exercises the production tokenizer used to build terms for the research query.</summary>
     private static string[] TimelineTerms(string text) => (string[])typeof(TimelineFactSearch)
         .GetMethod("Terms", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [text])!;
 
+    /// <summary>Checks empty-token behavior, normalized distinct terms, and query length limits.</summary>
     [Fact]
     public async Task Empty_and_punctuation_never_match_all_and_terms_remain_bounded()
     {

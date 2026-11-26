@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests read-only capture and revalidation of the durable inputs to a guided fact review.</summary>
 public sealed class TimelineFactGuidedReviewInputTests
 {
+    /// <summary>Checks exact identity, nullable legacy metadata, and defensive ownership of candidate order.</summary>
     [Theory]
     [InlineData("legacy")]
     [InlineData("input")]
@@ -61,6 +63,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         });
     }
 
+    /// <summary>Requires the exact entry, generation, and addition identities when selecting a candidate.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("generation")]
@@ -85,6 +88,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         });
     }
 
+    /// <summary>Checks that imported actual answers are grounded in their original persisted provenance.</summary>
     [Fact]
     public async Task Literal_catalogue_preserves_real_imported_answer_provenance_not_virtual_lineage()
     {
@@ -116,6 +120,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         });
     }
 
+    /// <summary>Refuses to select legacy candidate text that lacks an exact literal source binding.</summary>
     [Fact]
     public async Task Legacy_candidate_without_a_literal_binding_cannot_be_selected()
     {
@@ -129,6 +134,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         });
     }
 
+    /// <summary>Checks that capture requires a complete, valid durable generation.</summary>
     [Theory]
     [InlineData("absent")]
     [InlineData("empty")]
@@ -144,6 +150,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.CaptureAsync());
     }
 
+    /// <summary>Rejects persisted drift without replacing the original capture or installing authority.</summary>
     [Theory]
     [InlineData("candidateIdentity")]
     [InlineData("resultContent")]
@@ -177,6 +184,7 @@ public sealed class TimelineFactGuidedReviewInputTests
         });
     }
 
+    /// <summary>Checks current permission and original owner scope separately, including administrator calls.</summary>
     [Fact]
     public async Task Current_authorization_and_original_owner_scope_are_required_even_for_an_administrator()
     {
@@ -192,27 +200,40 @@ public sealed class TimelineFactGuidedReviewInputTests
         });
     }
 
+    /// <summary>Separates the project owner from the entry author and seeds durable history and generation variants.</summary>
     private sealed class Fixture
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
         private readonly WriteGuard guard = new();
+
+        /// <summary>Owns the fixture project and captures review input.</summary>
         public User Actor { get; } = new() { Email = "owner@example.test", DisplayName = "Owner", PasswordHash = "synthetic" };
+        /// <summary>Authors the entries and supplies the imported answer when requested.</summary>
         public User Author { get; } = new() { Email = "author@example.test", DisplayName = "Author", PasswordHash = "synthetic" };
+        /// <summary>Defines the authorization scope containing both entries.</summary>
         public Project Project { get; } = new() { Code = "P", Name = "Project" };
+        /// <summary>Contains the accepted historical entry and the current source.</summary>
         public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+        /// <summary>Provides the current title and content for literal evidence capture.</summary>
         public TimelineEntry Entry { get; } = new() { EntryNumber = 2, Title = " Original title ", Content = "Alice owns delivery.\nBob owns testing. " };
+        /// <summary>Identifies the completed generation selected for capture.</summary>
         public Guid Generation { get; private set; }
+        /// <summary>Identifies the accepted fact retained in the original review context.</summary>
         public Guid HistoricalFactId { get; private set; }
+        /// <summary>Names the current entry in its exact project and timeline.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+        /// <summary>Opens the guarded context with the test's write interceptor attached.</summary>
         public ProjectTimelineDbContext Open() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(database, root).AddInterceptors(guard).Options);
+        /// <summary>Uses the same model without domain guards to set up deliberate persistence drift.</summary>
         private DbContext Raw()
         {
             using var db = Open();
             return new(new DbContextOptionsBuilder().UseInMemoryDatabase(database, root).UseModel(db.Model).AddInterceptors(guard).Options);
         }
 
+        /// <summary>Persists history and creates current, clarified, or legacy generation evidence for capture.</summary>
         public static async Task<Fixture> CreateAsync(string mode = "input")
         {
             var f = new Fixture();
@@ -234,6 +255,7 @@ public sealed class TimelineFactGuidedReviewInputTests
             var worker = new TimelineFactProcessing(f.Open, new Provider(mode == "answers"));
             f.Generation = await worker.RequestGenerationAsync(f.Scope, f.Actor.Id, false);
             var state = await worker.ProcessAsync(f.Generation, "synthetic");
+            // Record the answer as the entry author, rather than the project owner who captures the review.
             if (mode == "answers")
             {
                 Assert.Equal("AwaitingClarification", state);
@@ -248,6 +270,7 @@ public sealed class TimelineFactGuidedReviewInputTests
             return f;
         }
 
+        /// <summary>Captures review input through a fresh context while asserting that the operation is read-only.</summary>
         public async Task<TimelineFactGuidedReviewInput> CaptureAsync()
         {
             TimelineFactGuidedReviewInput input = null!;
@@ -259,6 +282,7 @@ public sealed class TimelineFactGuidedReviewInputTests
             return input;
         }
 
+        /// <summary>Applies one deliberate upstream change after the original was captured.</summary>
         public async Task ChangeAsync(string change)
         {
             await using var db = Raw();
@@ -303,7 +327,7 @@ public sealed class TimelineFactGuidedReviewInputTests
             await db.SaveChangesAsync();
         }
 
-        // Compare all persisted synthetic scalar rows, including table counts, content, revisions and audit timestamps.
+        /// <summary>Serializes all persisted scalar rows in stable order, including revision and audit metadata.</summary>
         private string Image()
         {
             using var db = Raw();
@@ -317,6 +341,7 @@ public sealed class TimelineFactGuidedReviewInputTests
             }));
         }
 
+        /// <summary>Rejects any save attempt and compares all stored data before and after the action.</summary>
         public async Task ReadOnlyAsync(Func<Task> action)
         {
             var before = Image();
@@ -331,21 +356,31 @@ public sealed class TimelineFactGuidedReviewInputTests
         }
     }
 
+    /// <summary>Detects and rejects writes during guided input reads.</summary>
     private sealed class WriteGuard : SaveChangesInterceptor
     {
+        /// <summary>Enables the write guard only around the read being tested.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Counts writes attempted while the guard is armed.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Records and rejects a write if the guard is active.</summary>
         private void Check()
         {
             if (!Armed) return;
             Attempts++;
             throw new InvalidOperationException("Adapter attempted a write.");
         }
+
+        /// <summary>Applies the write guard to synchronous saves.</summary>
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             Check();
             return result;
         }
+
+        /// <summary>Applies the write guard to asynchronous saves.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
@@ -354,11 +389,20 @@ public sealed class TimelineFactGuidedReviewInputTests
         }
     }
 
+    /// <summary>Produces literal-backed candidates for capture with optional imported clarification.</summary>
+    /// <param name="ask">Whether to request a question before issuing the candidates.</param>
     private sealed class Provider(bool ask) : ITimelineFactProvider
     {
+        /// <summary>Identifies the offline extractor in the generation record.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Disallows the legacy extraction route so support is always supplied through the typed outcome.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Disallows embeddings in the input capture fixture.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Returns a question or two supported candidates using entry and optional answer spans.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             var spans = TimelineFactSourceEvidence.Create(source);

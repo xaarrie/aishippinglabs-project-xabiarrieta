@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests delivery of exact entry and imported-answer literals from the retained current source.</summary>
 public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
 {
+    /// <summary>Rejects an equal but separately captured baseline as a substitute for the original binding.</summary>
     [Fact]
     public async Task Equal_recaptured_baseline_is_not_the_original_store_binding()
     {
@@ -28,6 +30,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Checks immutable, bounded source literals without candidate accounting changes.</summary>
     [Theory]
     [InlineData("Entry")]
     [InlineData("Clarification")]
@@ -87,6 +90,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Requires authority failures to leave delivery records and accounting untouched.</summary>
     [Theory]
     [InlineData("baseline")]
     [InlineData("store")]
@@ -143,6 +147,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Rejects persisted drift without substituting new evidence for the original capture.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("generation")]
@@ -167,6 +172,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Rejects a dirty scoped context without saving it or recording a successful return.</summary>
     [Fact]
     public async Task Dirty_scoped_context_is_rejected_without_persisting_or_recording()
     {
@@ -181,6 +187,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Checks an inclusive serialized byte boundary and atomic failure for overflow or invalid limits.</summary>
     [Fact]
     public async Task Exact_serialized_boundary_fits_overflow_and_invalid_options_are_atomic()
     {
@@ -203,6 +210,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Injects cancellation or operation changes at revalidation and checks that success is not recorded.</summary>
     [Theory]
     [InlineData("request")]
     [InlineData("caller")]
@@ -249,33 +257,52 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         });
     }
 
+    /// <summary>Seeds a current source with both persisted and session-local answers so their evidence scopes can be distinguished.</summary>
     private sealed class Fixture : IDisposable
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
         private readonly WriteGuard guard = new();
+
+        /// <summary>Owns the project and the captured current source.</summary>
         public User Actor { get; } = new() { Email = "owner@example.test", DisplayName = "Owner", PasswordHash = "synthetic" };
+        /// <summary>Provides the project authorization boundary.</summary>
         public Project Project { get; } = new() { Code = "P", Name = "Project" };
+        /// <summary>Contains the historical and current entries used by the fixture.</summary>
         public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+        /// <summary>Provides the current source literals, including whitespace and a surrogate pair.</summary>
         public TimelineEntry Entry { get; } = new() { EntryNumber = 2, Title = " Original title ", Content = "😀 Alice owns delivery.\nBob owns testing. " };
+        /// <summary>Owns the registered review and session-local decisions and answers.</summary>
         public TimelineFactGuidedSessionStore Store { get; } = new(8, TimeSpan.FromHours(1));
+        /// <summary>Controls the caller lifetime of the active guided operation.</summary>
         public CancellationTokenSource Caller { get; } = new();
+        /// <summary>Retains the original captured review input.</summary>
         public TimelineFactGuidedReviewInput Input { get; private set; } = null!;
+        /// <summary>Identifies the original store registration.</summary>
         public TimelineFactGuidedSessionHandle Handle { get; private set; } = null!;
+        /// <summary>Holds the live lease for the candidate being tested.</summary>
         public TimelineFactGuidedOperation Operation { get; private set; } = null!;
+        /// <summary>Identifies the fixture's current entry and its containing scope.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
         // EF treats materialization interceptors as singleton services. Share the interceptor,
         // but isolate each async test's one-shot barrier instead of creating service providers.
         private static readonly MaterializationHook hook = new();
+
+        /// <summary>Installs a one-shot action at the next materialization in the current async flow.</summary>
         public Action? OnMaterialized { set => hook.Once.Value = value; }
+
+        /// <summary>Opens a fresh read context with write and materialization probes.</summary>
         public ProjectTimelineDbContext Open() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(database, root).AddInterceptors(guard, hook).Options);
+
+        /// <summary>Opens the underlying store without domain persistence guards for deliberate drift.</summary>
         private DbContext Raw()
         {
             using var db = Open();
             return new(new DbContextOptionsBuilder().UseInMemoryDatabase(database, root).UseModel(db.Model).AddInterceptors(guard).Options);
         }
 
+        /// <summary>Creates history, completes an answered extraction, and reserves work on a candidate of the requested source kind.</summary>
         public static async Task<Fixture> CreateAsync(string? kind = null)
         {
             var f = new Fixture();
@@ -295,6 +322,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             var worker = new TimelineFactProcessing(f.Open, new Provider());
             var first = await worker.RequestGenerationAsync(f.Scope, f.Actor.Id, false);
             Assert.Equal("AwaitingClarification", await worker.ProcessAsync(first, "synthetic"));
+            // Persist the extraction answer before capture; the later guided answer has a different provenance.
             await using var answering = f.Open();
             var question = await answering.TimelineEntryClarifications.SingleAsync();
             await new TimelineEntryClarificationService(answering).AnswerAsync(f.Scope, first, question.Id, f.Actor.Id, false, "  😀 Carol owns release. ");
@@ -312,6 +340,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
                 f.Operation.Dispose();
                 version = f.Store.GetProgress(f.Handle, f.Input.Baseline)!.Version;
             }
+            // Add a later session answer so delivery can prove it did not substitute new text for the original.
             if (kind is not null)
             {
                 var id = f.Operation.Candidate;
@@ -325,6 +354,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             return f;
         }
 
+        /// <summary>Prepares a current source return in a fresh scoped context.</summary>
         public async Task<TimelineFactGuidedCurrentSourceReturn> PrepareAsync(TimelineFactGuidedCurrentSourceDelivery delivery,
             CancellationToken ct = default)
         {
@@ -332,6 +362,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             return await delivery.PrepareReturnAsync(db, Scope, Actor.Id, false, Operation, ct);
         }
 
+        /// <summary>Introduces one kind of persisted drift after capture.</summary>
         public async Task ChangeAsync(string change)
         {
             await using var db = Raw();
@@ -349,6 +380,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             await db.SaveChangesAsync();
         }
 
+        /// <summary>Serializes the scalar state of all store rows in a stable order.</summary>
         private string Image()
         {
             using var db = Raw();
@@ -362,6 +394,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             }));
         }
 
+        /// <summary>Verifies that delivery neither attempts a save nor changes the stored rows.</summary>
         public async Task ReadOnlyAsync(Func<Task> action)
         {
             var before = Image();
@@ -375,6 +408,7 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
             }
         }
 
+        /// <summary>Releases the operation, session store, and caller token source.</summary>
         public void Dispose()
         {
             Operation.Dispose();
@@ -383,9 +417,13 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         }
     }
 
+    /// <summary>Injects a race during entity materialization without changing the returned entity.</summary>
     private sealed class MaterializationHook : IMaterializationInterceptor
     {
+        /// <summary>Stores the one-shot callback per async flow.</summary>
         public AsyncLocal<Action?> Once { get; } = new();
+
+        /// <summary>Clears and invokes the callback before returning the original materialized entity.</summary>
         public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
         {
             var callback = Once.Value;
@@ -395,21 +433,31 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         }
     }
 
+    /// <summary>Rejects saves when source delivery is under test.</summary>
     private sealed class WriteGuard : SaveChangesInterceptor
     {
+        /// <summary>Enables the guard for the duration of a delivery assertion.</summary>
         public bool Armed { get; set; }
+
+        /// <summary>Counts save attempts while the guard is active.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Records and rejects a save while delivery is running.</summary>
         private void Check()
         {
             if (!Armed) return;
             Attempts++;
             throw new InvalidOperationException("Source delivery attempted a write.");
         }
+
+        /// <summary>Applies the guard to synchronous saves.</summary>
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             Check();
             return result;
         }
+
+        /// <summary>Applies the guard to asynchronous saves.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
@@ -418,11 +466,19 @@ public sealed class TimelineFactGuidedCurrentSourceDeliveryTests
         }
     }
 
+    /// <summary>Produces one entry-based candidate and one answer-based candidate after clarification.</summary>
     private sealed class Provider : ITimelineFactProvider
     {
+        /// <summary>Identifies the offline generation fixture.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Disallows the untyped legacy extraction route.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Disallows embedding in the source delivery fixture.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Requests clarification until an answer exists, then returns explicitly attributed entry and answer spans.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             var spans = TimelineFactSourceEvidence.Create(source);

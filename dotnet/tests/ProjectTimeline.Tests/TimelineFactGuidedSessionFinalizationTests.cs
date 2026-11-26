@@ -6,8 +6,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests guided finalization reservations, one-time write fences, retirement, and commit reporting.</summary>
 public sealed class TimelineFactGuidedSessionFinalizationTests
 {
+    /// <summary>Requires complete ordered confirmation before reserving a stable proposal and crossing the fence once.</summary>
     [Fact]
     public void Complete_ordered_accounting_reserves_one_stable_proposal_and_fences_once()
     {
@@ -29,6 +31,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Equal(proposalId, reservation.ProposalId);
     }
 
+    /// <summary>Rejects finalization while work is incomplete, leased, or waiting for resolution after questions and answers.</summary>
     [Fact]
     public void Incomplete_coverage_live_work_questions_and_answers_alone_cannot_reserve()
     {
@@ -53,6 +56,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Null(h.Store.ReserveFinalization(h.Handle, h.Baseline, h.Progress.Version));
     }
 
+    /// <summary>Rejects incorrect authority, candidate order, or versions without changing progress.</summary>
     [Fact]
     public void Wrong_authority_baseline_order_and_stale_versions_leave_progress_unchanged()
     {
@@ -82,6 +86,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.NotNull(h.Reserve());
     }
 
+    /// <summary>Tests the last representable version and checks that exhaustion cannot wrap around.</summary>
     [Fact]
     public void Version_capacity_is_checked_and_the_last_available_version_can_be_fenced()
     {
@@ -96,6 +101,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.True(h.Store.TryBeginFinalization(reservation));
     }
 
+    /// <summary>Cancels a reservation when its captured version changes without altering candidate accounting.</summary>
     [Fact]
     public void A_changed_captured_version_cancels_the_reservation_without_changing_accounting()
     {
@@ -110,6 +116,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Null(h.Store.ReserveFinalization(h.Handle, h.Baseline, h.Progress.Version));
     }
 
+    /// <summary>Checks that one concurrent reservation wins and only one attempt crosses its fence.</summary>
     [Fact]
     public void Parallel_reservations_and_fences_each_have_exactly_one_winner()
     {
@@ -129,6 +136,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Equal(TimelineFactGuidedFinalizationStatus.Finalizing, h.Status(winner));
     }
 
+    /// <summary>Requires the original reservation and rejects copied, forged, and foreign references.</summary>
     [Fact]
     public void Copies_forged_and_foreign_references_never_convey_authority()
     {
@@ -154,6 +162,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.True(h.Store.TryBeginFinalization(issued));
     }
 
+    /// <summary>Requires retirement before the fence to be terminal and keeps the final status readable after disposal.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("expire")]
@@ -173,6 +182,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         if (reason != "dispose") Assert.Null(h.Store.ReserveFinalization(h.Handle, h.Baseline, reservation.Version));
     }
 
+    /// <summary>Checks expiry at the idle boundary without a sweep and verifies that status inspection does not renew the slot.</summary>
     [Fact]
     public void Exact_idle_expiry_blocks_the_fence_without_a_sweep_and_inspection_does_not_renew_it()
     {
@@ -187,6 +197,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Equal(1, h.Store.Cleanup());
     }
 
+    /// <summary>Checks that original cancellation is authoritative before linked-token notification finishes.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("expire")]
@@ -215,6 +226,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         finally { release.Set(); await removal.WaitAsync(TimeSpan.FromSeconds(5)); }
     }
 
+    /// <summary>Checks that removing the store slot blocks finalization before the session token is notified.</summary>
     [Theory]
     [InlineData("expire")]
     [InlineData("dispose")]
@@ -243,6 +255,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         finally { release.Set(); await removal.WaitAsync(TimeSpan.FromSeconds(5)); }
     }
 
+    /// <summary>Distinguishes cancellation that prevents crossing the fence from a signal delivered after crossing.</summary>
     [Theory]
     [InlineData("cancel", true)]
     [InlineData("cancel", false)]
@@ -281,6 +294,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         if (fenceFirst) Assert.Equal(TimelineFactGuidedFinalizationStatus.ConfirmedCommit, h.Status(reservation));
     }
 
+    /// <summary>Accepts trusted commit reporting even while callbacks are stalled after retirement.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("expire")]
@@ -308,6 +322,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         finally { release.Set(); await removal.WaitAsync(TimeSpan.FromSeconds(5)); }
     }
 
+    /// <summary>Checks that retirement callbacks can reenter safely and cannot retain the gate or undo confirmed retirement.</summary>
     [Fact]
     public async Task Confirmed_retirement_callbacks_are_outside_the_gate_reentrant_and_failure_safe()
     {
@@ -343,6 +358,7 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Equal(TimelineFactGuidedFinalizationStatus.ConfirmedCommit, h.Status(reservation));
     }
 
+    /// <summary>Prevents reopening or allocating another proposal after abandoned or uncertain work beyond the fence.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -371,23 +387,39 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
         Assert.Equal(proposalId, reservation.ProposalId);
     }
 
+    /// <summary>Sets up the original two-candidate session and drives genuine confirmation and finalization.</summary>
     private sealed class Harness : IDisposable
     {
+        /// <summary>Controls the expiry boundary independently of real time.</summary>
         public Clock Clock { get; } = new();
+
+        /// <summary>Owns candidate accounting and finalization records.</summary>
         public TimelineFactGuidedSessionStore Store { get; }
+
+        /// <summary>Defines the exact durable binding and ordered candidates under test.</summary>
         public TimelineFactGuidedBaseline Baseline { get; } = new(new(Guid.NewGuid(),
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()), 4, "source", "Draft", DateTime.UnixEpoch,
             Guid.NewGuid(), 1, Guid.NewGuid(), 2, 1, "result", "input", "{}", "[]", new(1, 0, "Completed")),
             [Guid.NewGuid(), Guid.NewGuid()]);
+
+        /// <summary>Holds the capability returned at registration.</summary>
         public TimelineFactGuidedSessionHandle Handle { get; }
+
+        /// <summary>Holds the original session and its lifetime.</summary>
         public TimelineFactGuidedSession Session { get; }
+
+        /// <summary>Reads a fresh, correctly bound progress snapshot.</summary>
         public TimelineFactGuidedProgress Progress => Assert.IsType<TimelineFactGuidedProgress>(Store.GetProgress(Handle, Baseline));
+
+        /// <summary>Registers the baseline and captures the live session.</summary>
         public Harness()
         {
             Store = new(2, TimeSpan.FromMinutes(20), Clock);
             Handle = Store.Register(Baseline);
             Session = Store.Find(Handle, Baseline)!;
         }
+
+        /// <summary>Confirms each candidate in order using a genuine lease and trusted outcome.</summary>
         public void ConfirmAll(TimelineFactGuidedSessionHandle? handle = null)
         {
             handle ??= Handle;
@@ -399,7 +431,8 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
                     operation, TimelineFactGuidedTrustedOutcome.Resolved));
             }
         }
-        // Controlled boundary injection only; production exposes no version/cursor setter.
+
+        /// <summary>Injects a version boundary through reflection because the store exposes no version or cursor setter.</summary>
         public void SetVersion(long version)
         {
             var field = typeof(TimelineFactGuidedSessionStore).GetField("sessions", BindingFlags.Instance | BindingFlags.NonPublic)!;
@@ -407,6 +440,8 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
             var state = slot.GetType().GetField("Item4")!.GetValue(slot)!;
             state.GetType().GetField("Version")!.SetValue(state, version);
         }
+
+        /// <summary>Triggers caller cancellation, store cancellation, disposal, or expiry.</summary>
         public void Retire(string reason, CancellationTokenSource caller)
         {
             if (reason == "caller") caller.Cancel();
@@ -414,18 +449,31 @@ public sealed class TimelineFactGuidedSessionFinalizationTests
             else if (reason == "dispose") Store.Dispose();
             else { Clock.Advance(TimeSpan.FromMinutes(20)); Assert.Equal(1, Store.Cleanup()); }
         }
+
+        /// <summary>Reserves finalization at the current version and requires an issued reservation.</summary>
         public TimelineFactGuidedFinalization Reserve(CancellationToken caller = default) =>
             Assert.IsType<TimelineFactGuidedFinalization>(Store.ReserveFinalization(Handle, Baseline, Progress.Version, caller));
+
+        /// <summary>Reads retained finalization status using the exact reservation object.</summary>
         public TimelineFactGuidedFinalizationStatus? Status(TimelineFactGuidedFinalization reservation) =>
             Store.GetFinalizationStatus(reservation);
+
+        /// <summary>Releases the store and its remaining session lifetimes.</summary>
         public void Dispose() => Store.Dispose();
     }
 
+    /// <summary>Provides atomic, manually advanced timestamps for retirement races.</summary>
     private sealed class Clock : TimeProvider
     {
         private long ticks;
+
+        /// <summary>Expresses timestamps in duration ticks.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Reads the current timestamp atomically.</summary>
         public override long GetTimestamp() => Interlocked.Read(ref ticks);
+
+        /// <summary>Moves the synthetic timestamp forward atomically.</summary>
         public void Advance(TimeSpan duration) => Interlocked.Add(ref ticks, duration.Ticks);
     }
 }

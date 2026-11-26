@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests the evidence required for fact reconciliation and safe handling of invalidation assessments.</summary>
 public sealed class TimelineFactContextReconciliationTests
 {
+    /// <summary>Rejects invalidation based on a replacement link alone rather than a grounded assessment.</summary>
     [Theory]
     [InlineData("Login requires password recovery.", "The mobile toolbar is blue.")]
     [InlineData("Start the server with dotnet run.", "The toolbar is blue.")]
@@ -34,6 +36,7 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.True(fact.Valid);
     }
 
+    /// <summary>Requires both initial and subsequent context reads to include original source text beyond the quote.</summary>
     [Fact]
     public async Task Seed_and_followup_contexts_include_original_entry_not_just_quote()
     {
@@ -63,6 +66,7 @@ public sealed class TimelineFactContextReconciliationTests
         await Planner(f, fake).PlanAsync();
     }
 
+    /// <summary>Admits a replacement when the old and new evidence support an assessment in the same scope.</summary>
     [Theory]
     [InlineData("Contradiction", "Delivery has exactly one owner: Alice.", "Delivery has exactly one owner: Bob.")]
     [InlineData("ExplicitSupersession", "Use dotnet run to start this server.", "Replace the startup command dotnet run with dotnet watch for this server.")]
@@ -91,6 +95,7 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Rejects malformed or noninvalidating assessments rather than publishing an invalidation.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("extra")]
@@ -148,6 +153,7 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.True(fact.Valid);
     }
 
+    /// <summary>Distinguishes compatible independent claims from ambiguity that warrants a question.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -168,6 +174,7 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.Contains("dotnet run", fake.Instructions);
     }
 
+    /// <summary>Rejects an otherwise plausible assessment if the historical source was not delivered.</summary>
     [Fact]
     public async Task Valid_looking_assessment_without_delivered_historical_context_is_rejected()
     {
@@ -188,6 +195,7 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.Empty(JsonDocument.Parse(fake.Message!).RootElement.GetProperty("seed_contexts").EnumerateArray());
     }
 
+    /// <summary>Checks that using the canonical source quote does not detach a valid original assessment.</summary>
     [Theory]
     [InlineData("literal")]
     [InlineData("forgedAssessmentQuote")]
@@ -223,6 +231,7 @@ public sealed class TimelineFactContextReconciliationTests
         else await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    /// <summary>Rejects oversized required history before model use, regardless of the requested expansion.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -246,6 +255,7 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.True(fact.Valid);
     }
 
+    /// <summary>Requires historical freshness even when a proposed plan would publish only questions.</summary>
     [Fact]
     public async Task Changed_delivered_history_cannot_publish_even_a_question_only_plan()
     {
@@ -261,6 +271,7 @@ public sealed class TimelineFactContextReconciliationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    /// <summary>Distinguishes literal clarification answers from questions or entry text as evidence for a historical assessment.</summary>
     [Theory]
     [InlineData("answer")]
     [InlineData("question")]
@@ -288,6 +299,7 @@ public sealed class TimelineFactContextReconciliationTests
         else await Assert.ThrowsAsync<TimelineFactConflictException>(() => Planner(f, fake).PlanAsync());
     }
 
+    /// <summary>Requires budget exhaustion to remain terminal even when model behavior attempts to continue with clarification.</summary>
     [Theory]
     [InlineData("fetch_facts")]
     [InlineData("fetch_fact_contexts")]
@@ -317,12 +329,14 @@ public sealed class TimelineFactContextReconciliationTests
         Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Builds the shared assessment fixture binding a historical fact to the exact proposed addition.</summary>
     internal static TimelineFactInvalidationAssessment Assessment(TimelineFact fact, TimelineFactCandidate addition,
         string relationship = "Contradiction", int index = 0)
         => new(fact.Id, index, fact.Claim, fact.SourceFingerprint, fact.SourceQuote, addition.Claim, addition.SourceQuote,
             relationship, true, "Same requirement, subject, conditions and effective time",
             "The scoped claims cannot coexist; the new source changes that requirement.");
 
+    /// <summary>Creates the real review planner over fixture data with scripted agent output.</summary>
     private static TimelineFactReviewPlanner Planner(TimelineFactReviewFixture f, FactReviewFakeAgent fake)
         => new(f.Db, f.Scope, f.Actor.Id, false, new TimelineFactOptimizationAgent(fake));
 }

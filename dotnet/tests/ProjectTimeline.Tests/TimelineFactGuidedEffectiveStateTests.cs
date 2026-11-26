@@ -5,8 +5,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks projection, immutable proof retention, and typed identities in guided effective-state values.</summary>
 public sealed class TimelineFactGuidedEffectiveStateTests
 {
+    /// <summary>Creates a two-candidate anchor with default or caller-supplied historical facts.</summary>
     internal static TimelineFactGuidedAnchor Anchor(IEnumerable<TimelineFactSearchHit>? facts = null)
     {
         var identity = new TimelineFactGuidedIdentity(Guid.NewGuid(),
@@ -15,14 +17,24 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         return new(Guid.NewGuid(), new(identity, [Guid.NewGuid(), Guid.NewGuid()]), facts ?? [Fact(), Fact()]);
     }
 
+    /// <summary>Creates a historical fact with independent identities and fixed literal provenance.</summary>
     internal static TimelineFactSearchHit Fact() => new(Guid.NewGuid(), Guid.NewGuid(), 1, "old claim",
         "entity", "type", "literal old quote", "Entry", "fingerprint", "[]", Guid.NewGuid());
+
+    /// <summary>Creates a virtual-addition fixture with a fixed source quote and a configurable claim.</summary>
     internal static TimelineFactCandidate Addition(string claim = "new claim") => new(claim, "entity", "type", "literal quote");
+
+    /// <summary>Attributes the indexed output to a fixed passage in entry content.</summary>
     internal static TimelineFactGuidedOutputEvidence Evidence(int index) => new(index, ["Entry:Content:0:13"], [], [], null);
+
+    /// <summary>Wraps a fact ID in the historical reference namespace.</summary>
     internal static TimelineFactGuidedReference.Historical Historical(TimelineFactSearchHit fact) => new(new(fact.Id));
+
+    /// <summary>Creates a contradiction assessment with a configurable target and local cause index.</summary>
     internal static TimelineFactInvalidationAssessment Assessment(Guid fact, int cause = 0) => new(fact, cause,
         "old claim", "fingerprint", "literal old quote", "new claim", "literal quote", "Contradiction", true, "scope", "explanation");
 
+    /// <summary>Builds a single-output response that can also target the first historical fact.</summary>
     internal static TimelineFactGuidedResponse Response(TimelineFactGuidedEffectiveState state, bool invalidate = false)
     {
         var parsed = new TimelineFactReviewResult { Additions = [Addition()] };
@@ -37,6 +49,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         return TimelineFactGuidedResponse.Issue(state, 7, parsed, state.Anchor.Baseline.CandidateIds, [Evidence(0)], targets);
     }
 
+    /// <summary>Removes the selected historical fact only from the successor projection and activates the distinct virtual cause.</summary>
     [Fact]
     public void Projection_subtracts_exact_history_and_activates_distinct_virtual_output()
     {
@@ -54,11 +67,13 @@ public sealed class TimelineFactGuidedEffectiveStateTests
             Assert.IsType<TimelineFactGuidedIntentOriginal.Legacy>(prepared.Next.SelectedIntents[0].Original).Assessment);
     }
 
+    /// <summary>Returns a prospective successor with the new outputs and, optionally, the response's first intent.</summary>
     internal static TimelineFactGuidedEffectiveState Install(TimelineFactGuidedEffectiveState state,
         TimelineFactGuidedResponse response, bool select = false) => state.Prepare(state.Anchor, state.Identity,
             [response], state.ActiveOutputIds.Concat(response.Outputs.Select(x => x.Id)),
             select ? [response.Intents[0].Id] : []).Next;
 
+    /// <summary>Checks distinct and stable output identity when response text and batch-local indices repeat.</summary>
     [Fact]
     public void Same_text_and_repeated_batch_indices_are_distinct_and_retained_ids_never_change()
     {
@@ -87,6 +102,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Single(many.Assignments);
     }
 
+    /// <summary>Requires consistent new selections for withdrawals without erasing the original proof.</summary>
     [Fact]
     public void Withdrawal_requires_explicit_consistent_reselection_and_never_erases_original_proof()
     {
@@ -109,6 +125,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Equal(applied.SelectedIntents, reapplied.SelectedIntents);
     }
 
+    /// <summary>Retains competing intents but does not let their arrival order select a winner.</summary>
     [Fact]
     public void Competing_original_intents_are_retained_but_selection_is_explicit_not_last_wins()
     {
@@ -125,6 +142,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Single(first.Responses);
     }
 
+    /// <summary>Checks a virtual target's typed identity and the retained original assessment and cause.</summary>
     [Fact]
     public void Virtual_target_uses_explicit_namespace_and_preserves_original_assessment_and_cause()
     {
@@ -149,6 +167,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Contains(id, first.ActiveOutputIds);
     }
 
+    /// <summary>Rejects inconsistent original mappings while leaving the prior state intact.</summary>
     [Theory]
     [InlineData("missing-source")]
     [InlineData("duplicate-source")]
@@ -203,6 +222,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Equal(initial.Anchor.OriginalFacts, initial.ActiveHistory);
     }
 
+    /// <summary>Rejects invalid projection membership as a whole rather than applying a valid subset.</summary>
     [Theory]
     [InlineData("duplicate-response")]
     [InlineData("foreign-response")]
@@ -236,6 +256,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Equal(response.Outputs, previous.ActiveOutputs);
     }
 
+    /// <summary>Checks local predecessor binding without assuming that either successor is globally latest.</summary>
     [Fact]
     public void Local_predecessor_binding_does_not_claim_global_latest_branch_or_retain_a_view_chain()
     {
@@ -256,6 +277,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
             field => field.FieldType == typeof(TimelineFactGuidedEffectiveState));
     }
 
+    /// <summary>Checks that later mutations of caller-owned collections do not change frozen proof or literal values.</summary>
     [Fact]
     public void Deep_freeze_owns_every_mutable_input_collection_and_preserves_literal_parsed_values()
     {
@@ -308,6 +330,7 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         ReadOnly(next.ActiveHistory); ReadOnly(next.ActiveOutputs);
     }
 
+    /// <summary>Protects the distinction between structural projection and a later judgment about opposing claims.</summary>
     [Fact]
     public void Opposing_virtual_claims_without_historical_targets_remain_a_future_semantic_check()
     {
@@ -321,8 +344,10 @@ public sealed class TimelineFactGuidedEffectiveStateTests
         Assert.Equal(initial.ActiveHistory, next.ActiveHistory);
     }
 
+    /// <summary>Attempts a mutation through the list interface to check runtime immutability.</summary>
     private static void ReadOnly<T>(IReadOnlyList<T> list) => Assert.Throws<NotSupportedException>(() => ((IList<T>)list).Clear());
 
+    /// <summary>Rejects guided evidence that names the wrong namespace, owner, or session.</summary>
     [Theory]
     [InlineData("namespace")]
     [InlineData("owner")]

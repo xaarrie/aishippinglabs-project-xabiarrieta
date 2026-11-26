@@ -3,10 +3,13 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests issuance and exact literal resolution of guided answer evidence within a live operation.</summary>
 public sealed class TimelineFactGuidedAnswerEvidenceTests
 {
+    /// <summary>Provides repeated literal text and Unicode boundary cases for answer spans.</summary>
     private const string AnswerText = "  echo 😀 echo\r\n e\u0301 ";
 
+    /// <summary>Checks that issuing a catalogue retains the actual answer and offsets without consuming the current operation.</summary>
     [Fact]
     public void Issuance_preserves_actual_identity_and_literal_offsets_without_consuming_or_advancing()
     {
@@ -51,6 +54,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
             TimelineFactGuidedTrustedOutcome.Unresolved));
     }
 
+    /// <summary>Starts with no evidence and carries forward all earlier rounds with their original candidate identities.</summary>
     [Fact]
     public void Empty_history_is_empty_and_later_candidates_keep_every_original_round_and_candidate()
     {
@@ -81,6 +85,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.Single(h.Progress.ConfirmedCandidates);
     }
 
+    /// <summary>Requires exact registration, baseline, version, candidate, and operation when issuing or resolving evidence.</summary>
     [Fact]
     public void Every_capture_and_resolution_requires_exact_authentication_baseline_version_candidate_and_operation()
     {
@@ -122,6 +127,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.Empty(h.Progress.ConfirmedCandidates);
     }
 
+    /// <summary>Rejects fabricated, copied, and foreign catalogues and does not treat forged history as evidence.</summary>
     [Fact]
     public void Constructed_copied_foreign_catalogues_and_forged_history_are_not_authority()
     {
@@ -153,6 +159,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.NotNull(h.Read(lease, catalogue, catalogue.Entries[0].Reference with { }));
     }
 
+    /// <summary>Checks that an obsolete operation or catalogue cannot authorize work in a fresh lease.</summary>
     [Theory]
     [InlineData("followup")]
     [InlineData("replacement")]
@@ -183,6 +190,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.NotNull(h.Read(next, current, catalogue.Entries[0].Reference));
     }
 
+    /// <summary>Checks that cancelled or retired lifetimes reject both capture and resolution.</summary>
     [Theory]
     [InlineData("lease")]
     [InlineData("caller")]
@@ -216,6 +224,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.Equal(AnswerText, catalogue.Entries[0].Text);
     }
 
+    /// <summary>Requires original cancellation to block evidence even when linked notification is delayed.</summary>
     [Theory]
     [InlineData("caller")]
     [InlineData("session")]
@@ -249,6 +258,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         }
     }
 
+    /// <summary>Resolves by typed provenance and not by equality of answer text.</summary>
     [Fact]
     public void Namespace_and_each_provenance_component_are_required_even_for_equal_answer_text()
     {
@@ -270,6 +280,7 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.NotNull(h.Read(lease, catalogue));
     }
 
+    /// <summary>Checks ordinal UTF-16 slices and rejects invalid boundaries, cross-answer ranges, and split surrogate pairs.</summary>
     [Fact]
     public void Spans_are_positive_bounded_ordinal_utf16_and_never_cross_answers_or_split_surrogate_pairs()
     {
@@ -292,51 +303,86 @@ public sealed class TimelineFactGuidedAnswerEvidenceTests
         Assert.Equal(2, h.View.Answers.Count);
     }
 
+    /// <summary>Drives answer rounds and evidence lookups through the original registered session.</summary>
     private sealed class Harness : IDisposable
     {
+        /// <summary>Provides synthetic time for expiry scenarios.</summary>
         public Clock Clock { get; } = new();
+
+        /// <summary>Maintains the live operation and actual answer records.</summary>
         public TimelineFactGuidedSessionStore Store { get; }
+
+        /// <summary>Supplies the registered owner and ordered candidate identities.</summary>
         public TimelineFactGuidedBaseline Baseline { get; } = new(new(Guid.NewGuid(),
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()), 4, "source", "Draft", DateTime.UnixEpoch,
             Guid.NewGuid(), 1, Guid.NewGuid(), 2, 1, "result", "input", "{}", "[]", new(1, 0, "Completed")),
             [Guid.NewGuid(), Guid.NewGuid()]);
+
+        /// <summary>Holds the capability minted for the baseline.</summary>
         public TimelineFactGuidedSessionHandle Handle { get; }
+
+        /// <summary>Holds the original session used for lifetime checks.</summary>
         public TimelineFactGuidedSession Session { get; }
+
+        /// <summary>Reads current progress against the original registration.</summary>
         public TimelineFactGuidedProgress Progress => Store.GetProgress(Handle, Baseline)!;
+
+        /// <summary>Reads the current question round and answer history.</summary>
         public TimelineFactGuidedQuestionView View => Store.GetQuestions(Handle, Baseline)!;
+
+        /// <summary>Registers the baseline and retrieves the exact session.</summary>
         public Harness()
         {
             Store = new(2, TimeSpan.FromMinutes(20), Clock);
             Handle = Store.Register(Baseline);
             Session = Store.Find(Handle, Baseline)!;
         }
+
+        /// <summary>Opens an operation for the current version and candidate.</summary>
         public TimelineFactGuidedOperation Reserve(CancellationToken caller = default) =>
             Assert.IsType<TimelineFactGuidedOperation>(Store.ReserveOperation(Handle, Baseline, Progress.Version,
                 Progress.CurrentCandidate!.Value, caller));
+
+        /// <summary>Publishes and answers a new question round through the real store.</summary>
         public void Round(params string[] questions)
         {
             using var lease = Reserve();
             Assert.True(Store.PublishTrustedQuestions(Handle, Baseline, lease.Version, lease.Candidate, lease, questions));
             Answer();
         }
+
+        /// <summary>Submits an actual answer with the same literal text for each unanswered question.</summary>
         public void Answer() => Assert.True(Store.SubmitAnswers(Handle, Baseline, View.Version,
             Progress.CurrentCandidate!.Value, View.UnansweredRound!.Questions.Select(x =>
                 new TimelineFactGuidedAnswerInput(x.Id, AnswerText)).ToArray()));
+
+        /// <summary>Issues a catalogue bound to the supplied operation and requires success.</summary>
         public TimelineFactGuidedAnswerCatalogue Issue(TimelineFactGuidedOperation lease) =>
             Assert.IsType<TimelineFactGuidedAnswerCatalogue>(Store.IssueAnswerCatalogue(Handle, Baseline,
                 lease.Version, lease.Candidate, lease));
+
+        /// <summary>Asks the store to resolve an exact span, defaulting to the first issued reference.</summary>
         public TimelineFactGuidedAnswerOrigin? Read(TimelineFactGuidedOperation lease,
             TimelineFactGuidedAnswerCatalogue catalogue, TimelineFactGuidedAnswerReference? reference = null,
             int start = 2, int length = 4, string? quote = "echo") => Store.ResolveAnswerEvidence(Handle, Baseline,
                 lease.Version, lease.Candidate, lease, catalogue, reference ?? catalogue.Entries[0].Reference, start, length, quote);
+
+        /// <summary>Disposes the store and retires the registration.</summary>
         public void Dispose() => Store.Dispose();
     }
 
+    /// <summary>Crosses the session expiry boundary without a real delay.</summary>
     private sealed class Clock : TimeProvider
     {
         private long ticks;
+
+        /// <summary>Expresses synthetic timestamps in duration ticks.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Returns the current synthetic timestamp.</summary>
         public override long GetTimestamp() => ticks;
+
+        /// <summary>Advances the clock by one twenty-minute timeout interval.</summary>
         public void Advance() => ticks += TimeSpan.FromMinutes(20).Ticks;
     }
 }

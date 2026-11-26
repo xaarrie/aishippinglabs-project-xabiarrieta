@@ -8,14 +8,20 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks legacy direct extraction provenance and admission of newly generated pending evidence.</summary>
 public sealed class TimelineFactDirectExtractionTests
 {
+    /// <summary>Pairs a shared in-memory store with a counted extraction provider and an in-flight mutation hook.</summary>
     private sealed class Fixture : IAsyncDisposable, ITimelineFactProvider
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
+
+        /// <summary>Opens a context that enforces normal fact persistence guards.</summary>
         public ProjectTimelineDbContext Db() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(database, root).Options);
+
+        /// <summary>Opens the same model without persistence guards for deliberately historical or corrupt fixtures.</summary>
         public DbContext Raw()
         {
             using var db = Db();
@@ -26,10 +32,16 @@ public sealed class TimelineFactDirectExtractionTests
         public Timeline Timeline = new() { Code = "T", Name = "Timeline" };
         public TimelineEntry Entry = new() { EntryNumber = 1, Title = "Delivery", Content = "Alice owns delivery." };
         public TimelineFactJob Job = null!;
+
+        /// <summary>Returns the exact project, timeline, and entry scope.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+
+        /// <summary>Identifies the scripted provider in extraction provenance.</summary>
         public string ExtractionModel => "fake";
         public int Extractions, Embeddings;
         public Func<Task>? DuringExtraction;
+
+        /// <summary>Seeds the author, source, and extraction job.</summary>
         public async Task Initialize()
         {
             await using var db = Db();
@@ -38,14 +50,20 @@ public sealed class TimelineFactDirectExtractionTests
             Job = TimelineFactProcessing.NewExtractionJob(Entry);
             db.AddRange(Actor, Project, Timeline, Entry, Job); await db.SaveChangesAsync();
         }
+
+        /// <summary>Records extraction and invokes the mutation hook before returning the fixture candidate.</summary>
         public async Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             Extractions++;
             if (DuringExtraction is not null) await DuringExtraction();
             return [new("Alice owns delivery", "alice", "Person", Entry.Content)];
         }
+
+        /// <summary>Records attempted embedding so tests can assert when it must not occur.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct)
         { Embeddings++; return Task.FromResult(Enumerable.Repeat(0.1f, 1536).ToArray()); }
+
+        /// <summary>Seeds a historical completed job and direct fact without converting a current pending draft.</summary>
         public async Task SeedHistoricalDirectAsync()
         {
             // Pre-cleanup rows remain effective and immutable. This is historical data, not a new write path.
@@ -60,10 +78,15 @@ public sealed class TimelineFactDirectExtractionTests
                 WorkKey = $"embedding:{fact.Id:N}", SourceFingerprint = job.SourceFingerprint });
             await raw.SaveChangesAsync();
         }
+
+        /// <summary>Processes the fixture's job through the normal worker.</summary>
         public Task<string> Run() => new TimelineFactProcessing(Db, this).ProcessAsync(Job.Id, "worker");
+
+        /// <summary>Completes the fixture lifetime; the test operations own their contexts.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    /// <summary>Checks that a generated result remains pending, does not enter search or embedding, and is stable on replay.</summary>
     [Fact]
     public async Task Generation_is_pending_not_searchable_not_queued_and_replay_stable()
     {
@@ -91,6 +114,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal(revision + 1, (await replay.Timelines.SingleAsync()).FactRevision);
     }
 
+    /// <summary>Checks that planner and information citations preserve direct lineage without requiring a review acceptance record.</summary>
     [Fact]
     public async Task Planner_and_information_citations_carry_direct_provenance_without_review_acceptance()
     {
@@ -111,6 +135,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal(f.Job.Id, citation.ExtractionJobId); Assert.Null(citation.CreationReviewId);
     }
 
+    /// <summary>Verifies that new review evidence has its own origin and does not rewrite earlier direct provenance.</summary>
     [Fact]
     public async Task Later_review_preserves_direct_history_and_normal_review_origin()
     {
@@ -139,6 +164,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal(0, f.Embeddings);
     }
 
+    /// <summary>Rejects partial or forged direct completion without applying any of its changes.</summary>
     [Theory]
     [InlineData("missing-job")]
     [InlineData("pending-job")]
@@ -201,6 +227,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal("Running", (await verify.TimelineFactJobs.SingleAsync()).State);
     }
 
+    /// <summary>Checks that a change in scope authority during extraction prevents the result from committing.</summary>
     [Theory]
     [InlineData("revision")]
     [InlineData("authorization")]
@@ -228,6 +255,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal(change == "competing-work" ? 2 : 1, await verify.TimelineFactJobs.CountAsync());
     }
 
+    /// <summary>Preserves existing accepted review evidence rather than re-extracting or replacing it.</summary>
     [Fact]
     public async Task Existing_accepted_review_evidence_is_not_reextracted_or_replaced()
     {
@@ -246,6 +274,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Single(await new TimelineFactService(verify).EffectiveAsync(f.Scope, f.Actor.Id, false));
     }
 
+    /// <summary>Excludes facts with bad persisted provenance from search and embedding inputs.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("job-source")]
@@ -274,6 +303,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal(0, f.Embeddings);
     }
 
+    /// <summary>Discards the in-flight result after a source edit while preserving the original evidence.</summary>
     [Fact]
     public async Task Source_change_during_provider_call_discards_result_without_losing_original_evidence()
     {
@@ -289,6 +319,7 @@ public sealed class TimelineFactDirectExtractionTests
         Assert.Equal(f.Job.SourceFingerprint, (await verify.TimelineFactJobs.SingleAsync()).SourceFingerprint);
     }
 
+    /// <summary>Rejects appending facts that reuse an already completed job and recorded origin.</summary>
     [Fact]
     public async Task Completed_job_and_fact_origin_cannot_be_reused_for_additional_insertions()
     {
@@ -315,6 +346,7 @@ public sealed class TimelineFactDirectExtractionTests
         await using var verify = f.Db(); Assert.Single(await verify.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks generated migration SQL for preserved history and nullable uniqueness semantics without applying the migration.</summary>
     [Fact]
     public void Forward_migration_preserves_history_and_nullable_unique_semantics_offline()
     {

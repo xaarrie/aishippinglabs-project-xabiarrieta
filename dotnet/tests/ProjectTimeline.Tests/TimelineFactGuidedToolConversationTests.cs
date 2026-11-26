@@ -18,11 +18,17 @@ using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises native tool admission, exact retention, historical and virtual provenance, and repeatable guided issuance.</summary>
+/// <param name="log">Receives native request measurements and packet diagnostics.</param>
 public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper log)
 {
+    /// <summary>Supplies an empty guided result independently of preceding tool turns.</summary>
     private const string Final = """{"additions":[],"invalidations":[],"questions":[],"invalidationAssessments":[]}""";
+
+    /// <summary>Combines whitespace and Unicode with escaped punctuation to detect rewritten literals.</summary>
     private const string Literal = "  original literal claim 🧭\r\n \"quoted\"  ";
 
+    /// <summary>Builds a structural one-output view, optionally shortening payload values for byte-boundary tests.</summary>
     private static (TimelineFactGuidedEffectiveState State, TimelineFactGuidedOutputId Output) Fixture(bool compact = false)
     {
         var initial = TimelineFactGuidedEffectiveState.Empty(Anchor());
@@ -32,22 +38,38 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return (Install(initial, response), response.Outputs[0].Id);
     }
 
+    /// <summary>Serializes the session-scoped virtual identity as the tool argument.</summary>
     private static string Args(TimelineFactGuidedOutputId output) => JsonSerializer.Serialize(new
         { sessionId = output.SessionId, outputId = output.Value });
+
+    /// <summary>Creates a native call while keeping argument JSON as raw text for admission tests.</summary>
     private static JsonObject Call(string arguments, string id = "opaque-call/1", string name = TimelineFactGuidedToolConversation.ToolName)
         => new() { ["id"] = id, ["type"] = "function", ["function"] = new JsonObject { ["name"] = name, ["arguments"] = arguments } };
+
+    /// <summary>Wraps calls in an assistant tool-turn message without adding assistant text.</summary>
     private static JsonObject Message(params JsonObject[] calls) => new()
         { ["role"] = "assistant", ["content"] = null, ["tool_calls"] = new JsonArray(calls.Select(x => (JsonNode)x).ToArray()) };
 
+    /// <summary>Records emitted request packets and plays back one scripted message per native transport call.</summary>
+    /// <param name="script">Selects the assistant message using the one-based attempt number.</param>
     private sealed class Provider(Func<int, JsonObject> script) : HttpMessageHandler
     {
+        /// <summary>Retains detached request packets in actual transport order.</summary>
         internal List<JsonElement> Requests { get; } = [];
+
+        /// <summary>Injects a one-shot race after request capture and before the scripted reply.</summary>
         internal Func<Task>? BeforeReply { get; set; }
+
+        /// <summary>Captures the emitted request and wraps the scripted turn in a native completion envelope.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             using var document = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
             Requests.Add(document.RootElement.Clone());
-            if (BeforeReply is { } before) { BeforeReply = null; await before(); }
+            if (BeforeReply is { } before)
+            {
+                BeforeReply = null;
+                await before();
+            }
             var message = script(Requests.Count);
             var body = new JsonObject
             {
@@ -60,22 +82,29 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
     }
 
+    /// <summary>Builds the empty terminal reply as a normal assistant message.</summary>
     private static JsonObject FinalMessage() => new() { ["role"] = "assistant", ["content"] = Final };
+
+    /// <summary>Detaches a parsed JSON root from the disposable document.</summary>
     private static JsonElement OwnedJson(string text)
     {
         using var document = JsonDocument.Parse(text);
         return document.RootElement.Clone();
     }
+
+    /// <summary>Creates the bounded execution budget with the supplied request counter.</summary>
     private static AgentExecutionBudget Budget(TimelineFactReviewRequestCounter counter, int max = 6, int window = 128000,
         CancellationToken ct = default) => AgentExecutionBudget.Start(new(max, 4096, TimeSpan.FromSeconds(90))
         { InputBudget = new(window, 2048) { Counter = counter } }, ct);
+
+    /// <summary>Runs the conversation against the supplied offline transport and request counter.</summary>
     private static Task<TimelineFactGuidedReviewResult> Run(TimelineFactGuidedToolConversation conversation,
         HttpClient http, TimelineFactReviewRequestCounter counter, object? envelope = null, CancellationToken ct = default)
         => conversation.RunAsync(CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http, new(false)),
             envelope ?? new { data = "virtual proof only" }, counter, ct);
 
-    // Direct observations: actual counter value and independently serialized components. Component
-    // bytes are NONADDITIVE (raw completion/call and projected content intentionally overlap).
+    /// <summary>Logs the actual counter value alongside individually serialized request components.</summary>
+    /// <remarks>Component bytes are not additive because raw and projected forms overlap.</remarks>
     private void TraceActual(int instance, int turn, IReadOnlyList<ChatMessage> messages, ChatOptions options, long count)
     {
         static int Bytes<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value).Length;
@@ -100,6 +129,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                 + $"returnSchemaBytes={Bytes(tool.ReturnJsonSchema)}");
     }
 
+    /// <summary>Logs actual HTTP packet sizes and their tool and message components by turn.</summary>
     private void TraceHttp(int instance, IReadOnlyList<JsonElement> requests)
     {
         static int Bytes(JsonElement value) => Encoding.UTF8.GetByteCount(value.GetRawText());
@@ -116,6 +146,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
     }
 
+    /// <summary>Checks the actual second HTTP packet for the full literal proof, not just a helper's prepared return.</summary>
     [Fact]
     public async Task Actual_native_second_request_retains_full_owned_literal_proof()
     {
@@ -173,6 +204,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         Assert.Single(state.Catalogue);
     }
 
+    /// <summary>Requires retained full proof before returning a repeat and does not share it across conversations.</summary>
     [Fact]
     public async Task Repeat_requires_original_full_payload_and_fresh_conversation_inherits_nothing()
     {
@@ -209,6 +241,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
     }
 
+    /// <summary>Rejects duplicate raw JSON arguments before tool dispatch or a second model attempt.</summary>
     [Fact]
     public async Task Duplicate_raw_argument_is_rejected_before_dispatch_or_next_attempt()
     {
@@ -229,6 +262,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         Assert.Same(conversation.Failure, error);
     }
 
+    /// <summary>Checks that raw tool validation precedes dispatch and a failed conversation cannot be reused.</summary>
     [Theory]
     [InlineData("unknown")]
     [InlineData("multiple")]
@@ -284,6 +318,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await AssertSticky(conversation, http, counter, provider, budget, usage, 1, error!);
     }
 
+    /// <summary>Checks that a failed conversation rejects subsequent execution without more native requests.</summary>
     private static async Task AssertSticky(TimelineFactGuidedToolConversation conversation, HttpClient http,
         TimelineFactReviewRequestCounter counter, Provider provider, AgentExecutionBudget budget,
         AgentCostSession usage, int attempts, Exception first)
@@ -299,6 +334,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         Assert.Equal(10 * attempts, usage.GetSnapshot().Totals.TotalTokenCount);
     }
 
+    /// <summary>Rejects a corrupted admission view before another native request is made.</summary>
     [Theory]
     [InlineData("altered")]
     [InlineData("removed")]
@@ -359,6 +395,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await AssertSticky(conversation, http, counter, provider, budget, usage, 1, error!);
     }
 
+    /// <summary>Requires a previous full return and a new call ID for a later virtual repeat.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -399,6 +436,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await AssertSticky(conversation, http, counter, provider, budget, usage, 2, error!);
     }
 
+    /// <summary>Checks that helper preparation and native snapshot failures stay terminal.</summary>
     [Theory]
     [InlineData("bytes")]
     [InlineData("serialization")]
@@ -430,6 +468,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await AssertSticky(conversation, http, counter, provider, budget, usage, 1, error!);
     }
 
+    /// <summary>Distinguishes a staged tool result from admitted, retained evidence.</summary>
     [Theory]
     [InlineData("reservation")]
     [InlineData("overflow")]
@@ -458,6 +497,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await AssertSticky(conversation, http, counter, provider, budget, usage, 1, error!);
     }
 
+    /// <summary>Checks that a completed instance cannot run again and does not retain the native harness.</summary>
     [Fact]
     public async Task Completed_instance_cannot_run_twice_or_retain_native_harness()
     {
@@ -476,6 +516,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                 || typeof(ICustomAgentClient).IsAssignableFrom(x.FieldType));
     }
 
+    /// <summary>Checks an authorized sequence of source, answer, and withdrawn proof reads without persistence effects.</summary>
     [Fact]
     public async Task Authorized_native_chain_retains_original_sources_answers_and_withdrawn_proof_without_writes()
     {
@@ -615,6 +656,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that discovery cannot stand in for the full proof packet needed to authorize a virtual repeat.</summary>
     [Theory]
     [InlineData("none")]
     [InlineData("removed")]
@@ -685,6 +727,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks terminal cancellation during preflight or native capture and disposal of fresh scopes.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -733,10 +776,12 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Reads a selected tool result from the most recent captured native request.</summary>
     private static JsonElement PacketPayload(Provider provider, string callId) => OwnedJson(provider.Requests[^1]
         .GetProperty("messages").EnumerateArray().Single(x => x.TryGetProperty("tool_call_id", out var id)
             && id.GetString() == callId).GetProperty("content").GetString()!);
 
+    /// <summary>Discovers issued answer IDs and verifies that selected IDs return full literals in request order.</summary>
     [Fact]
     public async Task Issued_current_answer_ids_are_discovered_then_read_in_selected_order_with_full_literals()
     {
@@ -787,8 +832,11 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Serializes the selected guided answer IDs without changing their order.</summary>
     private static string AnswerIds(params Guid[] ids) => JsonSerializer.Serialize(new { answerIds = ids });
 
+
+    /// <summary>Checks that a prior authorization failure remains terminal on replay.</summary>
     private static async Task<Exception> AssertAuthorizedSticky(SourceFixture f, TimelineFactGuidedToolConversation conversation,
         Provider provider, TimelineFactReviewRequestCounter counter, int attempts, object? envelope = null, bool unreportedUsage = false)
     {
@@ -821,6 +869,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return first!;
     }
 
+    /// <summary>Rejects an administrator-only dispatch principal before opening a source helper context.</summary>
     [Theory]
     [InlineData("read_current_source")]
     [InlineData("read_historical_source")]
@@ -885,6 +934,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Rejects a mismatched authorization binding before constructing the native provider.</summary>
     [Theory]
     [InlineData("handle")]
     [InlineData("capability")]
@@ -928,12 +978,14 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Enumerates caller, lifetime, and persisted evidence drift cases for revalidation.</summary>
     public static IEnumerable<object[]> AuthorityDriftCases() =>
         from change in new[] { "source", "generation", "history", "imported", "permission", "write-permission", "revision", "actor", "scope", "admin", "finished", "replaced", "session" }
         from boundary in new[] { "preflight", "read", "response", "helper-read" }
         where change != "admin" || boundary != "preflight" // Initial trusted admin is valid; only in-run drift is a mismatch.
         select new object[] { change, boundary };
 
+    /// <summary>Rechecks original authority and live operation after reads and native responses.</summary>
     [Theory]
     [MemberData(nameof(AuthorityDriftCases))]
     public async Task Original_authority_and_live_operation_are_rechecked_across_reads_and_native_responses(string change, string boundary)
@@ -992,6 +1044,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }, () => expectedRows!, () => expectedProgress!);
     }
 
+    /// <summary>Requires answer IDs to pass closed validation together before preparing any result.</summary>
     [Theory]
     [InlineData("empty")]
     [InlineData("malformed")]
@@ -1046,11 +1099,13 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Supplies source tool and retained-packet mutations for the lossless retention matrix.</summary>
     public static IEnumerable<object[]> SourceRetentionCases() =>
         from tool in new[] { "discover_effective_state", "read_current_source", "read_guided_answers", "read_historical_source" }
         from mutation in new[] { "removed", "altered", "wrong-id", "order", "duplicate", "prepared-not-retained", "helper-failure" }
         select new object[] { tool, mutation };
 
+    /// <summary>Requires exact ordered retention in the next native packet and treats helper failure as terminal.</summary>
     [Theory]
     [MemberData(nameof(SourceRetentionCases))]
     public async Task Every_source_return_needs_exact_ordered_native_retention_and_helper_failure_is_terminal(string name, string mutation)
@@ -1102,6 +1157,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that resource errors do not create retained evidence or a reusable execution.</summary>
     [Theory]
     [InlineData("serialization")]
     [InlineData("continuation-overflow")]
@@ -1124,6 +1180,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Distinguishes active discovery from readability of original history and guided proof after withdrawal.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1157,6 +1214,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks repeatable readback of the exact issued instance without consuming the operation.</summary>
     [Fact]
     public async Task Issued_completion_exact_native_instance_is_repeatable_without_consuming_operation()
     {
@@ -1194,6 +1252,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Requires exact private completion identity before opening any read contexts.</summary>
     [Theory]
     [InlineData("null")]
     [InlineData("forged")]
@@ -1283,6 +1342,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         else await f.ReadOnlyAsync(() => foreign.ReadOnlyAsync(Exercise));
     }
 
+    /// <summary>Checks that a failed completion remains terminal and revokes earlier native capability.</summary>
     [Theory]
     [InlineData("before")]
     [InlineData("native-failure")]
@@ -1364,6 +1424,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }, () => expectedRows, () => expectedProgress);
     }
 
+    /// <summary>Checks that drift in the last historical context blocks both admission and publication.</summary>
     [Theory]
     [InlineData(false, false, "historical-source")]
     [InlineData(false, true, "historical-source")]
@@ -1433,6 +1494,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
 
     // Historical issuance fixtures derive target, source, quote and origin values from actual native packets.
+    /// <summary>Scripts historical delivery and a final result with optional target and history evidence.</summary>
     private static Provider HistoricalIssuanceProvider(JsonElement? priorTarget = null, bool targets = true, bool readHistory = true)
     {
         Provider? provider = null;
@@ -1465,6 +1527,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that the historical route preserves alternative provenance and supports pure repeat readback.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("direct")]
@@ -1586,6 +1649,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that both targetless route orders reuse the same issued response.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -1620,6 +1684,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Rejects historical readback from the wrong route, owner, or lifetime.</summary>
     [Theory]
     [InlineData("clone")]
     [InlineData("foreign-execution")]
@@ -1754,6 +1819,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }), () => expectedRows);
     }
 
+    /// <summary>Checks preservation of native original values, stable output identifiers, and read-only readback.</summary>
     [Theory]
     [InlineData("Current")]
     [InlineData("Original")]
@@ -1868,6 +1934,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Rejects original issuance from foreign or stale input and from an execution that failed admission.</summary>
     [Theory]
     [InlineData("clone")]
     [InlineData("foreign-input")]
@@ -1994,6 +2061,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }), () => expectedRows);
     }
 
+    /// <summary>Requires private original admission and the exact predecessor for issuance.</summary>
     [Fact]
     public async Task Native_original_issuance_factory_requires_private_original_admission_and_exact_predecessor()
     {
@@ -2032,6 +2100,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that current-source provenance remains frozen after native admission.</summary>
     [Fact]
     public async Task Admission_original_provenance_current_is_frozen()
     {
@@ -2076,6 +2145,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Compares original provenance forms against the actual admitted evidence.</summary>
     [Theory]
     [InlineData("Original")]
     [InlineData("Imported")]
@@ -2263,6 +2333,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         else await f.ReadOnlyAsync(() => foreign.ReadOnlyAsync(Exercise));
     }
 
+    /// <summary>Changes one provenance field in an otherwise matching origin for admission tests.</summary>
     private static TimelineFactGuidedWireOrigin MutateAdmissionOrigin(TimelineFactGuidedWireOrigin origin, string mode)
     {
         var source = origin.Source;
@@ -2307,6 +2378,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         };
     }
 
+    /// <summary>Checks freshness at both original provenance admission boundaries.</summary>
     [Theory]
     [InlineData("pre-cancel")]
     [InlineData("post-cancel")]
@@ -2363,6 +2435,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }, () => expectedRows);
     }
 
+    /// <summary>Exercises actual native historical catalogue membership, including overlap and inactive facts.</summary>
     [Theory]
     [InlineData("complete")]
     [InlineData("overlap")]
@@ -2558,6 +2631,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         else await f.ReadOnlyAsync(() => foreign.ReadOnlyAsync(Exercise), () => expectedRows);
     }
 
+    /// <summary>Distinguishes structural historical coverage from native issuance authority.</summary>
     [Theory]
     [InlineData("complete")]
     [InlineData("overlap")]
@@ -2642,6 +2716,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Requires native resolution to use the exact original evidence admitted for this owner.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -2819,6 +2894,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
 
     // G2e6b: genuine native source and current-execution virtual admission.
+    /// <summary>Creates and issues a genuine native response to supply a virtual source.</summary>
     private static async Task<TimelineFactGuidedResponse> CreateNativeVirtualSourceAsync(SourceFixture f)
     {
         var conversation = f.Conversation();
@@ -2855,6 +2931,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return response;
     }
 
+    /// <summary>Checks that virtual admission binds the first full delivery before a repeat.</summary>
     [Theory]
     [InlineData("full")]
     [InlineData("repeat")]
@@ -3014,6 +3091,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }, () => expectedRows);
     }
 
+    /// <summary>Validates virtual packet structure without treating correct packet data as authorization.</summary>
     [Theory]
     [InlineData("complete")]
     [InlineData("escaping")]
@@ -3127,6 +3205,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that altering actual retained native messages prevents virtual completion.</summary>
     [Theory]
     [InlineData("removed")]
     [InlineData("changed")]
@@ -3167,6 +3246,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
 
     // G2e6c: virtual issuance and pure projection, never store installation.
+    /// <summary>Scripts the selected virtual proof request and final response, with optional repeat and questions.</summary>
     private static Provider VirtualIssuanceProvider(TimelineFactGuidedOutputId selected, bool repeat = false, bool questions = true,
         TimelineFactSearchHit? mixedHistory = null)
     {
@@ -3203,6 +3283,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks original value retention, stable identities, and repeat readback for virtual issuance.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -3315,6 +3396,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Exercises virtual issuance freshness before processing and at final checks for both fresh and cached results.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -3387,6 +3469,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }, () => expectedRows);
     }
 
+    /// <summary>Checks that unsupported virtual route crossings cannot reuse original or historical issuance state.</summary>
     [Theory]
     [InlineData("none", false)]
     [InlineData("none", true)]
@@ -3433,6 +3516,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that wrong-route virtual requests fail both before and after the valid cache is populated.</summary>
     [Theory]
     [InlineData(false, false, "original")]
     [InlineData(false, true, "original")]
@@ -3483,6 +3567,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Requires exact virtual ownership and source provenance and checks native revocation.</summary>
     [Theory]
     [InlineData("clone", false)]
     [InlineData("clone", true)]
@@ -3578,6 +3663,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }));
     }
 
+    /// <summary>Validates all supported original evidence alternatives when binding a target.</summary>
     [Theory]
     [InlineData(true, "entry")]
     [InlineData(true, "direct")]
@@ -3725,6 +3811,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
 
     // G2e6d2: admission and reusable final fence ONLY, not mixed publication/cache.
+    /// <summary>Scripts mixed original, historical, and virtual admission packets with selectable mutations.</summary>
     private static Provider MixedAdmissionProvider(SourceFixture f, string mode = "valid", TimelineFactGuidedOutputId? selected = null)
     {
         var output = selected ?? f.State.Catalogue.Last().Id;
@@ -3779,6 +3866,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Admits a mixed response only when its whole original evidence is authentic.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("clarification")]
@@ -3845,6 +3933,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(0, usage.GetSnapshot().Totals.InFlightCallCount);
         });
     }
+    /// <summary>Rejects targetless, single-target-type, and other unsupported originals on the mixed route.</summary>
     [Theory]
     [InlineData("targetless")]
     [InlineData("historical-only")]
@@ -3915,6 +4004,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Rejects late context drift for both mixed admission and reusable-repeat checks.</summary>
     [Theory]
     [InlineData(false, "historical-source")]
     [InlineData(true, "historical-source")]
@@ -3998,6 +4088,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(0, usage.GetSnapshot().Totals.InFlightCallCount);
         }, () => expectedRows);
     }
+    /// <summary>Requires the exact mixed route and private owner identities at the final fence.</summary>
     [Theory]
     [InlineData("execution-copy")]
     [InlineData("input-copy")]
@@ -4075,15 +4166,18 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End G2e6d2 mixed tests.
 
     // G2e6d3: native Mixed publication and pure readback.
+    /// <summary>Requests mixed response issuance under the original fixture binding.</summary>
     private static Task<TimelineFactGuidedResponse> IssueMixed(TimelineFactGuidedToolConversation conversation,
         TimelineFactGuidedExecution execution, SourceFixture f, CancellationToken ct = default)
         => conversation.IssueMixedResponseAsync(execution, f.Input, f.Handle, f.Operation, f.State, f.Caller, f.Store, f.Catalogue, ct);
 
+    /// <summary>Executes the mixed operation through the real authorized native path.</summary>
     private static Task<TimelineFactGuidedExecution> ExecuteMixed(TimelineFactGuidedToolConversation conversation,
         HttpClient http, SourceFixture f) => conversation.RunAuthorizedAsync(() => CustomOpenAIClient.CreateReviewClient(
             "fake-offline-credential", http, new(false)), new { h = f.Input.Original.Facts.Single().Id,
                 c = f.Input.Original.Facts.Single().Claim, v = f.State.Catalogue.Last().Id.Value }, new());
 
+    /// <summary>Checks lossless mixed proof projection and stable identity on repeated readback.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("imported")]
@@ -4191,8 +4285,12 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(0, usage.GetSnapshot().Totals.InFlightCallCount);
         });
     }
+    /// <summary>Adapts the scripted mixed completion for tests that require no question in the result.</summary>
+    /// <param name="inner">The underlying transport.</param>
+    /// <param name="questionless">Whether to remove the scripted questions.</param>
     private sealed class MixedQuestionlessHandler(HttpMessageHandler inner, bool questionless) : DelegatingHandler(inner)
     {
+        /// <summary>Forwards native requests and optionally removes questions from a terminal reply.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var response = await base.SendAsync(request, ct);
@@ -4211,6 +4309,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
     }
 
+    /// <summary>Locates the final publication context by counting opens on both initial issuance and cache readback.</summary>
     private async Task<(int Miss, int Hit)> MeasureMixedPublication(SourceFixture f)
     {
         var conversation = f.Conversation();
@@ -4236,6 +4335,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return (miss, hit);
     }
 
+    /// <summary>Introduces drift in the last mixed publication context and checks that all associated issuance is revoked.</summary>
     [Theory]
     [InlineData(false, "historical-source")]
     [InlineData(true, "historical-source")]
@@ -4302,12 +4402,14 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }, () => expectedRows);
     }
 
+    /// <summary>Checks that mixed authority is no longer available after revocation.</summary>
     private static void AssertMixedRevoked(TimelineFactGuidedToolConversation conversation)
     {
         const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         Assert.Null(typeof(TimelineFactGuidedToolConversation).GetField("issuedResponse", flags)!.GetValue(conversation));
         Assert.Null(typeof(TimelineFactGuidedToolConversation).GetField("issuedCompletion", flags)!.GetValue(conversation));
     }
+    /// <summary>Checks that unsupported mixed issuance routes cannot borrow or poison the valid cache.</summary>
     [Theory]
     [InlineData("targetless", false)]
     [InlineData("targetless", true)]
@@ -4347,6 +4449,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that incompatible crossings into older issuance routes still enforce their terminal failure policy.</summary>
     [Theory]
     [InlineData(false, "original")]
     [InlineData(true, "original")]
@@ -4395,6 +4498,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks exact mixed owner and source binding and revocation after publication.</summary>
     [Theory]
     [InlineData("execution-copy", false)]
     [InlineData("execution-copy", true)]
@@ -4502,6 +4606,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End G2e6d3 Mixed tests.
 
     // G2e6e1: original entry positions, not the requester's equal-valued source packet.
+    /// <summary>Authenticates original field provenance when the selected target is virtual.</summary>
     [Theory]
     [InlineData("Current", "Title", "valid")]
     [InlineData("Original", "Title", "valid")]
@@ -4673,6 +4778,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End G2e6e1 target origin tests.
 
     // G2e6e2: Imported answers must originate in an actual earlier native source read.
+    /// <summary>Authenticates original answer spans for a virtual target without accepting equal text from a different requester.</summary>
     [Theory]
     [InlineData("valid-full")]
     [InlineData("valid-subspan")]
@@ -4899,6 +5005,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End G2e6e2 answer target origin tests.
 
     // G2e6e3: answer originator, source carrier and later requester are different roles.
+    /// <summary>Authenticates guided answer evidence for virtual targets against the actual retained answer return.</summary>
     [Theory]
     [InlineData("valid-full")]
     [InlineData("valid-subspan")]
@@ -5133,34 +5240,60 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
     // End G2e6e3 GUIDED target origin tests.
 
+    /// <summary>Seeds current and historical evidence and supplies a live scope for native delivery and issuance.</summary>
     private sealed class SourceFixture : IDisposable
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
         private readonly SourceWriteGuard guard = new();
+
+        /// <summary>Owns the test project and supplies the default trusted caller.</summary>
         internal User Actor { get; } = new() { Email = "owner@example.test", DisplayName = "Owner", PasswordHash = "synthetic" };
+        /// <summary>Defines the authorization scope for source reads.</summary>
         internal Project Project { get; } = new() { Code = "P", Name = "Project" };
+        /// <summary>Holds the historical and current source entries.</summary>
         internal Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+        /// <summary>Supplies the current source for the owned candidate.</summary>
         internal TimelineEntry Entry { get; } = new() { EntryNumber = 2, Title = "Original title", Content = "😀 Alice owns delivery." };
+        /// <summary>Owns the registration and read-only guided accounting.</summary>
         internal TimelineFactGuidedSessionStore Store { get; } = new(8, TimeSpan.FromHours(1));
+        /// <summary>Retains the exact original input acquired from the source fixture.</summary>
         internal TimelineFactGuidedReviewInput Input { get; private set; } = null!;
+        /// <summary>Holds the capability issued for the original session.</summary>
         internal TimelineFactGuidedSessionHandle Handle { get; private set; } = null!;
+        /// <summary>Holds the active lease used for native tool authorization.</summary>
         internal TimelineFactGuidedOperation Operation { get; private set; } = null!;
+        /// <summary>Holds the issued answer catalogue bound to the active lease.</summary>
         internal TimelineFactGuidedAnswerCatalogue Catalogue { get; private set; } = null!;
+        /// <summary>Supplies the original or prospective view from which the conversation reads proof.</summary>
         internal TimelineFactGuidedEffectiveState State { get; private set; } = null!;
+        /// <summary>Identifies the first retained output used by withdrawal scenarios.</summary>
         internal TimelineFactGuidedOutputId Withdrawn => State.Catalogue[0].Id;
+        /// <summary>Identifies the current source's actual persisted extraction answer.</summary>
         internal Guid PersistedAnswerId { get; private set; }
+        /// <summary>Identifies the historical extraction generation when the recipe includes one.</summary>
         internal Guid? HistoricalGenerationId { get; private set; }
+        /// <summary>Identifies the historical actual answer when the recipe includes one.</summary>
         internal Guid? HistoricalAnswerId { get; private set; }
+        /// <summary>Captures the ambient budget at a native caller check for later counter assertions.</summary>
         internal AgentExecutionBudget? ObservedBudget { get; private set; }
         private static readonly SourceReadHook ReadHook = new();
+
+        /// <summary>Exposes the next materialization callback for the current async flow.</summary>
         internal Action? OnRead { get => ReadHook.Once.Value; set => ReadHook.Once.Value = value; }
+        /// <summary>Runs on each context open with its one-based ordinal.</summary>
         internal Action<int>? OnOpen { get; set; }
+        /// <summary>Tracks opened contexts so the tests can confirm that each is disposed.</summary>
         internal List<ProjectTimelineDbContext> Opened { get; } = [];
         private Exception? seedFailure;
         private bool importedSourceFirst;
+
+        /// <summary>Returns the exact project, timeline, and current entry identifiers.</summary>
         internal TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+        /// <summary>Builds the ordinary owner principal without administrator privileges.</summary>
         internal TimelineFactGuidedCaller Caller => new(Scope, Actor.Id, false);
+
+        /// <summary>Opens an instrumented context and fixes fixture addition IDs before their provenance is bound.</summary>
         internal ProjectTimelineDbContext Open()
         {
             var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
@@ -5190,6 +5323,8 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             OnOpen?.Invoke(Opened.Count);
             return db;
         }
+
+        /// <summary>Builds a native conversation with the retained owner binding unless a test overrides a component.</summary>
         internal TimelineFactGuidedToolConversation Conversation(Func<TimelineFactGuidedCaller>? caller = null,
             TimelineFactGuidedReviewInput? input = null, TimelineFactGuidedSessionStore? store = null,
             TimelineFactGuidedSessionHandle? handle = null, TimelineFactGuidedOperation? operation = null,
@@ -5200,6 +5335,8 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                     ObservedBudget = AgentExecutionBudget.Current;
                     return caller?.Invoke() ?? Caller;
                 }, Open, limits);
+
+        /// <summary>Builds requested source and proof variants, registers the capture, and acquires an operation.</summary>
         internal static async Task<SourceFixture> CreateAsync(bool currentAnswers = false, bool richState = false,
             bool withdrawHistory = false, int proofDepth = 0, bool entryCandidate = false, string? title = null, string? content = null,
             string? historicalRecipe = null, bool nativeSource = false, bool importedSourceFirst = false)
@@ -5321,6 +5458,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             }
             return f;
         }
+        /// <summary>Seeds the past entry with the requested kind of historical provenance.</summary>
         private async Task SeedHistoricalAsync(TimelineEntry past, TimelineFactScope scope, string recipe)
         {
             if (recipe == "coverage")
@@ -5401,6 +5539,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
 
         // Begin H4a single-target factory.
+        /// <summary>Builds the H4a fixture for mixed historical entry or clarification provenance.</summary>
         internal static async Task<SourceFixture> CreateH4aAsync(string kind, bool imported = false)
         {
             var f = new SourceFixture();
@@ -5466,6 +5605,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         // End H4a single-target factory.
 
         // Begin H4b2 single answer producer fixture.
+        /// <summary>Builds the H4b2 fixture for mixed original answer provenance.</summary>
         internal static async Task<SourceFixture> CreateH4b2Async()
         {
             var f = await CreateAsync(entryCandidate: true, importedSourceFirst: true,
@@ -5517,6 +5657,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         // End H4b2 single answer producer fixture.
 
         // Begin H4b1 producer fixture.
+        /// <summary>Builds the H4b1 fixture for mixed whole-source virtual evidence.</summary>
         internal static async Task<SourceFixture> CreateH4b1Async()
         {
             var f = new SourceFixture();
@@ -5572,6 +5713,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
         // End H4b1 producer fixture.
 
+        /// <summary>Opens the shared model for snapshots and controlled drift with optional write instrumentation.</summary>
         private DbContext Raw(bool guarded = true)
         {
             using var db = Open();
@@ -5579,6 +5721,8 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             if (guarded) options.AddInterceptors(guard);
             return new(options.Options);
         }
+
+        /// <summary>Applies the selected persisted drift independently of the execution's read context.</summary>
         internal async Task ChangeAsync(string change)
         {
             // Deliberate test-fixture drift ONLY, not an execution context or execution write.
@@ -5602,6 +5746,8 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             }
             await db.SaveChangesAsync();
         }
+
+        /// <summary>Serializes all stored scalar rows in stable order for no-effects assertions.</summary>
         internal string Image()
         {
             using var db = Raw();
@@ -5613,6 +5759,8 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                         .Select(p => new { p.Name, Value = db.Entry(row).Property(p.Name).CurrentValue }))).Order().ToArray()
             }));
         }
+
+        /// <summary>Checks for unexpected writes, changes to rows or accounting, and leaked contexts.</summary>
         internal async Task ReadOnlyAsync(Func<Task> action, Func<string?>? expectedRows = null, Func<string?>? expectedProgress = null)
         {
             var before = Image();
@@ -5628,12 +5776,22 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                 Assert.All(Opened, db => Assert.Throws<ObjectDisposedException>(() => db.ChangeTracker.Entries().ToArray()));
             }
         }
-        public void Dispose() { Operation.Dispose(); Store.Dispose(); }
+
+        /// <summary>Releases the operation before disposing the session store.</summary>
+        public void Dispose()
+        {
+            Operation.Dispose();
+            Store.Dispose();
+        }
     }
 
+    /// <summary>Lets the test introduce drift during source materialization.</summary>
     private sealed class SourceReadHook : IMaterializationInterceptor
     {
+        /// <summary>Stores the one-shot callback in the current asynchronous flow.</summary>
         internal AsyncLocal<Action?> Once { get; } = new();
+
+        /// <summary>Clears and invokes the callback without modifying the materialized entity.</summary>
         public object InitializedInstance(MaterializationInterceptionData data, object entity)
         {
             var action = Once.Value;
@@ -5643,23 +5801,51 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         }
     }
 
+    /// <summary>Detects writes during source delivery and issuance.</summary>
     private sealed class SourceWriteGuard : SaveChangesInterceptor
     {
         internal bool Armed;
         internal int Attempts;
-        private void Check() { if (Armed) { Attempts++; throw new InvalidOperationException("Unexpected write."); } }
+
+        /// <summary>Records and rejects a write when the read-only assertion is active.</summary>
+        private void Check()
+        {
+            if (Armed)
+            {
+                Attempts++;
+                throw new InvalidOperationException("Unexpected write.");
+            }
+        }
+
+        /// <summary>Applies the guard to synchronous saves.</summary>
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
-        { Check(); return result; }
+        {
+            Check();
+            return result;
+        }
+
+        /// <summary>Applies the guard to asynchronous saves.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
-        { Check(); return ValueTask.FromResult(result); }
+        {
+            Check();
+            return ValueTask.FromResult(result);
+        }
     }
 
+    /// <summary>Supplies offline extraction outcomes used to create original source evidence.</summary>
     private sealed class SourceProvider : ITimelineFactProvider
     {
+        /// <summary>Identifies the offline fixture extractor in generation provenance.</summary>
         public string ExtractionModel => "offline";
+
+        /// <summary>Disallows extraction without the explicit outcome and support contract.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Disallows embedding in this source fixture.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Requests an answer or returns the original body and answer candidates with exact support spans.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             var spans = TimelineFactSourceEvidence.Create(source);
@@ -5675,6 +5861,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
 
     // H2a: genuine SDK packets first; all subsequent mutations compare DATA only, never authority.
+    /// <summary>Resolves historical originals by literal field and UTF-16 span, including multibyte and surrogate-pair cases.</summary>
     [Theory]
     [InlineData("title")]
     [InlineData("content")]
@@ -5879,6 +6066,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Captures the review input used for the historical original admission cases.</summary>
     private static async Task<TimelineFactGuidedReviewInput> HistoricalOriginInputAsync(SourceFixture f)
     {
         await using var db = f.Open();
@@ -5898,6 +6086,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H2a historical origin DATA tests.
 
     // H2b: native-issued Historical TARGET origins; no installed or semantic authority.
+    /// <summary>Scripts historical payload delivery followed by original-origin claims in the native result.</summary>
     private static Provider HistoricalOriginAdmissionProvider(IReadOnlyList<TimelineFactSearchHit> facts,
         string mode = "title", Guid? foreignRoot = null, Action<string>? authored = null)
     {
@@ -5968,6 +6157,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Authenticates original historical spans and preserves native values, duplicates, and ordering.</summary>
     [Theory]
     [InlineData("title")]
     [InlineData("content")]
@@ -6118,6 +6308,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Introduces the selected fixture drift between historical delivery and final admission.</summary>
     private static async Task HistoricalOriginAdmissionChangeAsync(SourceFixture f, TimelineFactSearchHit fact, string change)
     {
         if (change == "actual-answer") { await f.ChangeAsync("historical-actual-answer"); return; }
@@ -6128,6 +6319,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await db.SaveChangesAsync();
     }
 
+    /// <summary>Rejects historical origin admission or publication when the final context observes source or answer drift.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -6249,6 +6441,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H2b authenticated Historical TARGET origin tests.
 
     // H3a: Answer origins authenticate structure, not G3 semantics or installed state.
+    /// <summary>Captures the input used to compare original historical answer provenance.</summary>
     private static async Task<TimelineFactGuidedReviewInput> HistoricalAnswerInputAsync(SourceFixture f)
     {
         await using var db = f.Open();
@@ -6266,6 +6459,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return await TimelineFactGuidedReviewInput.CaptureAsync(db, f.Scope, f.Actor.Id, false);
     }
 
+    /// <summary>Scripts source turns and result origins for the selected historical answer case.</summary>
     private static Provider HistoricalAnswerProvider(IReadOnlyList<TimelineFactSearchHit> facts, string mode)
     {
         Provider? provider = null;
@@ -6319,6 +6513,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks that native historical answer evidence preserves whole answers and exact original subspans.</summary>
     [Theory]
     [InlineData("whole")]
     [InlineData("ordered-subspan")]
@@ -6417,6 +6612,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Reads the indexed original question from the historical fact's evidence.</summary>
     private static async Task<TimelineFactQuestion> OriginalHistoricalQuestionAsync(SourceFixture f, TimelineFactSearchHit fact, int index)
     {
         if (f.HistoricalGenerationId is not Guid generation || fact.CreationReviewId != generation)
@@ -6432,6 +6628,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return new(actual.Question, actual.Answer, generation, actual.Id);
     }
 
+    /// <summary>Compares historical answer producer metadata without claiming that structural data authorizes issuance.</summary>
     [Theory]
     [InlineData("imported")]
     [InlineData("question")]
@@ -6537,6 +6734,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Locates the final owned read and verifies historical answer drift is rejected on fresh and cached paths.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -6636,6 +6834,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H3a Answer origin tests.
 
     // H3b Clarification origins: structural provenance only; the fact quote remains ACTUAL Answer.
+    /// <summary>Scripts clarification-backed historical origin results for the selected field and provenance case.</summary>
     private static Provider HistoricalClarificationProvider(TimelineFactSearchHit fact, string field, string mode,
         Guid? foreignRoot = null, Action<string>? authored = null)
     {
@@ -6681,6 +6880,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Captures historical clarification data used to exercise literal Unicode boundaries.</summary>
     private static async Task<TimelineFactGuidedReviewInput> HistoricalClarificationUnicodeInputAsync(SourceFixture f)
     {
         await using var db = f.Open();
@@ -6698,6 +6898,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         return await TimelineFactGuidedReviewInput.CaptureAsync(db, f.Scope, f.Actor.Id, false);
     }
 
+    /// <summary>Checks that native clarification-backed origins retain the exact original literals and attribution.</summary>
     [Theory]
     [InlineData("clarification", "Title", "whole")]
     [InlineData("clarification", "Content", "whole")]
@@ -6870,6 +7071,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Rejects forged generation metadata even after the historical body was authentically delivered.</summary>
     [Theory]
     [InlineData("foreign-generation")]
     [InlineData("missing-generation")]
@@ -6931,6 +7133,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Locates and exercises the final freshness boundary for clarification-backed historical origins.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -7032,6 +7235,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H3b Clarification origin tests.
 
     // Begin H4a Mixed Historical origins. Virtual target origins remain closed.
+    /// <summary>Scripts mixed historical origin evidence with the requested field and optional foreign root.</summary>
     private static Provider H4aProvider(SourceFixture f, string field, string mode, Guid? foreignRoot = null)
     {
         Provider? provider = null;
@@ -7080,6 +7284,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks whole-source historical origins on the mixed historical route.</summary>
     [Theory]
     [InlineData("Entry", "Title", "whole")]
     [InlineData("Entry", "Content", "whole")]
@@ -7193,6 +7398,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(0, usage.GetSnapshot().Totals.InFlightCallCount);
         });
     }
+    /// <summary>Checks that mixed historical admission and publication revalidate the final context on fresh and cached paths.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -7286,6 +7492,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H4a Mixed Historical origins.
 
     // Begin H4b1 Mixed Virtual origins.
+    /// <summary>Scripts mixed virtual origins for the requested current or original field and test mode.</summary>
     private static Provider H4b1Provider(SourceFixture f, string ns, string field, string mode)
     {
         var output = f.State.Catalogue.Single();
@@ -7352,6 +7559,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks whole-source current and original literals on the mixed virtual route.</summary>
     [Theory]
     [InlineData("Current", "Title", "whole")]
     [InlineData("Current", "Content", "whole")]
@@ -7418,6 +7626,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
             Assert.Equal(0, usage.GetSnapshot().Totals.InFlightCallCount);
         });
     }
+    /// <summary>Rejects invalid original authority and provenance on the mixed virtual route.</summary>
     [Theory]
     [InlineData("requester")]
     [InlineData("foreign-owner")]
@@ -7462,6 +7671,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks final source and answer freshness for mixed virtual admission and publication, with and without cache reuse.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -7554,6 +7764,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H4b1 Mixed Virtual origins.
 
     // Begin H4b2 Mixed answer origins.
+    /// <summary>Scripts mixed answer origins under the selected namespace and test mode.</summary>
     private static Provider H4b2Provider(SourceFixture f, string ns, string mode)
     {
         var output = Assert.Single(f.State.Catalogue);
@@ -7650,6 +7861,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         });
     }
 
+    /// <summary>Checks exact original answer provenance for the mixed route.</summary>
     [Theory]
     [InlineData("Imported", "whole")]
     [InlineData("GUIDED", "whole")]
@@ -7746,6 +7958,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     // End H4b2 Mixed answer origins.
 
     // Begin H4b2 joint answer freshness.
+    /// <summary>Introduces targeted freshness drift for the joint answer route.</summary>
     private static async Task H4b2FreshnessChangeAsync(SourceFixture f, string change)
     {
         if (change == "source") { await f.ChangeAsync("source"); return; }
@@ -7763,6 +7976,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
         await db.SaveChangesAsync();
     }
 
+    /// <summary>Checks final revalidation of joint answer evidence across admission, publication, and cache reuse.</summary>
     [Theory]
     [InlineData(false, false, "source")]
     [InlineData(false, true, "source")]
@@ -7874,6 +8088,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
     }
     // End H4b2 joint answer freshness.
 
+    /// <summary>Checks that measurement exits do not call the hook and that a null hook keeps legacy counting.</summary>
     [Fact]
     public void Measurement_exits_before_hook_and_null_hook_keeps_legacy_counter_behavior()
     {

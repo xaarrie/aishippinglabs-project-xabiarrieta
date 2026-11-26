@@ -10,10 +10,13 @@ using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests pair-judgment ownership, typed responses, and native request and reply validation.</summary>
 public sealed class TimelineFactGuidedPairJudgmentAgentTests
 {
+    /// <summary>Combines literal whitespace, combining characters, and escaped content to expose rewriting.</summary>
     private const string Literal = "  A\r\ne\u0301 / é / 🧭 \"quoted\"  ";
 
+    /// <summary>Protects the judge assembly from business-layer dependencies and untyped JSON contract members.</summary>
     [Fact]
     public void Guided_pair_judge_is_owned_by_a_dedicated_neutral_assembly()
     {
@@ -30,7 +33,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         }
     }
 
-    // STRUCTURAL DATA only, not authentic native source or installed state.
+    /// <summary>Builds a prospective pair from structural data, not from an authentic native source or installed state.</summary>
     private static TimelineFactGuidedEffectiveState Data(string claim = Literal)
     {
         var initial = TimelineFactGuidedEffectiveState.Empty(Anchor());
@@ -41,10 +44,14 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
             response.Outputs.Select(x => x.Id).Reverse(), []).Next;
     }
 
+    /// <summary>Captures native request bodies and replays the response selected by the test.</summary>
+    /// <param name="reply">Builds the fake HTTP reply from the captured request body.</param>
     private sealed class Handler(Func<JsonObject, HttpResponseMessage> reply) : HttpMessageHandler
     {
         internal int Calls;
         internal JsonObject? Body;
+
+        /// <summary>Honors cancellation before counting the attempt and passing its parsed JSON to the reply builder.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
@@ -54,7 +61,10 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         }
     }
 
+    /// <summary>Decodes the pair data from the request's user message.</summary>
     private static JsonObject Input(JsonObject body) => JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>())!.AsObject();
+
+    /// <summary>Builds a judgment with the exact request identities and rationale for the selected state.</summary>
     private static JsonObject Reply(JsonObject body, string state = "Conflict")
     {
         var input = Input(body);
@@ -71,6 +81,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         };
     }
 
+    /// <summary>Builds a native completion with configurable finish, refusal, and choice-count metadata.</summary>
     private static HttpResponseMessage Completion(string text, string finish = "stop", string? refusal = null, bool duplicate = false)
     {
         var choice = new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } };
@@ -80,9 +91,12 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         }), Encoding.UTF8, "application/json") };
     }
 
+    /// <summary>Creates the judge with a scripted local HTTP handler.</summary>
     private static TimelineFactGuidedPairJudgmentAgent Producer(Handler handler) => new(
         new CustomOpenAIClient("fake-offline-credential", new HttpClient(handler)), "gpt-4o-mini");
 
+    /// <summary>Records the response type at the structured execution boundary while forwarding the call.</summary>
+    /// <param name="inner">The real agent whose execution the probe forwards.</param>
     private sealed class TypedRunProbe(ICustomAgent inner) : ICustomAgent
     {
         internal Type? ResultType;
@@ -91,10 +105,18 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
             add => inner.FunctionCalled += value;
             remove => inner.FunctionCalled -= value;
         }
+
+        /// <summary>Forwards runtime initialization without changing the model, instructions, or tools.</summary>
         public void Init(string name, string model, string instructions, List<Microsoft.Extensions.AI.AITool> tools) =>
             inner.Init(name, model, instructions, tools);
+
+        /// <summary>Passes through the untyped overload without recording a structured response type.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse> RunAsync(string message) => inner.RunAsync(message);
+
+        /// <summary>Passes through the simple typed overload without recording structured execution options.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
+
+        /// <summary>Records the exact response type used by the structured overload before forwarding.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options,
             CancellationToken ct) where T : class
         {
@@ -103,6 +125,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         }
     }
 
+    /// <summary>Verifies the response type at the actual agent dispatch boundary.</summary>
     [Fact]
     public async Task Guided_pair_execution_uses_the_typed_response_at_the_runtime_boundary()
     {
@@ -119,6 +142,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks that each judgment state binds exact evidence and uses one strict native request.</summary>
     [Theory]
     [InlineData("Compatible")]
     [InlineData("Conflict")]
@@ -149,6 +173,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Empty(typeof(TimelineFactGuidedPairJudgmentAgent.Judgment).GetConstructors());
     }
 
+    /// <summary>Rejects structurally invalid pair inputs before the transport is called.</summary>
     [Theory]
     [InlineData("sibling")]
     [InlineData("unknown")]
@@ -173,6 +198,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Equal(0, handler.Calls);
     }
 
+    /// <summary>Rejects invalid responses without substituting a default judgment.</summary>
     [Theory]
     [InlineData("malformed")]
     [InlineData("null")]
@@ -224,6 +250,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks that a retryable provider status results in only one HTTP attempt.</summary>
     [Fact]
     public async Task Retryable_provider_failure_is_one_actual_HTTP_attempt()
     {
@@ -234,6 +261,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks that cancellation blocks judgment before dispatch or after the reply is produced.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -248,6 +276,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Equal(after ? 1 : 0, handler.Calls);
     }
 
+    /// <summary>Requires unique request nonces and verifies that prior results retain only their own frozen data.</summary>
     [Fact]
     public async Task Repeated_execution_issues_distinct_nonces_and_results_retain_only_frozen_data()
     {
@@ -265,6 +294,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         Assert.Equal(first.Pair, second.Pair);
     }
 
+    /// <summary>Rejects excessive pair input during admission without dispatching HTTP.</summary>
     [Fact]
     public async Task Oversized_input_fails_admission_without_HTTP()
     {

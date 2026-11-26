@@ -13,9 +13,13 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises entry-search HTTP routing, request limits, and citation rules with a local test host.</summary>
 public sealed class TimelineFactConversationHttpTests
 {
+    /// <summary>Expected maximum body length in bytes, independent of decoded history limits.</summary>
     private const int WireLimit = 262144;
+
+    /// <summary>Hosts the mapped search routes with test authentication and a counted fake agent factory.</summary>
     private sealed class Host : IAsyncDisposable
     {
         public TimelineFactReviewFixture Fixture = null!;
@@ -23,7 +27,11 @@ public sealed class TimelineFactConversationHttpTests
         public HttpClient Client = null!;
         public InformationFakeAgent Agent = new();
         public int Calls;
+
+        /// <summary>Search route for the fixture timeline shared by GET and POST.</summary>
         public string Url => $"/api/timelines/{Fixture.Timeline.Id}/entry-search";
+
+        /// <summary>Seeds a citable fact and starts the in-process server as the fixture actor.</summary>
         public static async Task<Host> Create()
         {
             var h = new Host { Fixture = await TimelineFactReviewFixture.CreateAsync() };
@@ -38,25 +46,58 @@ public sealed class TimelineFactConversationHttpTests
             b.Services.AddSingleton(h.Fixture.Db);
             b.Services.AddScoped(sp => new TimelineFactInformationApplication(sp.GetRequiredService<ProjectTimelineDbContext>(),
                 () => { h.Calls++; return h.Agent; }));
-            h.App = b.Build(); h.App.UseRouting(); h.App.UseAuthentication(); h.App.UseAuthorization();
-            h.App.MapTimelineFactInformation(); await h.App.StartAsync();
+
+            h.App = b.Build();
+            h.App.UseRouting();
+            h.App.UseAuthentication();
+            h.App.UseAuthorization();
+            h.App.MapTimelineFactInformation();
+            await h.App.StartAsync();
             h.Client = h.App.GetTestClient();
             h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Fixture.Actor.Id.ToString());
             return h;
         }
+
+        /// <summary>Sends JSON with a known length or simulates a stream whose length is unavailable.</summary>
         public Task<HttpResponseMessage> Post(string json, bool unknownLength = false) => Client.PostAsync(Url,
             unknownLength ? new UnknownLengthJson(json) : new StringContent(json, Encoding.UTF8, "application/json"));
-        public async ValueTask DisposeAsync() { Client.Dispose(); await App.DisposeAsync(); await Fixture.DisposeAsync(); }
+
+        /// <summary>Releases the client, server, and backing fixture in that order.</summary>
+        public async ValueTask DisposeAsync()
+        {
+            Client.Dispose();
+            await App.DisposeAsync();
+            await Fixture.DisposeAsync();
+        }
     }
+
+    /// <summary>Exercises the streaming body limit when the client cannot supply a length.</summary>
     private sealed class UnknownLengthJson : HttpContent
     {
         private readonly byte[] bytes;
+
+        /// <summary>Captures the wire bytes and marks them as JSON.</summary>
         public UnknownLengthJson(string json)
-        { bytes = Encoding.UTF8.GetBytes(json); Headers.ContentType = new MediaTypeHeaderValue("application/json"); }
-        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+        {
+            bytes = Encoding.UTF8.GetBytes(json);
+            Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        }
+
+        /// <summary>Suppresses a computed content length.</summary>
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+
+        /// <summary>Copies the captured body bytes into the request stream.</summary>
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => stream.WriteAsync(bytes).AsTask();
     }
+
+    /// <summary>Creates a search body with a fixed question and caller-controlled history.</summary>
     private static string Request(object[] history) => JsonSerializer.Serialize(new { question = "Alice", history });
+
+    /// <summary>Checks both the HTTP status and the machine-readable error code.</summary>
     private static async Task Error(HttpResponseMessage response, HttpStatusCode status, string code)
     {
         Assert.Equal(status, response.StatusCode);
@@ -64,6 +105,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(code, json.RootElement.GetProperty("code").GetString());
     }
 
+    /// <summary>Rejects malformed requests, questions, and histories without reaching the agent factory.</summary>
     [Theory]
     [InlineData("{}", "InvalidRequest")]
     [InlineData("{", "InvalidRequest")]
@@ -82,13 +124,16 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(0, h.Calls); Assert.Null(h.Agent.Message);
     }
 
+    /// <summary>Requires the wire limit to be inclusive for both known- and unknown-length bodies.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task Wire_limit_accepts_exact_boundary_and_rejects_one_extra_byte(bool unknownLength)
     {
         await using var h = await Host.Create();
-        var body = Request([]); body += new string(' ', WireLimit - Encoding.UTF8.GetByteCount(body));
+        // Pad with JSON whitespace to hit the byte boundary without changing the decoded request.
+        var body = Request([]);
+        body += new string(' ', WireLimit - Encoding.UTF8.GetByteCount(body));
         using var oversized = await h.Post(body + " ", unknownLength);
         await Error(oversized, HttpStatusCode.RequestEntityTooLarge, "RequestTooLarge");
         Assert.Equal(0, h.Calls);
@@ -96,6 +141,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(HttpStatusCode.OK, exact.StatusCode); Assert.Equal(1, h.Calls);
     }
 
+    /// <summary>Checks history count and text limits after decoding, including multibyte characters.</summary>
     [Theory]
     [InlineData(20, 1, "a", true)]
     [InlineData(22, 1, "a", false)]
@@ -116,6 +162,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(valid ? 1 : 0, h.Calls);
     }
 
+    /// <summary>Rejects malformed UTF-8 and unpaired surrogates while keeping the original fact readable.</summary>
     [Theory]
     [InlineData(false, "FF")]
     [InlineData(true, "FF")]
@@ -148,6 +195,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(h.Agent.Result.CitedFactIds[0], Assert.Single(result.RootElement.GetProperty("citations").EnumerateArray()).GetProperty("factId").GetGuid());
     }
 
+    /// <summary>Rejects a valid JSON payload when the request declares a non-JSON media type.</summary>
     [Fact]
     public async Task Non_JSON_body_is_rejected_without_provider_use()
     {
@@ -157,6 +205,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(0, h.Calls);
     }
 
+    /// <summary>Requires an already-canceled application call to stop before agent construction.</summary>
     [Fact]
     public async Task Canceled_application_request_does_not_construct_provider()
     {
@@ -168,6 +217,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal(0, h.Calls);
     }
 
+    /// <summary>Allows prior turns as context but refuses a citation supported only by those turns.</summary>
     [Fact]
     public async Task Completed_history_is_untrusted_context_and_requires_fresh_citations()
     {
@@ -187,6 +237,7 @@ public sealed class TimelineFactConversationHttpTests
         await Error(invented, HttpStatusCode.BadGateway, "InvalidResearchAnswer");
     }
 
+    /// <summary>Compares the fake agent input and returned content of legacy GET and an empty-history POST.</summary>
     [Fact]
     public async Task Empty_history_preserves_legacy_GET_input_and_response()
     {
@@ -199,6 +250,7 @@ public sealed class TimelineFactConversationHttpTests
         Assert.Equal("Alice owns delivery.", json.RootElement.GetProperty("content").GetString());
     }
 
+    /// <summary>Checks auth and timeline checks for anonymous, unknown, and inactive actors before provider use.</summary>
     [Fact]
     public async Task Authentication_and_current_actor_scope_precede_provider_use()
     {

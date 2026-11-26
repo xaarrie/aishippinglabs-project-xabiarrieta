@@ -7,36 +7,54 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests what ordinary extraction may persist and when an entry can leave draft status.</summary>
 public sealed class TimelineFactDraftCompletionTests
 {
+    /// <summary>Returns configurable extraction candidates or a failure, with embeddings disallowed.</summary>
     private sealed class Provider : ITimelineFactProvider
     {
+        /// <summary>Identifies the offline extraction provider in the processing record.</summary>
         public string ExtractionModel => "offline";
         public IReadOnlyList<TimelineFactCandidate> Candidates = [new("Alice owns delivery", "alice", "Person", "Alice owns delivery.")];
         public bool Fail;
+
+        /// <summary>Simulates extraction success or failure without a model call.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             Fail ? throw new InvalidOperationException("offline failure") : Task.FromResult(Candidates);
+
+        /// <summary>Fails if the draft workflow attempts to embed a claim.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new InvalidOperationException("No embedding expected");
     }
 
+    /// <summary>Provides one in-memory entry and its queued extraction job.</summary>
     private sealed class Fixture
     {
         private readonly DbContextOptions<ProjectTimelineDbContext> options = new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+
+        /// <summary>Opens a fresh tracked context over the same fixture database.</summary>
         public ProjectTimelineDbContext Db() => new(options);
         public User Actor = new() { Email = "draft@example.test", DisplayName = "Writer", PasswordHash = "test" };
         public Project Project = new() { Code = "P", Name = "Project" };
         public Timeline Timeline = new() { Code = "T", Name = "Timeline" };
         public TimelineEntry Entry = null!;
+
+        /// <summary>Identifies the project, timeline, and entry under test.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+
+        /// <summary>Creates an entry through the timeline service and returns its extraction job ID.</summary>
         public async Task<Guid> Initialize()
         {
             await using var db = Db();
-            Project.OwnerId = Actor.Id; Timeline.ProjectId = Project.Id;
-            db.AddRange(Actor, Project, Timeline); await db.SaveChangesAsync();
+            Project.OwnerId = Actor.Id;
+            Timeline.ProjectId = Project.Id;
+            db.AddRange(Actor, Project, Timeline);
+            await db.SaveChangesAsync();
             Entry = await new TimelineService(db).AddEntryAsync(Timeline.Id, Actor.Id, "Delivery", "Alice owns delivery.", default);
             return await db.TimelineFactJobs.Select(x => x.Id).SingleAsync();
         }
+
+        /// <summary>Matches the persisted draft to its job, proposal, and addition, and checks that it is not effective.</summary>
         public async Task AssertDraft(Guid jobId)
         {
             await using var db = Db();
@@ -65,6 +83,7 @@ public sealed class TimelineFactDraftCompletionTests
         }
     }
 
+    /// <summary>Requires a nonempty completion to create one attributable draft exposed only in pending state.</summary>
     [Fact]
     public async Task Ordinary_completion_persists_one_draft_with_generated_addition_identity()
     {
@@ -84,6 +103,7 @@ public sealed class TimelineFactDraftCompletionTests
             .PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision, new([], [], [])));
     }
 
+    /// <summary>Distinguishes successful empty extraction from failure and from attempts to accept the entry directly.</summary>
     [Fact]
     public async Task Only_successful_empty_completion_accepts_the_entry()
     {
@@ -118,6 +138,7 @@ public sealed class TimelineFactDraftCompletionTests
         Assert.False(state.RefreshRequired);
     }
 
+    /// <summary>Rejects inserting a draft outside the supported extraction completion path.</summary>
     [Fact]
     public async Task Arbitrary_draft_insertion_is_rejected()
     {
@@ -130,6 +151,7 @@ public sealed class TimelineFactDraftCompletionTests
         Assert.Empty(await verify.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Requires complete, correctly attributed draft rows when committing ordinary extraction.</summary>
     [Theory]
     [InlineData("valid")]
     [InlineData("missing")]
@@ -197,6 +219,7 @@ public sealed class TimelineFactDraftCompletionTests
         Assert.Empty(await verify.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Requires a supported completion to retain its bound evidence with the resulting draft.</summary>
     [Fact]
     public async Task Supported_completion_persists_draft_and_retains_bound_support()
     {

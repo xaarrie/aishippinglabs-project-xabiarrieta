@@ -19,8 +19,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests guided review authority from original capture through native proof, decision, and publication.</summary>
 public sealed class TimelineFactGuidedOwnedInputTests
 {
+    /// <summary>Checks that ownership handoff retains the original capture and registered baseline across metadata variants.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -51,6 +53,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Rejects owned input creation from foreign bindings or operations.</summary>
     [Theory]
     [InlineData("store")]
     [InlineData("owner")]
@@ -86,6 +89,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks that an equal-value recapture does not replace the exact root retained by the store.</summary>
     [Fact]
     public async Task Equal_valued_genuine_recapture_cannot_replace_the_registered_root()
     {
@@ -108,6 +112,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Retires authority during asynchronous context acquisition and requires the acquired context to be disposed.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("cancel")]
@@ -133,6 +138,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Introduces late pin or caller drift at real original materialization and checks that ownership is not issued.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("actor")]
@@ -160,6 +166,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Rejects changed stored source or caller permission when handing off the original input.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -176,6 +183,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks repeatable, read-only access to both owned and legacy native completions.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -201,6 +209,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Requires a valid owned binding before constructing the native provider.</summary>
     [Theory]
     [InlineData("prepared")]
     [InlineData("equal-data")]
@@ -237,6 +246,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Changes authority while native HTTP is suspended and checks that the late result and subsequent reuse fail.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("cancel")]
@@ -287,6 +297,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         finally { replacement?.Dispose(); }
     }
 
+    /// <summary>Revokes readback when revalidation detects original authority drift after completion.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("admin")]
@@ -315,6 +326,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Requires the exact owned input and completion issued by the native execution for readback.</summary>
     [Theory]
     [InlineData("clone")]
     [InlineData("input")]
@@ -338,6 +350,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks exact provenance and active membership when projecting a nonempty issued response.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -381,6 +394,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Does not admit structural-only or mixed prefixes as proof of an authentic native response source.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -400,6 +414,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Requires the matching execution and its issued response before creating prospective proof.</summary>
     [Theory]
     [InlineData("unissued")]
     [InlineData("clone")]
@@ -421,6 +436,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Requires the prospective result's owner, source, and caller to remain current through issuance.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("replace")]
@@ -453,6 +469,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Locates and exercises the final freshness check on both prospective issuance and repeat readback.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -483,6 +500,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Rejects foreign receipts or changed membership instead of rebinding prospective authority.</summary>
     [Fact]
     public async Task Prospective_foreign_receipt_and_changed_membership_do_not_rebind_authority()
     {
@@ -505,6 +523,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Distinguishes invalid membership data from a failure of the underlying authority.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -525,6 +544,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Distinguishes a legitimate legacy native response from an owned-pin receipt.</summary>
     [Fact]
     public async Task Prospective_genuine_legacy_native_response_is_not_an_owned_pin_receipt()
     {
@@ -543,6 +563,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Compares all three output pairs once and reuses the coverage without implying approval.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -587,6 +608,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks that coverage includes only active identities from genuine native outputs.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -612,6 +634,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Abandons pair coverage when a later pair fails or authority drifts while awaiting it.</summary>
     [Theory]
     [InlineData("provider")]
     [InlineData("malformed")]
@@ -659,6 +682,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected!);
     }
 
+    /// <summary>Checks the final freshness fence after every pair succeeds but before coverage is issued.</summary>
     [Fact]
     public async Task Coverage_final_batch_materialization_fence_blocks_mintage_after_all_pairs()
     {
@@ -694,6 +718,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Revalidates the original on readback and revokes cached coverage when it is stale.</summary>
     [Fact]
     public async Task Coverage_readback_revalidates_actual_original_and_revokes_cached_coverage()
     {
@@ -719,6 +744,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Rejects missing or foreign private receipts as authority to rebind a view.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("prospective")]
@@ -748,6 +774,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     }
 
     // B1 frame tests: real native/coverage setup, but no candidate-decision execution.
+    /// <summary>Freezes literals and the complete structural plan without treating the frame as semantic approval.</summary>
     [Theory]
     [InlineData(3, true)]
     [InlineData(3, false)]
@@ -812,6 +839,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Distinguishes complete structural plan data from decision or publication authority.</summary>
     [Theory]
     [InlineData("complete")]
     [InlineData("inactive")]
@@ -849,6 +877,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         else Assert.IsType<TimelineFactConflictException>(error);
     }
 
+    /// <summary>Refuses inactive outputs even when they belong to the owned response.</summary>
     [Fact]
     public async Task Candidate_frame_rejects_owned_inactive_current_outputs()
     {
@@ -865,6 +894,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks that frame preparation cannot resume after an ownership boundary fails.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("replace")]
@@ -906,6 +936,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Locates and exercises retirement checks after frame projection and during readback.</summary>
     [Theory]
     [InlineData(false, "retire")]
     [InlineData(true, "retire")]
@@ -951,6 +982,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Rejects frames built with foreign coverage or other foreign associations.</summary>
     [Theory]
     [InlineData("coverage")]
     [InlineData("frame")]
@@ -980,6 +1012,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
     // P1 tests sharing as INPUT DATA, never as candidate outcome authority.
+    /// <summary>Checks that actual native dispatch retains historical evidence, three outputs, and optional questions.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1029,6 +1062,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Builds the uncompressed reference frame for exact comparisons with the shared form.</summary>
     private static JsonElement ExpectedUnsharedFrame(Fixture f, CoverageReceipt coverage, TimelineFactGuidedOperation? operation = null)
     {
         var prospective = coverage.Prospective;
@@ -1060,6 +1094,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         }, JsonSerializerOptions.Web);
     }
 
+    /// <summary>Checks lossless sharing of literal markers, pointer-like values, raw numbers, and order.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1085,6 +1120,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Equal("/values/0", expanded.GetProperty("a/b~c").GetProperty("origins")[0].GetProperty("$ref").GetString());
     }
 
+    /// <summary>Keeps the frame plain when shared aliases would not reduce its serialized size.</summary>
     [Fact]
     public void Shared_frame_unprofitable_aliases_keep_a_plain_readable_frame()
     {
@@ -1101,6 +1137,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Equal(raw.GetRawText(), TimelineFactGuidedToolConversation.ExpandCandidateFrame(encoded).GetRawText());
     }
 
+    /// <summary>Requires both raw and encoded byte limits to apply even when compression is effective.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1119,6 +1156,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             options with { MaximumCaptureBytes = compressible ? rawSize - 1 : rawSize }));
     }
 
+    /// <summary>Checks that valid shared data exceeding native admission limits fails before dispatch.</summary>
     [Fact]
     public async Task Shared_frame_oversized_DATA_still_fails_real_native_admission_without_dispatch()
     {
@@ -1132,6 +1170,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Equal(0, provider.Calls);
     }
 
+    /// <summary>Does not authorize resolution when original source delivery never reached the model.</summary>
     [Fact]
     public async Task Owned_decision_rejects_resolution_without_original_source_delivery()
     {
@@ -1146,6 +1185,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Requires the native decision to receive both the current source and any needed native response evidence.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -1162,6 +1202,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Rejects a foreign frame and checks that the capability exposes no substitute execution delegate.</summary>
     [Fact]
     public async Task Owned_decision_capability_rejects_foreign_frame_and_has_no_delegate_seam()
     {
@@ -1185,6 +1226,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         other.AssertUnchanged(other.Progress());
     }
 
+    /// <summary>Reads original evidence through the scoped native tool and checks literal provenance.</summary>
     [Fact]
     public async Task Owned_decision_reads_literal_original_evidence_through_scoped_native_tool()
     {
@@ -1202,6 +1244,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(f.Progress());
     }
 
+    /// <summary>Rejects malformed or unissued native tool requests rather than admitting their data.</summary>
     [Theory]
     [InlineData("malformed", 1)]
     [InlineData("extra-review", 1)]
@@ -1225,6 +1268,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks that a source tool result cannot complete a decision after cancellation or expiry.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1247,6 +1291,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(f.Progress());
     }
 
+    /// <summary>Scripts decision replies and original-evidence requests for scoped native decisions.</summary>
     private sealed class ScopedDecisionProvider : HttpMessageHandler
     {
         internal int Calls;
@@ -1256,6 +1301,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal Action? BeforeFirstReply;
         internal JsonElement Evidence;
         private JsonElement input;
+        /// <summary>Reads the actual packet and emits the next scoped evidence or decision turn.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             using var packet = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
@@ -1347,6 +1393,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         }
     }
 
+    /// <summary>Captures native requests and scripts decision traffic for a shared frame.</summary>
     private sealed class SharedDecisionProvider : HttpMessageHandler
     {
         internal int Calls;
@@ -1375,6 +1422,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal Action? BeforeReply;
         internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Captures the emitted request to check sharing and scripts the configured response.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var wire = await request.Content!.ReadAsStringAsync(ct);
@@ -1496,6 +1544,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             return new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         }
     }
+    /// <summary>Checks the retained request sequence and actual decision dispatch count.</summary>
     private static void AssertScopedDecisionProtocol(SharedDecisionProvider provider, int finalCalls)
     {
         Assert.Equal(finalCalls, provider.FinalCalls);
@@ -1536,6 +1585,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     // End B1 frame tests.
 
     // B2 integrates the encoded P1 frame with actual sealed native execution.
+    /// <summary>Checks one native decision per owned operation, exact private bindings, and ordered question prefixes.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1614,6 +1664,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Rejects invalid verdict or protocol details rather than falling back to clarification.</summary>
     [Theory]
     [InlineData("findings")]
     [InlineData("findings-input-limit")]
@@ -1655,6 +1706,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Checks admission for a valid metadata frame that exceeds the explicit legacy model limit.</summary>
     [Fact]
     public async Task Owned_decision_valid_metadata_frame_exceeds_explicit_legacy_model_admission_without_dispatch()
     {
@@ -1691,6 +1743,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Exercises owner drift and waiter cancellation while actual HTTP is suspended and checks that failure persists.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("caller-cancel")]
@@ -1754,6 +1807,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected!);
     }
 
+    /// <summary>Locates the final decision read boundary and proves it revalidates ownership on issuance and readback.</summary>
     [Theory]
     [InlineData(false, "retire")]
     [InlineData(true, "retire")]
@@ -1808,6 +1862,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(expected);
     }
 
+    /// <summary>Revalidates source, permissions, version, and liveness even when reading a no-effect outcome.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("permission")]
@@ -1854,6 +1909,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Rejects foreign or unexecuted proof rather than borrowing the current frame's authority.</summary>
     [Theory]
     [InlineData("frame")]
     [InlineData("missing-frame")]
@@ -1887,6 +1943,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Publishes one bound question per conflict and preserves only validated in-memory effects.</summary>
     [Fact]
     public async Task Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
     {
@@ -2091,6 +2148,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(after); // Includes zero guarded database writes and disposed fresh contexts.
     }
 
+    /// <summary>Installs a resolved view but pauses on actual questions without confirming the candidate.</summary>
     [Theory]
     [InlineData(0, false)]
     [InlineData(1, false)]
@@ -2162,6 +2220,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(published);
     }
 
+    /// <summary>Prevents replay after genuine advancement and finalization have consumed authority.</summary>
     [Fact]
     public async Task Owned_RAM_advance_cannot_republish_after_genuine_completion_and_finalization()
     {
@@ -2186,6 +2245,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Requires the actual decision outcome for this owner before modifying in-memory progress.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -2210,6 +2270,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Guards against reentering expiry cleanup while publication holds the store gate.</summary>
     [Fact]
     public async Task Owned_RAM_advance_does_not_reenter_expiry_cleanup_under_publication_gate()
     {
@@ -2244,6 +2305,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(f.Progress());
     }
 
+    /// <summary>Checks that late freshness failures are terminal and leave the in-memory state unchanged.</summary>
     [Theory]
     [InlineData("retire")]
     [InlineData("replace")]
@@ -2315,6 +2377,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         finally { f.OnOpen = null; replacement?.Dispose(); }
     }
 
+    /// <summary>Checks source retention when two genuine decisions publish or when a successor is canceled.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -2406,6 +2469,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Measures the raw successor frame and optional candidate data before comparing sharing strategies.</summary>
     private static long LogSuccessorPreliminary(CandidateFrame frame, JsonElement raw, JsonElement? candidate = null)
     {
         var evidence = candidate ?? frame.Evidence;
@@ -2429,6 +2493,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     }
 
     // Bounded RAM-only policy experiments over the authentic frame; no variant is dispatched or admitted as proof.
+    /// <summary>Examines repeated values in the successor data to quantify possible sharing.</summary>
     private static void ObserveSuccessorGroups(CandidateFrame frame, JsonElement raw)
     {
         var nodes = new List<(string Path, string Raw)>();
@@ -2488,6 +2553,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     }
 
     // One bounded greedy observation: existing aliases remain intact; no variant is dispatched.
+    /// <summary>Examines repeated groups associated with compatible answered evidence in the raw frame.</summary>
     private static void ObserveCompatibleAnswerGroups(CandidateFrame frame, JsonElement raw)
     {
         var nodes = new List<(string Path, string Raw)>();
@@ -2551,6 +2617,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     // Values are ordered: a value can reference only earlier values; root may reference any value.
     // Concatenating expanded parts restores the complete original JSON; tags never occur as literal DATA.
     // IDs are operation-local representation indices, never source identity or authorization.
+    /// <summary>Describes the experimental sharing format used by the answer graph measurement.</summary>
     private const string GraphDirections = """
         The evidence is an offline graph prototype: format segment-graph-v1; values and root are ordered arrays
         of parts. A string part is literal JSON text; an object {"r":number} refers to values[number].
@@ -2558,14 +2625,29 @@ public sealed class TimelineFactGuidedOwnedInputTests
         any value. Tags are graph syntax, not literal source objects. Judge the fully expanded evidence.
         """;
 
+    /// <summary>Models bounded answer graph sharing and expansion for test measurements, not for production.</summary>
     private static class AnswerGraphPrototype
     {
+        /// <summary>Caps the JSON byte size.</summary>
         private const int MaxBytes = 8 * 1024 * 1024;
+
+        /// <summary>Caps the number of values in the graph.</summary>
         private const int MaxNodes = 100000;
+
+        /// <summary>Caps the number of references processed during expansion.</summary>
         private const int MaxRefs = 200000;
+
+        /// <summary>Caps recursive traversal depth.</summary>
         private const int MaxDepth = 64;
+
+        /// <summary>Tracks the original byte range and nested values of a parsed JSON node.</summary>
+        /// <param name="Start">Start of the node's original byte range.</param>
+        /// <param name="End">Exclusive end of the original byte range.</param>
+        /// <param name="Children">Nested values in their original order.</param>
         private sealed record Node(int Start, int End, IReadOnlyList<Node> Children);
 
+
+        /// <summary>Reads one JSON value and its child byte ranges while enforcing node and depth limits.</summary>
         private static Node ReadValue(ref Utf8JsonReader reader, int depth, ref int count)
         {
             if (++count > MaxNodes || depth > MaxDepth) throw new InvalidOperationException("Graph node/depth limit.");
@@ -2584,6 +2666,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             return new(start, checked((int)reader.BytesConsumed), children);
         }
 
+        /// <summary>Replaces repeated verbatim ranges with bounded references while preserving the original byte sequence.</summary>
         internal static JsonElement Encode(string original)
         {
             var bytes = Encoding.UTF8.GetBytes(original);
@@ -2644,6 +2727,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
             return result;
         }
 
+        /// <summary>Reconstructs the original text only from well-formed, bounded, backward-referencing graph parts.</summary>
         internal static string Expand(JsonElement graph)
         {
             if (Encoding.UTF8.GetByteCount(graph.GetRawText()) > MaxBytes || graph.ValueKind != JsonValueKind.Object)
@@ -2698,6 +2782,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         }
     }
 
+    /// <summary>Measures graph encoding against raw answered frame data.</summary>
     private static void MeasureAnsweredGraphPrototype(CandidateFrame frame, JsonElement raw)
     {
         var graph = AnswerGraphPrototype.Encode(raw.GetRawText());
@@ -2719,6 +2804,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         catch (AgentInputBudgetException error) { Console.WriteLine($"answer-graph derivedPreliminary={error.Reason}"); }
     }
 
+    /// <summary>Checks lossless literals, ordering, raw numbers, and nested shared values in the graph prototype.</summary>
     [Fact]
     public void Answer_graph_prototype_preserves_literals_order_raw_numbers_and_nested_sharing()
     {
@@ -2729,6 +2815,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.NotEmpty(graph.GetProperty("values").EnumerateArray());
     }
 
+    /// <summary>Rejects malformed, recursive, and out-of-range references in the prototype graph.</summary>
     [Theory]
     [InlineData("{\"format\":\"segment-graph-v1\",\"values\":[[{\"r\":0}]],\"root\":[]}")]
     [InlineData("{\"format\":\"segment-graph-v1\",\"values\":[],\"root\":[{\"r\":0}]}")]
@@ -2741,6 +2828,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.ThrowsAny<Exception>(() => AnswerGraphPrototype.Expand(document.RootElement));
     }
 
+    /// <summary>Exercises the prototype's expansion depth and byte limits.</summary>
     [Fact]
     public void Answer_graph_prototype_rejects_oversized_and_excessively_deep_expansion()
     {
@@ -2756,19 +2844,28 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.Throws<InvalidOperationException>(() => AnswerGraphPrototype.Expand(chain));
     }
 
+    /// <summary>Observes decision harness construction while forwarding to the native client.</summary>
+    /// <param name="inner">The client used for actual native dispatch.</param>
     private sealed class DecisionProbe(CustomOpenAIClient inner) : ICustomChatClient, ICustomAgentClient
     {
         internal int Factories;
+
+        /// <summary>Passes ordinary chat-client acquisition through to the native client.</summary>
         public Microsoft.Extensions.AI.IChatClient GetChatClient(string model) => inner.GetChatClient(model);
+
+        /// <summary>Observes regular agent construction and delegates it to the underlying client.</summary>
         public Microsoft.Agents.AI.AIAgent CreateAgent(string model, string name, string instructions, List<Microsoft.Extensions.AI.AITool> tools)
         {
             Factories++;
             return inner.CreateAgent(model, name, instructions, tools);
         }
+
+        /// <summary>Forwards native harness construction to the underlying client.</summary>
         public Microsoft.Agents.AI.AIAgent CreateHarnessAgent(string model, string name, string instructions, List<Microsoft.Extensions.AI.AITool> tools)
             => inner.CreateHarnessAgent(model, name, instructions, tools);
     }
 
+    /// <summary>Checks that sharing can find repeats within unique parents without merging distinct source identities.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -2794,6 +2891,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         Assert.True(Encoding.UTF8.GetByteCount(encoded.GetRawText()) < Encoding.UTF8.GetByteCount(plain.GetRawText()));
     }
 
+    /// <summary>Resumes the same candidate after answering and carries the original guided literal through a native decision.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -2966,9 +3064,11 @@ public sealed class TimelineFactGuidedOwnedInputTests
         finally { Console.WriteLine($"answered nativeHTTP={native.Provider.Requests} decisionFactories={probe.Factories} decisionHTTP={provider.Calls} actualBytes=[{string.Join(',', provider.ActualRequestBytes)}] actualCounter=[{string.Join(',', provider.ActualInputCosts)}] reservations=[{string.Join(',', provider.ActualReservations)}] requested=[{string.Join(',', provider.RequestedSections.Select(x => x.Split(':')[0]))}]"); }
     }
 
+    /// <summary>Provides questions with equal literal text and distinct reasons to check ordering and identity.</summary>
     private static TimelineFactGuidedWireQuestion[] DecisionQuestions()
         => [new("  Duplicate?\r\n🧭", " first reason "), new("  Duplicate?\r\n🧭", "second reason")];
 
+    /// <summary>Issues a native response, projects active outputs, completes pair coverage, and captures the decision frame.</summary>
     private static async Task<CandidateFrame> DecisionFrameAsync(Native native, PairProvider pair, int outputs = 3,
         TimelineFactGuidedEffectiveState? previous = null)
     {
@@ -2983,9 +3083,11 @@ public sealed class TimelineFactGuidedOwnedInputTests
         return await native.Conversation.PrepareCandidateFrameAsync(coverage);
     }
 
+    /// <summary>Creates the real candidate decision agent over the supplied scripted transport.</summary>
     private static TimelineFactGuidedCandidateDecisionAgent DecisionJudge(HttpClient http)
         => new(new CustomOpenAIClient("fake-offline-credential", http), "gpt-4o-mini");
 
+    /// <summary>Waits for the native transport barrier while surfacing an earlier decision failure instead of timing out.</summary>
     private static async Task DecisionEnteredAsync(SharedDecisionProvider provider, Task<OutcomeReceipt> pending)
     {
         await Task.WhenAny(provider.Entered.Task, pending).WaitAsync(TimeSpan.FromSeconds(10));
@@ -2996,6 +3098,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     // End B2 encoded owner integration tests.
 
     // Whole-response access authenticates frozen DATA, not an installed prefix or live permission.
+    /// <summary>Preserves the original whole-response data while revalidating its current owner on access.</summary>
     [Theory]
     [InlineData(0, "retire")]
     [InlineData(1, "retire")]
@@ -3053,6 +3156,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Rejects structural receipt reuse across receivers, source positions, or output identities.</summary>
     [Fact]
     public async Task Whole_response_source_native_DATA_prefixes_reject_foreign_receivers_positions_and_outputs()
     {
@@ -3101,6 +3205,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         f.AssertUnchanged(before);
     }
 
+    /// <summary>Issues native response data for the frozen source comparisons.</summary>
     private static async Task<TimelineFactGuidedResponse> EmitFrozenSourceDataAsync(Fixture f,
         TimelineFactGuidedReviewInput input, TimelineFactGuidedSessionHandle handle,
         TimelineFactGuidedEffectiveState previous, int outputs)
@@ -3118,6 +3223,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
     }
     // End whole-response frozen-source tests.
 
+    /// <summary>Prepares a genuine prospective view with the requested active membership for pair coverage.</summary>
     private static async Task<ProspectiveReceipt> CoverageViewAsync(Native native, int active)
     {
         native.Provider.WithTool = native.Provider.Nonempty = true;
@@ -3127,9 +3233,11 @@ public sealed class TimelineFactGuidedOwnedInputTests
         return await native.Conversation.PrepareProspectiveAsync(execution, response.Outputs.Take(active).Select(x => x.Id), []);
     }
 
+    /// <summary>Creates a native pair judge over the local fixture transport.</summary>
     private static TimelineFactGuidedPairJudgmentAgent PairJudge(HttpClient http)
         => new(new CustomOpenAIClient("fake-offline-credential", http), "gpt-4o-mini");
 
+    /// <summary>Scripts pair judgments with controlled state ordering and a selectable malformed reply.</summary>
     private sealed class PairProvider : HttpMessageHandler
     {
         internal readonly List<JsonElement> Inputs = [];
@@ -3138,6 +3246,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal Action<int>? BeforeReply;
         internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Echoes the actual pair identities with the selected judgment or malformed reply.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             using var packet = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
@@ -3163,6 +3272,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         }
     }
 
+    /// <summary>Seeds persisted evidence and obtains a genuine registration, operation, and view pin.</summary>
     private sealed class Fixture : IAsyncDisposable
     {
         internal TimelineFactReviewFixture Seed = null!;
@@ -3172,13 +3282,18 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal TimelineFactGuidedOperation Operation = null!;
         internal TimelineFactGuidedSessionStore.CurrentViewPin Pin = null!;
         internal TimelineFactGuidedCaller Caller = null!;
+
+        /// <summary>Exposes the exact registered baseline from the pinned view.</summary>
         internal TimelineFactGuidedBaseline Baseline => Pin.View.Anchor.Baseline;
         internal readonly List<ProjectTimelineDbContext> Opened = [];
         internal Action<int>? OnOpen;
         private static readonly ReadHook SharedHook = new();
+
+        /// <summary>Uses the shared materialization interceptor with per-flow callbacks.</summary>
         internal ReadHook Hook => SharedHook;
         private readonly WriteGuard writes = new();
 
+        /// <summary>Creates durable history and current evidence before capturing and pinning the first guided candidate.</summary>
         internal static async Task<Fixture> CreateAsync(int metadata = 0, bool covered = false, bool single = false,
             TimeProvider? clock = null)
         {
@@ -3226,11 +3341,14 @@ public sealed class TimelineFactGuidedOwnedInputTests
             return f;
         }
 
+        /// <summary>Rebuilds a lookup baseline from persisted capture and caller scope.</summary>
         private static TimelineFactGuidedBaseline BaselineFor(TimelineFactReviewSnapshot s, TimelineFactGuidedCaller caller)
             => new(new(caller.ActorId, caller.Scope, s.ExpectedRevision, s.SourceFingerprint, s.SourceStatus, s.SourceCreatedAtUtc,
                 s.Source.AuthorId, s.Source.EntryNumber, s.Generation!.Id, s.Generation.ExpectedRevision, s.Generation.ExtractionRevision!.Value,
                 s.Generation.ResultHash!, s.Generation.EffectiveInputFingerprint, s.Generation.InputJson, s.Generation.SupportJson, s.Coverage),
                 s.Generation.Candidates.Select(x => x.Id));
+
+        /// <summary>Opens and records an instrumented context so tests can observe acquisition and disposal.</summary>
         internal ProjectTimelineDbContext Open()
         {
             var db = new ProjectTimelineDbContext(new DbContextOptionsBuilder<ProjectTimelineDbContext>(
@@ -3239,20 +3357,36 @@ public sealed class TimelineFactGuidedOwnedInputTests
             OnOpen?.Invoke(Opened.Count);
             return db;
         }
+
+        /// <summary>Adapts context creation to the asynchronous acquisition delegate.</summary>
         internal Task<ProjectTimelineDbContext> Fresh(CancellationToken _) => Task.FromResult(Open());
+
+        /// <summary>Requests owned input from the real store and exact retained pin, optionally substituting acquisition.</summary>
         internal Task<TimelineFactGuidedReviewInput> CreateOwnedAsync(
             Func<CancellationToken, Task<ProjectTimelineDbContext>>? fresh = null, CancellationToken ct = default)
             => TimelineFactGuidedReviewInput.CreateOwnedAsync(Store, Handle, Baseline, Operation, Pin, () => Caller, fresh ?? Fresh, ct);
+
+        /// <summary>Serializes accounting and questions for exact comparisons.</summary>
         internal string Progress() => JsonSerializer.Serialize(new { Progress = Store.GetProgress(Handle, Baseline), Questions = Store.GetQuestions(Handle, Baseline) });
+
+        /// <summary>Requires unchanged progress, no writes, and disposal of every tracked read context.</summary>
         internal void AssertUnchanged(string before)
         {
             Assert.Equal(before, Progress());
             Assert.Equal(0, writes.Attempts);
             Assert.All(Opened, db => Assert.Throws<ObjectDisposedException>(() => db.ChangeTracker.Entries().ToArray()));
         }
-        public async ValueTask DisposeAsync() { Operation.Dispose(); Store.Dispose(); await Seed.DisposeAsync(); }
+
+        /// <summary>Releases the operation and store before disposing the seed fixture.</summary>
+        public async ValueTask DisposeAsync()
+        {
+            Operation.Dispose();
+            Store.Dispose();
+            await Seed.DisposeAsync();
+        }
     }
 
+    /// <summary>Drives native execution, readback, and issuance against an offline HTTP script.</summary>
     private sealed class Native : IDisposable
     {
         private readonly Fixture fixture;
@@ -3266,6 +3400,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal readonly TimelineFactGuidedToolConversation Conversation;
         internal int Factories;
 
+        /// <summary>Binds a conversation to a genuine issued catalogue and the chosen owner and predecessor.</summary>
         internal Native(Fixture fixture, TimelineFactGuidedReviewInput input,
             TimelineFactGuidedEffectiveState? predecessor = null, TimelineFactGuidedOperation? operation = null,
             TimelineFactGuidedSessionHandle? handle = null, Func<TimelineFactGuidedCaller>? trustedCaller = null)
@@ -3284,20 +3419,29 @@ public sealed class TimelineFactGuidedOwnedInputTests
                 this.predecessor, trustedCaller ?? (() => fixture.Caller), fixture.Open);
             http = new(Provider);
         }
+
+        /// <summary>Runs the authorized conversation and counts native provider factory creation.</summary>
         internal Task<TimelineFactGuidedExecution> RunAsync() => Conversation.RunAuthorizedAsync(() =>
         {
             Factories++;
             return CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http, new(false));
         }, new { data = "one owned singleton" }, new());
+
+        /// <summary>Requests readback for the supplied completion and original or substituted input.</summary>
         internal Task<TimelineFactGuidedExecution> ReadAsync(TimelineFactGuidedExecution completion,
             TimelineFactGuidedReviewInput? originalInput = null) => Conversation.RequireIssuedCompletionAsync(
                 completion, originalInput ?? input, handle, operation, predecessor, caller);
+
+        /// <summary>Requests issuance using the retained binding and the live answer catalogue.</summary>
         internal Task<TimelineFactGuidedResponse> IssueAsync(TimelineFactGuidedExecution execution) => Conversation.IssueOriginalResponseAsync(
             execution, input, handle, operation, predecessor, caller, fixture.Store,
             fixture.Store.IssueAnswerCatalogue(handle, input.Baseline, operation.Version, operation.Candidate, operation)!);
+
+        /// <summary>Releases the client and offline HTTP handler.</summary>
         public void Dispose() => http.Dispose();
     }
 
+    /// <summary>Scripts source and answer turns and optionally returns a late completion for retirement tests.</summary>
     private sealed class OfflineProvider : HttpMessageHandler
     {
         internal int Requests;
@@ -3311,6 +3455,7 @@ public sealed class TimelineFactGuidedOwnedInputTests
         internal bool Pause;
         internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Produces the configured tool sequence and grounds final claims in the actual delivered return packet.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Requests++;
@@ -3363,22 +3508,36 @@ public sealed class TimelineFactGuidedOwnedInputTests
         }
     }
 
+    /// <summary>Advances synthetic time to the fixture's session expiry boundary.</summary>
     private sealed class AdvanceClock : TimeProvider
     {
         private long timestamp;
+
+        /// <summary>Reports timestamps in duration ticks.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Reads the current synthetic timestamp.</summary>
         public override long GetTimestamp() => timestamp;
+
+        /// <summary>Advances to the one-hour expiry boundary without a real delay.</summary>
         internal void Advance() => timestamp += TimeSpan.FromHours(1).Ticks;
     }
 
+    /// <summary>Triggers a one-shot race during materialization without modifying the entity.</summary>
     private sealed class ReadHook : IMaterializationInterceptor
     {
+        /// <summary>Holds the callback so nested async flows consume the same one-shot action.</summary>
+        /// <param name="action">The action to exchange atomically on the first materialization.</param>
         private sealed class Pending(Action? action)
         {
             internal Action? Action = action;
         }
         private readonly AsyncLocal<Pending?> once = new();
+
+        /// <summary>Installs a pending one-shot action in the current async flow.</summary>
         internal Action? Once { get => once.Value?.Action; set => once.Value = new(value); }
+
+        /// <summary>Consumes the pending action atomically and returns the unchanged entity.</summary>
         public object InitializedInstance(MaterializationInterceptionData data, object entity)
         {
             var pending = once.Value;
@@ -3388,14 +3547,19 @@ public sealed class TimelineFactGuidedOwnedInputTests
         }
     }
 
+    /// <summary>Rejects any save attempted while acquiring or revalidating owned input.</summary>
     private sealed class WriteGuard : SaveChangesInterceptor
     {
         internal int Attempts;
+
+        /// <summary>Counts and rejects a synchronous attempt to save.</summary>
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             Attempts++;
             throw new InvalidOperationException("Owned input must not write.");
         }
+
+        /// <summary>Counts and rejects an asynchronous attempt to save.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken ct = default)
         {

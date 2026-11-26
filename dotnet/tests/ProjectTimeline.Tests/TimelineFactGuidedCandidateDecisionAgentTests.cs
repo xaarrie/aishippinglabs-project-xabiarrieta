@@ -10,28 +10,45 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the guided candidate decision contract through the native client with scripted HTTP.</summary>
 public sealed class TimelineFactGuidedCandidateDecisionAgentTests
 {
+    /// <summary>Combines whitespace, escapes, combining characters, and a surrogate pair to detect literal rewriting.</summary>
     private const string Literal = "  Scope?\r\ne\u0301 / é / 🧭 \"quoted\"  ";
     private static readonly TimelineFactGuidedCandidateId Candidate = new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
     private static readonly TimelineFactGuidedViewId View = new(Guid.NewGuid(), Guid.NewGuid(), 3);
     private static readonly Guid Response = Guid.NewGuid();
+
+    /// <summary>Provides structural evidence with a literal source and deliberately repeated cause values.</summary>
     private static JsonElement Evidence => JsonSerializer.SerializeToElement(new { source = Literal, causes = new[] { 1, 1, 2 } });
 
+    /// <summary>Captures native request JSON and delegates the reply to the test.</summary>
+    /// <param name="reply">The function that constructs a response from the captured request.</param>
     private sealed class Handler(Func<JsonObject, HttpResponseMessage> reply) : HttpMessageHandler
     {
         internal int Calls;
         internal JsonObject Body = null!;
         internal Func<Task>? BeforeReply;
+
+        /// <summary>Records each attempt and runs the one-shot timing hook before producing a reply.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!.AsObject();
             Calls++;
-            if (BeforeReply is { } before) { BeforeReply = null; await before(); }
+            if (BeforeReply is { } before)
+            {
+                BeforeReply = null;
+                await before();
+            }
+
             return reply(Body);
         }
     }
+
+    /// <summary>Decodes the user message separately from its enclosing chat request.</summary>
     private static JsonObject Input(JsonObject body) => JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>())!.AsObject();
+
+    /// <summary>Echoes input bindings and supplies ordered questions only for unresolved decisions.</summary>
     private static JsonObject Reply(JsonObject body, string decision = "Resolved")
     {
         var input = Input(body);
@@ -41,16 +58,23 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
                 new JsonObject { ["question"] = Literal, ["reason"] = "First scope." },
                 new JsonObject { ["question"] = Literal, ["reason"] = "Second scope." }) };
     }
+
+    /// <summary>Wraps assistant text in a completion envelope with configurable refusal and choice metadata.</summary>
     private static HttpResponseMessage Completion(string text, string finish = "stop", string? refusal = null, bool duplicate = false)
     {
         var choice = new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } };
         return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new { id = "offline-decision", model = "gpt-4o-mini",
             created = 0, choices = duplicate ? new[] { choice, choice } : [choice] }), Encoding.UTF8, "application/json") };
     }
+
+    /// <summary>Creates the decision agent with the supplied local transport.</summary>
     private static TimelineFactGuidedCandidateDecisionAgent Producer(HttpClient http) => new(new CustomOpenAIClient("fake-offline-credential", http), "gpt-4o-mini");
+
+    /// <summary>Dispatches a decision for the fixture identities and default or caller-supplied evidence.</summary>
     private static Task<TimelineFactGuidedCandidateDecisionAgent.Result> Run(HttpClient http, CancellationToken ct = default, JsonElement? evidence = null)
         => Producer(http).DecideAsync(Candidate, View, Response, evidence ?? Evidence, ct);
 
+    /// <summary>Checks explicit decisions, exact literals and bindings, and the result's restricted construction boundary.</summary>
     [Theory]
     [InlineData("Resolved")]
     [InlineData("Unresolved")]
@@ -89,6 +113,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         // Synthetic supplied identities/evidence and explicit model verdicts are NOT an owned candidate outcome.
     }
 
+    /// <summary>Rejects a native reply when any binding differs from the actual request.</summary>
     [Theory]
     [InlineData("inputId")]
     [InlineData("candidateId")]
@@ -102,6 +127,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Distinguishes technical or invalid responses from a valid decision to ask questions.</summary>
     [Theory]
     [InlineData("malformed")]
     [InlineData("null")]
@@ -162,6 +188,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Enforces byte and native token limits before the first transport call.</summary>
     [Theory]
     [InlineData(800000)]
     [InlineData(40000)]
@@ -173,6 +200,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         Assert.Equal(0, handler.Calls);
     }
 
+    /// <summary>Checks that a retryable status still results in exactly one transport attempt.</summary>
     [Fact]
     public async Task Retryable_HTTP_failure_has_one_actual_attempt()
     {
@@ -182,6 +210,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks cancellation both before dispatch and while the scripted transport is suspended.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -210,6 +239,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         Assert.Equal(after ? 1 : 0, handler.Calls);
     }
 
+    /// <summary>Rejects missing identity bindings and empty evidence before entering the transport.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -222,6 +252,7 @@ public sealed class TimelineFactGuidedCandidateDecisionAgentTests
         Assert.Equal(0, handler.Calls);
     }
 
+    /// <summary>Checks that the native call owns a snapshot independent of the disposed input document.</summary>
     [Fact]
     public async Task Input_snapshot_survives_caller_document_disposal_during_native_await()
     {

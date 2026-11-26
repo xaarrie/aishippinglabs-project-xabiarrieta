@@ -12,6 +12,7 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests the closed guided review wire contract, literal round-trips, and native admission and measurement.</summary>
 public sealed class TimelineFactGuidedWireTests
 {
     private static readonly Guid Session = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -19,18 +20,23 @@ public sealed class TimelineFactGuidedWireTests
     private static readonly Guid Output = Guid.Parse("33333333-3333-3333-3333-333333333333");
     private static readonly Guid Owner = Guid.Parse("44444444-4444-4444-4444-444444444444");
     private static readonly TimelineFactGuidedCandidateId Candidate = new(Fact, Output, Owner);
+
+    /// <summary>Combines escaped text, a surrogate pair, and distinct Unicode spellings to expose normalization.</summary>
     private const string Literal = "  Bob says \"ship 🚀\".\r\nCafe\u0301 ≠ Café  ";
 
+    /// <summary>Builds the appropriate identity fields for a virtual or historical target.</summary>
     private static TimelineFactGuidedWireTarget Target(bool virtualTarget) => virtualTarget
         ? new("Virtual", null, null, Session, Output)
         : new("Historical", Fact, "original-fingerprint", null, null);
 
+    /// <summary>Builds one origin using the namespace-specific source or guided answer binding.</summary>
     private static TimelineFactGuidedWireOrigin Origin(string ns, string quote = Literal) => new(ns,
         ns == "GUIDED" ? null : new(Candidate, "carrying-fingerprint", "original-passage", ns == "Imported" ? "Answer" : "Content",
             ns == "Imported" ? "imported:original-generation/answer/question/hash" : null),
         ns == "GUIDED" ? new("GUIDED", Owner, Session, Candidate, 2, Fact, Output) : null,
         7, quote.Length, quote);
 
+    /// <summary>Creates a complete reply with repeated origins, one question, and a nonzero cause index.</summary>
     private static TimelineFactGuidedReviewResult Result(bool virtualTarget = false)
     {
         var target = Target(virtualTarget);
@@ -44,8 +50,10 @@ public sealed class TimelineFactGuidedWireTests
                 Literal, Literal, "ExplicitSupersession", true, "original scope", "  Both original claims: \"compare\"\n")]);
     }
 
+    /// <summary>Serializes the fixture using the production contract's JSON options.</summary>
     private static string Wire(bool virtualTarget = false) => JsonSerializer.Serialize(Result(virtualTarget), TimelineFactGuidedReviewContract.Json);
 
+    /// <summary>Parses the compact historical tuple from the string alternative declared by the schema.</summary>
     [Fact]
     public void Historical_origin_contract_compact_codec_parses_the_direct_string_branch()
     {
@@ -63,6 +71,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Contains("UTF-16", branch.GetProperty("description").GetString());
     }
 
+    /// <summary>Checks the native descriptor's necessary byte ceiling without claiming end-to-end turn fit.</summary>
     [Fact]
     public void Historical_origin_contract_native_descriptor_meets_necessary_fifth_return_fence()
     {
@@ -72,9 +81,13 @@ public sealed class TimelineFactGuidedWireTests
         Assert.True(bytes <= 4799, $"Native descriptor {bytes} bytes exceeds necessary fifth-return ceiling 4799; final six-turn fit needs functional proof.");
     }
 
+    /// <summary>Exercises an opaque historical passage identity that is neither a GUID nor a field path.</summary>
     private const string HistoricalPassage = "opaque:not-a-guid/ 🚀\r\n";
+
+    /// <summary>Builds the historical wire tuple with the exact literal and its UTF-16 span.</summary>
     private static JsonArray HistoricalTuple(string passage = HistoricalPassage) => new(Owner.ToString(), passage, 7, Literal.Length, Literal);
 
+    /// <summary>Inserts duplicate historical origins around an original origin in both origin containers.</summary>
     private static JsonNode HistoricalWire(string passage = HistoricalPassage)
     {
         var root = JsonNode.Parse(Wire())!;
@@ -90,6 +103,7 @@ public sealed class TimelineFactGuidedWireTests
         return root;
     }
 
+    /// <summary>Checks exact serialized round-trip, including duplicate origin order and opaque identities.</summary>
     [Theory]
     [InlineData(HistoricalPassage)]
     [InlineData("Answer/Title/Content-are-opaque-not-field-assertions")]
@@ -122,6 +136,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Checks that historical origins extend the closed contract with only the supported alternative.</summary>
     [Fact]
     public void Historical_origin_contract_schema_appends_only_the_closed_supported_historical_branch()
     {
@@ -141,6 +156,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Enumerates historical origin shape mutations for both wire containers.</summary>
     public static IEnumerable<object[]> HistoricalShapeCases()
     {
         foreach (var path in new[] { "additions.1.origins.0", "invalidationAssessments.0.targetOrigins.0" })
@@ -153,6 +169,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Rejects missing, extra, duplicate, and differently cased historical shape fields.</summary>
     [Theory]
     [MemberData(nameof(HistoricalShapeCases))]
     public void Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(
@@ -179,6 +196,7 @@ public sealed class TimelineFactGuidedWireTests
             Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<TimelineFactGuidedWireOrigin>(originWire, options));
     }
 
+    /// <summary>Enumerates invalid historical identity, discriminator, and span values.</summary>
     public static IEnumerable<object[]> HistoricalValueCases() =>
         from path in new[] { "additions.1.origins.0", "invalidationAssessments.0.targetOrigins.0" }
         from mutation in new[] { "outer-null", "outer-array", "outer-object", "outer-number", "outer-boolean", "empty",
@@ -191,6 +209,7 @@ public sealed class TimelineFactGuidedWireTests
             "unpaired-high", "unpaired-low", "reversed-surrogates", "missing-low", "trailing-high" }
         select new object[] { path, mutation };
 
+    /// <summary>Rejects invalid identities and spans, including invalid UTF-16 and arithmetic overflow.</summary>
     [Theory]
     [MemberData(nameof(HistoricalValueCases))]
     public void Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(string path, string mutation)
@@ -279,6 +298,7 @@ public sealed class TimelineFactGuidedWireTests
             Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<TimelineFactGuidedWireOrigin>(parent[0]?.ToJsonString() ?? "null", options));
     }
 
+    /// <summary>Preserves the old origin representation and rejects extra properties even when their value is null.</summary>
     [Theory]
     [InlineData("Current")]
     [InlineData("Original")]
@@ -308,6 +328,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Checks the whole-wire UTF-8 cap without inventing a separate per-string cap.</summary>
     [Fact]
     public void Historical_origin_contract_keeps_whole_utf8_byte_limit_without_new_individual_string_limits()
     {
@@ -321,6 +342,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedReviewContract.Parse(wire + " "));
     }
 
+    /// <summary>Exercises historical origin parsing and rejection through the real adapter with scripted HTTP.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -335,6 +357,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(1, provider.Calls); // Local fake HTTP only, no real provider.
     }
 
+    /// <summary>Checks escaped inner JSON, exact decoded literals, and the inclusive checked span boundary.</summary>
     [Fact]
     public void Historical_origin_contract_accepts_escaped_inner_json_exact_literals_and_checked_upper_span_boundary()
     {
@@ -354,6 +377,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Enforces inner tuple byte and depth bounds independently of caller JSON options.</summary>
     [Fact]
     public void Historical_origin_contract_bounds_inner_bytes_and_depth_even_with_default_serializer_options()
     {
@@ -368,6 +392,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Rejects an out-of-range cause structurally rather than exposing a result.</summary>
     [Fact]
     public void Out_of_range_cause_is_not_an_unadmitted_structural_result()
     {
@@ -377,6 +402,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedReviewContract.Parse(node.ToJsonString()));
     }
 
+    /// <summary>Checks exact literals, order, multiplicity, typed namespaces, and cause mapping on parse.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -396,6 +422,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(Target(virtualTarget), parsed.Invalidations[0].Target);
     }
 
+    /// <summary>Checks that both origin containers inline the same source and guided branch shapes.</summary>
     [Fact]
     public void Canonical_origin_union_inlines_one_shared_source_branch_and_one_guided_branch_in_both_containers()
     {
@@ -425,6 +452,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Expands native local references and compares the resulting schema to the complete canonical contract.</summary>
     [Fact]
     public void Native_local_definitions_expand_to_the_entire_unchanged_closed_canonical_schema()
     {
@@ -469,6 +497,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(native.GetRawText(), descriptor.GetProperty("json_schema").GetProperty("schema").GetRawText());
     }
 
+    /// <summary>Checks that primitive references share only exact, byte-saving text, UUID, and index declarations.</summary>
     [Fact]
     public void Native_primitives_share_only_exact_byte_saving_text_uuid_and_nonnegative_index_nodes()
     {
@@ -506,6 +535,7 @@ public sealed class TimelineFactGuidedWireTests
         Native_local_definitions_expand_to_the_entire_unchanged_closed_canonical_schema();
     }
 
+    /// <summary>Enumerates source and guided origin cases for both wire containers.</summary>
     public static IEnumerable<object[]> OriginParityCases()
     {
         foreach (var path in new[] { "additions.1.origins.0", "invalidationAssessments.0.targetOrigins.0" })
@@ -514,6 +544,7 @@ public sealed class TimelineFactGuidedWireTests
                     yield return [path, ns, field];
     }
 
+    /// <summary>Checks origin validation parity between addition and target evidence.</summary>
     [Theory]
     [MemberData(nameof(OriginParityCases))]
     public void Origin_union_preserves_source_answer_and_guided_acceptance_and_rejection_in_both_containers(
@@ -563,6 +594,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Clones the parsed root so test data survives document disposal.</summary>
     private static JsonElement OwnedJson(string wire)
     {
         using var document = JsonDocument.Parse(wire);
@@ -579,9 +611,11 @@ public sealed class TimelineFactGuidedWireTests
         "invalidationAssessments.0.targetOrigins.0.source"
     ];
 
+    /// <summary>Enumerates invalid property shapes for relevant wire objects.</summary>
     public static IEnumerable<object[]> ShapeCases() => ObjectPaths.SelectMany(path =>
         new[] { "missing", "unknown", "duplicate", "case" }.Select(mutation => new object[] { path, mutation }));
 
+    /// <summary>Traverses the fixture's dotted paths through JSON objects and arrays.</summary>
     private static JsonNode At(JsonNode root, string path)
     {
         var node = root;
@@ -590,6 +624,7 @@ public sealed class TimelineFactGuidedWireTests
         return node;
     }
 
+    /// <summary>Mutates one object's property shape without changing the surrounding wire.</summary>
     private static string BreakShape(string path, string mutation)
     {
         var root = JsonNode.Parse(Wire())!;
@@ -610,6 +645,7 @@ public sealed class TimelineFactGuidedWireTests
         return root.ToJsonString().Replace(original, duplicate, StringComparison.Ordinal);
     }
 
+    /// <summary>Checks that each relevant wire object rejects missing, unknown, duplicate, and wrong-case properties.</summary>
     [Theory]
     [MemberData(nameof(ShapeCases))]
     public void Every_relevant_object_rejects_missing_unknown_duplicate_and_wrong_case_fields(string path, string mutation)
@@ -629,8 +665,10 @@ public sealed class TimelineFactGuidedWireTests
         "source-content-with-answer-reference", "source-field-case", "negative-start", "zero-length", "wrong-length", "span-overflow",
         "unpaired-high-surrogate", "unpaired-low-surrogate", "assessment-span"
     ];
+    /// <summary>Enumerates invalid discriminator, span, and causal-value combinations.</summary>
     public static IEnumerable<object[]> ValueCases() => BadValues.Select(x => new object[] { x });
 
+    /// <summary>Builds the wire payload containing the selected invalid value.</summary>
     private static string BadWire(string mutation)
     {
         var root = JsonNode.Parse(Wire())!;
@@ -716,11 +754,13 @@ public sealed class TimelineFactGuidedWireTests
         return root.ToJsonString();
     }
 
+    /// <summary>Rejects malformed wire values without repairing branch, cause, or span information.</summary>
     [Theory]
     [MemberData(nameof(ValueCases))]
     public void Malformed_values_branches_causal_pairs_and_utf16_spans_fail_closed(string mutation)
         => Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedReviewContract.Parse(BadWire(mutation)));
 
+    /// <summary>Checks that structural parsing does not infer semantic source membership or a separate item cap.</summary>
     [Theory]
     [InlineData("additions")]
     [InlineData("origins")]
@@ -766,6 +806,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal("Not proved to occur in any source", parsed.InvalidationAssessments[0].TargetOrigins[0].Quote);
     }
 
+    /// <summary>Recursively checks closed objects, required properties, and the absence of an inferred item cap.</summary>
     private static void AssertStrict(JsonElement node)
     {
         if (node.ValueKind == JsonValueKind.Object)
@@ -783,13 +824,22 @@ public sealed class TimelineFactGuidedWireTests
             foreach (var item in node.EnumerateArray()) AssertStrict(item);
     }
 
-    // This transport is synthetic HTTP behind the actual OpenAI adapter and native SDK harness.
-    // It is not a typed agent or a token-counting/options spy, and never opens a network socket.
+    /// <summary>Supplies synthetic HTTP behind the real adapter and harness without opening a network socket.</summary>
+    /// <param name="wire">Assistant content returned in the scripted completion.</param>
+    /// <param name="finish">Native completion reason for the scripted choice.</param>
+    /// <param name="refusal">Optional refusal metadata.</param>
+    /// <param name="tool">Whether to inject an unsolicited tool call.</param>
+    /// <param name="choices">Number of native choices in the envelope.</param>
     private sealed class Provider(string wire, string? finish = "stop", string? refusal = null, bool tool = false,
         int choices = 1) : HttpMessageHandler
     {
+        /// <summary>Counts attempted native requests, including any unexpected second attempt.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Holds the detached request body for later schema assertions.</summary>
         public JsonElement Request { get; private set; }
+
+        /// <summary>Checks the strict outbound schema and returns the configured native response.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -821,6 +871,7 @@ public sealed class TimelineFactGuidedWireTests
         }
     }
 
+    /// <summary>Runs the prepared contract through the real native harness with scripted HTTP.</summary>
     private static async Task<TimelineFactGuidedReviewResult> RunNative(Provider provider,
         TimelineFactOptimizationAgent.PreparedRequest? request = null)
     {
@@ -832,6 +883,7 @@ public sealed class TimelineFactGuidedWireTests
         return response.Result!;
     }
 
+    /// <summary>Round-trips historical and virtual literals through the strict native schema.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -850,6 +902,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(Literal, JsonNode.Parse(user.GetProperty("content").GetString()!)!["original"]!.GetValue<string>());
     }
 
+    /// <summary>Rejects invalid native metadata and unsolicited tools without dispatching a follow-up.</summary>
     [Theory]
     [InlineData("length", null, false, 1)]
     [InlineData("content_filter", null, false, 1)]
@@ -871,6 +924,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(1, provider.Calls);
     }
 
+    /// <summary>Requires native execution to reject structurally invalid wire before exposing a typed result.</summary>
     [Theory]
     [InlineData("assessment-cause")]
     [InlineData("virtual-with-fingerprint")]
@@ -883,6 +937,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(1, provider.Calls);
     }
 
+    /// <summary>Rejects malformed JSON and JSON roots that are not result objects.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -892,6 +947,7 @@ public sealed class TimelineFactGuidedWireTests
     public void Malformed_json_and_nonobject_roots_are_not_results(string? wire)
         => Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedReviewContract.Parse(wire!));
 
+    /// <summary>Checks rejection for missing provider metadata, duplicate properties, and oversized responses.</summary>
     [Fact]
     public void Missing_native_metadata_duplicate_wire_and_response_byte_overflow_are_errors()
     {
@@ -901,12 +957,14 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Throws<TimelineFactConflictException>(() => TimelineFactGuidedReviewContract.Parse(new string(' ', 512 * 1024 + 1)));
     }
 
+    /// <summary>Builds the execution budget for isolated request measurement assertions.</summary>
     private static AgentExecutionBudget Budget(IAgentRequestTokenCounter counter) => AgentExecutionBudget.Start(
         new(1, TimelineFactReviewOptions.OutputTokens, TimeSpan.FromSeconds(90))
         {
             InputBudget = new(TimelineFactReviewOptions.ContextTokens, TimelineFactReviewOptions.SafetyTokens) { Counter = counter }
         });
 
+    /// <summary>Measures the actual payload and schema without sending, reserving budget, or reporting usage.</summary>
     [Fact]
     public async Task Actual_native_no_send_counts_payload_and_schema_and_never_reserves_or_accounts_usage()
     {
@@ -950,6 +1008,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.True(counter.CountTokens([new(ChatRole.User, "after measurement")], new() { MaxOutputTokens = 4096 }, default) > 0);
     }
 
+    /// <summary>Rejects a missing or mismatched counter before native measurement or budget accounting.</summary>
     [Fact]
     public async Task Missing_or_wrong_ambient_counter_is_rejected_before_measurement_send_or_usage()
     {
@@ -964,6 +1023,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that cancellation stops measurement without sending or consuming budget.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -986,6 +1046,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.True(counter.CountTokens([new(ChatRole.User, "finally released measurement")], new() { MaxOutputTokens = 4096 }, default) > 0);
     }
 
+    /// <summary>Requires a snapshot-copy limit to fail measurement rather than returning a successful count.</summary>
     [Fact]
     public async Task Actual_native_snapshot_copy_bound_is_not_disguised_as_a_successful_measurement()
     {
@@ -999,6 +1060,7 @@ public sealed class TimelineFactGuidedWireTests
         Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Applies limits to serialized UTF-8 wire and request envelope rather than character counts.</summary>
     [Fact]
     public void Preparation_bounds_the_actual_serialized_envelope_and_complete_wire_not_character_counts()
     {
@@ -1014,6 +1076,7 @@ public sealed class TimelineFactGuidedWireTests
             new() { MaximumCaptureBytes = 8 * 1024 * 1024 + 1 }));
     }
 
+    /// <summary>Keeps parsing, native return, and measurement separate from issuing proof or installing state.</summary>
     [Fact]
     public async Task Parsing_native_return_and_measurement_do_not_issue_publish_consume_or_install_state()
     {

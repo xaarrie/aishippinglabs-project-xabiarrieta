@@ -9,23 +9,33 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests pending fact generation, safe source readback, and invalidation of stale extraction work.</summary>
 public sealed class TimelineFactGenerationTests
 {
+    /// <summary>Owns one entry and extraction job with a provider that can inject faults during processing.</summary>
     private sealed class Fixture : IAsyncDisposable, ITimelineFactProvider
     {
         private readonly DbContextOptions<ProjectTimelineDbContext> options = new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString(), new Microsoft.EntityFrameworkCore.Storage.InMemoryDatabaseRoot()).Options;
+
+        /// <summary>Reopens the fixture's in-memory store with a fresh change tracker.</summary>
         public ProjectTimelineDbContext Db() => new(options);
         public User Actor = new() { Email = "generation@example.test", DisplayName = "Author", PasswordHash = "test" };
         public Project Project = new() { Code = "P", Name = "Project" };
         public Timeline Timeline = new() { Code = "T", Name = "Timeline" };
         public TimelineEntry Entry = null!;
         public Guid JobId;
+
+        /// <summary>Identifies the fixture entry in its project and timeline.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+
+        /// <summary>Identifies this scripted provider in the extraction record.</summary>
         public string ExtractionModel => "fake";
         public IReadOnlyList<TimelineFactCandidate> Candidates = [new("Alice owns delivery", "alice", "Person", "Alice owns delivery.")];
         public Func<Task>? DuringExtraction;
         public Exception? Error = null;
+
+        /// <summary>Creates the owner and source and captures the extraction job created for that entry.</summary>
         public async Task Initialize()
         {
             await using var db = Db();
@@ -34,20 +44,30 @@ public sealed class TimelineFactGenerationTests
             Entry = await new TimelineService(db).AddEntryAsync(Timeline.Id, Actor.Id, "Delivery", "Alice owns delivery.", default);
             JobId = await db.TimelineFactJobs.Select(x => x.Id).SingleAsync();
         }
+
+        /// <summary>Runs the in-flight mutation hook before returning candidates or the configured failure.</summary>
         public async Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             if (DuringExtraction is not null) await DuringExtraction();
             if (Error is not null) throw Error;
             return Candidates;
         }
+
+        /// <summary>Fails if pending candidates are treated as eligible for embedding.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new Exception("Pending candidates must not be embedded.");
+
+        /// <summary>Processes the current job with the real worker and the fixture provider.</summary>
         public Task<string> Run() => new TimelineFactProcessing(Db, this).ProcessAsync(JobId, "test");
+
+        /// <summary>Implements the fixture lifetime; contexts are scoped to each operation.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    /// <summary>Projects the application state into the JSON shape used by the envelope assertions.</summary>
     private static JsonElement Envelope(TimelineFactStateDto state) =>
         JsonSerializer.SerializeToElement(state, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
+    /// <summary>Checks that state identifies the authorized saved source and matching proposal after a separate session edits it.</summary>
     [Fact]
     public async Task Read_envelope_binds_authorized_saved_source_and_generated_proposal_after_another_session_edits()
     {
@@ -83,10 +103,14 @@ public sealed class TimelineFactGenerationTests
             .ReadAsync(f.Entry.Id, Guid.NewGuid(), false));
     }
 
+    /// <summary>Injects a one-shot source race when the target entity is materialized.</summary>
+    /// <param name="change">Mutates the persisted source at the selected read boundary.</param>
     private sealed class ReadRace(Action change) : IMaterializationInterceptor
     {
         public bool Armed = true;
         public bool Fired;
+
+        /// <summary>Triggers the race once while leaving the caller's materialized entity unchanged.</summary>
         public object InitializedInstance(MaterializationInterceptionData data, object entity)
         {
             if (Armed && entity is TimelineFactProposal) { Armed = false; Fired = true; change(); }
@@ -94,6 +118,7 @@ public sealed class TimelineFactGenerationTests
         }
     }
 
+    /// <summary>Requires an explicit refresh if source changes during readback, even if the text is restored.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -119,6 +144,7 @@ public sealed class TimelineFactGenerationTests
         Assert.Equal(restore ? f.Entry.Content : "Concurrent source change.", dto.GetProperty("source").GetProperty("content").GetString());
     }
 
+    /// <summary>Checks that a move to another project during readback cannot expose destination text.</summary>
     [Fact]
     public async Task Cross_project_move_during_read_cannot_expose_destination_source_text()
     {
@@ -151,6 +177,7 @@ public sealed class TimelineFactGenerationTests
             .ReadAsync(f.Entry.Id, f.Actor.Id, false));
     }
 
+    /// <summary>Exercises planning and explicit acceptance of an empty generation.</summary>
     [Fact]
     public async Task Empty_generation_flows_through_application_planning_and_explicit_acceptance()
     {
@@ -170,6 +197,7 @@ public sealed class TimelineFactGenerationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 
+    /// <summary>Excludes pending generation output from search and direct acceptance before reconciliation.</summary>
     [Fact]
     public async Task Generation_is_pending_not_searchable_or_acceptible_until_reconciled()
     {
@@ -195,6 +223,7 @@ public sealed class TimelineFactGenerationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 
+    /// <summary>Checks that restoring the original text does not restore a previously revoked proposal.</summary>
     [Fact]
     public async Task Pending_source_edits_revoke_old_proposals_even_when_source_is_restored()
     {
@@ -221,6 +250,7 @@ public sealed class TimelineFactGenerationTests
         Assert.Empty(await verify.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Changes the source inside the extraction call and requires the worker to discard its stale result.</summary>
     [Fact]
     public async Task Source_edit_during_provider_call_revokes_lease_and_cannot_commit_old_result()
     {
@@ -237,6 +267,7 @@ public sealed class TimelineFactGenerationTests
         Assert.Empty(await db.TimelineFacts.ToListAsync()); Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Checks authorization, durable generation requests, and the accepted-entry lock.</summary>
     [Fact]
     public async Task Explicit_generation_and_regeneration_are_authorized_durable_and_lock_after_acceptance()
     {
@@ -257,6 +288,7 @@ public sealed class TimelineFactGenerationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => api.PlanAsync(f.Entry.Id, f.Actor.Id, false, new(null, [])));
     }
 
+    /// <summary>Checks sanitized retry and empty states without activating any fact.</summary>
     [Theory]
     [InlineData("Unavailable")]
     [InlineData("InvalidResponse")]
@@ -280,6 +312,7 @@ public sealed class TimelineFactGenerationTests
         }
     }
 
+    /// <summary>Supersedes an in-flight generation and rejects the old worker's result or failure update.</summary>
     [Fact]
     public async Task Regeneration_during_inflight_extraction_revokes_old_result_and_failure_lease()
     {
@@ -297,6 +330,7 @@ public sealed class TimelineFactGenerationTests
         Assert.Equal("Draft", fact.Status); Assert.Equal((await db.TimelineFactAdditions.SingleAsync()).Id, fact.Id);
     }
 
+    /// <summary>Requires optimistic concurrency to preserve the source written by the winning editor.</summary>
     [Fact]
     public async Task Stale_source_writer_cannot_overwrite_a_concurrent_edit()
     {
@@ -309,6 +343,7 @@ public sealed class TimelineFactGenerationTests
         await using var verify = f.Db(); Assert.Equal("First edit", (await verify.TimelineEntries.SingleAsync()).Content);
     }
 
+    /// <summary>Checks that empty generation persists and accepting a zero-addition review still locks the source.</summary>
     [Fact]
     public async Task Empty_generation_is_durable_and_zero_addition_reconciliation_still_locks_source()
     {
@@ -325,13 +360,21 @@ public sealed class TimelineFactGenerationTests
     }
 }
 
-// Explicit pre-migration generated evidence: review compatibility tests must not turn new Drafts into Accepted facts.
+/// <summary>Seeds the pre-migration generated evidence used to exercise legacy review compatibility.</summary>
+/// <remarks>Does not turn a new draft fact into an accepted fact.</remarks>
 internal sealed class PendingGenerationProvider : ITimelineFactProvider
 {
+    /// <summary>Identifies the offline provider used by the legacy fixture.</summary>
     public string ExtractionModel => "offline";
+
+    /// <summary>Supplies a deterministic delivery-ownership claim.</summary>
     public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([new("Alice owns delivery.", "alice", "Person", "Alice owns delivery.")]);
+
+    /// <summary>Returns a fixed-size synthetic vector rather than calling an embedding service.</summary>
     public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => Task.FromResult(Enumerable.Repeat(0.1f, 1536).ToArray());
+
+    /// <summary>Requests a job and directly seeds the completed job and proposal shape produced by older code.</summary>
     public static async Task GenerateAsync(ProjectTimelineDbContext db, TimelineEntry entry, Guid actor, Guid project,
         TimelineFactCandidate? legacyCandidate = null)
     {

@@ -9,8 +9,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests acquisition and lifetime of initial guided views bound to the original snapshot and store slot.</summary>
 public sealed class TimelineFactGuidedSessionViewsTests
 {
+    /// <summary>Checks distinct, frozen initial views across supported generation metadata variants.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -65,6 +67,7 @@ public sealed class TimelineFactGuidedSessionViewsTests
         Assert.Equal(0, writes.Attempts);
     }
 
+    /// <summary>Distinguishes a usable locator copy from a foreign slot or fabricated operation.</summary>
     [Fact]
     public async Task Locator_clones_are_allowed_but_foreign_slots_and_constructed_operations_are_not()
     {
@@ -120,6 +123,7 @@ public sealed class TimelineFactGuidedSessionViewsTests
         Assert.Equal(0, writes.Attempts);
     }
 
+    /// <summary>Checks that a pin cannot be acquired or reused after its governing operation or slot retires.</summary>
     [Theory]
     [InlineData("caller")]
     [InlineData("operation")]
@@ -186,6 +190,7 @@ public sealed class TimelineFactGuidedSessionViewsTests
         Assert.Equal(0, writes.Attempts);
     }
 
+    /// <summary>Builds a guided identity and ordered candidate baseline from the captured review snapshot.</summary>
     private static TimelineFactGuidedBaseline Baseline(TimelineFactReviewSnapshot s, Guid owner)
         => new(new(owner, new(s.ProjectId, s.Source.TimelineId, s.Source.Id), s.ExpectedRevision, s.SourceFingerprint,
             s.SourceStatus, s.SourceCreatedAtUtc, s.Source.AuthorId, s.Source.EntryNumber, s.Generation!.Id,
@@ -193,6 +198,7 @@ public sealed class TimelineFactGuidedSessionViewsTests
             s.Generation.EffectiveInputFingerprint, s.Generation.InputJson, s.Generation.SupportJson, s.Coverage),
             s.Generation.Candidates.Select(x => x.Id));
 
+    /// <summary>Seeds accepted history and a completed generation with the requested provenance metadata.</summary>
     private static async Task<TimelineFactReviewFixture> SeedAsync(int metadata)
     {
         var f = await TimelineFactReviewFixture.CreateAsync();
@@ -205,6 +211,7 @@ public sealed class TimelineFactGuidedSessionViewsTests
         var revision = timeline.FactRevision++;
         var id = Guid.NewGuid();
         var fingerprint = TimelineFactEvidence.Fingerprint(f.Entry);
+        // Insert in reverse ID order so snapshot ordering cannot depend on insertion order.
         var additions = new[] {
             new TimelineFactAddition { Id = Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff"), ProposalId = id,
                 Claim = "Alice owns delivery.", EntityKey = "alice", EntityType = "Person", SourceQuote = "Alice owns delivery." },
@@ -225,18 +232,25 @@ public sealed class TimelineFactGuidedSessionViewsTests
         return f;
     }
 
+    /// <summary>Reopens the fixture database with an interceptor that disallows writes during acquisition.</summary>
     private static ProjectTimelineDbContext Guarded(TimelineFactReviewFixture f, WriteGuard writes)
         => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>(
             (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>()).AddInterceptors(writes).Options);
 
+    /// <summary>Detects and rejects both synchronous and asynchronous attempts to write during acquisition.</summary>
     private sealed class WriteGuard : SaveChangesInterceptor
     {
+        /// <summary>Counts intercepted writes, including attempts rejected before persistence.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Rejects synchronous saves in a read-only acquisition.</summary>
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             Attempts++;
             throw new InvalidOperationException("Guided acquisition must not write.");
         }
+
+        /// <summary>Rejects asynchronous saves in a read-only acquisition.</summary>
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
@@ -245,11 +259,18 @@ public sealed class TimelineFactGuidedSessionViewsTests
         }
     }
 
+    /// <summary>Provides a manually advanced monotonic clock for deterministic retirement tests.</summary>
     private sealed class Clock : TimeProvider
     {
         private long ticks;
+
+        /// <summary>Expresses timestamp frequency in the same ticks used by the supplied durations.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Returns the current synthetic timestamp.</summary>
         public override long GetTimestamp() => ticks;
+
+        /// <summary>Moves the clock forward without a real delay.</summary>
         public void Advance(TimeSpan duration) => ticks += duration.Ticks;
     }
 }

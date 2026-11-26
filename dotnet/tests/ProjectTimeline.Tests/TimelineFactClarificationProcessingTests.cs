@@ -12,13 +12,19 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests how extraction jobs pause, preserve answer provenance, and resume after clarification.</summary>
 public sealed class TimelineFactClarificationProcessingTests
 {
+    /// <summary>Owns a fixture generation and lets tests substitute or suspend the extraction provider.</summary>
     private sealed class Fixture : ITimelineFactProvider
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly Microsoft.EntityFrameworkCore.Storage.InMemoryDatabaseRoot root = new();
+
+        /// <summary>Reopens the fixture store with production persistence guards.</summary>
         public ProjectTimelineDbContext Db() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(database, root).Options);
+
+        /// <summary>Opens the same schema without guards for tests that deliberately corrupt stored state.</summary>
         public DbContext Raw()
         {
             using var db = Db();
@@ -34,10 +40,18 @@ public sealed class TimelineFactClarificationProcessingTests
         public Exception? Error;
         public Func<Task>? During = null;
         public TimelineFactExtractionOutcome Outcome = new([], [new("owner", "Who owns delivery?"), new("date", "When is delivery?")], []);
+
+        /// <summary>Identifies the outcome-based fake in extraction records.</summary>
         public string ExtractionModel => "fake-outcome";
+
+        /// <summary>Returns the registered entry's project and timeline scope.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
         public ITimelineFactProvider? Provider = null;
+
+        /// <summary>Creates a real worker using the fixture or an explicitly substituted provider.</summary>
         public TimelineFactProcessing Worker => new(Db, Provider ?? this);
+
+        /// <summary>Creates the source and captures the resulting extraction job.</summary>
         public async Task Initialize()
         {
             await using var db = Db();
@@ -46,8 +60,12 @@ public sealed class TimelineFactClarificationProcessingTests
             Entry = await new TimelineService(db).AddEntryAsync(Timeline.Id, Actor.Id, "Delivery", "Delivery is planned.", default);
             JobId = await db.TimelineFactJobs.Select(x => x.Id).SingleAsync();
         }
+
+        /// <summary>Disallows the legacy extraction call in tests of the typed outcome path.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             throw new Exception("Must use the structured outcome API.");
+
+        /// <summary>Captures the frozen input and executes the timing hook before yielding the configured outcome.</summary>
         public async Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             Calls++; Seen = source.Freeze();
@@ -55,17 +73,26 @@ public sealed class TimelineFactClarificationProcessingTests
             if (Error is not null) throw Error;
             return Outcome;
         }
+
+        /// <summary>Fails if the processing path attempts to embed an effective fact.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new Exception("No effective facts.");
+
+        /// <summary>Processes the selected job with the caller's cancellation token.</summary>
         public Task<string> Run(CancellationToken ct = default) => Worker.ProcessAsync(JobId, "worker", ct);
+
+        /// <summary>Resolves an indexed stored question and records the supplied answer through the real service.</summary>
         public async Task Answer(int index, string answer)
         {
             await using var db = Db();
             var rows = await db.TimelineEntryClarifications.Where(x => x.GenerationId == JobId).OrderBy(x => x.Question).ToListAsync();
             await new TimelineEntryClarificationService(db).AnswerAsync(Scope, JobId, rows[index].Id, Actor.Id, false, answer);
         }
+
+        /// <summary>Requests a successor for the selected generation and keeps its job ID.</summary>
         public async Task Resume() => JobId = await Worker.RequestGenerationAsync(Scope, Actor.Id, false, true, JobId);
     }
 
+    /// <summary>Checks that a question pause commits as one unit and that replay does not call the provider again.</summary>
     [Fact]
     public async Task Questions_pause_atomically_and_repeated_processing_is_free()
     {
@@ -82,6 +109,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.NotNull(f.Seen!.Input);
     }
 
+    /// <summary>Requires every answer before resumption and checks that refresh preserves full input until supersession.</summary>
     [Fact]
     public async Task Partial_answers_cannot_resume_and_full_answers_carry_across_refresh_before_supersession()
     {
@@ -117,16 +145,21 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Exercises the native provider over deterministic HTTP replies.</summary>
+    /// <param name="reply">Builds each response for the scripted request.</param>
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
+        /// <summary>Passes a request directly to the scripted reply builder.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(reply(request));
     }
+    /// <summary>Wraps scripted assistant text in a native chat completion.</summary>
     private static HttpResponseMessage Completion(string text) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(JsonSerializer.Serialize(new { id = "offline", model = "gpt-4o-mini", created = 0,
             choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } } }), Encoding.UTF8, "application/json")
     };
 
+    /// <summary>Checks that extraction and verification see identical durable answers and bind every supporting answer identity.</summary>
     [Fact]
     public async Task Actual_processing_real_provider_passes_identical_persisted_answers_to_both_agents_and_retains_every_support_identity()
     {
@@ -174,6 +207,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(verify).AcceptAsync(f.Scope, job.Id, f.Actor.Id, false));
     }
 
+    /// <summary>Distinguishes answers from different rounds even when the provider reuses question keys.</summary>
     [Fact]
     public async Task Reused_provider_keys_across_rounds_remain_unambiguous_without_dropping_answers()
     {
@@ -186,6 +220,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Equal(4, f.Seen.Input.Answers.Select(x => x.QuestionKey).Distinct().Count());
     }
 
+    /// <summary>Checks that malformed or technically failed provider replies cannot pause the workflow for clarification.</summary>
     [Theory]
     [InlineData("schema")]
     [InlineData("citation")]
@@ -210,6 +245,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Empty(await db.TimelineEntryClarifications.ToListAsync()); Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Verifies that a custom provider cannot substitute or remove actual answer support.</summary>
     [Theory]
     [InlineData("text")]
     [InlineData("answer-id")]
@@ -238,6 +274,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await using var db = f.Db(); Assert.Empty(await db.TimelineFactProposals.ToListAsync()); Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks that restoring edited source text does not revive previously carried answers.</summary>
     [Fact]
     public async Task Source_edit_then_restoration_never_revives_carried_answers()
     {
@@ -250,6 +287,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await using var verify = f.Db(); Assert.Equal(2, await verify.TimelineEntryClarifications.CountAsync());
     }
 
+    /// <summary>Rejects malformed persisted input before extraction dispatch.</summary>
     [Theory]
     [InlineData("hash")]
     [InlineData("job")]
@@ -276,6 +314,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await using var db = f.Db(); Assert.Empty(await db.TimelineEntryClarifications.ToListAsync());
     }
 
+    /// <summary>Rejects changed answer records or missing lineage as grounding for extraction.</summary>
     [Theory]
     [InlineData("record")]
     [InlineData("author")]
@@ -305,6 +344,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await using var db = f.Db(); Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Changes an actual answer during the provider call and checks that completion revalidates it.</summary>
     [Fact]
     public async Task Completion_revalidates_actual_answers_after_remote_call()
     {
@@ -320,6 +360,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Equal("InvalidResponse", (await db.TimelineFactJobs.SingleAsync(x => x.Id == f.JobId)).LastErrorCode);
     }
 
+    /// <summary>Checks that a concurrent revision change cannot leave a partially persisted pause.</summary>
     [Fact]
     public async Task Revision_change_during_question_call_cannot_partially_persist_the_pause()
     {
@@ -334,6 +375,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Equal("Retry", (await verify.TimelineFactJobs.SingleAsync(x => x.Id == f.JobId)).State);
     }
 
+    /// <summary>Checks that loss of the lease or source binding prevents both pause and completion.</summary>
     [Theory]
     [InlineData("lease")]
     [InlineData("source")]
@@ -351,6 +393,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await using var verify = f.Db(); Assert.Empty(await verify.TimelineEntryClarifications.ToListAsync());
     }
 
+    /// <summary>Compares frozen answered input across failure or cancellation and processing by a new worker.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -376,6 +419,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Equal(2, f.Seen!.Input!.Answers.Count);
     }
 
+    /// <summary>Reports a revoked lease even when cancellation would otherwise release the job.</summary>
     [Fact]
     public async Task Cancellation_after_source_revocation_reports_lost_lease_not_a_successful_release()
     {
@@ -390,6 +434,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Empty(await verify.TimelineEntryClarifications.ToListAsync());
     }
 
+    /// <summary>Checks that the first acquisition records durable input for a legacy job without answers.</summary>
     [Fact]
     public async Task Legacy_no_answer_pending_job_gets_durable_input_at_first_acquisition()
     {
@@ -404,6 +449,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.NotNull(completed.ExtractionInputJson); Assert.Equal(completed.SourceFingerprint, completed.EffectiveInputFingerprint);
     }
 
+    /// <summary>Keeps cancellation distinct from clarification and retains the input for retry.</summary>
     [Fact]
     public async Task Cancellation_is_not_a_question_and_input_survives_retry()
     {
@@ -415,6 +461,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Empty(await db.TimelineEntryClarifications.ToListAsync());
     }
 
+    /// <summary>Rejects malformed custom outcomes without creating question records.</summary>
     [Theory]
     [InlineData("null")]
     [InlineData("duplicate")]
@@ -437,6 +484,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Empty(await db.TimelineEntryClarifications.ToListAsync());
     }
 
+    /// <summary>Protects frozen job inputs and prevents bypassing a waiting job through direct release.</summary>
     [Fact]
     public async Task Frozen_inputs_cannot_be_replaced_and_waiting_jobs_cannot_be_force_released()
     {
@@ -459,6 +507,7 @@ public sealed class TimelineFactClarificationProcessingTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => first.SaveChangesAsync());
     }
 
+    /// <summary>Compares the generated additive migration with the frozen and runtime models without a connection.</summary>
     [Fact]
     public void Job_input_migration_is_additive_frozen_and_matches_runtime_model_without_database_access()
     {
@@ -476,6 +525,7 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.False(db.Database.HasPendingModelChanges());
     }
 
+    /// <summary>Checks that typed technical failures do not become clarification questions.</summary>
     [Theory]
     [InlineData("InvalidResponse")]
     [InlineData("Unavailable")]

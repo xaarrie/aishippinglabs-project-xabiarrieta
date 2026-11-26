@@ -10,13 +10,18 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests clarification outcomes and literal answer grounding at the native extraction and verification boundaries.</summary>
 public sealed class TimelineFactClarificationProviderTests
 {
+    /// <summary>Supplies scripted native HTTP replies without contacting a provider.</summary>
+    /// <param name="reply">Builds the reply for the intercepted request.</param>
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
+        /// <summary>Dispatches the intercepted request to the fixture reply builder.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         { ct.ThrowIfCancellationRequested(); return Task.FromResult(reply(request)); }
     }
+    /// <summary>Wraps JSON text as the assistant message in a native chat completion.</summary>
     private static HttpResponseMessage Completion(string text) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(JsonSerializer.Serialize(new {
@@ -24,9 +29,11 @@ public sealed class TimelineFactClarificationProviderTests
             choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } }
         }), Encoding.UTF8, "application/json")
     };
+    /// <summary>Creates a native client routed entirely through the scripted handler.</summary>
     private static CustomOpenAIClient Client(Func<HttpRequestMessage, HttpResponseMessage> reply) =>
         new("fake-offline-credential", new HttpClient(new Handler(reply)));
 
+    /// <summary>Requires the response evidence to ground entity metadata in addition to claim text.</summary>
     [Fact]
     public async Task Entity_metadata_is_explicitly_grounded_not_just_claim_text()
     {
@@ -41,6 +48,7 @@ public sealed class TimelineFactClarificationProviderTests
         await new TimelineFactExtractionAgent(client).ExtractAsync(new("Delivery", "Alice ordered sensors."), default);
     }
 
+    /// <summary>Builds a source and clarification answers with generation-specific evidence identities.</summary>
     private static (TimelineEntry Entry, TimelineEntryExtractionInput Input, List<TimelineEntryAnswer> Answers) Bound()
     {
         var entry = new TimelineEntry { Id = Guid.NewGuid(), TimelineId = Guid.NewGuid(), EntryNumber = 17,
@@ -52,15 +60,19 @@ public sealed class TimelineFactClarificationProviderTests
             SourceFingerprint = TimelineFactEvidence.Fingerprint(entry) };
         return (entry, TimelineEntryClarificationEvidence.BindToJob(job, entry, answers), answers);
     }
+    /// <summary>Builds a scripted verification assessment referencing the supplied evidence IDs.</summary>
     private static JsonObject Assessment(params string[] ids) => JsonSerializer.SerializeToNode(new { assessments = new[] {
         new { candidateIndex = 0, supported = true, supportScore = 1.0, issues = Array.Empty<string>(), evidenceIds = ids }
     } })!.AsObject();
+    /// <summary>Defines the standard extraction claim fixture reused by both agents.</summary>
     private const string Claim = """
         {"claims":[{"claim":"Alice ordered 24 sensors.","entityKey":"alice","entityType":"Person","sourceQuote":"Alice ordered sensors."}]}
         """;
+    /// <summary>Creates the real provider pipeline using the offline native client.</summary>
     private static TimelineFactOpenAIProvider Provider(CustomOpenAIClient client) =>
         new(new TimelineFactExtractionAgent(client), new TimelineFactSemanticVerifierAgent(client), client);
 
+    /// <summary>Checks stable source identity across repeat freezes in both answered and unanswered cases.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -91,6 +103,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.False(json.RootElement.TryGetProperty("authorId", out _));
     }
 
+    /// <summary>Checks that an empty bound answer set still supplies the same valid context to both agents.</summary>
     [Fact]
     public async Task Bound_empty_answer_input_reaches_both_agents_with_identical_valid_context()
     {
@@ -121,6 +134,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal(entry.Content, result.Candidates[0].SourceQuote);
     }
 
+    /// <summary>Checks both agents' frozen question and answer inputs and the literal provenance returned for a candidate.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -172,6 +186,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal("Who ordered the sensors?", entry.Content);
     }
 
+    /// <summary>Rejects invented, foreign, or altered answer provenance and rejects question text as support.</summary>
     [Theory]
     [InlineData("unknown")]
     [InlineData("foreign-entry")]
@@ -199,6 +214,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal("InvalidEvidence", error.DiagnosticCode);
     }
 
+    /// <summary>Distinguishes evidence rejection from success or a legitimate clarification request.</summary>
     [Theory]
     [InlineData("entity")]
     [InlineData("claim")]
@@ -224,12 +240,14 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal("SemanticUnsupported", error.DiagnosticCode);
     }
 
+    /// <summary>Builds a question response for the supplied source, optionally including provisional claims.</summary>
     private static string Questions(TimelineFactExtraction source, string? claims = null) => JsonSerializer.Serialize(new {
         claims = JsonNode.Parse(claims ?? "{\"claims\":[]}")!["claims"],
         questions = new[] { new { key = "actor", text = "Who ordered the sensors?", reason = "AmbiguousReference",
             evidenceIds = new[] { TimelineFactSourceEvidence.Create(source).Last().Id } } }
     });
 
+    /// <summary>Returns valid questions as a typed outcome and refuses to discard them through the legacy API.</summary>
     [Fact]
     public async Task Valid_neutral_questions_have_typed_outcome_but_legacy_call_cannot_discard_them()
     {
@@ -244,6 +262,7 @@ public sealed class TimelineFactClarificationProviderTests
             new TimelineFactExtractionAgent(Client(_ => Completion(Questions(source)))).ExtractAsync(source, default));
     }
 
+    /// <summary>Checks that invalid question or candidate shapes produce errors rather than clarification.</summary>
     [Theory]
     [InlineData("answer", "CandidateShape")]
     [InlineData("unknown-field", "CandidateShape")]
@@ -278,6 +297,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal(diagnostic, error.DiagnosticCode);
     }
 
+    /// <summary>Checks schema failure for malformed or duplicate question envelope members.</summary>
     [Theory]
     [InlineData("null")]
     [InlineData("[]")]
@@ -291,6 +311,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal("ResponseSchema", error.DiagnosticCode);
     }
 
+    /// <summary>Checks that a question outcome discards provisional claims before any verifier dispatch.</summary>
     [Fact]
     public async Task Extractor_questions_discard_provisional_candidates_before_any_verifier_call()
     {
@@ -306,6 +327,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal(1, calls);
     }
 
+    /// <summary>Rejects a bad source snapshot before calling either native agent.</summary>
     [Theory]
     [InlineData("foreign")]
     [InlineData("hash")]
@@ -323,14 +345,22 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Throws<TimelineFactProviderException>(() => new TimelineFactExtraction(entry, input));
     }
 
+    /// <summary>Implements only the legacy extraction entry point to expose compatibility limits.</summary>
     private sealed class LegacyProvider : ITimelineFactProvider
     {
         public int Calls;
+
+        /// <summary>Identifies the legacy fixture provider.</summary>
         public string ExtractionModel => "fake";
+
+        /// <summary>Counts candidate extraction calls through the older interface.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct)
         { Calls++; return Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([]); }
+
+        /// <summary>Disallows embedding in tests of extraction input compatibility.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
     }
+    /// <summary>Allows legacy extraction for empty answer input but rejects silently losing actual answers.</summary>
     [Fact]
     public async Task Legacy_provider_works_without_answers_but_cannot_silently_ignore_nonempty_input()
     {
@@ -343,6 +373,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal(1, legacy.Calls);
     }
 
+    /// <summary>Checks that an entry-only citation stays attributed to the entry even when answers exist.</summary>
     [Fact]
     public async Task Original_only_evidence_remains_Entry_even_when_answers_exist()
     {
@@ -357,6 +388,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Null(Assert.Single(outcome.Evidence[0].Spans).AnswerId);
     }
 
+    /// <summary>Checks stable primary citation and retention of all answer identities when model support order changes.</summary>
     [Fact]
     public async Task Mixed_primary_citation_is_independent_of_model_order_and_retains_all_answer_identities()
     {
@@ -365,6 +397,7 @@ public sealed class TimelineFactClarificationProviderTests
         input = input with { Answers = answers, EffectiveFingerprint = TimelineEntryClarificationEvidence.EffectiveFingerprint(entry, answers) };
         var source = new TimelineFactExtraction(entry, input);
         var ids = TimelineFactSourceEvidence.Create(source).Select(x => x.Id).ToArray();
+        // Replay with both support orders to separate citation selection from provider ordering.
         async Task<TimelineFactExtractionOutcome> Run(string[] order)
         {
             var calls = 0;
@@ -378,6 +411,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal(2, forward.Evidence[0].Spans.Count(x => x.SourceKind == "Clarification"));
     }
 
+    /// <summary>Rejects a record copy that replaces the original content but retains its frozen provenance.</summary>
     [Fact]
     public void Frozen_source_rejects_record_copy_that_changes_original_content()
     {
@@ -386,6 +420,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Throws<TimelineFactProviderException>(() => TimelineFactSourceEvidence.Create(changed));
     }
 
+    /// <summary>Checks the maximum question count and answer length while preserving a complete surrogate pair.</summary>
     [Fact]
     public async Task Bounds_admit_twenty_questions_and_maximum_actual_answer_without_splitting_surrogates()
     {
@@ -408,6 +443,7 @@ public sealed class TimelineFactClarificationProviderTests
         Assert.Equal(19, outcome.Questions.Count);
     }
 
+    /// <summary>Checks that provider failures and cancellation remain distinct from question outcomes.</summary>
     [Fact]
     public async Task Provider_and_cancellation_failures_are_not_questions()
     {

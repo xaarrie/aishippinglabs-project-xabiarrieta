@@ -6,9 +6,11 @@ using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
 
 namespace ProjectTimeline.Tests;
 
-// Structural DATA fixtures only: Prepare.Next is not native ownership or installed state.
+/// <summary>Tests deterministic, lazy pair selection from prospective guided output identities.</summary>
+/// <remarks>Structural fixtures do not convey native ownership or install prepared state.</remarks>
 public sealed class TimelineFactGuidedSemanticWorklistTests
 {
+    /// <summary>Creates structurally identical outputs with distinct IDs for the chosen worklist size.</summary>
     private static TimelineFactGuidedEffectiveState DataState(int count)
     {
         var initial = TimelineFactGuidedEffectiveState.Empty(Anchor());
@@ -20,6 +22,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
             response.Outputs.Select(x => x.Id).Reverse(), []).Next;
     }
 
+    /// <summary>Checks that zero or one active output cannot form a comparison.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -32,6 +35,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Empty(worklist.Pairs());
     }
 
+    /// <summary>Enumerates each distinct unordered pair once in the original catalogue order.</summary>
     [Fact]
     public void Every_unordered_pair_occurs_once_in_catalogue_order()
     {
@@ -54,6 +58,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.All(pairs, pair => Assert.NotEqual(pair.Left, pair.Right));
     }
 
+    /// <summary>Requires different output identities to be compared even when their claims are equal.</summary>
     [Fact]
     public void Equal_claims_with_distinct_output_identities_remain_separate()
     {
@@ -65,6 +70,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Equal(state.Catalogue[1].Id, pair.Right);
     }
 
+    /// <summary>Requires virtual outputs to be compared even if they target different historical facts.</summary>
     [Fact]
     public void Disjoint_historical_targets_do_not_filter_virtual_comparisons()
     {
@@ -88,6 +94,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Equal(responses[1].Outputs[0].Id, pair.Right);
     }
 
+    /// <summary>Excludes later withdrawals while preserving the earlier pair snapshot.</summary>
     [Fact]
     public void Withdrawn_and_inactive_ids_are_absent_without_mutating_earlier_worklist()
     {
@@ -107,6 +114,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Single(after.Pairs());
     }
 
+    /// <summary>Checks that the snapshot owns immutable identities and retains no source payload.</summary>
     [Fact]
     public void Snapshot_exposes_read_only_ids_and_retains_only_identity_data()
     {
@@ -124,6 +132,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Equal(state.Identity, Assert.Single(worklist.Pairs()).SourceView);
     }
 
+    /// <summary>Distinguishes sibling views with equal versions and output IDs by exact view identity.</summary>
     [Fact]
     public void Sibling_prospective_views_bind_exact_identity_not_version_or_installed_authority()
     {
@@ -139,6 +148,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Equal(other.Identity, Assert.Single(second.Pairs()).SourceView);
     }
 
+    /// <summary>Checks that each pair enumerator advances independently in the same order.</summary>
     [Fact]
     public void Repeated_and_interleaved_enumerations_are_stable_and_independent()
     {
@@ -155,6 +165,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Equal(expected, worklist.Pairs());
     }
 
+    /// <summary>Bounds the allocation for snapshotting many outputs and reading only the first two pairs.</summary>
     [Fact]
     public void Capture_and_lazy_prefix_do_not_allocate_quadratic_pair_storage()
     {
@@ -173,6 +184,7 @@ public sealed class TimelineFactGuidedSemanticWorklistTests
         Assert.Equal(worklist.OutputIds[2], prefix[1].Right);
     }
 
+    /// <summary>Requires the worklist constructor to reject a null state.</summary>
     [Fact]
     public void Null_state_is_rejected_without_inventing_identity_validation_rules()
     {

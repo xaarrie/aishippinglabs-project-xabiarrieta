@@ -9,16 +9,25 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises fact generation, planning, acceptance, and safe errors at the application boundary.</summary>
 public sealed class TimelineFactApiTests
 {
+    /// <summary>Supplies one deterministic browser fixture candidate without using an extraction service.</summary>
+    /// <param name="candidate">The candidate read from the matching browser scenario.</param>
     private sealed class BrowserCandidates(TimelineFactCandidate candidate) : ITimelineFactProvider
     {
+        /// <summary>Identifies the offline browser fixture in the extraction record.</summary>
         public string ExtractionModel => "offline-browser-fixture";
+
+        /// <summary>Returns the candidate exactly as supplied by the fixture.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<TimelineFactCandidate>>([candidate]);
+
+        /// <summary>Fails if pending generation tries to create an embedding.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new Exception("Pending generation must not embed.");
     }
 
+    /// <summary>Replays shared browser inputs through generation and legacy review to verify literal evidence and replacement links.</summary>
     [Theory]
     [InlineData("initial")]
     [InlineData("updated")]
@@ -27,6 +36,7 @@ public sealed class TimelineFactApiTests
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "dotnet", "ProjectTimeline.sln"))) root = root.Parent;
         Assert.NotNull(root);
+        // Read the same fixtures as the browser suite to catch drift in candidate shape or attribution.
         using var fixtures = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root.FullName, "dotnet", "src", "ProjectTimeline.UI.WebApi", "ClientApp", "tests", "entryFactsJourney.fixtures.json")));
         var prior = fixtures.RootElement.GetProperty("prior");
         var current = fixtures.RootElement.GetProperty(version);
@@ -35,7 +45,8 @@ public sealed class TimelineFactApiTests
         var priorCandidate = prior.GetProperty("candidate").Deserialize<TimelineFactCandidate>(jsonOptions)!;
         var candidate = current.GetProperty("candidate").Deserialize<TimelineFactCandidate>(jsonOptions)!;
         await using var f = await TimelineFactReviewFixture.CreateAsync();
-        f.Entry.Title = prior.GetProperty("title").GetString()!; f.Entry.Content = prior.GetProperty("content").GetString()!;
+        f.Entry.Title = prior.GetProperty("title").GetString()!;
+        f.Entry.Content = prior.GetProperty("content").GetString()!;
         await f.Db.SaveChangesAsync();
         var service = new TimelineFactService(f.Db);
         var priorReview = await service.PrepareAsync(f.Scope, f.Actor.Id, false, f.Timeline.FactRevision, new([priorCandidate], [], []));
@@ -44,7 +55,8 @@ public sealed class TimelineFactApiTests
         Assert.True(target.Valid); Assert.Equal(priorReview.Id, target.CreationReviewId);
         var priorEntryId = f.Entry.Id;
         await f.NewSourceAsync();
-        f.Entry.Title = current.GetProperty("title").GetString()!; f.Entry.Content = current.GetProperty("content").GetString()!;
+        f.Entry.Title = current.GetProperty("title").GetString()!;
+        f.Entry.Content = current.GetProperty("content").GetString()!;
         await f.Db.SaveChangesAsync();
         var options = (DbContextOptions<ProjectTimelineDbContext>)f.Db.GetService<IDbContextOptions>();
         var fake = new FactReviewFakeAgent { Result = new() { Additions = [candidate],
@@ -81,6 +93,7 @@ public sealed class TimelineFactApiTests
         Assert.Equal(ready.ProposalId, replacement.CreationReviewId);
     }
 
+    /// <summary>Requires native adjudication to store one pending review without activating facts during planning.</summary>
     [Theory]
     [InlineData("resolved")]
     [InlineData("unresolved")]
@@ -150,6 +163,7 @@ public sealed class TimelineFactApiTests
         }
     }
 
+    /// <summary>Checks that a long review history still supplies the active generation and latest clarification.</summary>
     [Fact]
     public async Task Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds()
     {
@@ -212,6 +226,7 @@ public sealed class TimelineFactApiTests
         Assert.Single(await f.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks that accepting a persisted proposal by ID preserves the original source.</summary>
     [Fact]
     public async Task Review_persists_server_proposal_accepts_id_only_and_preserves_source()
     {
@@ -234,6 +249,7 @@ public sealed class TimelineFactApiTests
         Assert.DoesNotContain("\"Embedding\":", JsonSerializer.Serialize(await service.ReadAsync(f.Entry.Id, f.Actor.Id, false)), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Checks authorization before agent construction and requires explicit acceptance even for no changes.</summary>
     [Fact]
     public async Task Authorization_precedes_agent_factory_and_no_changes_requires_explicit_acceptance()
     {
@@ -256,6 +272,7 @@ public sealed class TimelineFactApiTests
         Assert.False((await service.ReadAsync(f.Entry.Id, f.Actor.Id, false)).CanEdit);
     }
 
+    /// <summary>Checks indexed answer persistence and rejects acceptance of stale or foreign-entry proposals.</summary>
     [Fact]
     public async Task Clarification_rounds_persist_indexed_answers_and_stale_or_cross_entry_acceptance_fails()
     {
@@ -278,6 +295,7 @@ public sealed class TimelineFactApiTests
         Assert.Empty(await f.Db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks eligibility and per-conflict limits on the links exposed to callers.</summary>
     [Fact]
     public async Task Conflict_visibility_excludes_ineligible_links_and_caps_each_conflict()
     {
@@ -347,6 +365,7 @@ public sealed class TimelineFactApiTests
         Assert.DoesNotContain(eligible[0].Claim, staleJson, StringComparison.Ordinal);
     }
 
+    /// <summary>Checks that invalidation results retain the existing claim, literal quote, and reason.</summary>
     [Fact]
     public async Task Invalidations_return_existing_claim_quote_and_reason()
     {
@@ -413,6 +432,7 @@ public sealed class TimelineFactApiTests
         Assert.Equal(109488 - 1734 - (37 + 4) * 2 * 6, inputs.Max());
     }
 
+    /// <summary>Leaves a missing historical invalidation cause null rather than populating it during a read.</summary>
     [Fact]
     public async Task Historical_null_cause_is_returned_without_backfill_or_agent_calls()
     {
@@ -441,6 +461,7 @@ public sealed class TimelineFactApiTests
             Assert.Equal(JsonValueKind.Null, invalidation.GetProperty(name).ValueKind);
     }
 
+    /// <summary>Checks that mapped application failures return safe HTTP responses without exception details.</summary>
     [Fact]
     public async Task Endpoint_mapping_returns_safe_statuses_without_exception_text()
     {
@@ -459,6 +480,7 @@ public sealed class TimelineFactApiTests
         Assert.Equal(401, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)unauth).StatusCode);
     }
 
+    /// <summary>Rejects acceptance bodies rather than trusting client-supplied draft content or readiness.</summary>
     [Theory]
     [InlineData("{\"ready\":true,\"additions\":[]}")]
     [InlineData("{}")]
@@ -475,12 +497,14 @@ public sealed class TimelineFactApiTests
         Assert.Equal(1, calls);
     }
 
+    /// <summary>Rejects client-authored draft fields in the plan request contract.</summary>
     [Fact]
     public void Plan_request_rejects_unknown_client_draft_fields()
     {
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<TimelineFactPlanRequest>("{\"draft\":{\"ready\":true}}", new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
 
+    /// <summary>Checks that provider exception details do not reach the public failure response.</summary>
     [Fact]
     public async Task Provider_failures_are_redacted()
     {

@@ -12,8 +12,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks that fact-review search and wire budgets are shared and that exhaustion stops publication.</summary>
 public sealed class TimelineFactBudgetPolicyTests
 {
+    /// <summary>Rejects an oversized indivisible mixed plan before model invocation or persistence.</summary>
     [Fact]
     public async Task Oversized_atomic_mixed_plan_returns_public_budget_before_any_model_or_persistence()
     {
@@ -34,6 +36,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Checks that broad mixed-scope search exhaustion returns the public budget marker without durable changes.</summary>
     [Fact]
     public async Task Broad_mixed_search_exhaustion_returns_public_budget_without_durable_effects()
     {
@@ -55,6 +58,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Finds a missing target with a narrow search but withholds its context when no delivery headroom remains.</summary>
     [Fact]
     public async Task Targeted_mixed_search_then_zero_headroom_returns_budget_without_delivering_missing_fact()
     {
@@ -80,6 +84,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Exercises a fitting mixed review and verifies that a later component failure does not publish partial results.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -144,6 +149,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Counts cached search attempts toward the same four-attempt terminal limit.</summary>
     [Fact]
     public async Task Review_cached_search_attempts_stop_at_four_and_failure_is_terminal()
     {
@@ -159,6 +165,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Same(error, Record.Exception(operation.ThrowIfFailed));
     }
 
+    /// <summary>Preserves terminal budget failure even when a prior error might otherwise allow cached evidence to escape.</summary>
     [Fact]
     public async Task Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results()
     {
@@ -180,6 +187,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Requires exhaustion to prevent publication even after an earlier invalid tool request.</summary>
     [Fact]
     public async Task Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review()
     {
@@ -211,6 +219,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Checks terminal, evidence-free budget responses when either historical document bound is reached.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("catalogue")]
@@ -231,6 +240,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Checks that native overflow exposes no evidence and prevents the review from publishing.</summary>
     [Fact]
     public async Task Native_overflow_control_has_no_evidence_and_poisoned_review_cannot_publish()
     {
@@ -249,6 +259,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Checks the budget response at the exact serialized reply allowance and one unit below it.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -276,6 +287,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Throws<TimelineFactBudgetExceededException>(operation.ThrowIfFailed);
     }
 
+    /// <summary>Checks one cap across seed, binding, and cached attempts even if the model ignores the marker.</summary>
     [Fact]
     public async Task Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored()
     {
@@ -309,6 +321,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal(before, await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options, includeClarificationAudit: true));
     }
 
+    /// <summary>Checks normalization of legacy provider codes without exposing arbitrary provider text.</summary>
     [Theory]
     [InlineData("Timeout", "Timeout")]
     [InlineData("RateLimited", "RateLimited")]
@@ -322,6 +335,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Null(error.DiagnosticCode);
     }
 
+    /// <summary>Charges an oversized malformed batch one attempt without querying or blocking the remaining valid attempts.</summary>
     [Fact]
     public async Task Malformed_oversized_batch_spends_one_attempt_without_querying_or_poisoning_three_remaining_attempts()
     {
@@ -335,6 +349,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal("BudgetExceeded", failure.Code);
     }
 
+    /// <summary>Refuses to emit the budget marker if the marker itself cannot fit.</summary>
     [Fact]
     public async Task Budget_control_that_cannot_fit_fails_closed_without_emitting_oversized_marker()
     {
@@ -349,6 +364,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Same(error, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
     }
 
+    /// <summary>Checks the standalone budget response against the total output allowance.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -384,6 +400,7 @@ public sealed class TimelineFactBudgetPolicyTests
         Assert.Equal("BudgetExceeded", failure.Code);
     }
 
+    /// <summary>Requires native search to stop at the configured limit without delivering evidence.</summary>
     [Theory]
     [InlineData(2)]
     [InlineData(4)]
@@ -409,8 +426,10 @@ public sealed class TimelineFactBudgetPolicyTests
     }
 }
 
+/// <summary>Builds mixed review inputs calibrated to exercise tight request and delivery budgets.</summary>
 internal static class TimelineFactBudgetMixedFixture
 {
+    /// <summary>Accepts two historical facts, then generates new alternatives with an intentionally oversized claim.</summary>
     internal static async Task<TimelineFact[]> SeedAsync(TimelineFactReviewFixture f)
     {
         var keys = new[] { "legacy", "b" };
@@ -433,8 +452,10 @@ internal static class TimelineFactBudgetMixedFixture
     }
 }
 
+/// <summary>Builds a two-key mixed case with separable alternatives for the bounded planner.</summary>
 internal static class TimelineFactMinimalMixedFixture
 {
+    /// <summary>Seeds two accepted keys and generates alternating alternatives for both.</summary>
     internal static async Task<TimelineFact[]> SeedAsync(TimelineFactReviewFixture f)
     {
         var keys = new[] { "aa", "bb" };
@@ -461,15 +482,30 @@ internal static class TimelineFactMinimalMixedFixture
     }
 }
 
+/// <summary>Measures initial versus adjudication traffic while reusing the standard conflict transport.</summary>
 internal sealed class TimelineFactMinimalMixedTransport : HttpMessageHandler
 {
     private readonly HttpMessageInvoker invoker;
     private readonly HashSet<Guid> targetIds;
+
+    /// <summary>Exposes counters and scripted controls of the underlying conflict transport.</summary>
     internal ConflictReviewHttp Inner { get; }
+
+    /// <summary>Records measured request costs before adjudication.</summary>
     internal List<long> InitialCosts { get; } = [];
+
+    /// <summary>Records measured costs of requests that ask for adjudication.</summary>
     internal List<long> AdjudicationCosts { get; } = [];
+
+    /// <summary>Configures the expected historical seed IDs and creates the forwarding invoker.</summary>
     internal TimelineFactMinimalMixedTransport(TimelineFact[] targets)
-    { Inner = new(targets); invoker = new(Inner); targetIds = targets.Select(x => x.Id).ToHashSet(); }
+    {
+        Inner = new(targets);
+        invoker = new(Inner);
+        targetIds = targets.Select(x => x.Id).ToHashSet();
+    }
+
+    /// <summary>Measures capacity and checks the initial seed context before forwarding the native request.</summary>
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
@@ -488,31 +524,70 @@ internal sealed class TimelineFactMinimalMixedTransport : HttpMessageHandler
         }
         return await invoker.SendAsync(request, ct);
     }
-    protected override void Dispose(bool disposing) { if (disposing) invoker.Dispose(); base.Dispose(disposing); }
+
+    /// <summary>Disposes the forwarding invoker with the transport.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) invoker.Dispose();
+        base.Dispose(disposing);
+    }
 }
 
-// Real native tool turns over the existing bounded harness; the final/adjudication
-// responses reuse the established strict-schema conflict handler.
+/// <summary>Scripts native discovery and context reads before handing final replies to the strict conflict handler.</summary>
 internal sealed class TimelineFactBudgetMixedTransport : HttpMessageHandler
 {
     private readonly ConflictReviewHttp inner;
     private readonly HttpMessageInvoker invoker;
     private readonly bool broadQuery;
+
+    /// <summary>Configures the target set and whether the script uses a broad or narrowly targeted query.</summary>
     internal TimelineFactBudgetMixedTransport(TimelineFact[] targets, bool broadQuery = false)
-    { inner = new(targets); invoker = new(inner); this.broadQuery = broadQuery; }
+    {
+        inner = new(targets);
+        invoker = new(inner);
+        this.broadQuery = broadQuery;
+    }
+
+    /// <summary>Counts initial requests handled by the conflict transport.</summary>
     internal int InitialCalls => inner.InitialCalls;
+
+    /// <summary>Counts adjudication requests handled by the conflict transport.</summary>
     internal int AdjudicationCalls => inner.AdjudicationCalls;
+
+    /// <summary>Exposes the execution budget captured by the conflict transport.</summary>
     internal ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget? Budget => inner.Budget;
+
+    /// <summary>Identifies the targets the script must leave unresolved.</summary>
     internal HashSet<Guid> UnresolvedTargets => inner.UnresolvedTargets;
+
+    /// <summary>Exposes claims selected by the conflict script for retention.</summary>
     internal List<string> KeptClaims => inner.KeptClaims;
+
+    /// <summary>Exposes captured adjudication inputs for evidence assertions.</summary>
     internal List<JsonElement> Adjudications => inner.Adjudications;
+
+    /// <summary>Allows the test to suspend or perturb the adjudication call.</summary>
     internal Func<Task>? DuringAdjudication { get => inner.DuringAdjudication; set => inner.DuringAdjudication = value; }
+
+    /// <summary>Counts scripted native search calls.</summary>
     internal int ObservedModelSearches { get; private set; }
+
+    /// <summary>Counts search replies retained in a subsequent model request.</summary>
     internal int ObservedSearchReplies { get; private set; }
+
+    /// <summary>Counts subsequent requests for historical context.</summary>
     internal int ObservedContextRequests { get; private set; }
+
+    /// <summary>Counts continuations in which historical context actually reached the model.</summary>
     internal int ObservedContextReplies { get; private set; }
+
+    /// <summary>Indicates that the initial seed supplied only complete legacy context and omitted the second fact.</summary>
     internal bool ObservedSeedWithoutMissingFact { get; private set; }
+
+    /// <summary>Builds the native test agent using the caller's transport.</summary>
     internal ICustomAgent Agent(HttpClient client) => inner.Agent(client);
+
+    /// <summary>Scripts a search and a context read, then forwards final review and adjudication requests.</summary>
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct)).RootElement;
@@ -548,6 +623,11 @@ internal sealed class TimelineFactBudgetMixedTransport : HttpMessageHandler
             usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 } });
         return new(System.Net.HttpStatusCode.OK) { Content = new StringContent(response, System.Text.Encoding.UTF8, "application/json") };
     }
+
+    /// <summary>Disposes the nested invoker when the test transport is released.</summary>
     protected override void Dispose(bool disposing)
-    { if (disposing) invoker.Dispose(); base.Dispose(disposing); }
+    {
+        if (disposing) invoker.Dispose();
+        base.Dispose(disposing);
+    }
 }

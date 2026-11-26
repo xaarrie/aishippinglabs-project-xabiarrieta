@@ -12,13 +12,19 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests durable clarification answers and provenance across generation, review, and explicit acceptance.</summary>
 public sealed class TimelineFactClarificationReviewTests
 {
+    /// <summary>Exercises current and legacy source shapes using a provider that records its input and outcome.</summary>
     private sealed class Fixture : ITimelineFactProvider
     {
         private readonly string database = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
+
+        /// <summary>Opens a fresh guarded context over the fixture's in-memory store.</summary>
         public ProjectTimelineDbContext Db() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(database, root).Options);
+
+        /// <summary>Uses the same model without domain save guards for deliberate persistence drift.</summary>
         public DbContext Raw()
         {
             using var db = Db();
@@ -36,9 +42,17 @@ public sealed class TimelineFactClarificationReviewTests
         public TimelineFactExtractionOutcome? Returned;
         public string AnswerText = "Alice owns delivery.";
         public bool AskAgain;
+
+        /// <summary>Identifies the scripted extraction provider.</summary>
         public string ExtractionModel => "fake";
+
+        /// <summary>Identifies the fixture's project, timeline, and entry.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
+
+        /// <summary>Creates a real worker with the fixture as its provider.</summary>
         public TimelineFactProcessing Worker => new(Db, this);
+
+        /// <summary>Seeds the owner and source using either the current entry service or the legacy row shape.</summary>
         public async Task Initialize(bool legacy = false)
         {
             await using var db = Db();
@@ -56,8 +70,12 @@ public sealed class TimelineFactClarificationReviewTests
                 JobId = await db.TimelineFactJobs.Select(x => x.Id).SingleAsync();
             }
         }
+
+        /// <summary>Signals required clarification through the legacy exception contract.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             throw new TimelineFactClarificationRequiredException(new([], [new("owner", "Who owns delivery?")], []));
+
+        /// <summary>Requests an answer or returns a claim with its exact answer span and supporting entry span.</summary>
         public Task<TimelineFactExtractionOutcome> ExtractOutcomeAsync(TimelineFactExtraction source, CancellationToken ct)
         {
             Calls++; Seen = source;
@@ -68,7 +86,11 @@ public sealed class TimelineFactClarificationReviewTests
                     [new(0, answer.Id, [spans[0], answer])]);
             return Task.FromResult(Returned);
         }
+
+        /// <summary>Rejects embedding calls during clarification and review preparation.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new Exception("No embeddings");
+
+        /// <summary>Pauses, saves an indexed answer, and requests the successor generation with optional completion.</summary>
         public async Task Generate(bool complete = true)
         {
             Assert.Equal("AwaitingClarification", await Worker.ProcessAsync(JobId, "test"));
@@ -81,6 +103,8 @@ public sealed class TimelineFactClarificationReviewTests
             JobId = await Worker.RequestGenerationAsync(Scope, Actor.Id, false, true, JobId);
             if (complete) Assert.Equal("Completed", await Worker.ProcessAsync(JobId, "test"));
         }
+
+        /// <summary>Checks draft lineage against its generated addition and serializes the stored row for comparison.</summary>
         public async Task<string> DraftImageAsync()
         {
             await using var db = Db();
@@ -93,12 +117,17 @@ public sealed class TimelineFactClarificationReviewTests
             Assert.Equal(TimelineFactEvidence.Fingerprint(Entry), fact.SourceFingerprint);
             return JsonSerializer.Serialize(fact);
         }
+
+        /// <summary>Builds a review agent with a configurable quotation to exercise literal repair.</summary>
         public FactReviewFakeAgent Fake(string quote = "paraphrased") => new() { Result = new() {
             Additions = [new("Alice owns delivery.", "alice", "Person", quote, "Clarification")] } };
+
+        /// <summary>Runs the real planner against the fixture scope and the scripted review agent.</summary>
         public Task<TimelineFactReviewPlan> Plan(ProjectTimelineDbContext db, FactReviewFakeAgent fake) =>
             new TimelineFactReviewPlanner(db, Scope, Actor.Id, false, new TimelineFactOptimizationAgent(fake)).PlanAsync();
     }
 
+    /// <summary>Preserves existing answers while an unresolved native replan creates distinct unanswered followups.</summary>
     [Fact]
     public async Task Actual_review_answers_survive_unresolved_native_replan_with_distinct_unanswered_followups()
     {
@@ -135,6 +164,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks exact frozen input and output forwarding through both freshness checks for either wrapper.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -153,6 +183,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(calls + 1, f.Calls); Assert.Equal(2, checks);
     }
 
+    /// <summary>Checks provider invocation counts when authorization fails before or after the call.</summary>
     [Theory]
     [InlineData(false, 1)]
     [InlineData(false, 2)]
@@ -174,6 +205,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(denyAt, checks); Assert.Equal(denyAt - 1, f.Calls);
     }
 
+    /// <summary>Requires either runner to report a waiting job without retrying or creating facts.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -197,6 +229,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync()); Assert.Empty(await db.TimelineFacts.ToListAsync());
     }
 
+    /// <summary>Checks that retry preserves actual answers and all support while avoiding embeddings.</summary>
     [Fact]
     public async Task Retry_runner_forwards_actual_answers_and_all_support_without_embeddings()
     {
@@ -217,6 +250,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(await f.DraftImageAsync(), JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id)));
     }
 
+    /// <summary>Rejects corrupted actual records or support before invoking the review model.</summary>
     [Theory]
     [InlineData("actual-answer")]
     [InlineData("actual-question")]
@@ -263,6 +297,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(draftBefore, JsonSerializer.Serialize(await db.TimelineFacts.AsNoTracking().SingleAsync(x => x.EntryId == f.Entry.Id)));
     }
 
+    /// <summary>Introduces drift after model output or at a persistence boundary and checks that proof is revalidated.</summary>
     [Theory]
     [InlineData("model")]
     [InlineData("prepare")]
@@ -302,6 +337,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.False(await db.TimelineFactJobs.AnyAsync(x => x.FactId == draft.Id));
     }
 
+    /// <summary>Checks provenance freshness both when staging persisted reconciliation and when saving it.</summary>
     [Theory]
     [InlineData("answer", false)]
     [InlineData("answer", true)]
@@ -344,6 +380,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.Equal(before, after); Assert.Equal("Draft", status); Assert.Equal(revision, actualRevision); Assert.Equal(0, embeddings);
     }
 
+    /// <summary>Rejects attempts to repair changed candidate identity or replace a durable answer through model output.</summary>
     [Theory]
     [InlineData("claim")]
     [InlineData("key")]
@@ -366,6 +403,7 @@ public sealed class TimelineFactClarificationReviewTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Plan(db, fake));
     }
 
+    /// <summary>Preserves separate answer identities even when different review rounds ask identical text.</summary>
     [Fact]
     public async Task Repeated_question_text_retains_distinct_durable_actual_answers_across_review_rounds()
     {
@@ -396,6 +434,7 @@ public sealed class TimelineFactClarificationReviewTests
             snapshot!.Input.Answers.Select(x => ((Guid?)x.Id, (string?)x.Answer)));
     }
 
+    /// <summary>Rejects preparation after scope, revision, source, or extraction reference drift.</summary>
     [Theory]
     [InlineData("source")]
     [InlineData("scope")]
@@ -437,6 +476,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.False(await db.TimelineFactJobs.AnyAsync(x => x.FactId == draft.Id));
     }
 
+    /// <summary>Requires an unambiguous exact match before repairing a clarification quote.</summary>
     [Fact]
     public async Task Ambiguous_exact_identity_never_repairs_clarification_quote()
     {
@@ -462,6 +502,7 @@ public sealed class TimelineFactClarificationReviewTests
         Assert.NotNull(fake.Message); // Full proof is valid; ambiguous identity is not repaired.
     }
 
+    /// <summary>Checks answer identity from generation through review and explicit acceptance.</summary>
     [Fact]
     public async Task Generated_answers_flow_through_normal_review_and_explicit_acceptance_with_durable_identity()
     {

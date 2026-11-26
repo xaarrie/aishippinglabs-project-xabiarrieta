@@ -5,8 +5,10 @@ using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests exact reference resolution and active discovery at the guided fact context boundary.</summary>
 public sealed class TimelineFactGuidedContextResolverTests
 {
+    /// <summary>Shows that a historical match proves original metadata membership, not source completeness or freshness.</summary>
     [Fact]
     public void Historical_lookup_proves_only_original_metadata_membership_not_full_source_or_freshness()
     {
@@ -17,6 +19,7 @@ public sealed class TimelineFactGuidedContextResolverTests
             TimelineFactGuidedContextResolver.Resolve(initial, initial.Anchor, reference, fact with { }));
         Assert.Same(fact, context.Fact);
         var response = Response(initial, true);
+        // Deactivate the fact to distinguish discoverability from proof of original membership.
         var next = Install(initial, response, true);
         Assert.DoesNotContain(reference, TimelineFactGuidedContextResolver.Discover(next, next.Anchor));
         var deactivated = Assert.IsType<TimelineFactGuidedContext.HistoricalContextRequired>(
@@ -30,6 +33,7 @@ public sealed class TimelineFactGuidedContextResolverTests
         Assert.IsType<TimelineFactGuidedContext.Unavailable>(TimelineFactGuidedContextResolver.Resolve(next, next.Anchor, Historical(Fact())));
     }
 
+    /// <summary>Requires the original response and proof to remain resolvable after a virtual output stops being discoverable.</summary>
     [Fact]
     public void Withdrawn_virtual_proof_resolves_exact_original_values_but_is_never_discovered_active()
     {
@@ -58,6 +62,7 @@ public sealed class TimelineFactGuidedContextResolverTests
         Assert.Throws<NotSupportedException>(() => ((IList<TimelineFactGuidedReference>)discovery).Clear());
     }
 
+    /// <summary>Rejects mismatched reference types, unknown IDs, and foreign anchors rather than guessing by value.</summary>
     [Fact]
     public void Typed_namespaces_unknown_identity_and_foreign_anchors_never_fall_back_to_text_or_guid_guessing()
     {
@@ -84,6 +89,7 @@ public sealed class TimelineFactGuidedContextResolverTests
         Assert.Throws<ArgumentException>(() => TimelineFactGuidedContextResolver.Discover(state, foreign));
     }
 
+    /// <summary>Uses reflection to protect the internal value model from persistence, agent, and readiness concerns.</summary>
     [Fact]
     public void Value_boundary_has_no_persistence_native_agent_delivery_or_readiness_dependencies()
     {

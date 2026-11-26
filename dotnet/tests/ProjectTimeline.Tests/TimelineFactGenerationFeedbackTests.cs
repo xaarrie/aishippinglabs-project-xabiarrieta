@@ -13,22 +13,33 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests durable generation feedback, its successor-only scope, and the boundary between feedback and evidence.</summary>
 public sealed class TimelineFactGenerationFeedbackTests
 {
+    /// <summary>Replays the provider script without network access.</summary>
+    /// <param name="reply">Builds a response to the captured provider request.</param>
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
+        /// <summary>Routes a native HTTP request to the local reply builder.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         { ct.ThrowIfCancellationRequested(); return Task.FromResult(reply(request)); }
     }
+    /// <summary>Owns the generation and captures provider payloads across feedback rounds and retries.</summary>
     private sealed class Fixture
     {
         private readonly string database = Guid.NewGuid().ToString();
+
+        /// <summary>Opens a fresh guarded context over the fixture store.</summary>
         public ProjectTimelineDbContext Db() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(database).Options);
+
+        /// <summary>Reopens the model without normal save guards so tests can seed malformed persisted state.</summary>
         public DbContext Raw()
         {
             using var db = Db();
             return new(new DbContextOptionsBuilder().UseInMemoryDatabase(database).UseModel(db.Model).Options);
         }
+
+        /// <summary>Identifies the exact source scope for feedback and generation operations.</summary>
         public TimelineFactScope Scope => new(Project.Id, Timeline.Id, Entry.Id);
         public User Actor = new() { Email = "feedback@example.test", DisplayName = "Writer", PasswordHash = "test" };
         public Project Project = new() { Code = "P", Name = "Project" };
@@ -42,7 +53,11 @@ public sealed class TimelineFactGenerationFeedbackTests
         public string? Citation = null;
         public Func<Task>? During = null;
         public List<JsonElement> Payloads = [];
+
+        /// <summary>Creates a processing worker over the scripted native provider.</summary>
         public TimelineFactProcessing Worker => new(Db, Provider);
+
+        /// <summary>Provides the real native extraction pipeline backed by configurable scripted replies.</summary>
         public TimelineFactOpenAIProvider Provider
         {
             get
@@ -70,6 +85,8 @@ public sealed class TimelineFactGenerationFeedbackTests
                 return new(new TimelineFactExtractionAgent(client), new TimelineFactSemanticVerifierAgent(client), client);
             }
         }
+
+        /// <summary>Creates the source through the timeline service and saves its queued generation ID.</summary>
         public async Task Initialize()
         {
             await using var db = Db();
@@ -78,7 +95,11 @@ public sealed class TimelineFactGenerationFeedbackTests
             Entry = await new TimelineService(db).AddEntryAsync(Timeline.Id, Actor.Id, "Delivery", "Delivery is planned.", default);
             JobId = await db.TimelineFactJobs.Select(x => x.Id).SingleAsync();
         }
+
+        /// <summary>Processes the currently selected job.</summary>
         public Task<string> Run() => Worker.ProcessAsync(JobId, "feedback-worker");
+
+        /// <summary>Answers the current persisted clarification using the normal application service.</summary>
         public async Task Answer()
         {
             await using var db = Db();
@@ -86,9 +107,12 @@ public sealed class TimelineFactGenerationFeedbackTests
             await new TimelineFactApplication(db, () => throw new Exception("Answer saves never construct agents."), Worker)
                 .AnswerClarificationAsync(Entry.Id, row.Id, Actor.Id, false, new(JobId, "Alice owns delivery."));
         }
+
+        /// <summary>Requests an explicit successor and tracks that job for subsequent processing.</summary>
         public async Task Resume() => JobId = await Worker.RequestGenerationAsync(Scope, Actor.Id, false, true, JobId);
     }
 
+    /// <summary>Checks that rejection and clarification end the attempt without retry or partial proposal publication.</summary>
     [Theory]
     [InlineData(false, "Failed")]
     [InlineData(true, "AwaitingClarification")]
@@ -118,6 +142,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Equal(!questions, state.CanRegenerate);
     }
 
+    /// <summary>Passes only the exact predecessor feedback to the next generation, outside its evidence catalogue.</summary>
     [Fact]
     public async Task Explicit_successor_receives_only_exact_predecessor_feedback_outside_evidence_and_freeze_preserves_it()
     {
@@ -170,14 +195,21 @@ public sealed class TimelineFactGenerationFeedbackTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => new TimelineFactService(verify).AcceptAsync(f.Scope, f.JobId, f.Actor.Id, false));
     }
 
+    /// <summary>Implements only the older extraction contract to exercise feedback compatibility.</summary>
     private sealed class LegacyProvider : ITimelineFactProvider
     {
+        /// <summary>Identifies the legacy provider in extraction records.</summary>
         public string ExtractionModel => "legacy";
+
+        /// <summary>Supplies candidates through the legacy extraction entry point.</summary>
         public Task<IReadOnlyList<TimelineFactCandidate>> ExtractAsync(TimelineFactExtraction source, CancellationToken ct) =>
             throw new Exception("A nonaware provider must not be invoked with feedback.");
+
+        /// <summary>Rejects embedding, which is outside the feedback workflow.</summary>
         public Task<float[]> EmbedAsync(string claim, CancellationToken ct) => throw new NotSupportedException();
     }
 
+    /// <summary>Persists human rounds independently of agents and preserves the frozen input when a fresh worker retries.</summary>
     [Fact]
     public async Task Multiple_human_rounds_save_without_agents_and_restarted_retry_preserves_frozen_input()
     {
@@ -207,6 +239,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Equal(f.Entry.Content, (await verify.TimelineEntries.SingleAsync()).Content);
     }
 
+    /// <summary>Rejects predecessor feedback IDs as successor citations regardless of the model verdict.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -221,6 +254,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Empty(await db.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Checks that final feedback storage revalidates the lease, source revision, and author together.</summary>
     [Theory]
     [InlineData("lease", false)]
     [InlineData("expired", true)]
@@ -245,6 +279,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Empty(await verify.TimelineEntryClarifications.ToListAsync()); Assert.Empty(await verify.TimelineFactProposals.ToListAsync());
     }
 
+    /// <summary>Rejects changes that would forge, remove, or improperly carry durable feedback.</summary>
     [Theory]
     [InlineData("replace")]
     [InlineData("clear")]
@@ -266,6 +301,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => db.SaveChangesAsync());
     }
 
+    /// <summary>Checks that restoring source text does not cause a lookup of older feedback by hash.</summary>
     [Fact]
     public async Task Source_edit_restoration_does_not_search_historical_feedback_by_hash()
     {
@@ -279,6 +315,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.NotNull((await verify.TimelineFactJobs.SingleAsync(x => x.Id == oldId)).ExtractionFeedbackJson);
     }
 
+    /// <summary>Rejects altered feedback or predecessor identity before native execution.</summary>
     [Theory]
     [InlineData("feedback")]
     [InlineData("predecessor")]
@@ -298,6 +335,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Equal("Retry", await f.Run()); Assert.Equal(2, f.Calls);
     }
 
+    /// <summary>Checks that feedback does not carry forward transitively after an approved predecessor.</summary>
     [Fact]
     public async Task Approved_predecessor_does_not_reexport_feedback_from_its_own_older_input()
     {
@@ -324,6 +362,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.False(await db.TimelineFactJobs.AnyAsync(x => x.Id == successor.Id));
     }
 
+    /// <summary>Rejects incomplete or invalid feedback identity and output at the codec boundary.</summary>
     [Theory]
     [InlineData("version")]
     [InlineData("generation")]
@@ -354,6 +393,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Throws<TimelineFactConflictException>(() => TimelineExtractionFeedbackCodec.Decode(new string('x', TimelineExtractionFeedbackCodec.MaxJsonLength + 1)));
     }
 
+    /// <summary>Checks offline that the additive nullable column agrees with both the frozen and current models.</summary>
     [Fact]
     public void Migration_is_one_nullable_column_with_frozen_target_and_snapshot_agreement_offline()
     {

@@ -7,14 +7,21 @@ using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests bounded, explicitly projected delivery of retained virtual proof in a guided conversation.</summary>
 public sealed class TimelineFactGuidedContextDeliveryTests
 {
+    /// <summary>Uses the expected property name for the default or web JSON naming policy.</summary>
     private static string WireName(string name, bool web) => web ? JsonNamingPolicy.CamelCase.ConvertName(name) : name;
+
+    /// <summary>Builds a virtual reference from the original proof's output ID.</summary>
     private static TimelineFactGuidedReference.Virtual Virtual(TimelineFactGuidedOutputProof proof) => new(proof.Id);
+
+    /// <summary>Requests a virtual proof and requires a prepared result rather than an unavailable return.</summary>
     private static TimelineFactGuidedContextReturn.Prepared Prepared(TimelineFactGuidedContextDelivery delivery,
         TimelineFactGuidedEffectiveState state, TimelineFactGuidedOutputProof proof)
         => Assert.IsType<TimelineFactGuidedContextReturn.Prepared>(delivery.PrepareReturn(state, Virtual(proof)));
 
+    /// <summary>Builds two outputs with an invalidation and distinct imported and guided answer provenance.</summary>
     private static (TimelineFactGuidedEffectiveState State, TimelineFactGuidedResponse Response) Fixture()
     {
         var initial = TimelineFactGuidedEffectiveState.Empty(Anchor());
@@ -22,6 +29,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         var fact = anchor.OriginalFacts[0];
         var reference = new TimelineFactGuidedAnswerReference("GUIDED", anchor.Baseline.Identity.OwnerId,
             anchor.SessionId, anchor.Baseline.CandidateIds[1], 3, Guid.NewGuid(), Guid.NewGuid());
+        // Give the second output both origin types and keep its index distinct from the invalidation cause.
         var evidence = new TimelineFactGuidedOutputEvidence(1, ["Answer:original:4:13", "Entry:Content:2:13"],
             [new("imported", "Answer", "EXTRACTION:original", 4, 13, "literal quote")],
             [new(reference, 2, 13, "literal quote")], JsonSerializer.SerializeToElement(new { original = new[] { 1, 2 } }));
@@ -37,6 +45,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         return (Install(initial, response, true), response);
     }
 
+    /// <summary>Checks that a historical metadata lookup requires separate source delivery rather than producing virtual proof.</summary>
     [Fact]
     public void Historical_metadata_requires_source_context_instead_of_successful_delivery()
     {
@@ -53,6 +62,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Equal(new[] { "FactId" }, result.GetType().GetProperties().Select(x => x.Name));
     }
 
+    /// <summary>Checks preservation of literal origins, guided ownership, and the original local cause mapping.</summary>
     [Fact]
     public void Selected_original_proof_preserves_literal_origins_guided_owner_and_original_local_cause_mapping()
     {
@@ -91,6 +101,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Same(payload, Assert.Single(delivery.PreparedReturns));
     }
 
+    /// <summary>Checks that the explicit wire shape excludes the anchor and unrelated catalogue data.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -116,6 +127,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
             Assert.DoesNotContain("\"" + WireName(forbidden, web) + "\":", json.GetRawText());
     }
 
+    /// <summary>Checks the namespace and original output ID of virtual invalidation targets.</summary>
     [Fact]
     public void Virtual_intent_targets_have_explicit_namespace_and_original_output_identity()
     {
@@ -133,6 +145,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Equal(response.Outputs[0].Id, mapping.Cause);
     }
 
+    /// <summary>Retains proof after withdrawal but limits repeat delivery to the same conversation.</summary>
     [Fact]
     public void Withdrawn_proof_resolves_but_is_not_active_and_repeats_are_conversation_local()
     {
@@ -161,6 +174,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Empty(withdrawn.ActiveOutputs);
     }
 
+    /// <summary>Rejects matching values from a different anchor rather than using them to resolve an original reference.</summary>
     [Fact]
     public void Lookalike_anchor_with_same_session_and_values_cannot_resolve_known_original_references()
     {
@@ -172,6 +186,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Empty(delivery.PreparedReturns);
     }
 
+    /// <summary>Requires separate full deliveries for distinct responses even when claim and indices match.</summary>
     [Fact]
     public void Same_claim_batch_and_local_index_in_different_responses_require_distinct_full_returns()
     {
@@ -192,6 +207,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Equal(2, delivery.PreparedReturns.Count);
     }
 
+    /// <summary>Checks that unavailable requests cannot create or borrow successful delivery records.</summary>
     [Theory]
     [InlineData("historical-output-guid")]
     [InlineData("virtual-historical-guid")]
@@ -226,6 +242,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Equal(first.ReturnId, Prepared(delivery, state, original).Payload.PreviousSuccessfulReturnId);
     }
 
+    /// <summary>Accepts exact serialized byte sizes under both naming policies without tracking an oversized return.</summary>
     [Fact]
     public void Exact_default_and_web_byte_boundary_is_inclusive_and_one_byte_less_fails_without_tracking()
     {
@@ -243,6 +260,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.NotNull(Prepared(smaller, state, response.Outputs[0]).Payload.Proof); // Failure did not poison another output.
     }
 
+    /// <summary>Rejects excessive proof bytes rather than truncating them or damaging prior delivery records.</summary>
     [Fact]
     public void Oversized_proof_preserves_prior_success_and_original_source_without_truncation()
     {
@@ -262,6 +280,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Equal(first.ReturnId, Prepared(delivery, next, response.Outputs[1]).Payload.PreviousSuccessfulReturnId);
     }
 
+    /// <summary>Requires depth overflow at serialization to fail atomically even for valid frozen provenance.</summary>
     [Fact]
     public void Valid_frozen_json_provenance_can_exceed_wire_depth_and_failure_is_atomic()
     {
@@ -281,6 +300,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Equal(first.ReturnId, Prepared(delivery, next, response.Outputs[1]).Payload.PreviousSuccessfulReturnId);
     }
 
+    /// <summary>Checks immutable collections and independent JSON snapshots in returned proof.</summary>
     [Fact]
     public void Returned_collections_and_json_are_deeply_immutable_and_do_not_mutate_original_state()
     {
@@ -308,6 +328,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         Assert.Single(state.SelectedIntents);
     }
 
+    /// <summary>Rejects byte limit settings that remove or raise the built-in ceiling.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(131073)]
@@ -315,6 +336,7 @@ public sealed class TimelineFactGuidedContextDeliveryTests
         => Assert.Throws<ArgumentOutOfRangeException>(() => new TimelineFactGuidedContextDelivery(Anchor(),
             new() { MaximumToolReplyBytes = bytes }));
 
+    /// <summary>Checks collection immutability through the exposed list interfaces.</summary>
     private static void ReadOnly<T>(IReadOnlyList<T> values)
         => Assert.Throws<NotSupportedException>(() => ((IList<T>)values).Clear());
 }

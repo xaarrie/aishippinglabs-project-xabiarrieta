@@ -4,8 +4,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests one-time guided operation leases, ordered progress, and cancellation fences.</summary>
 public sealed class TimelineFactGuidedSessionTransitionTests
 {
+    /// <summary>Allows only one reservation to win and rejects results from its disposed lease.</summary>
     [Fact]
     public void Parallel_reservations_have_one_winner_and_disposed_leases_cannot_publish()
     {
@@ -28,6 +30,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.True(h.Publish(next));
     }
 
+    /// <summary>Binds reservations and publication to the exact caller, version, candidate, and live lease.</summary>
     [Fact]
     public void Every_reservation_and_publication_requires_exact_authority_version_candidate_and_live_lease()
     {
@@ -72,6 +75,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.Null(h.Store.ReserveOperation(h.Handle, h.Baseline, 0, h.Baseline.CandidateIds[1]));
     }
 
+    /// <summary>Keeps the cursor on unresolved work and confirms a resolved candidate at most once, in order.</summary>
     [Fact]
     public void Trusted_unresolved_outcomes_hold_the_cursor_and_resolution_confirms_in_order_at_most_once()
     {
@@ -98,6 +102,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.Null(h.Store.ReserveOperation(h.Handle, h.Baseline, 6, h.First));
     }
 
+    /// <summary>Checks that competing publishers can consume a live lease only once.</summary>
     [Fact]
     public void Parallel_publications_consume_the_lease_exactly_once()
     {
@@ -110,6 +115,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.Equal(new[] { h.First }, h.Progress.ConfirmedCandidates);
     }
 
+    /// <summary>Checks that callers cannot mutate session progress through a returned snapshot.</summary>
     [Fact]
     public void Progress_is_a_defensive_immutable_snapshot_not_a_mutable_cursor()
     {
@@ -128,6 +134,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.Equal(h.Baseline.CandidateIds[1], after.CurrentCandidate);
     }
 
+    /// <summary>Checks late-result rejection and linking to a session or lease that is already canceled.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("expire")]
@@ -155,6 +162,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         if (reason != "caller") Assert.True(h.Session.Lifetime.IsCancellationRequested);
     }
 
+    /// <summary>Requires a new versioned lease after caller cancellation without confirming the pending candidate.</summary>
     [Fact]
     public void Caller_cancellation_does_not_confirm_and_retry_requires_a_fresh_versioned_lease()
     {
@@ -178,6 +186,7 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.Empty(h.Progress.ConfirmedCandidates);
     }
 
+    /// <summary>Checks that the original token and live membership govern publication even while linked callbacks are blocked.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("expire")]
@@ -208,42 +217,73 @@ public sealed class TimelineFactGuidedSessionTransitionTests
         Assert.True(lease.Lifetime.IsCancellationRequested);
     }
 
+    /// <summary>Owns two ordered candidates and exposes the real store operations used in transition tests.</summary>
     private sealed class Harness : IDisposable
     {
+        /// <summary>Controls the expiry boundary without waiting on wall time.</summary>
         public Clock Clock { get; } = new();
+
+        /// <summary>Holds the live registration and serializes transitions.</summary>
         public TimelineFactGuidedSessionStore Store { get; }
+
+        /// <summary>Supplies fixed durable provenance and ordered candidate identities.</summary>
         public TimelineFactGuidedBaseline Baseline { get; } = new(new(Guid.NewGuid(),
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()), 4, "source", "Draft", DateTime.UnixEpoch,
             Guid.NewGuid(), 1, Guid.NewGuid(), 2, 1, "result", "input", "{}", "[]", new(1, 0, "Completed")),
             [Guid.NewGuid(), Guid.NewGuid()]);
+
+        /// <summary>Provides the capability returned by registration.</summary>
         public TimelineFactGuidedSessionHandle Handle { get; }
+
+        /// <summary>Provides the original session and its cancellation lifetime.</summary>
         public TimelineFactGuidedSession Session { get; }
+
+        /// <summary>Identifies the first candidate in the registered order.</summary>
         public TimelineFactGuidedCandidateId First => Baseline.CandidateIds[0];
+
+        /// <summary>Reads a fresh snapshot using the original binding.</summary>
         public TimelineFactGuidedProgress Progress => Assert.IsType<TimelineFactGuidedProgress>(Store.GetProgress(Handle, Baseline));
+
+        /// <summary>Registers the fixture baseline and captures its session.</summary>
         public Harness()
         {
             Store = new(2, TimeSpan.FromMinutes(20), Clock);
             Handle = Store.Register(Baseline);
             Session = Store.Find(Handle, Baseline)!;
         }
+
+        /// <summary>Reserves the first candidate at the requested version and requires a real operation lease.</summary>
         public TimelineFactGuidedOperation Reserve(long version = 0, CancellationToken caller = default) =>
             Assert.IsType<TimelineFactGuidedOperation>(Store.ReserveOperation(Handle, Baseline, version, First, caller));
+
+        /// <summary>Publishes the outcome using the version and candidate carried by the supplied lease.</summary>
         public bool Publish(TimelineFactGuidedOperation lease, TimelineFactGuidedTrustedOutcome outcome = TimelineFactGuidedTrustedOutcome.Resolved) =>
             Store.PublishTrustedOutcome(Handle, Baseline, lease.Version, lease.Candidate, lease, outcome);
+
+        /// <summary>Ends the registration through cancellation, disposal, or expiry.</summary>
         public void Retire(string reason)
         {
             if (reason == "cancel") Assert.True(Store.Cancel(Handle, Baseline));
             else if (reason == "dispose") Store.Dispose();
             else { Clock.Advance(TimeSpan.FromMinutes(20)); Assert.Equal(1, Store.Cleanup()); }
         }
+
+        /// <summary>Disposes the session store and its remaining lifetimes.</summary>
         public void Dispose() => Store.Dispose();
     }
 
+    /// <summary>Supplies thread-safe synthetic time for concurrent lease tests.</summary>
     private sealed class Clock : TimeProvider
     {
         private long ticks;
+
+        /// <summary>Reports timestamps in duration ticks.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Reads the current synthetic timestamp atomically.</summary>
         public override long GetTimestamp() => Interlocked.Read(ref ticks);
+
+        /// <summary>Advances the timestamp atomically.</summary>
         public void Advance(TimeSpan duration) => Interlocked.Add(ref ticks, duration.Ticks);
     }
 }

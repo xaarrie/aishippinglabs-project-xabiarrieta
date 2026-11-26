@@ -4,8 +4,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Tests guided question rounds, atomic answer submission, and retained answer history.</summary>
 public sealed class TimelineFactGuidedSessionQuestionTests
 {
+    /// <summary>Separates answering from confirmation and retains actual answers through followups and candidate advance.</summary>
     [Fact]
     public void Required_rounds_gate_work_answers_never_confirm_and_history_survives_followups_and_advance()
     {
@@ -71,6 +73,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.Equal(h.Baseline.CandidateIds, h.Progress.ConfirmedCandidates);
     }
 
+    /// <summary>Requires the original registration and exact current candidate, round, and version for answer work.</summary>
     [Fact]
     public void Answers_and_views_require_exact_owner_capability_baseline_version_candidate_and_current_round()
     {
@@ -110,6 +113,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.True(h.Answer(input));
     }
 
+    /// <summary>Rejects incomplete or invalid answers as a unit without replacing stored answers.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("empty-array")]
@@ -153,6 +157,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.Equal(actual, h.View.Answers);
     }
 
+    /// <summary>Rejects invalid questions without consuming the live lease or updating progress.</summary>
     [Theory]
     [InlineData("empty")]
     [InlineData("count")]
@@ -183,6 +188,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.False(h.Publish(lease, ["replay?"]));
     }
 
+    /// <summary>Checks that the character budget applies to the question array, not its wrapper or accumulated history.</summary>
     [Fact]
     public void Question_array_character_limits_exclude_round_envelopes_and_cumulative_history()
     {
@@ -203,6 +209,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.True(h.Publish(lease, [new string('q', 2000)]));
     }
 
+    /// <summary>Checks that late question publication still requires live membership and the original lifetime.</summary>
     [Theory]
     [InlineData("lease")]
     [InlineData("caller")]
@@ -228,6 +235,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.Empty(retained.Answers);
     }
 
+    /// <summary>Checks cancellation precedence while callbacks delay notification to a linked token.</summary>
     [Theory]
     [InlineData("caller")]
     [InlineData("cancel")]
@@ -260,6 +268,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.Empty(retained.Rounds);
     }
 
+    /// <summary>Checks that a previously issued question view cannot replace live authority for submitting answers.</summary>
     [Theory]
     [InlineData("caller")]
     [InlineData("cancel")]
@@ -282,6 +291,7 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         if (reason == "caller") Assert.True(h.Answer(input));
     }
 
+    /// <summary>Allows only one complete round submission to win while retaining a distinct ID for each answer.</summary>
     [Fact]
     public void Concurrent_complete_round_submissions_have_one_winner_and_preserve_distinct_actual_answer_ids()
     {
@@ -300,45 +310,76 @@ public sealed class TimelineFactGuidedSessionQuestionTests
         Assert.Empty(h.Progress.ConfirmedCandidates);
     }
 
+    /// <summary>Registers a two-candidate session and drives real question, answer, and resolution transitions.</summary>
     private sealed class Harness : IDisposable
     {
         private readonly Clock clock = new();
+
+        /// <summary>Owns the in-memory round state and operation leases.</summary>
         public TimelineFactGuidedSessionStore Store { get; }
+
+        /// <summary>Defines the original owner, source, and two-candidate order.</summary>
         public TimelineFactGuidedBaseline Baseline { get; } = new(new(Guid.NewGuid(),
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()), 4, "source", "Draft", DateTime.UnixEpoch,
             Guid.NewGuid(), 1, Guid.NewGuid(), 2, 1, "result", "input", "{}", "[]", new(1, 0, "Completed")),
             [Guid.NewGuid(), Guid.NewGuid()]);
+
+        /// <summary>Holds the session capability returned by the store.</summary>
         public TimelineFactGuidedSessionHandle Handle { get; }
+
+        /// <summary>Holds the original session for cancellation and retirement checks.</summary>
         public TimelineFactGuidedSession Session { get; }
+
+        /// <summary>Identifies the first registered candidate.</summary>
         public TimelineFactGuidedCandidateId First => Baseline.CandidateIds[0];
+
+        /// <summary>Reads the currently published progress.</summary>
         public TimelineFactGuidedProgress Progress => Store.GetProgress(Handle, Baseline)!;
+
+        /// <summary>Reads the current unanswered round and retained history.</summary>
         public TimelineFactGuidedQuestionView View => Store.GetQuestions(Handle, Baseline)!;
+
+        /// <summary>Registers the baseline and captures the original live session.</summary>
         public Harness()
         {
             Store = new(2, TimeSpan.FromMinutes(20), clock);
             Handle = Store.Register(Baseline);
             Session = Store.Find(Handle, Baseline)!;
         }
+
+        /// <summary>Reserves a lease for the current version and candidate.</summary>
         public TimelineFactGuidedOperation Reserve(CancellationToken caller = default) =>
             Assert.IsType<TimelineFactGuidedOperation>(Store.ReserveOperation(Handle, Baseline, Progress.Version,
                 Progress.CurrentCandidate!.Value, caller));
+
+        /// <summary>Attempts to publish the supplied question array under the exact lease.</summary>
         public bool Publish(TimelineFactGuidedOperation lease, string[]? texts) => Store.PublishTrustedQuestions(
             Handle, Baseline, lease.Version, lease.Candidate, lease, texts);
+
+        /// <summary>Reserves a lease and requires a successful question publication.</summary>
         public void Ask(params string[] texts)
         {
             using var lease = Reserve();
             Assert.True(Publish(lease, texts));
         }
+
+        /// <summary>Builds one answer per unanswered question in the chosen view.</summary>
         public TimelineFactGuidedAnswerInput[] Inputs(string text = "answer", TimelineFactGuidedQuestionView? view = null) =>
             (view ?? View).UnansweredRound!.Questions.Select(x => new TimelineFactGuidedAnswerInput(x.Id, text)).ToArray();
+
+        /// <summary>Submits the payload for the current candidate at the current question-view version.</summary>
         public bool Answer(TimelineFactGuidedAnswerInput[]? input) => Store.SubmitAnswers(Handle, Baseline,
             View.Version, Progress.CurrentCandidate!.Value, input);
+
+        /// <summary>Publishes an explicit resolved outcome, separately from answering questions.</summary>
         public void Resolve()
         {
             using var lease = Reserve();
             Assert.True(Store.PublishTrustedOutcome(Handle, Baseline, lease.Version, lease.Candidate, lease,
                 TimelineFactGuidedTrustedOutcome.Resolved));
         }
+
+        /// <summary>Retires the session through explicit cancellation, disposal, or expiry cleanup.</summary>
         public void Retire(string reason)
         {
             if (reason == "cancel") Assert.True(Store.Cancel(Handle, Baseline));
@@ -349,14 +390,23 @@ public sealed class TimelineFactGuidedSessionQuestionTests
                 Assert.Equal(1, Store.Cleanup());
             }
         }
+
+        /// <summary>Releases the session store and its registrations.</summary>
         public void Dispose() => Store.Dispose();
     }
 
+    /// <summary>Moves fixture time directly to the expiry boundary on demand.</summary>
     private sealed class Clock : TimeProvider
     {
         private long ticks;
+
+        /// <summary>Reports timestamps in duration ticks.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Returns the current synthetic timestamp.</summary>
         public override long GetTimestamp() => ticks;
+
+        /// <summary>Advances by the fixture's twenty-minute expiry interval.</summary>
         public void Advance() => ticks += TimeSpan.FromMinutes(20).Ticks;
     }
 }

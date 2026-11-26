@@ -7,8 +7,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Measures the request-cost impact of changes to the fact review policy and tool descriptions.</summary>
 public sealed class TimelineFactBudgetCostTests
 {
+    /// <summary>Isolates the prompt delta from the tool-description delta in the serialized review request.</summary>
     [Fact]
     public async Task Actual_serialized_request_accounts_for_review_policy_prompt_and_tool_description_delta()
     {
@@ -18,6 +20,8 @@ public sealed class TimelineFactBudgetCostTests
         var current = request.Options.ChatOptions.Clone();
         current.Instructions = request.Instructions;
         current.Tools = request.Tools;
+
+        // Swap only the policy paragraph to isolate its contribution before changing the tools.
         const string currentLimits = "At most 20 queries per batch; 60 shared reads (60 remaining). Seeds and failed uncached query/fetch/expand attempts count; cache hits spend no reads.\nAt most four search attempts across the entire operation, including seeds, cached and invalid searches. BudgetExceeded is terminal and supplies no evidence.";
         const string previousLimits = "Search in batches of up to 20 queries.\nThe shared budget is 60 counted backend-read attempts total, with 60 remaining at model start.\nThis is not a count of SDK tool invocations. The planner's seed-context read is already counted.\nEach uncached query and each fetch_facts/fetch_fact_contexts/expand_current_source attempt consumes one read, including failed backend attempts.";
         Assert.Contains(currentLimits, request.Instructions, StringComparison.Ordinal);
@@ -37,6 +41,8 @@ public sealed class TimelineFactBudgetCostTests
             };
             previousTools.Add(AIFunctionFactory.CreateDeclaration(function.Name, description, function.JsonSchema, function.ReturnJsonSchema));
         }
+
+        // Save the prompt-only variant before installing the older tool declarations.
         var withOldInstructions = previous.Clone();
         previous.Tools = previousTools;
         ChatMessage[] messages = [new(ChatRole.User, request.Payload)];

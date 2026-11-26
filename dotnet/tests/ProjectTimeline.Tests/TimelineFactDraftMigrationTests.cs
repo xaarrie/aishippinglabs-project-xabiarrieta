@@ -8,8 +8,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Protects draft status, migration provenance, and visibility across search and review APIs.</summary>
 public sealed class TimelineFactDraftMigrationTests
 {
+    /// <summary>Checks both the CLR draft default and the persisted status mapping.</summary>
     [Fact]
     public void New_fact_defaults_to_draft_and_model_persists_its_status()
     {
@@ -21,6 +23,7 @@ public sealed class TimelineFactDraftMigrationTests
         Assert.NotNull(db.Model.FindEntityType(typeof(TimelineFact))!.FindProperty("Status"));
     }
 
+    /// <summary>Checks the generated upgrade script for provenance preservation and the downgrade for an explicit refusal.</summary>
     [Fact]
     public void Offline_migration_preserves_provenance_and_fails_closed_on_down()
     {
@@ -29,6 +32,7 @@ public sealed class TimelineFactDraftMigrationTests
         Assert.False(db.Database.HasPendingModelChanges());
         var migrations = db.GetService<IMigrationsAssembly>();
         Assert.Equal("20261026000400_FactClarificationAudit", migrations.Migrations.Keys.Last());
+        // Generate both scripts without opening a database connection or applying either migration.
         var migrator = db.GetService<IMigrator>();
         var up = migrator.GenerateScript("20261026000100_ExtractionGenerationFeedback", "20261026000200_PersistedFactDrafts");
         var down = migrator.GenerateScript("20261026000200_PersistedFactDrafts", "20261026000100_ExtractionGenerationFeedback");
@@ -46,6 +50,7 @@ public sealed class TimelineFactDraftMigrationTests
         Assert.DoesNotContain("DROP TABLE", down);
     }
 
+    /// <summary>Checks that search and direct fetch admit only accepted facts from the seeded provenance.</summary>
     [Theory]
     [InlineData("Accepted", true)]
     [InlineData("Draft", false)]
@@ -68,6 +73,7 @@ public sealed class TimelineFactDraftMigrationTests
         Assert.Equal(expected, (await f.Search.FetchAsync([fact.Id])).Any());
     }
 
+    /// <summary>Checks that legacy acceptance links an invalidation to its replacement and rejects a direct status rewrite.</summary>
     [Fact]
     public async Task Legacy_acceptance_invalidates_atomically_and_cannot_forge_status()
     {
@@ -89,6 +95,7 @@ public sealed class TimelineFactDraftMigrationTests
         await Assert.ThrowsAsync<TimelineFactConflictException>(() => f.Db.SaveChangesAsync());
     }
 
+    /// <summary>Shows draft and conflict rows as pending without treating them as active or allowing acceptance.</summary>
     [Theory]
     [InlineData("Draft")]
     [InlineData("Conflict")]
@@ -110,7 +117,9 @@ public sealed class TimelineFactDraftMigrationTests
         var api = new TimelineFactApplication(f.Db, () => throw new Exception("No model call expected"));
         var state = await api.ReadAsync(f.Entry.Id, f.Actor.Id, false);
         Assert.Equal("Pending", state.LifecycleState);
-        Assert.False(state.CanEdit); Assert.False(state.CanGenerate); Assert.False(state.CanRegenerate);
+        Assert.False(state.CanEdit);
+        Assert.False(state.CanGenerate);
+        Assert.False(state.CanRegenerate);
         Assert.Empty(state.Facts);
         Assert.Equal(status, Assert.Single(state.PendingFacts!).Status);
         Assert.Contains(state.Proposals, p => p.ProposalId == generated.Id && p.State == "Generated");

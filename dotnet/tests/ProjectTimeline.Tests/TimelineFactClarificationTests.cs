@@ -25,32 +25,73 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises persisted fact clarification, authenticated historical context, and native search bounds through the API.</summary>
 public sealed class TimelineFactClarificationTests
 {
+    /// <summary>Uses leading and trailing whitespace, CRLF, and a surrogate pair to make evidence rewriting visible.</summary>
     private const string Explanation = "  In 2020, Alice owned delivery.\r\n🧭  ";
+
+    /// <summary>Provides the revised claim independently of the exact explanation literal.</summary>
     private const string RevisedClaim = "Alice owned delivery in 2020.";
 
+    /// <summary>Scripts regeneration and reconciliation replies, including native searches and deliberately invalid outcomes.</summary>
     private sealed class ClarificationTransport : HttpMessageHandler
     {
+        /// <summary>Selects acceptance with invalidation instead of an unresolved conflict.</summary>
         public bool Resolve { get; set; }
+
+        /// <summary>Forces the transport to respond with a rate-limit status.</summary>
         public bool Fail { get; set; }
+
+        /// <summary>Counts every transport attempt, including forced HTTP failures.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Captures the last request input that carried an explanation.</summary>
         public JsonNode? Input { get; private set; }
+
+        /// <summary>Retains raw request bodies so tests can check what reached the native conversation.</summary>
         public List<string> Requests { get; } = [];
+
+        /// <summary>Identifies the historical fact named in the final decision.</summary>
         public Guid PriorId { get; set; }
+
+        /// <summary>Overrides the quote; null echoes the candidate's input quote.</summary>
         public string? SourceQuote { get; set; }
+
+        /// <summary>Selects the provenance kind claimed by the regenerated fact.</summary>
         public string SourceKind { get; set; } = "Entry";
+
+        /// <summary>Supplies the regenerated claim text.</summary>
         public string Claim { get; set; } = RevisedClaim;
+
+        /// <summary>Explains why the scripted unresolved result remains a conflict.</summary>
         public string ConflictReason { get; set; } = "Time scope remains uncertain.";
+
+        /// <summary>Selects a malformed response, refusal, or foreign invalidation fixture.</summary>
         public string? Attack { get; set; }
+
+        /// <summary>Controls how many tool turns the script requests before the final decision.</summary>
         public int SearchAttempts { get; set; } = 1;
+
+        /// <summary>Controls how many initial queries are empty and therefore invalid.</summary>
         public int InvalidQueries { get; set; }
+
+        /// <summary>Uses the wrong JSON argument type on the first search request.</summary>
         public bool InvalidBindingFirst { get; set; }
+
+        /// <summary>Overrides per-turn search text instead of using the candidate claim.</summary>
         public string[]? Queries { get; set; }
+
+        /// <summary>Sets the requested result limit in each normally bound search.</summary>
         public int SearchLimit { get; set; } = 10;
+
+        /// <summary>Runs immediately before the script emits a search tool call.</summary>
         public Action? BeforeSearchReply { get; set; }
+
+        /// <summary>Lets the test introduce drift before the script returns its final decision.</summary>
         public Func<Task>? BeforeFinal { get; set; }
 
+        /// <summary>Routes the explanation-bearing request to regeneration and later requests to search or adjudication.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -84,7 +125,7 @@ public sealed class TimelineFactClarificationTests
                     if (query.Length > 300) query = query[..300];
                     var arguments = InvalidBindingFirst && attempts == 0 ? "{\"query\":42}" : JsonSerializer.Serialize(new { query, limit = SearchLimit });
                     var call = new { id = $"search-{attempts}", type = "function", function = new {
-                        name = "search_accepted_facts", arguments } }; 
+                        name = "search_accepted_facts", arguments } };
                     var toolEnvelope = new { id = "offline", model = "gpt-4o-mini", created = 0,
                         choices = new[] { new { index = 0, finish_reason = "tool_calls", message = new { role = "assistant", content = (string?)null, tool_calls = new[] { call } } } } };
                     return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(toolEnvelope), Encoding.UTF8, "application/json") };
@@ -107,8 +148,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
-    // Instrument only ranked search projections, not source/authorization/revalidation reads.
-    // The injected call executes when each actual matching row is projected by InMemory EF.
+    /// <summary>Counts actual in-memory ranked search projections, excluding source, authorization, and revalidation reads.</summary>
     private sealed class SearchProjectionProbe : IDisposable
     {
         private static readonly ConcurrentDictionary<Guid, SearchProjectionProbe> Active = new();
@@ -116,17 +156,34 @@ public sealed class TimelineFactClarificationTests
         private readonly Guid id = Guid.NewGuid();
         private IDbContextOptions? options;
         private int rows, rewrites;
+
+        /// <summary>Registers the probe under an ID that can be embedded in a query expression.</summary>
         public SearchProjectionProbe() => Active[id] = this;
+
+        /// <summary>Counts matching rows actually materialized by the instrumented projection.</summary>
         public int Rows => Volatile.Read(ref rows);
+
+        /// <summary>Counts projections that were instrumented during compilation.</summary>
         public int Rewrites => Volatile.Read(ref rewrites);
-        public void Attach(IDbContextOptions value) { options = value; Options[value] = this; }
+
+        /// <summary>Associates the probe with the exact context options used by the query.</summary>
+        public void Attach(IDbContextOptions value)
+        {
+            options = value;
+            Options[value] = this;
+        }
+
+        /// <summary>Records one projected row while returning the original claim unchanged.</summary>
         public static string Observe(Guid id, string claim)
         {
             if (Active.TryGetValue(id, out var probe)) Interlocked.Increment(ref probe.rows);
             return claim;
         }
+
+        /// <summary>Instruments ranked hit queries only for contexts registered with a probe.</summary>
         public sealed class Interceptor : IQueryExpressionInterceptor
         {
+            /// <summary>Selects the target query shape and delegates its projection rewrite.</summary>
             public Expression QueryCompilationStarting(Expression queryExpression, QueryExpressionEventData eventData)
             {
                 var shape = queryExpression.ToString();
@@ -136,8 +193,12 @@ public sealed class TimelineFactClarificationTests
                 return new ProjectionVisitor(probe).Visit(queryExpression)!;
             }
         }
+
+        /// <summary>Wraps the hit's claim expression with a value-preserving row counter.</summary>
+        /// <param name="owner">The probe associated with the compiling context.</param>
         private sealed class ProjectionVisitor(SearchProjectionProbe owner) : ExpressionVisitor
         {
+            /// <summary>Rewrites construction of search hits while leaving other expressions unchanged.</summary>
             protected override Expression VisitNew(NewExpression node)
             {
                 var visited = (NewExpression)base.VisitNew(node);
@@ -148,6 +209,8 @@ public sealed class TimelineFactClarificationTests
                 return visited.Update(args);
             }
         }
+
+        /// <summary>Removes the probe from both registries after the test.</summary>
         public void Dispose()
         {
             Active.TryRemove(id, out _);
@@ -155,9 +218,10 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
-    // A unique test model prevents a query compiled before the probe was installed from bypassing it.
+    /// <summary>Prevents previously compiled queries from bypassing an installed probe.</summary>
     public sealed class ProbeModelCacheKeyFactory : IModelCacheKeyFactory
     {
+        /// <summary>Keys the EF model by context instance as well as type and design-time mode.</summary>
         public object Create(DbContext context, bool designTime) => (context.GetType(), context.ContextId.InstanceId, designTime);
     }
 
@@ -165,6 +229,8 @@ public sealed class TimelineFactClarificationTests
     private static readonly IServiceProvider ProbeProvider = new ServiceCollection()
         .AddEntityFrameworkInMemoryDatabase().AddSingleton<IModelCacheKeyFactory, ProbeModelCacheKeyFactory>()
         .AddSingleton<IInterceptor>(new SearchProjectionProbe.Interceptor()).BuildServiceProvider();
+
+    /// <summary>Copies existing options onto the fixture's shared instrumented provider and registers the probe.</summary>
     private static DbContextOptions<ProjectTimelineDbContext> WithProbe(DbContextOptions<ProjectTimelineDbContext> options, SearchProjectionProbe probe)
     {
         var instrumented = new DbContextOptionsBuilder<ProjectTimelineDbContext>(options).UseInternalServiceProvider(ProbeProvider).Options;
@@ -172,12 +238,16 @@ public sealed class TimelineFactClarificationTests
         return instrumented;
     }
 
+    /// <summary>Runs the real fact routes in-process with test authentication and a scripted native transport.</summary>
     private sealed class ApiHost : IAsyncDisposable
     {
         private readonly WebApplication app;
         private readonly HttpClient transport;
+
+        /// <summary>Exposes the test server client with the fixture actor header installed.</summary>
         public HttpClient Client { get; }
 
+        /// <summary>Configures authentication, body limits, the fact routes, and offline agent dependencies.</summary>
         public ApiHost(DbContextOptions<ProjectTimelineDbContext> options, Guid actor, ClarificationTransport handler,
             ICustomAgent? reviewAgent = null)
         {
@@ -193,18 +263,26 @@ public sealed class TimelineFactClarificationTests
                 () => reviewAgent ?? throw new InvalidOperationException("Unexpected legacy agent"), null,
                 () => new CustomOpenAIClient("offline-test", transport)));
             app = builder.Build();
-            app.UseRouting(); app.UseAuthentication(); app.UseAuthorization(); app.UseTimelineFactBodyBounds(); app.MapTimelineFacts();
+            app.UseRouting();
+            app.UseAuthentication();
+            app.UseAuthorization();
+            app.UseTimelineFactBodyBounds();
+            app.MapTimelineFacts();
             app.StartAsync().GetAwaiter().GetResult();
             Client = app.GetTestClient();
             Client.DefaultRequestHeaders.Add("X-Test-Actor", actor.ToString());
         }
 
+        /// <summary>Releases both HTTP clients before disposing the in-process host.</summary>
         public async ValueTask DisposeAsync()
         {
-            Client.Dispose(); transport.Dispose(); await app.DisposeAsync();
+            Client.Dispose();
+            transport.Dispose();
+            await app.DisposeAsync();
         }
     }
 
+    /// <summary>Seeds the prior fact and the conflict that the clarification route will regenerate.</summary>
     private static async Task<(TimelineFactReviewFixture Fixture, TimelineFact Prior, TimelineFact Conflict)> PrepareAsync()
     {
         var f = await TimelineFactReviewFixture.CreateAsync();
@@ -229,6 +307,7 @@ public sealed class TimelineFactClarificationTests
         return (f, prior, await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id));
     }
 
+    /// <summary>Posts the exact explanation to the selected fact's clarification route and reads its JSON result.</summary>
     private static async Task<JsonElement> ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, string explanation = Explanation)
     {
         using var response = await host.Client.PostAsync($"/api/entries/{f.Entry.Id}/fact-reconciliation/{fact.Id}/clarify",
@@ -237,6 +316,7 @@ public sealed class TimelineFactClarificationTests
         return JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Checks that clarification keeps the candidate ID and invalidates the prior fact only for a resolved decision.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -269,6 +349,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that later historical context delivers the full authenticated explanation as evidence.</summary>
     [Fact]
     public async Task Clarified_generated_historical_context_delivers_full_authenticated_explanation()
     {
@@ -373,6 +454,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that exhausted historical delivery returns the public budget result without mutating durable state.</summary>
     [Fact]
     public async Task Clarified_historical_exhausted_delivery_returns_public_budget_without_durable_changes()
     {
@@ -415,6 +497,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks historical wire overflow through the mapped HTTP route against a complete before-and-after snapshot.</summary>
     [Fact]
     public async Task Clarified_historical_overflow_fails_on_full_http_route_without_durable_changes()
     {
@@ -470,6 +553,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Reads fresh durable state in a stable JSON projection for no-effects comparisons.</summary>
     private static async Task<string> FullSnapshotAsync(DbContextOptions<ProjectTimelineDbContext> options)
     {
         var existing = await TimelineFactPersistedReconciliationTests.SerializationSnapshotAsync(options);
@@ -482,6 +566,7 @@ public sealed class TimelineFactClarificationTests
         });
     }
 
+    /// <summary>Rejects a save when required accompanying clarification changes have been suppressed.</summary>
     [Theory]
     [InlineData("candidate", "Claim")]
     [InlineData("candidate", "Status")]
@@ -511,6 +596,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that a new clarification does not replay the previous explanation in native requests.</summary>
     [Fact]
     public async Task Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
     {
@@ -559,6 +645,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that the regenerated candidate supplies the search input before the conflict is saved.</summary>
     [Fact]
     public async Task Regenerated_candidate_drives_real_scoped_search_before_conflict_is_saved()
     {
@@ -587,6 +674,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that a fifth native search yields the public budget marker and no durable effects.</summary>
     [Fact]
     public async Task Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect()
     {
@@ -610,6 +698,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Counts an invalid query toward the four attempts and keeps the fifth from returning tool evidence or writing.</summary>
     [Fact]
     public async Task Four_search_attempts_include_invalid_query_and_fifth_has_no_tool_result_or_write()
     {
@@ -631,6 +720,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Counts actual projected database rows to distinguish rejected attempts from executed reads.</summary>
     [Theory]
     [InlineData("valid", 4)]
     [InlineData("invalid-query", 3)]
@@ -667,6 +757,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Seeds facts on both sides of the conflict entry for search-scope and ordering checks.</summary>
     private static async Task<(TimelineFactReviewFixture Fixture, TimelineFact Conflict, TimelineFact[] Earlier, TimelineFact Later)> PrepareSearchBoundaryAsync()
     {
         var f = await TimelineFactReviewFixture.CreateAsync();
@@ -707,6 +798,7 @@ public sealed class TimelineFactClarificationTests
         return (f, conflict, earlier, later);
     }
 
+    /// <summary>Checks the ten-result query cap and the distinct-hit bound for overlapping and disjoint searches.</summary>
     [Theory]
     [InlineData(false, 40)]
     [InlineData(true, 20)]
@@ -747,6 +839,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Rejects all effects after any delivered fact or its source changes, even when the reply did not cite it.</summary>
     [Theory]
     [InlineData("fact")]
     [InlineData("source")]
@@ -793,6 +886,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that an invalid native tool binding cannot authorize a clarification write.</summary>
     [Fact]
     public async Task Invalid_native_tool_binding_never_authorizes_a_write()
     {
@@ -811,6 +905,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Requires the whole clarification to fail when a delivered hit or its source becomes stale.</summary>
     [Theory]
     [InlineData("target")]
     [InlineData("source")]
@@ -839,6 +934,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Excludes later-entry facts from both search results and selection in an earlier entry's scope.</summary>
     [Fact]
     public async Task Later_entry_fact_is_not_returned_or_selectable_by_earlier_scope()
     {
@@ -863,6 +959,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that an unchanged quote retains the actual prior explanation literal.</summary>
     [Fact]
     public async Task Clarification_reuses_literal_prior_explanation_for_unchanged_quote()
     {
@@ -896,6 +993,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks that a later revision does not erase the historical explanation recorded by a no-op.</summary>
     [Fact]
     public async Task Original_version_noop_explanation_remains_evidence_after_a_later_revision()
     {
@@ -961,6 +1059,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Checks support for more than two hundred bounded no-op attempts on the original version.</summary>
     [Fact]
     public async Task Original_version_allows_more_than_two_hundred_bounded_noop_attempts()
     {
@@ -984,6 +1083,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Rejects editing or removing clarification audit evidence and its invalidation cause through public save.</summary>
     [Theory]
     [InlineData("attempt-edit")]
     [InlineData("attempt-delete")]
@@ -1023,6 +1123,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Requires an invalid provider result to leave all stored effects unchanged.</summary>
     [Theory]
     [InlineData("malformed")]
     [InlineData("refusal")]
@@ -1045,6 +1146,7 @@ public sealed class TimelineFactClarificationTests
         }
     }
 
+    /// <summary>Audits an identical repeat without incrementing the revision or adding other durable effects.</summary>
     [Fact]
     public async Task Repeated_identical_clarification_is_audited_without_new_revision_or_effects()
     {

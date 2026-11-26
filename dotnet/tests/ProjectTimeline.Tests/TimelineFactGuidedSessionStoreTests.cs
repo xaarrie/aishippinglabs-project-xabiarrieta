@@ -4,16 +4,21 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises guided-session ownership, defensive snapshots, capacity, and deterministic expiry.</summary>
 public sealed class TimelineFactGuidedSessionStoreTests
 {
     private static readonly TimeSpan Idle = TimeSpan.FromMinutes(20);
+
+    /// <summary>Creates a complete, independently identified owner and generation for store tests.</summary>
     private static TimelineFactGuidedIdentity Identity() => new(Guid.NewGuid(),
         new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()), 4, "source", "Draft", DateTime.UnixEpoch,
         Guid.NewGuid(), 1, Guid.NewGuid(), 2, 1, "result", "input-fingerprint", "{}", "[]",
         new(1, 0, "Completed"));
+    /// <summary>Builds a baseline from the supplied or default identity and candidate order.</summary>
     private static TimelineFactGuidedBaseline Baseline(TimelineFactGuidedIdentity? identity = null,
         IEnumerable<Guid>? ids = null) => new(identity ?? Identity(), ids ?? [Guid.NewGuid(), Guid.NewGuid()]);
 
+    /// <summary>Checks unique registrations and verifies that the in-memory store does not depend on persistence.</summary>
     [Fact]
     public void Registration_is_random_owned_and_has_no_persistence_dependencies()
     {
@@ -35,6 +40,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.Equal(new[] { typeof(int), typeof(TimeSpan), typeof(TimeProvider) }, parameters.Select(x => x.ParameterType));
     }
 
+    /// <summary>Rejects mismatched lookup credentials and identity fields without retiring the valid registration.</summary>
     [Fact]
     public void Wrong_capability_scope_owner_and_every_required_identity_are_denied_without_destroying_the_owner()
     {
@@ -68,6 +74,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.NotNull(store.Find(handle, baseline));
     }
 
+    /// <summary>Checks that caller mutations cannot alter stored candidate order or the original durable identity.</summary>
     [Fact]
     public void Baseline_owns_candidate_order_and_exact_durable_identity_not_caller_collections()
     {
@@ -87,6 +94,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.Throws<NotSupportedException>(() => ((IList<TimelineFactGuidedCandidateId>)arrayBaseline.CandidateIds).Clear());
     }
 
+    /// <summary>Rejects invalid baselines and bounds without exposing evidence in errors.</summary>
     [Fact]
     public void Invalid_baselines_and_store_limits_fail_without_evidence_in_messages()
     {
@@ -114,6 +122,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.NotNull(Baseline(i with { InputJson = null, EffectiveInputFingerprint = null, SupportJson = null }));
     }
 
+    /// <summary>Checks the fixed twenty-minute lifetime from registration despite intervening lookups and constructor settings.</summary>
     [Theory]
     [InlineData(10)]
     [InlineData(60)]
@@ -133,6 +142,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.True(session.Lifetime.IsCancellationRequested);
     }
 
+    /// <summary>Checks that access cannot extend absolute lifetime and that cleanup cancels at the boundary.</summary>
     [Fact]
     public void Absolute_expiry_ignores_access_and_cleanup_cancels_at_the_boundary()
     {
@@ -141,6 +151,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         var baseline = Baseline();
         var handle = store.Register(baseline);
         var session = store.Find(handle, baseline)!;
+        // Touch the session just before expiry to distinguish absolute lifetime from an access-renewed timeout.
         clock.Advance(Idle - TimeSpan.FromSeconds(2));
         Assert.Same(session, store.Find(handle, baseline));
         clock.Advance(TimeSpan.FromSeconds(1));
@@ -153,6 +164,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.False(store.Cancel(handle, baseline));
     }
 
+    /// <summary>Requires capacity pressure to reclaim expired slots without evicting live owners.</summary>
     [Fact]
     public void Capacity_never_evicts_live_sessions_but_registration_purges_expired_slots()
     {
@@ -170,6 +182,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.NotNull(store.Find(next, baseline));
     }
 
+    /// <summary>Checks invalidation on cancellation and disposal even if callbacks reenter or throw.</summary>
     [Fact]
     public void Cancellation_and_disposal_invalidate_access_even_with_reentrant_throwing_callbacks()
     {
@@ -201,6 +214,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.Throws<ObjectDisposedException>(() => store.Cleanup());
     }
 
+    /// <summary>Checks registration, lookup, and cancellation races for consistent ownership and resource cleanup.</summary>
     [Fact]
     public void Concurrent_registration_cancellation_and_lookup_keep_owned_resources_consistent()
     {
@@ -216,6 +230,7 @@ public sealed class TimelineFactGuidedSessionStoreTests
         });
     }
 
+    /// <summary>Checks that ordinary lookup retires an idle slot without a sweep or reconstruction.</summary>
     [Fact]
     public void Lookup_alone_expires_idle_sessions_without_reconstructing_them()
     {
@@ -229,11 +244,18 @@ public sealed class TimelineFactGuidedSessionStoreTests
         Assert.True(lifetime.IsCancellationRequested);
     }
 
+    /// <summary>Lets tests cross expiry boundaries without delays or wall-clock races.</summary>
     private sealed class Clock : TimeProvider
     {
         private long ticks;
+
+        /// <summary>Expresses timestamp frequency in duration ticks.</summary>
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>Returns the manually controlled timestamp.</summary>
         public override long GetTimestamp() => ticks;
+
+        /// <summary>Advances the monotonic test clock by the supplied duration.</summary>
         public void Advance(TimeSpan duration) => ticks += duration.Ticks;
     }
 }
