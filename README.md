@@ -1,0 +1,57 @@
+# Project Memory Timeline
+
+Project Memory Timeline helps a team answer **what is known about a project, where that knowledge came from, and how it changed over time**.
+
+Project knowledge is scattered across conversations and documents. A newer statement can correct an older one, and a fluent answer is not necessarily supported by evidence. This application preserves source entries, extracts source-grounded facts, supports explicit review and corrections, and retrieves still-valid facts to answer questions with citations and coverage warnings.
+
+PostgreSQL is the knowledge base. The main implementation is a **.NET application with a React web interface**, a shared agent framework built over Microsoft Agent Framework, and separate evaluation tools. The Python environment at the repository root is not the main application.
+
+[Español](README-es.md)
+
+## Start here as a reviewer
+
+You do not need an API key to read the code, inspect scenario files, or inspect existing evaluation artifacts. Running live agents and model judges can incur OpenAI charges. Historical reports and synthetic UI examples must not be mistaken for a fresh measurement of agent quality.
+
+| Review question | Evidence available now |
+| --- | --- |
+| How are facts stored, corrected and retrieved? | [Timeline facts](dotnet/docs/timeline-facts.md) |
+| Where are live agent tests described? | [Agent test guide](dotnet/tests/ProjectTimeline.Tests/AgentTests/README.md) |
+| How are judge runs generated? | [Managed judge runner](dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) |
+| How are human and model evaluations compared? | [Evaluation comparison UI](dotnet/docs/evaluation-comparison.md) |
+| How is agent telemetry exported? | [Agent monitoring](dotnet/docs/agent-telemetry-logfire.md) |
+| Where are scenarios? | [Evaluation datasets](Evaluations/) |
+
+## Conceptual flow
+
+```mermaid
+flowchart LR
+    U[User documents and conversations] --> E[Timeline entries]
+    E --> X[Fact extraction and verification]
+    X --> K[(PostgreSQL facts and provenance)]
+    R[Explicit review and corrections] --> K
+    Q[User question] --> S[Authorized retrieval]
+    K --> S
+    S --> A[Answer with citations and coverage warnings]
+```
+
+This is a conceptual flow, not a claim that every model autonomously calls tools. Hosted search retrieval is controlled by the application. Pending review changes are not effective facts until accepted; direct extraction facts can already be effective.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [dotnet/ProjectTimeline.sln](dotnet/ProjectTimeline.sln) | Main application solution |
+| [dotnet/src/](dotnet/src/) | Web applications, business logic, agent framework, persistence and evaluation executables |
+| [dotnet/tests/](dotnet/tests/) | Automated tests, including explicitly gated live-agent tests |
+| [dotnet/docs/](dotnet/docs/) | Existing technical and operational guides |
+| [Evaluations/](Evaluations/) | Judge scenario CSVs and evaluation artifacts |
+| [evals/](evals/) | Evaluation examples and runs; distinguish synthetic examples from measured results |
+| [notebooks/](notebooks/) | Python exploration notebooks |
+| [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) | Python prototype dependencies |
+| [documentation/](documentation/) | Reviewer documentation and translated detailed guides |
+
+## Documentation status and self-evaluation
+
+The reviewer documentation is being completed sequentially. Installation reproduction, database backup restoration, complete agent/schema dictionaries, current evaluation results, and the final rubric score are **not yet verified**. This introduction does not claim those deliverables are complete.
+
+The rubric explicitly mentions a Python project. Reviewers should assess the .NET implementation transparently rather than assume that Python-specific credit applies. Hybrid retrieval is implemented, but implementation alone does not prove it is the best-performing approach.
