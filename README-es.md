@@ -65,20 +65,8 @@ El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicac
 - [Pruebas, jueces y nuevos CSV](documentation/agent-testing-es.md).
 - [Monitorización y feedback](documentation/monitoring-es.md).
 - [Ejecución de búsqueda: resultados parciales](documentation/search-run-es.md).
-- [Evidencia y rúbrica](documentation/evaluation-evidence-es.md).
+- [Evidencia y rúbrica](eval-es.md).
 
-## Resultados sin clave API
+## Evaluación del proyecto
 
-La ejecución solicitada generó **13 respuestas Human y 12 juicios LLM**, pero terminó con **código 2** y está incompleta. Los 12 juicios registrados son Good; **no constituyen una medida de precisión**. No hay etiquetas humanas todavía. La [guía de ejecución](documentation/search-run-es.md) explica cómo abrir la comparación.
-
-Resultados históricos: extracción 23 Good/6 Bad entre 29 capturas; verificación 27 Good/18 Bad entre 45 capturas. Son juicios de modelo, no acuerdo humano ni precisión del corpus completo. Consultá [procedencia y exclusiones](documentation/evaluation-evidence-es.md).
-
-El backup se restauró en una base nueva del host existente: **11 entradas y 134 hechos**. No se verificó instalación completa en máquina limpia ni acceso de un nuevo revisor a las cuentas restauradas. Los adjuntos están fuera del archivo de base.
-
-## Estado y autoevaluación
-
-Estimación condicionada: **13–17/32**, según interpretación de la rúbrica y evidencia efectiva de dashboard/reproducibilidad. Consultá el [desglose](documentation/evaluation-evidence-es.md). No se atribuyen bonos no demostrados por evaluación manual, ground truth humano, ajuste de recuperación, conversión de logs, Compose completo o CI.
-
-Las guías incluyen contratos enlazados y diccionario de 21 tablas; no son una prueba formal de todas las reglas de aplicación. La evaluación de búsqueda sigue parcial por un fallo con diagnóstico oculto. No se reintentó para ocultarlo. Faltan video/capturas de demostración e imágenes del dashboard. Los diagramas Mermaid están incluidos en Markdown; no requieren draw.io.
-
-La rúbrica menciona expresamente Python; no se debe atribuir automáticamente ese crédito a la aplicación .NET. Disponer de búsqueda híbrida tampoco demuestra por sí solo que sea la mejor estrategia.
+La valoración de la rúbrica, resultados, limitaciones y calificación estimada están en [eval-es.md](eval-es.md) ([English](eval.md)).
