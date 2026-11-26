@@ -8,8 +8,11 @@ using Xunit.Abstractions;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks label persistence, strict dataset and CSV validation, and safe save diagnostics.</summary>
+/// <param name="output">xUnit output used to report safe diagnostic classifications.</param>
 public sealed class EvaluationLabelerTests(ITestOutputHelper output)
 {
+    /// <summary>Checks that a Bad click writes a durable CSV even before a category is selected.</summary>
     [Fact]
     public void OneClickBadCreatesDurableCsv()
     {
@@ -22,6 +25,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(1, store.Snapshot.Pending);
     }
 
+    /// <summary>Checks that ordinary metadata remains suitable for joining the CSV back to the original JSONL.</summary>
     [Fact]
     public void OrdinaryMetadataExportsUnchangedForDirectJsonlIdentityJoin()
     {
@@ -38,6 +42,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Single(data.Records, record => record.RunId == cells[2] && record.ScenarioId == cells[3]);
     }
 
+    /// <summary>Checks lossless restart with opaque IDs, duplicate questions, Unicode, and quoted multiline values.</summary>
     [Fact]
     public void RestartRoundTripsOpaqueIdsUnicodeQuotedMultilineMetadataAndDuplicateQuestions()
     {
@@ -68,6 +73,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(3, resumed.Snapshot.Labels[0].Revision);
     }
 
+    /// <summary>Checks selective escaping of spreadsheet-sensitive cells and continued readability of legacy-prefixed CSV.</summary>
     [Theory]
     [InlineData("café 日本語, \"quoted\"\r\nnext", "café 日本語, \"quoted\"\r\nnext")]
     [InlineData("  ordinary text", "  ordinary text")]
@@ -118,6 +124,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(second, migrated.Snapshot.Labels[1]);
     }
 
+    /// <summary>Opens a migrated store and reports only the safe diagnostic for a failed open.</summary>
     private static LabelStore OpenMigratedWithDiagnostic(Func<LabelStore> open, Action<string> report)
     {
         var thread = Environment.CurrentManagedThreadId;
@@ -138,6 +145,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         finally { AppDomain.CurrentDomain.FirstChanceException -= Observe; }
     }
 
+    /// <summary>Rejects unsafe metadata without a protective prefix and preserves the existing label CSV.</summary>
     [Theory]
     [InlineData("=SUM(1,2)")]
     [InlineData("+formula")]
@@ -169,6 +177,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Checks that diagnostics retain the original failure classification without leaking file or data details.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -232,6 +241,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.True(lines.All(line => !line.Contains("private", StringComparison.Ordinal)), "Private content must not be logged.");
     }
 
+    /// <summary>Checks that save diagnostics allowlist the real move site and do not carry across separate saves.</summary>
     [Fact]
     public void SaveDiagnosticAllowListsRealBclMoveAndEndsWithEachSave()
     {
@@ -272,11 +282,14 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.True(lines.SequenceEqual([expected]), "A subsequent successful Save must not add output.");
     }
 
+    /// <summary>Saves an annotation under the diagnostic wrapper with normal fixture output.</summary>
     private Annotation SaveWithDiagnostic(LabelStore store, int record, string label, string category, long expectedRevision)
         => SaveWithDiagnostic(MetadataSavePhase.General, () => store.Save(record, label, category, expectedRevision), output.WriteLine);
 
+    /// <summary>Identifies which save operation produced a diagnostic.</summary>
     private enum MetadataSavePhase { First, Second, Legacy, General }
 
+    /// <summary>Runs a save while observing the original failure before cleanup can obscure it.</summary>
     private static Annotation SaveWithDiagnostic(MetadataSavePhase phase, Func<Annotation> save, Action<string> writeLine)
     {
         var thread = Thread.CurrentThread.ManagedThreadId;
@@ -349,13 +362,16 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Builds a CSV row from the dataset identity, record metadata, and saved annotation.</summary>
     private static string AnnotationCsvRow(Dataset data, int index, string run, string scenario, string question, Annotation a)
         => CsvLine("1", data.Sha256, run, scenario, data.Records[index].Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture),
             question, a.Label, a.FailureCategory, a.Revision.ToString(System.Globalization.CultureInfo.InvariantCulture),
             a.UpdatedUtc.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+    /// <summary>Quotes and joins fixture cells in the format expected by the CSV reader.</summary>
     private static string CsvLine(params string[] cells)
         => string.Join(",", cells.Select(cell => "\"" + cell.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"")) + "\r\n";
 
+    /// <summary>Pins dataset identity to exact input bytes, including a byte order mark.</summary>
     [Fact]
     public void DatasetUsesExactBytesIncludingBomNotQuestionInputHash()
     {
@@ -370,6 +386,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("Partial", data.Records[0].ResearchStatus);
     }
 
+    /// <summary>Checks safe line-specific error codes for malformed JSONL rows.</summary>
     [Theory]
     [InlineData("{}", "input-required-runId")]
     [InlineData("[]", "input-object")]
@@ -386,6 +403,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.False(File.Exists(f.Labels));
     }
 
+    /// <summary>Rejects missing, wrongly typed, and duplicate properties in required record fields.</summary>
     [Theory]
     [InlineData("\"ordinal\":1", "\"ordinal\":\"1\"", "input-ordinal")]
     [InlineData("\"question\":\"Same question\"", "\"question\":null", "input-required-question")]
@@ -399,6 +417,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(code, Assert.Throws<LabelerException>(() => f.Load()).Code);
     }
 
+    /// <summary>Rejects duplicate record identities and invalid UTF-8 in the input.</summary>
     [Fact]
     public void DuplicateIdentitiesAndInvalidUtf8AreRejected()
     {
@@ -409,6 +428,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("input-utf8", Assert.Throws<LabelerException>(() => f.Load()).Code);
     }
 
+    /// <summary>Checks that invalid labels and category combinations leave storage unchanged.</summary>
     [Theory]
     [InlineData("Good", "hallucination")]
     [InlineData("Bad", "")]
@@ -424,6 +444,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Empty(store.Snapshot.Labels);
     }
 
+    /// <summary>Checks each allowed category and removes the category when a record becomes Good.</summary>
     [Fact]
     public void EveryFixedCategoryIsEditableAndGoodClearsIt()
     {
@@ -435,6 +456,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("", SaveWithDiagnostic(store, 0, "Good", "", revision).FailureCategory);
     }
 
+    /// <summary>Uses the revision to reject stale writes without mutating snapshots already returned.</summary>
     [Fact]
     public void RevisionConflictAndImmutableSnapshotPreventLostLabels()
     {
@@ -451,6 +473,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("Good", store.Snapshot.Labels[0].Label);
     }
 
+    /// <summary>Checks that simultaneous local saves serialize and reject the writer with a stale revision.</summary>
     [Fact]
     public async Task ConcurrentInProcessSavesSerializeAndRejectOneStaleWriter()
     {
@@ -466,6 +489,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(1, store.Snapshot.Labels[0].Revision);
     }
 
+    /// <summary>Checks that a failed atomic commit preserves the old CSV and in-memory state and removes only owned scratch.</summary>
     [Fact]
     public void FailedAtomicCommitKeepsOldCsvAndMemoryAndCleansOnlyOwnedTemporaryFile()
     {
@@ -489,6 +513,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("Retain", File.ReadAllText(unrelated));
     }
 
+    /// <summary>Rejects replacing a label CSV that another writer has changed.</summary>
     [Fact]
     public void ExternalCsvModificationIsNeverClobbered()
     {
@@ -502,6 +527,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Single(store.Snapshot.Labels);
     }
 
+    /// <summary>Rejects overwriting a file another writer creates before the store's first save.</summary>
     [Fact]
     public void ExternalFileCreationBeforeFirstSaveIsNeverClobbered()
     {
@@ -512,6 +538,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("External annotations", File.ReadAllText(f.Labels));
     }
 
+    /// <summary>Distinguishes an actively held sidecar lock from a leftover sidecar file at restart.</summary>
     [Fact]
     public async Task SidecarBlocksSecondProcessButItsPresenceDoesNotBlockRestart()
     {
@@ -532,6 +559,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Empty(restarted.Snapshot.Labels);
     }
 
+    /// <summary>Checks that resume validates each part of the CSV contract without rewriting rejected data.</summary>
     [Theory]
     [InlineData("dataset", "csv-dataset")]
     [InlineData("duplicate", "csv-duplicate-identity")]
@@ -569,6 +597,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(csv, File.ReadAllText(f.Labels));
     }
 
+    /// <summary>Checks that matching questions do not imply the same dataset when result bytes differ.</summary>
     [Fact]
     public void SameQuestionFileWithDifferentResultBytesIsDifferentDataset()
     {
@@ -578,6 +607,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal("csv-dataset", Assert.Throws<LabelerException>(() => new LabelStore(f.Load(), f.Labels)).Code);
     }
 
+    /// <summary>Rejects an output that collides with the input without changing the input bytes.</summary>
     [Fact]
     public void InputCollisionFailsWithoutChangingInput()
     {
@@ -587,6 +617,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(bytes, File.ReadAllBytes(f.Input));
     }
 
+    /// <summary>Pins the command's defaults and accepted explicit option overrides.</summary>
     [Fact]
     public void CliDefaultsAndOverridesAreExplicit()
     {
@@ -596,6 +627,7 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         Assert.Equal(5200, LabelerOptions.Parse(["--input", "example.jsonl", "--port", "5200"]).Port);
     }
 
+    /// <summary>Rejects invalid ports, arbitrary binding URLs, and repeated input options.</summary>
     [Theory]
     [InlineData("--port", "0")]
     [InlineData("--port", "65536")]
@@ -606,17 +638,26 @@ public sealed class EvaluationLabelerTests(ITestOutputHelper output)
         => Assert.Throws<LabelerException>(() => LabelerOptions.Parse(["--input", "test.jsonl", option, value]));
 }
 
+/// <summary>Creates isolated synthetic datasets and label output paths for store and HTTP tests.</summary>
 internal sealed class LabelerFixture
 {
     // Unique, synthetic, retained test artifacts; never write beside a real evaluation dataset.
+    /// <summary>Gets the unique fixture directory under the test output.</summary>
     public string Directory { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "labeler-tests", Guid.NewGuid().ToString("N"));
+
+    /// <summary>Gets the fixture's input JSONL path.</summary>
     public string Input => System.IO.Path.Combine(Directory, "input.jsonl");
+
+    /// <summary>Gets the fixture's label CSV path.</summary>
     public string Labels => System.IO.Path.Combine(Directory, "labels.csv");
+
+    /// <summary>Creates a fixture directory and writes its initial rows.</summary>
     public LabelerFixture()
     {
         System.IO.Directory.CreateDirectory(Directory);
         WriteRows(Row(1), Row(2));
     }
+    /// <summary>Serializes one synthetic search result with configurable identity, question, and response.</summary>
     public static string Row(int ordinal, string question = "Same question", string? content = "Full answer", string? run = null, string? scenario = null)
         => JsonSerializer.Serialize(new
         {
@@ -626,6 +667,9 @@ internal sealed class LabelerFixture
             messages = new[] { new { role = "assistant", text = "Saved trace <script>" } },
             error = content is null ? new { code = "LegacyFailure" } : null
         });
+    /// <summary>Writes the supplied JSONL rows using the dataset's strict UTF-8 encoding.</summary>
     public void WriteRows(params string[] rows) => File.WriteAllText(Input, string.Join("\n", rows) + "\n", Dataset.StrictUtf8);
+
+    /// <summary>Loads the synthetic input through the production dataset reader.</summary>
     public Dataset Load() => Dataset.Load(Input);
 }

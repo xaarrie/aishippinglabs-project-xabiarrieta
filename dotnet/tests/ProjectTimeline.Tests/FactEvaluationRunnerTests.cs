@@ -16,9 +16,11 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks offline fact evaluation batches, publication, and strict separation of retained report layers.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class FactEvaluationRunnerTests
 {
+    /// <summary>Checks declared scenario numbers, a single original response per case, and a new report.</summary>
     [Fact]
     public async Task Batch_uses_declared_numbers_original_response_once_and_new_report()
     {
@@ -40,6 +42,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Equal(2, run.Calls);
     }
 
+    /// <summary>Records technical failure as a gap and replaces only the human side of the comparison.</summary>
     [Fact]
     public async Task Technical_failure_is_a_gap_resets_only_Human_and_preserves_LLM()
     {
@@ -63,6 +66,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.DoesNotContain(rows, x => x.Explanation.Contains("ResponseSchema", StringComparison.Ordinal));
     }
 
+    /// <summary>Keeps callback JSON as a diagnostic after typed or domain failure and binds the input's BOM bytes.</summary>
     [Fact]
     public async Task Typed_domain_failure_keeps_callback_JSON_diagnostic_only_and_UTF8_BOM_is_bound()
     {
@@ -81,6 +85,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.False(human.Response.TryGetProperty("Candidates", out _));
     }
 
+    /// <summary>Checks failed report writes stop canonical publication and remain observable.</summary>
     [Fact]
     public async Task Report_write_failure_is_visible_and_prevents_canonical_publication()
     {
@@ -96,6 +101,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Equal(2, run.Calls);
     }
 
+    /// <summary>Checks that a conflicting write neither retries the target nor publishes its batch.</summary>
     [Fact]
     public async Task Conflict_does_not_retry_or_publish_target_batch()
     {
@@ -107,6 +113,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Equal(changed, await File.ReadAllTextAsync(run.Comparison));
     }
 
+    /// <summary>Retains callback admission evidence after cancellation without recording a canonical answer.</summary>
     [Fact]
     public async Task Postcallback_native_cancellation_records_diagnostic_admission_without_canonical_answer()
     {
@@ -126,6 +133,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Null(diagnostic.Outcome);
     }
 
+    /// <summary>Records empty verification as a separate no-model diagnostic rather than an Approved answer.</summary>
     [Fact]
     public async Task Empty_verifier_has_separate_no_model_diagnostics_not_Approved_answers()
     {
@@ -139,6 +147,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.All(report.Rows, r => { Assert.Equal(FactRowStatus.NoModel, r.Status); Assert.Null(r.Failure); Assert.Equal(0, r.Capture.CallbackCount); });
     }
 
+    /// <summary>Checks that generated report paths are distinct, reported, and never clobber earlier runs.</summary>
     [Fact]
     public async Task Derived_report_names_are_unique_and_printed_and_prior_reports_are_retained()
     {
@@ -153,6 +162,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.All(reports, p => Assert.Contains(p, output.ToString()));
     }
 
+    /// <summary>Checks that pre-cancellation avoids preparation side effects, credential reads, and report reservation.</summary>
     [Fact]
     public async Task Cancellation_before_preparation_does_not_read_credentials_or_reserve_report()
     {
@@ -164,6 +174,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.False(File.Exists(run.Comparison));
     }
 
+    /// <summary>Preserves the canonical comparison when the caller cancels during the batch.</summary>
     [Fact]
     public async Task Caller_cancellation_mid_batch_keeps_original_canonical()
     {
@@ -175,6 +186,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Equal("\n", await File.ReadAllTextAsync(run.Comparison));
         Assert.Equal(1, run.Calls);
     }
+    /// <summary>Round-trips bounded unadmitted text as a diagnostic rather than an answer.</summary>
     [Theory]
     [InlineData("non-json")]
     [InlineData("schema")]
@@ -213,6 +225,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Empty((await new EvaluationFileStore(run.Comparison).ReadAsync()).Entries);
     }
 
+    /// <summary>Retains rejected callback text when native cancellation or timeout occurs afterward.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -242,6 +255,7 @@ public sealed class FactEvaluationRunnerTests
         else Assert.Empty((await new EvaluationFileStore(run.Comparison).ReadAsync()).Entries);
     }
 
+    /// <summary>Checks that persisted extraction outcomes retain claims and feedback detail rather than just totals.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -271,6 +285,7 @@ public sealed class FactEvaluationRunnerTests
         }
     }
 
+    /// <summary>Checks that provider exception text, error bodies, and credentials are omitted from reports and telemetry.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -299,6 +314,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.DoesNotContain("PROVIDER_PRIVATE", telemetry);
     }
 
+    /// <summary>Round-trips native grounding, rejection, and clarification evidence in the owned extraction projection.</summary>
     [Theory]
     [InlineData("grounded")]
     [InlineData("rejected")]
@@ -361,6 +377,7 @@ public sealed class FactEvaluationRunnerTests
         }
     }
 
+    /// <summary>Requires both writer and reader to reject inconsistent outcome, capture, and evidence layers.</summary>
     [Theory]
     [InlineData("count")]
     [InlineData("missing-detail")]
@@ -413,6 +430,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Throws<FormatException>(() => FactRunReportJson.Parse(malformed));
     }
 
+    /// <summary>Round-trips pending capture text but rejects records missing the required capture fields.</summary>
     [Fact]
     public void Captured_pending_text_roundtrips_but_missing_new_required_fields_are_rejected()
     {
@@ -427,6 +445,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.Throws<FormatException>(() => FactRunReportJson.Parse(completed.Replace(",\"Verification\":null", "", StringComparison.Ordinal)));
     }
 
+    /// <summary>Confines retained raw diagnostics to the report rather than exposing them to the judge, console, or telemetry.</summary>
     [Fact]
     public async Task Retained_raw_diagnostic_stays_out_of_judge_projection_console_and_native_telemetry()
     {
@@ -465,6 +484,7 @@ public sealed class FactEvaluationRunnerTests
         Assert.DoesNotContain(raw, telemetry);
     }
 
+    /// <summary>Builds a one-row report binding the supplied outcome to the fixture's runtime evidence.</summary>
     private static FactRunReport ReportWithOutcome(MaterializedFactScenario fixture, FactOutcomeSnapshot outcome)
     {
         var runtime = FactRuntimeSnapshot.Capture(fixture);
@@ -474,8 +494,11 @@ public sealed class FactEvaluationRunnerTests
                 null, new(FactCaptureStage.CallbackAdmitted, 1, false, null, null), outcome)]);
     }
 
+    /// <summary>Simulates a provider failure carrying data that safe diagnostics must not expose.</summary>
+    /// <param name="body">Whether to return an HTTP error body rather than throw a transport exception.</param>
     private sealed class ProviderFailureHandler(bool body) : HttpMessageHandler
     {
+        /// <summary>Returns the selected safe-logging test failure without using network transport.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             if (!body) throw new HttpRequestException("PROVIDER_PRIVATE_EXCEPTION_CANARY");
@@ -484,19 +507,40 @@ public sealed class FactEvaluationRunnerTests
         }
     }
 
+    /// <summary>Lets a structured callback reject the answer before the run is interrupted.</summary>
+    /// <param name="client">Client used by the real inner agent.</param>
+    /// <param name="cancellation">Optional caller source used instead of waiting for the deadline.</param>
     private sealed class InterruptRejected(CustomOpenAIClient client, CancellationTokenSource? cancellation) : ICustomAgent
     {
         private readonly ICustomAgent inner = new LocalCustomAgent(client);
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled
-        { add => inner.FunctionCalled += value; remove => inner.FunctionCalled -= value; }
+        {
+            add => inner.FunctionCalled += value;
+            remove => inner.FunctionCalled -= value;
+        }
+
+        /// <summary>Forwards initialization to the inner agent.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools) => inner.Init(agentName, model, instructions, tools);
+
+        /// <summary>Forwards the uncancelled text overload.</summary>
         public Task<AgentResponse> RunAsync(string message) => inner.RunAsync(message);
+
+        /// <summary>Forwards the uncancelled typed overload.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
+
+        /// <summary>Forwards the text run and its caller token.</summary>
         public Task<AgentResponse> RunAsync(string message, CancellationToken ct) => inner.RunAsync(message, ct);
+
+        /// <summary>Forwards the typed run and its caller token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => inner.RunAsync<T>(message, ct);
+
+        /// <summary>After a provider rejection, waits for caller cancellation or the existing deadline.</summary>
         public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
-            try { return await inner.RunAsync<T>(message, options, ct); }
+            try
+            {
+                return await inner.RunAsync<T>(message, options, ct);
+            }
             catch (TimelineFactProviderException)
             {
                 cancellation?.Cancel();
@@ -506,16 +550,34 @@ public sealed class FactEvaluationRunnerTests
         }
     }
 
+    /// <summary>Injects cancellation only after the real structured run has completed successfully.</summary>
+    /// <param name="client">Client used by the real inner agent.</param>
+    /// <param name="cancellation">Source cancelled before returning the completed result.</param>
     private sealed class CancelAfterRun(CustomOpenAIClient client, CancellationTokenSource cancellation) : ICustomAgent
     {
         private readonly ICustomAgent inner = new LocalCustomAgent(client);
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled
-        { add => inner.FunctionCalled += value; remove => inner.FunctionCalled -= value; }
+        {
+            add => inner.FunctionCalled += value;
+            remove => inner.FunctionCalled -= value;
+        }
+
+        /// <summary>Forwards initialization to the inner agent.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools) => inner.Init(agentName, model, instructions, tools);
+
+        /// <summary>Forwards the uncancelled text overload.</summary>
         public Task<AgentResponse> RunAsync(string message) => inner.RunAsync(message);
+
+        /// <summary>Forwards the uncancelled typed overload.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
+
+        /// <summary>Forwards the text run and its caller token.</summary>
         public Task<AgentResponse> RunAsync(string message, CancellationToken ct) => inner.RunAsync(message, ct);
+
+        /// <summary>Forwards the typed run and its caller token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => inner.RunAsync<T>(message, ct);
+
+        /// <summary>Cancels after the inner agent has returned its structured response.</summary>
         public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             var result = await inner.RunAsync<T>(message, options, ct);
@@ -525,14 +587,24 @@ public sealed class FactEvaluationRunnerTests
     }
 }
 
+/// <summary>Creates synthetic CSV and report paths and drives the real fact evaluator through an offline transport.</summary>
 internal sealed class FactTestRun
 {
+    /// <summary>Fixed successful extraction response with a claim grounded in the default source.</summary>
     internal const string Extraction = "{ \"claims\" : [{\"claim\":\"Content\",\"entityKey\":\"item\",\"entityType\":\"Thing\",\"sourceQuote\":\"Content\"}], \"questions\" : [] }";
     internal readonly string DirectoryPath = Path.Combine(Path.GetTempPath(), "fact-t5b-" + Guid.NewGuid().ToString("N"));
+
+    /// <summary>Gets the generated source CSV path.</summary>
     internal string Csv => Path.Combine(DirectoryPath, "input.csv");
+
+    /// <summary>Gets the canonical comparison output path.</summary>
     internal string Comparison => Path.Combine(DirectoryPath, "comparison.jsonl");
+
+    /// <summary>Gets the default target report path.</summary>
     internal string Report => Path.Combine(DirectoryPath, "target.json");
     internal int Calls;
+
+    /// <summary>Writes the requested scenario shape with nonsequential identifiers and distinct metadata probes.</summary>
     internal FactTestRun(bool validation = false, bool empty = false, bool clarification = false, string content = "Content", bool hugeRubric = false)
     {
         Directory.CreateDirectory(DirectoryPath);
@@ -543,24 +615,36 @@ internal sealed class FactTestRun
             preservedSemantics = Array.Empty<string>(), questions = Array.Empty<object>(),
             candidates = validation && !empty ? new[] { new { candidateIndex = 0, supported = true, expectedIssues = Array.Empty<string>() } } : [],
             disposition = validation ? "Approved" : null, allowAdditionalGroundedClaims = true };
+
+        // JSON inside a CSV cell needs a second layer of quoting.
         static string Cell(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
         var data = "Number,Question,Category,Type,Input,Expected,Metadata\n" + string.Join("\n", new[] { 42, 7 }.Select(n =>
             $"{n},Question {n},INJECT_CATEGORY,INJECT_TYPE,{Cell(JsonSerializer.Serialize(input))},{Cell(JsonSerializer.Serialize(expected))},INJECT_METADATA")) + "\n";
         File.WriteAllText(Csv, data, new UTF8Encoding(false));
     }
+
+    /// <summary>Creates a transport that records each request and supplies scripted response text.</summary>
     internal HttpClient Http(Func<string, string> response) => new(new OfflineHandler(async request =>
     {
         Calls++;
         return response(await request.Content!.ReadAsStringAsync());
     }));
+
+    /// <summary>Runs the selected target mode over the fixture paths with the supplied offline client.</summary>
     internal Task<int> Target(HttpClient http, CancellationToken ct = default, string mode = "extract", string? report = null) =>
         FactEvaluatorCommand.ExecuteAsync([mode, "--input", Csv, "--output", Comparison, "--report", report ?? Report],
             TextWriter.Null, TextWriter.Null, _ => "offline-only", (_, model) => FactEvaluationAgents.CreateOpenAI("offline-only", model, http), ct: ct);
+
+    /// <summary>Encodes a complete SDK response envelope around the fixture's answer.</summary>
     internal static string Completion(string text) => JsonSerializer.Serialize(new { id = "offline", model = "gpt-4o-mini", created = 0,
         choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = text } } },
         usage = new { prompt_tokens = 1, completion_tokens = 1, total_tokens = 2 } });
+
+    /// <summary>Adapts the scripted answer callback to the SDK's HTTP transport contract.</summary>
+    /// <param name="respond">Callback supplying the answer text for the received request.</param>
     private sealed class OfflineHandler(Func<HttpRequestMessage, Task<string>> respond) : HttpMessageHandler
     {
+        /// <summary>Wraps the scripted answer in a successful HTTP completion response.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
             new(HttpStatusCode.OK) { Content = new StringContent(Completion(await respond(request)), Encoding.UTF8, "application/json") };
     }

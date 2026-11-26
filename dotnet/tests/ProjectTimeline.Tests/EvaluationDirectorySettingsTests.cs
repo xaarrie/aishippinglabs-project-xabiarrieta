@@ -4,10 +4,13 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks directory settings discovery and canonical path resolution.</summary>
 public sealed class EvaluationDirectorySettingsTests
 {
+    /// <summary>Names the settings file deployed with the evaluation web application.</summary>
     private const string SettingsFile = "ProjectTimeline.EvaluationWeb.appsettings.json";
 
+    /// <summary>Requires relative settings paths to resolve from the supplied application base without creating directories.</summary>
     [Fact]
     public void SuppliedApplicationBaseControlsSettingsAndRelativeDirectoryResolution()
     {
@@ -22,6 +25,7 @@ public sealed class EvaluationDirectorySettingsTests
         Assert.False(Directory.Exists(settings.JsonFilesDirectory));
     }
 
+    /// <summary>Preserves both an absolute configured directory and an absolute per-file override.</summary>
     [Fact]
     public void AbsoluteDirectoryAndExplicitCanonicalPathArePreserved()
     {
@@ -36,6 +40,7 @@ public sealed class EvaluationDirectorySettingsTests
         Assert.Equal(Path.Combine(configured, "nested", "suite.jsonl"), settings.ResolveCanonicalPath("nested/suite.jsonl"));
     }
 
+    /// <summary>Preserves working-directory-relative resolution when the settings file is absent.</summary>
     [Fact]
     public void MissingSettingsPreserveExistingWorkingDirectoryRelativeCanonicalPaths()
     {
@@ -45,6 +50,7 @@ public sealed class EvaluationDirectorySettingsTests
         Assert.Equal(Path.GetFullPath("suite.jsonl"), settings.ResolveCanonicalPath("suite.jsonl"));
     }
 
+    /// <summary>Treats an absent directory key as no configured directory, even when other settings exist.</summary>
     [Theory]
     [InlineData("{}")]
     [InlineData("{\"Evaluation\":{}}")]
@@ -56,6 +62,7 @@ public sealed class EvaluationDirectorySettingsTests
         Assert.Null(EvaluationDirectorySettings.Load(applicationBase, SettingsFile).JsonFilesDirectory);
     }
 
+    /// <summary>Requires malformed or wrongly typed settings to name both the file and the offending key.</summary>
     [Theory]
     [InlineData("{")]
     [InlineData("[]")]
@@ -75,6 +82,7 @@ public sealed class EvaluationDirectorySettingsTests
         Assert.Contains("Evaluation:JsonFilesDirectory", error.Message);
     }
 
+    /// <summary>Rejects ambiguous application bases and settings file names outside the base.</summary>
     [Fact]
     public void SettingsDiscoveryRejectsWorkingDirectoryRelativeBasesAndNonLocalFileNames()
     {
@@ -82,6 +90,7 @@ public sealed class EvaluationDirectorySettingsTests
         Assert.Throws<ArgumentException>(() => EvaluationDirectorySettings.Load(ApplicationBase(), "../appsettings.json"));
     }
 
+    /// <summary>Creates an isolated application directory below the test output, independent of the working directory.</summary>
     private static string ApplicationBase()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "evaluation-directory-settings-tests", Guid.NewGuid().ToString("N"));
@@ -89,6 +98,7 @@ public sealed class EvaluationDirectorySettingsTests
         return path;
     }
 
+    /// <summary>Writes the minimal evaluation settings document for the supplied canonical directory.</summary>
     private static void WriteSettings(string applicationBase, string directory) =>
         File.WriteAllText(Path.Combine(applicationBase, SettingsFile),
             JsonSerializer.Serialize(new { Evaluation = new { JsonFilesDirectory = directory } }));

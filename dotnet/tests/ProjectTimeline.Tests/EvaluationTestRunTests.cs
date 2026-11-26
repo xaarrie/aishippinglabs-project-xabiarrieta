@@ -3,8 +3,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises managed test runs, immutable captures, and comparison publication.</summary>
 public sealed class EvaluationTestRunTests
 {
+    /// <summary>Creates an isolated run root with fixture corpora for the supported suites.</summary>
     private static string Root()
     {
         var root = Path.Combine(AppContext.BaseDirectory, "evaluation-test-runs", Guid.NewGuid().ToString("N"));
@@ -14,10 +16,12 @@ public sealed class EvaluationTestRunTests
         return root;
     }
 
+    /// <summary>Creates a numbered evaluation response with an optional role and answer override.</summary>
     private static EvaluationEntry Entry(int n, JudgeType role = JudgeType.Human, string answer = "answer") =>
         EvaluationEntry.FromText(DateTimeOffset.UtcNow, n, "Question", "category", "scenario", role, answer,
             rating: role == JudgeType.LLM ? EvaluationRating.Good : null);
 
+    /// <summary>Checks that opening a run freezes its input corpora once and never recopies them.</summary>
     [Fact]
     public async Task FirstOpenFreezesAllCorporaAndReopenNeverCopiesNewSource()
     {
@@ -33,6 +37,7 @@ public sealed class EvaluationTestRunTests
             Directory.GetFiles(first.DirectoryPath, "*.jsonl").Select(Path.GetFileName).Order().ToArray());
     }
 
+    /// <summary>Rejects invalid run identifiers without changing the run root.</summary>
     [Theory]
     [InlineData("../escape")]
     [InlineData(".")]
@@ -48,6 +53,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(before, Directory.GetFileSystemEntries(root).Order().ToArray());
     }
 
+    /// <summary>Checks incremental publication across independent roles and suites without losing annotations.</summary>
     [Fact]
     public async Task IncrementalRolesAndSuitesStayIndependentAndAnnotationsSurviveRegeneration()
     {
@@ -71,6 +77,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(3, (await search.ReadAsync()).Entries.Count);
     }
 
+    /// <summary>Checks that a rerun retains completed responses and their annotations.</summary>
     [Fact]
     public async Task RerunCannotReplaceCompletedResponsesOrEraseAnnotations()
     {
@@ -87,6 +94,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(rated.Version, (await run.ReadAsync()).Version);
     }
 
+    /// <summary>Checks that concurrent roles both publish and that a stale edit cannot change their comparison.</summary>
     [Fact]
     public async Task ConcurrentRolesPreserveBothAndStaleWebEditsHaveNoEffects()
     {
@@ -103,6 +111,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(3, (await run.ReadAsync()).Entries.Count);
     }
 
+    /// <summary>Checks that a blocked publication reports the native failure and can recover once the reader closes.</summary>
     [Fact]
     public async Task PublicationReportsNativeFailureAndRecoversAfterOwnedReaderCloses()
     {
@@ -129,6 +138,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal("held-reader", evidence.GetProperty("Attempt").GetString());
     }
 
+    /// <summary>Verifies that saved provenance stays bound to the original response.</summary>
     [Fact]
     public async Task CaseProvenanceIsCommittedWithResponseAndCannotBeReassigned()
     {
@@ -146,6 +156,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal("first", (await run.ReadLogSectionAsync<System.Text.Json.JsonElement>(key)).GetProperty("Attempt").GetString());
     }
 
+    /// <summary>Checks that role seals protect source bytes, even when only the text encoding changes.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -161,6 +172,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(comparison, await File.ReadAllBytesAsync(run.ComparisonPath));
     }
 
+    /// <summary>Checks that managed data can regenerate a comparison whose bytes are not valid UTF-8.</summary>
     [Fact]
     public async Task ComparisonRecoversFromInvalidUtf8()
     {
@@ -170,6 +182,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(expected.Version, (await run.ReadAsync()).Version);
     }
 
+    /// <summary>Requires a managed run to stay protected even when its log is missing.</summary>
     [Fact]
     public async Task MissingLogDoesNotEnableLegacyBatchReplacement()
     {
@@ -183,6 +196,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
     }
 
+    /// <summary>Checks that a corrupted role source cannot alter its peer or replace the last good comparison.</summary>
     [Theory]
     [InlineData("{")]
     [InlineData("")]
@@ -198,6 +212,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(comparison, await File.ReadAllBytesAsync(run.ComparisonPath));
     }
 
+    /// <summary>Requires frozen CSV verification before a suite is opened for the first time.</summary>
     [Fact]
     public async Task FrozenCsvIsVerifiedBeforeItsSuitesFirstOpen()
     {
@@ -207,6 +222,7 @@ public sealed class EvaluationTestRunTests
         await Assert.ThrowsAsync<InvalidDataException>(() => EvaluationTestRun.OpenAsync(root, "test", "extraction"));
     }
 
+    /// <summary>Checks that Windows path aliases do not bypass managed storage restrictions.</summary>
     [Fact]
     public async Task WindowsAliasesCannotBypassManagedStorage()
     {
@@ -220,6 +236,7 @@ public sealed class EvaluationTestRunTests
         Assert.Equal(before, await File.ReadAllBytesAsync(run.HumanPath));
     }
 
+    /// <summary>Checks that role-file edits refresh the comparison and older batch commands cannot overwrite managed work.</summary>
     [Fact]
     public async Task RoleFileWebEditsAlsoRefreshComparisonAndLegacyBatchCannotEraseManagedWork()
     {

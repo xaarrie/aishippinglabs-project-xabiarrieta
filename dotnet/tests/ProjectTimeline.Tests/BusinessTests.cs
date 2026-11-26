@@ -12,8 +12,10 @@ using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.BusinessLogic.Agents.Tools;
 
 namespace ProjectTimeline.Tests;
+/// <summary>Checks business rules for entries, artifacts, password recovery, and project authorization.</summary>
 public sealed class BusinessTests
 {
+    /// <summary>Checks that the default client reports a missing key during construction.</summary>
     [Fact]
     public void OpenAI_client_requires_environment_api_key()
     {
@@ -31,6 +33,7 @@ public sealed class BusinessTests
         }
     }
 
+    /// <summary>Requires a Unicode-safe list preview while preserving the complete content for detail views.</summary>
     [Fact]
     public void Entry_list_preview_is_unicode_bounded_and_detail_keeps_full_content()
     {
@@ -46,6 +49,7 @@ public sealed class BusinessTests
         Assert.Empty(list.Artifacts);
     }
 
+    /// <summary>Checks that a copy error leaves no partial artifact behind.</summary>
     [Fact]
     public async Task Artifact_copy_failure_cleans_partial_target()
     {
@@ -56,11 +60,15 @@ public sealed class BusinessTests
         Assert.False(Directory.Exists(root) && Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Any());
     }
 
+    /// <summary>Supplies an in-memory stream that fails at the copy boundary.</summary>
+    /// <param name="bytes">Input bytes available if the caller inspects the stream before copying.</param>
     private sealed class ThrowingStream(byte[] bytes) : MemoryStream(bytes)
     {
+        /// <summary>Injects an I/O error when storage attempts to copy the stream.</summary>
         public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken) => throw new IOException("copy failed");
     }
 
+    /// <summary>Checks PDF acceptance, file validation, and distinct storage names for repeated uploads.</summary>
     [Fact]
     public async Task Artifact_policy_accepts_pdf_rejects_invalid_empty_oversized_and_uses_unique_storage_names()
     {
@@ -78,6 +86,7 @@ public sealed class BusinessTests
         await Assert.ThrowsAsync<ArgumentException>(() => Save("large.pdf", "application/pdf", Encoding.ASCII.GetBytes("%PDF-123456789012345")));
         await Assert.ThrowsAsync<ArgumentException>(() => Save("..\\secret.pdf", "application/pdf", pdf));
     }
+    /// <summary>Checks path traversal rejection and normalization of upload names.</summary>
     [Fact]
     public void Artifact_storage_rejects_traversal_and_normalizes_safe_names()
     {
@@ -88,15 +97,32 @@ public sealed class BusinessTests
         Assert.EndsWith(Path.Combine("P1", "T1", "1", "safe.txt"), storage.GetSafePath("P1", "T1", 1, "safe.txt"));
     }
 
+    /// <summary>Checks sequential entry numbers, a recorded creation time, and password verification.</summary>
     [Fact]
     public async Task Entry_numbers_are_sequential_and_audited()
     {
         var options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var db = new ProjectTimelineDbContext(options); var user = new User { Email = "a@example.test", DisplayName = "A", PasswordHash = PasswordService.Hash("secret") }; db.Users.Add(user); var project = new Project { Code = "P1", Name = "Project", OwnerId = user.Id }; db.Projects.Add(project); var timeline = new Timeline { Code = "T1", Name = "Timeline", Project = project }; db.Timelines.Add(timeline); await db.SaveChangesAsync();
-        var service = new TimelineService(db); var one = await service.AddEntryAsync(timeline.Id, user.Id, "One", "Content", default); var two = await service.AddEntryAsync(timeline.Id, user.Id, "Two", "Content", default);
-        Assert.Equal(1, one.EntryNumber); Assert.Equal(2, two.EntryNumber); Assert.NotEqual(default, one.CreatedAtUtc); Assert.True(PasswordService.Verify("secret", user.PasswordHash)); Assert.False(PasswordService.Verify("bad", user.PasswordHash));
+        await using var db = new ProjectTimelineDbContext(options);
+        var user = new User { Email = "a@example.test", DisplayName = "A", PasswordHash = PasswordService.Hash("secret") };
+        db.Users.Add(user);
+        var project = new Project { Code = "P1", Name = "Project", OwnerId = user.Id };
+        db.Projects.Add(project);
+        var timeline = new Timeline { Code = "T1", Name = "Timeline", Project = project };
+        db.Timelines.Add(timeline);
+        await db.SaveChangesAsync();
+
+        var service = new TimelineService(db);
+        var one = await service.AddEntryAsync(timeline.Id, user.Id, "One", "Content", default);
+        var two = await service.AddEntryAsync(timeline.Id, user.Id, "Two", "Content", default);
+
+        Assert.Equal(1, one.EntryNumber);
+        Assert.Equal(2, two.EntryNumber);
+        Assert.NotEqual(default, one.CreatedAtUtc);
+        Assert.True(PasswordService.Verify("secret", user.PasswordHash));
+        Assert.False(PasswordService.Verify("bad", user.PasswordHash));
     }
 
+    /// <summary>Checks snapshot sequencing, content, and scoped search against seeded timeline data.</summary>
     [Fact]
     public async Task Snapshot_numbers_content_and_scoped_search_are_deterministic()
     {
@@ -134,6 +160,7 @@ public sealed class BusinessTests
         Assert.Empty((await search.search_entries("outside")).Facts);
     }
 
+    /// <summary>Requires a domain conflict instead of deleting an entry retained in a snapshot.</summary>
     [Fact]
     public async Task Entry_deletion_returns_domain_conflict_when_entry_belongs_to_snapshot()
     {
@@ -153,13 +180,18 @@ public sealed class BusinessTests
         Assert.True(await db.TimelineEntries.AnyAsync(x => x.Id == entry.Id));
     }
 
+    /// <summary>Checks recovery token expiration and single use, and verifies the resulting password hash.</summary>
     [Fact]
     public async Task Recovery_token_expires_is_one_time_and_resets_with_a_hash()
     {
         var outbox = Path.Combine(Path.GetTempPath(), "timeline-recovery-tests", Guid.NewGuid().ToString("N"));
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Recovery:OutboxPath"] = outbox, ["Recovery:BaseUrl"] = "http://test" }).Build();
         var options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var db = new ProjectTimelineDbContext(options); var user = new User { Email = "recover@example.test", DisplayName = "Recover", PasswordHash = PasswordService.Hash("old-password") }; db.Users.Add(user); await db.SaveChangesAsync();
+        await using var db = new ProjectTimelineDbContext(options);
+        var user = new User { Email = "recover@example.test", DisplayName = "Recover", PasswordHash = PasswordService.Hash("old-password") };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+
         var service = new RecoveryService(db, new FileRecoveryOutbox(configuration), configuration);
         await service.RequestAsync(user.Email, default);
         var payload = JsonDocument.Parse(await File.ReadAllTextAsync(Directory.GetFiles(outbox).Single())).RootElement;
@@ -167,21 +199,37 @@ public sealed class BusinessTests
         Assert.True(await service.ResetAsync(Uri.UnescapeDataString(token), "new-password-123", default));
         Assert.False(await service.ResetAsync(Uri.UnescapeDataString(token), "another-password", default));
         Assert.True(PasswordService.Verify("new-password-123", user.PasswordHash));
-        var state = await db.PasswordRecoveryStates.SingleAsync(); state.IsUsed = false; state.ExpiresAtUtc = DateTime.UtcNow.AddMinutes(-1); await db.SaveChangesAsync();
+
+        // Remove the used-token condition so this attempt tests expiration independently.
+        var state = await db.PasswordRecoveryStates.SingleAsync();
+        state.IsUsed = false;
+        state.ExpiresAtUtc = DateTime.UtcNow.AddMinutes(-1);
+        await db.SaveChangesAsync();
         Assert.False(await service.ResetAsync(Uri.UnescapeDataString(token), "expired-password", default));
     }
 
+    /// <summary>Checks read, write, and management access to a project owned by another user.</summary>
     [Fact]
     public async Task Administrator_can_access_unrelated_project_descendants()
     {
         var options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var db = new ProjectTimelineDbContext(options); var admin = new User { Email = "admin@example.test", DisplayName = "Admin", PasswordHash = "hash" }; var owner = new User { Email = "owner@example.test", DisplayName = "Owner", PasswordHash = "hash" }; db.Users.AddRange(admin, owner); var project = new Project { Code = "P1", Name = "Other", OwnerId = owner.Id }; db.Projects.Add(project); var timeline = new Timeline { ProjectId = project.Id, Code = "T1", Name = "Timeline" }; db.Timelines.Add(timeline); await db.SaveChangesAsync();
+        await using var db = new ProjectTimelineDbContext(options);
+        var admin = new User { Email = "admin@example.test", DisplayName = "Admin", PasswordHash = "hash" };
+        var owner = new User { Email = "owner@example.test", DisplayName = "Owner", PasswordHash = "hash" };
+        db.Users.AddRange(admin, owner);
+        var project = new Project { Code = "P1", Name = "Other", OwnerId = owner.Id };
+        db.Projects.Add(project);
+        var timeline = new Timeline { ProjectId = project.Id, Code = "T1", Name = "Timeline" };
+        db.Timelines.Add(timeline);
+        await db.SaveChangesAsync();
+
         var authorization = new ProjectAuthorization(db);
         Assert.True(await authorization.CanReadAsync(project.Id, admin.Id, administrator: true));
         Assert.True(await authorization.CanWriteAsync(project.Id, admin.Id, administrator: true));
         Assert.True(await authorization.CanManageAsync(project.Id, admin.Id, administrator: true));
     }
 
+    /// <summary>Requires authorization to honor the current administrator role even with an older token claim.</summary>
     [Fact]
     public async Task Current_database_role_authorizes_admin_even_when_token_claim_is_stale()
     {
@@ -196,6 +244,7 @@ public sealed class BusinessTests
         Assert.True(context.HasSucceeded);
     }
 
+    /// <summary>Protects the current owner from removal without protecting other collaborators.</summary>
     [Fact]
     public void Current_project_owner_cannot_be_removed_but_other_collaborators_can()
     {

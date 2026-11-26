@@ -6,9 +6,11 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks request admission, token accounting, and scope isolation at the provider boundary.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class AgentInputBudgetTests
 {
+    /// <summary>Starts an input-budget scope with configurable limits and an optional explicit counter.</summary>
     private static AgentExecutionBudget Start(IAgentRequestTokenCounter? counter = null, int context = 10000,
         int output = 1000, int safety = 500, int calls = 4, CancellationToken ct = default, TimeSpan? timeout = null) =>
         AgentExecutionBudget.Start(new(calls, output, timeout ?? TimeSpan.FromSeconds(60))
@@ -16,10 +18,12 @@ public sealed class AgentInputBudgetTests
             InputBudget = new(context, safety) { Counter = counter ?? new AgentRequestTokenCounter() }
         }, ct);
 
+    /// <summary>Wraps the fake with the real shared provider boundary to test admission without SDK option merging.</summary>
     private static IChatClient Boundary(IChatClient chat) => (IChatClient)typeof(CustomOpenAIClient)
         .GetMethod("GetTrackedChatClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
         .Invoke(new CustomOpenAIClient(chat, true), ["offline"])!;
 
+    /// <summary>Rejects an oversized first request before accounting or reserving a provider call.</summary>
     [Fact]
     public async Task First_request_overflow_is_rejected_before_provider_usage_or_call_reservation()
     {
@@ -37,6 +41,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that each supported input component contributes to the same admission limit.</summary>
     [Theory]
     [InlineData("instructions")]
     [InlineData("tools")]
@@ -72,6 +77,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that the generated schema is admitted and the typed result is returned after one recorded call.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -90,6 +96,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that the real SDK tool continuation is counted again before forwarding a large result.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -114,6 +121,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Pins the exact reserved output and safety margin and checks that input is enumerated only once.</summary>
     [Fact]
     public async Task Fake_counter_reserves_output_and_safety_at_exact_boundary_and_materializes_once()
     {
@@ -136,10 +144,13 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(2, chat.Calls);
     }
 
+    /// <summary>Checks that the counter includes protocol roles and envelopes as well as content, tools, and schemas.</summary>
     [Fact]
     public void Counter_includes_instructions_roles_unicode_function_envelopes_tools_and_response_schema()
     {
         var counter = new AgentRequestTokenCounter();
+
+        // Hold every other part of the request constant to isolate each component's cost.
         long Count(ChatMessage[]? messages = null, ChatOptions? options = null) =>
             counter.CountTokens(messages ?? [], options ?? new(), CancellationToken.None);
         var empty = Count();
@@ -157,6 +168,7 @@ public sealed class AgentInputBudgetTests
         Assert.True(Count(options: new() { StopSequences = [new string('t', 3000)], ToolMode = ChatToolMode.RequireSpecific("lookup") }) >= empty + 3000);
     }
 
+    /// <summary>Checks that unsupported option and content shapes are rejected without executing user-controlled callbacks.</summary>
     [Theory]
     [InlineData("image")]
     [InlineData("raw-options")]
@@ -210,6 +222,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that counter cancellation and faults stop the request before accounting or transport.</summary>
     [Fact]
     public async Task Cancellation_during_counting_and_counter_failures_never_reach_usage_or_provider()
     {
@@ -237,6 +250,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that enumeration failures are safe and pre-cancellation skips enumeration and counting.</summary>
     [Fact]
     public async Task Enumeration_failure_is_safe_and_precancellation_never_enumerates_or_counts()
     {
@@ -258,6 +272,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, chat.Calls);
     }
 
+    /// <summary>Checks that parallel scopes are independent and disposing a nested scope restores its parent.</summary>
     [Fact]
     public async Task Independent_parallel_and_nested_input_policies_restore_without_sharing_state()
     {
@@ -279,6 +294,7 @@ public sealed class AgentInputBudgetTests
         Assert.Null(AgentExecutionBudget.Current);
     }
 
+    /// <summary>Checks that separate transcripts share operation call and deadline limits but not message state.</summary>
     [Fact]
     public async Task Independent_conversations_share_operation_calls_and_deadline_without_sharing_messages()
     {
@@ -304,6 +320,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(3, chat.Calls);
     }
 
+    /// <summary>Checks that inherited work with a disposed scope is denied instead of running unbounded.</summary>
     [Fact]
     public async Task Disposed_inherited_input_scope_cannot_reopen_an_unbounded_request()
     {
@@ -323,6 +340,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, chat.Calls);
     }
 
+    /// <summary>Checks pass-through of the original options and enumerable when input budgeting is disabled.</summary>
     [Fact]
     public async Task No_input_opt_in_preserves_unknown_options_and_original_enumerable()
     {
@@ -339,6 +357,7 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(0, messages.Enumerations);
     }
 
+    /// <summary>Checks validation of input limits before ambient state changes and pins the default reserves.</summary>
     [Fact]
     public void Invalid_input_limits_do_not_replace_the_ambient_scope_and_default_reserves_are_consistent()
     {
@@ -351,6 +370,7 @@ public sealed class AgentInputBudgetTests
         Assert.True(defaults.ContextWindowTokens > defaults.SafetyMarginTokens + 1000);
     }
 
+    /// <summary>Pins the SDK's option properties so newly introduced fields require a review of the admission policy.</summary>
     [Fact]
     public void Supported_option_surface_is_pinned_so_new_SDK_fields_require_an_explicit_policy()
     {
@@ -361,54 +381,91 @@ public sealed class AgentInputBudgetTests
         Assert.Equal(expected.Order(), typeof(ChatOptions).GetProperties().Select(p => p.Name).Order());
     }
 
+    /// <summary>Detects cloning of an unsupported options subtype.</summary>
     private sealed class UnsafeOptions : ChatOptions
     {
+        /// <summary>Fails if admission tries to clone the unsupported subtype.</summary>
         public override ChatOptions Clone() => throw new Exception("private clone");
     }
 
+    /// <summary>Lets the test inject counter cancellation or failure.</summary>
+    /// <param name="count">Count callback that receives the original cancellation token.</param>
     private sealed class CallbackCounter(Func<CancellationToken, long> count) : IAgentRequestTokenCounter
     {
+        /// <summary>Delegates counting to the injected callback.</summary>
         public long CountTokens(IReadOnlyList<ChatMessage> messages, ChatOptions options, CancellationToken ct) => count(ct);
     }
 
+    /// <summary>Detects accidental inspection of a tool result that admission cannot safely count.</summary>
     private sealed class UnsafeResult
     {
+        /// <summary>Throws if a serializer evaluates the result's property.</summary>
         public string Value => throw new Exception("private getter");
+
+        /// <summary>Throws if a fallback tries to stringify the result.</summary>
         public override string ToString() => throw new Exception("private ToString");
     }
 
+    /// <summary>Returns a controlled token count and captures the counted request.</summary>
+    /// <param name="value">Initial count returned by the fake.</param>
     private sealed class Counter(long value) : IAgentRequestTokenCounter
     {
         public long Value = value;
         public IReadOnlyList<ChatMessage>? Messages;
         public ChatOptions? Options;
+
+        /// <summary>Records the request and returns the current synthetic count.</summary>
         public long CountTokens(IReadOnlyList<ChatMessage> messages, ChatOptions options, CancellationToken ct)
-        { Messages = messages; Options = options; return Value; }
+        {
+            Messages = messages;
+            Options = options;
+            return Value;
+        }
     }
 
+    /// <summary>Detects repeated enumeration of the caller's request messages.</summary>
     private sealed class OnceMessages : IEnumerable<ChatMessage>
     {
         public int Enumerations;
+
+        /// <summary>Yields the single message only during the first enumeration.</summary>
         public IEnumerator<ChatMessage> GetEnumerator()
         {
             if (++Enumerations != 1) throw new Exception("private repeated enumeration");
             yield return new(ChatRole.User, "once");
         }
+
+        /// <summary>Uses the same one-enumeration guard for non-generic consumers.</summary>
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
+    /// <summary>Creates a successful provider response with known token usage.</summary>
     private static ChatResponse Response() => new(new ChatMessage(ChatRole.Assistant, "ok"))
     { Usage = new() { InputTokenCount = 2, OutputTokenCount = 1, TotalTokenCount = 3 } };
 
+    /// <summary>Records provider calls and optionally varies the response by call number.</summary>
+    /// <param name="response">Optional response factory receiving the one-based call number.</param>
     private sealed class Chat(Func<int, ChatResponse>? response = null) : IChatClient
     {
         public int Calls;
         public IEnumerable<ChatMessage>? Messages;
+
+        /// <summary>Records the forwarded messages and returns the scripted response for the counted call.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
-        { Messages = messages; var call = Interlocked.Increment(ref Calls); return Task.FromResult(response?.Invoke(call) ?? Response()); }
+        {
+            Messages = messages;
+            var call = Interlocked.Increment(ref Calls);
+            return Task.FromResult(response?.Invoke(call) ?? Response());
+        }
+
+        /// <summary>Rejects streaming, which this admission fixture does not simulate.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
+
+        /// <summary>Supplies no additional services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the fake owns no external resources.</summary>
         public void Dispose() { }
     }
 }

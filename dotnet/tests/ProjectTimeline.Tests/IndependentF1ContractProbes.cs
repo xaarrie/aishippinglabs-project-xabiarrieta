@@ -6,8 +6,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Compares repeated fact-context delivery at the direct and native tool boundaries.</summary>
 public sealed class IndependentF1ContractProbes
 {
+    /// <summary>Checks that direct repeats keep passage IDs but omit previously delivered text.</summary>
     [Fact]
     public async Task Repeated_direct_context_preserves_passage_references_without_repeating_text()
     {
@@ -28,6 +30,7 @@ public sealed class IndependentF1ContractProbes
         Assert.All(repeated.Passages, passage => Assert.Null(passage.Text));
     }
 
+    /// <summary>Checks that the native tool's repeat payload omits the passages while retaining delivery status.</summary>
     [Fact]
     public async Task Native_review_repeated_context_keeps_bounded_compact_delivery()
     {

@@ -4,14 +4,18 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks native JSON input, legacy compatibility, and input immutability in evaluation entries.</summary>
 public sealed class EvaluationInputTests
 {
+    /// <summary>Provides a valid legacy JSONL record with no input field.</summary>
     private const string Legacy = """
         {"Date":"20261102-12:30:15","Number":1,"Question":"Q","Category":"C","ScenarioType":"S","Rating":null,"Correction":null,"Explanation":"","JudgeType":"Human","Response":{"Text":"Answer"}}
         """;
 
+    /// <summary>Adds a raw JSON input value while leaving the rest of the legacy record intact.</summary>
     private static string WithInput(string input) => Legacy.Insert(1, "\"Input\":" + input + ",");
 
+    /// <summary>Preserves the native representation of input values from deserialization through factory and serialization.</summary>
     [Theory]
     [InlineData("\"plain text, not a Text wrapper\"")]
     [InlineData("\"\"")]
@@ -38,6 +42,7 @@ public sealed class EvaluationInputTests
         Assert.Equal(json, EvaluationJsonl.Serialize(EvaluationJsonl.Deserialize(json)));
     }
 
+    /// <summary>Distinguishes missing input from a JSON null in memory and writes an explicit null for legacy rows.</summary>
     [Fact]
     public void LegacyEntryIsReadableAndReserializesWithExplicitNullInput()
     {
@@ -49,6 +54,7 @@ public sealed class EvaluationInputTests
         Assert.Equal(11, document.RootElement.EnumerateObject().Count());
     }
 
+    /// <summary>Checks that constructor and factory results own their JSON and retain native string input.</summary>
     [Fact]
     public void ConstructorAndFactoriesCloneContextAndKeepTextInputNative()
     {
@@ -64,6 +70,8 @@ public sealed class EvaluationInputTests
             text = EvaluationEntry.FromText(direct.Date, 1, "Q", "C", "S", JudgeType.Human,
                 "response", input: context.RootElement);
         }
+
+        // The source documents are disposed here; every retained value must be independent of them.
         Assert.Equal(1, direct.Input!.Value.GetProperty("nested")[0].GetInt32());
         Assert.Equal(direct.Input.Value.GetRawText(), typed.Input!.Value.GetRawText());
         Assert.Equal("answer", direct.Response[0].GetString());
@@ -75,6 +83,7 @@ public sealed class EvaluationInputTests
         Assert.Equal("response", restored.Response.GetProperty("Text").GetString());
     }
 
+    /// <summary>Checks that the constructor and factories reject invalid elements rather than retaining disposed data.</summary>
     [Fact]
     public void UndefinedAndDisposedContextAreRejectedConsistentlyWithResponse()
     {
@@ -101,6 +110,7 @@ public sealed class EvaluationInputTests
         Assert.Null(EvaluationEntry.FromResponse(date, 1, "Q", "C", "S", JudgeType.Human, response).Input);
     }
 
+    /// <summary>Requires every previously mandatory property even when the optional input property is present.</summary>
     [Theory]
     [InlineData("Date")]
     [InlineData("Number")]
@@ -120,6 +130,7 @@ public sealed class EvaluationInputTests
         Assert.Throws<FormatException>(() => EvaluationJsonl.Deserialize(JsonSerializer.Serialize(fields)));
     }
 
+    /// <summary>Rejects duplicate input keys and unknown root properties.</summary>
     [Theory]
     [InlineData("\"Input\":null,")]
     [InlineData("\"input\":null,")]
@@ -127,6 +138,7 @@ public sealed class EvaluationInputTests
     public void DuplicateOrUnknownInputRootFieldsRemainInvalid(string extra) =>
         Assert.Throws<FormatException>(() => EvaluationJsonl.Deserialize(WithInput("{}").Insert(1, extra)));
 
+    /// <summary>Verifies that annotations and judge replacement leave the original input and response unchanged.</summary>
     [Fact]
     public async Task StoreEditsAndRoleReplacementPreserveImmutableInputAndResponse()
     {

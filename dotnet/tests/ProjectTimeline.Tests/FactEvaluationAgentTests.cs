@@ -15,12 +15,17 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises real fact agent adapters offline and checks capture stages and failures.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class FactEvaluationAgentTests
 {
+    /// <summary>A structurally valid but unsupported candidate.</summary>
     private const string Claim = "{\"claim\":\"An unsupported but structurally valid assertion\",\"entityKey\":\"entity\",\"entityType\":\"Thing\",\"sourceQuote\":\"Content\"}";
+
+    /// <summary>Extraction JSON with spacing that distinguishes capture from reserialization.</summary>
     private const string Extraction = "{ \"claims\" : [" + Claim + "], \"questions\" : [] }";
 
+    /// <summary>Checks that the real extractor keeps the original admitted JSON rather than reserializing its outcome.</summary>
     [Fact]
     public async Task Extraction_uses_actual_individual_agent_and_canonical_original_not_domain_serialization()
     {
@@ -37,6 +42,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Contains("An unsupported but structurally valid assertion", attempt.Response!.Value.GetRawText());
     }
 
+    /// <summary>Admits questions with or without provisional claims preserved in the original answer.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -57,6 +63,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Distinguishes valid semantic dispositions from transport or validation failures.</summary>
     [Theory]
     [InlineData(true, false, TimelineFactVerificationDisposition.Approved)]
     [InlineData(false, false, TimelineFactVerificationDisposition.Rejected)]
@@ -75,6 +82,7 @@ public sealed class FactEvaluationAgentTests
         AssertRequest(handler, "gpt-5.6-luna", "fact_semantic_assessments", "timelineFactSemanticVerifier");
     }
 
+    /// <summary>Checks that actual answer evidence reaches the verifier even when the initial candidate uses the Entry kind.</summary>
     [Fact]
     public async Task Answer_backed_candidate_starts_Entry_and_verifier_receives_actual_answer_bound_spans()
     {
@@ -94,6 +102,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(fixture.Source.Input!.Answers[0].Id, span.GetProperty("answerId").GetGuid());
     }
 
+    /// <summary>Retains callback-admitted JSON only as a diagnostic when a later stage rejects it.</summary>
     [Theory]
     [InlineData(false, "typed", "CandidateShape")]
     [InlineData(false, "shape", "CandidateShape")]
@@ -126,6 +135,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Keeps rejected native envelopes and invalid JSON in the unadmitted diagnostic layer.</summary>
     [Theory]
     [InlineData(false, "length", null, "ResponseTruncated")]
     [InlineData(false, "content_filter", null, "ResponseRefused")]
@@ -147,6 +157,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks explicit truncation of raw diagnostics without producing a truncated canonical answer.</summary>
     [Fact]
     public async Task Raw_diagnostics_are_bounded_with_explicit_truncation_not_canonical_truncation()
     {
@@ -161,6 +172,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(CapturingStructuredAgent.MaxDiagnosticTextCharacters, attempt.UnadmittedRawText!.Length);
     }
 
+    /// <summary>Checks that empty verification needs no factory or transport and does not invent a model answer.</summary>
     [Fact]
     public async Task Empty_verifier_is_Approved_without_factory_or_provider_or_fabricated_model_answer()
     {
@@ -179,6 +191,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(FactCaptureStage.NoResponse, capture.Snapshot.Stage);
     }
 
+    /// <summary>Checks that a pre-callback failure produces no answer and hides provider details.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -191,6 +204,7 @@ public sealed class FactEvaluationAgentTests
         if (verifier) Check(await agents.VerifyAsync(fixture));
         else Check(await agents.ExtractAsync(fixture));
         Assert.Equal(1, handler.Calls);
+        // Both adapters must expose the same safe state when the callback never ran.
         static void Check<T>(FactAgentAttempt<T> attempt) where T : class
         {
             AssertNoAnswer(attempt);
@@ -200,6 +214,7 @@ public sealed class FactEvaluationAgentTests
         }
     }
 
+    /// <summary>Checks that the factory uses the real local agent and leaves shared transport ownership with the caller.</summary>
     [Fact]
     public async Task Explicit_injected_factory_wraps_real_Local_agent_and_shared_transport_remains_caller_owned()
     {
@@ -216,6 +231,7 @@ public sealed class FactEvaluationAgentTests
         Assert.False(handler.Disposed);
     }
 
+    /// <summary>Checks that native cancellation propagates while captured data remains readable.</summary>
     [Fact]
     public async Task Caller_cancellation_remains_native_and_capture_is_readable_without_an_attempt_result()
     {
@@ -230,6 +246,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks that explicit client telemetry omits source, answer, and failure content across outcomes.</summary>
     [Theory]
     [InlineData("success")]
     [InlineData("provider")]
@@ -267,6 +284,7 @@ public sealed class FactEvaluationAgentTests
         Assert.DoesNotContain("PRIVATE_", telemetry);
     }
 
+    /// <summary>Preserves an admitted response beyond the diagnostic cap and clears capture on an empty run.</summary>
     [Fact]
     public async Task Admitted_original_larger_than_diagnostic_budget_is_not_truncated_and_empty_bypass_resets_capture()
     {
@@ -283,6 +301,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks safe codes for HTTP errors or a malformed envelope, with no callback or retry.</summary>
     [Theory]
     [InlineData(429, "RateLimited", null)]
     [InlineData(503, "Unavailable", null)]
@@ -301,6 +320,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Preserves the capture after cancellation without returning a canonical attempt.</summary>
     [Fact]
     public async Task Native_cancellation_after_admitted_callback_leaves_capture_but_never_returns_canonical_attempt()
     {
@@ -318,6 +338,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(1, handler.Calls);
     }
 
+    /// <summary>Checks shared chat ownership and rejects invalid source kinds before accessing the factory.</summary>
     [Fact]
     public async Task Shared_injected_chat_is_not_disposed_and_invalid_initial_kind_still_fails_before_factory()
     {
@@ -340,6 +361,7 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(2, client.Calls);
     }
 
+    /// <summary>Checks that a successful outcome exposes the original JSON without diagnostic copies.</summary>
     private static void AssertCanonical<T>(FactAgentAttempt<T> attempt, string text) where T : class
     {
         Assert.NotNull(attempt.Outcome);
@@ -352,6 +374,8 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(FactCaptureStage.CallbackAdmitted, attempt.CaptureStage);
         Assert.Equal(1, attempt.CallbackCount);
     }
+
+    /// <summary>Checks that admitted JSON is diagnostic-only when a later stage fails.</summary>
     private static void AssertDiagnostic<T>(FactAgentAttempt<T> attempt, string text, string diagnostic) where T : class
     {
         Assert.Null(attempt.Outcome);
@@ -364,6 +388,8 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal("InvalidResponse", attempt.Failure!.Code);
         Assert.Equal(diagnostic, attempt.Failure.DiagnosticCode);
     }
+
+    /// <summary>Checks that a rejected callback keeps only raw text and a safe diagnostic code.</summary>
     private static void AssertUnadmitted<T>(FactAgentAttempt<T> attempt, string text, string diagnostic) where T : class
     {
         Assert.Null(attempt.Outcome);
@@ -376,6 +402,8 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal("InvalidResponse", attempt.Failure!.Code);
         Assert.Equal(diagnostic, attempt.Failure.DiagnosticCode);
     }
+
+    /// <summary>Checks that an attempt with no callback leaves all response layers empty.</summary>
     private static void AssertNoAnswer<T>(FactAgentAttempt<T> attempt) where T : class
     {
         Assert.Null(attempt.Response);
@@ -385,6 +413,8 @@ public sealed class FactEvaluationAgentTests
         Assert.Equal(FactCaptureStage.NoResponse, attempt.CaptureStage);
         Assert.Equal(0, attempt.CallbackCount);
     }
+
+    /// <summary>Checks model, strict schema, agent instructions, and absence of tools in the request.</summary>
     private static void AssertRequest(OfflineHandler handler, string model, string schemaName, string agentName)
     {
         Assert.Equal(1, handler.Calls);
@@ -399,11 +429,15 @@ public sealed class FactEvaluationAgentTests
         Assert.StartsWith("# ", system);
         Assert.Contains(agentName == "timelineFactExtraction" ? "fact extraction" : "semantic verification", system);
     }
+
+    /// <summary>Builds a clarification question linked to a real source span or a supplied test ID.</summary>
     private static string Question(MaterializedFactScenario fixture, string? id = null) => JsonSerializer.Serialize(new
     {
         key = "gap", text = "Who owns the item?", reason = "MissingInformation",
         evidenceIds = new[] { id ?? TimelineFactSourceEvidence.Create(fixture.Source).Last().Id }
     });
+
+    /// <summary>Builds a one-candidate assessment and optionally includes a clarification question.</summary>
     private static string Verification(MaterializedFactScenario fixture, bool supported, bool questions, string? id = null) =>
         JsonSerializer.Serialize(new
         {
@@ -412,6 +446,8 @@ public sealed class FactEvaluationAgentTests
                 evidenceIds = new[] { id ?? TimelineFactSourceEvidence.Create(fixture.Source).Last().Id } } },
             questions = questions ? new[] { JsonSerializer.Deserialize<JsonElement>(Question(fixture)) } : []
         });
+
+    /// <summary>Replaces the fixture's questions array with the supplied question JSON.</summary>
     private static string WithQuestion(string json, string question)
     {
         // Test-only fixture composition; production adapters never rewrite original responses.
@@ -419,22 +455,43 @@ public sealed class FactEvaluationAgentTests
         return "{" + string.Join(",", document.RootElement.EnumerateObject().Where(p => p.Name != "questions")
             .Select(p => JsonSerializer.Serialize(p.Name) + ":" + p.Value.GetRawText())) + ",\"questions\":[" + question + "]}";
     }
+
+    /// <summary>Wraps the answer in a completion envelope with configurable finish and refusal fields.</summary>
     private static string Completion(string text, string finish = "stop", string? refusal = null) => JsonSerializer.Serialize(new
     {
         id = "offline", model = "gpt-4o-mini", created = 0,
         choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } } },
         usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 }
     });
+
+    /// <summary>Delegates to the real agent and injects cancellation after a successful structured run.</summary>
+    /// <param name="client">Client used by the real inner agent.</param>
+    /// <param name="cancellation">Source cancelled before returning the structured result.</param>
     private sealed class CancelAfterRun(CustomOpenAIClient client, CancellationTokenSource cancellation) : ICustomAgent
     {
         private readonly ICustomAgent inner = new LocalCustomAgent(client);
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled
-        { add => inner.FunctionCalled += value; remove => inner.FunctionCalled -= value; }
+        {
+            add => inner.FunctionCalled += value;
+            remove => inner.FunctionCalled -= value;
+        }
+
+        /// <summary>Initializes the inner agent with the original arguments.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools) => inner.Init(agentName, model, instructions, tools);
+
+        /// <summary>Forwards the text-only run unchanged.</summary>
         public Task<AgentResponse> RunAsync(string message) => inner.RunAsync(message);
+
+        /// <summary>Forwards the typed run unchanged.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
+
+        /// <summary>Forwards the text-only run with the caller's token.</summary>
         public Task<AgentResponse> RunAsync(string message, CancellationToken ct) => inner.RunAsync(message, ct);
+
+        /// <summary>Forwards the typed run with the caller's token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => inner.RunAsync<T>(message, ct);
+
+        /// <summary>Cancels after real structured validation succeeds but before returning the result.</summary>
         public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             var result = await inner.RunAsync<T>(message, options, ct);
@@ -442,28 +499,53 @@ public sealed class FactEvaluationAgentTests
             return result;
         }
     }
+
+    /// <summary>Counts requests for the same injected chat client.</summary>
+    /// <param name="chat">Chat client returned for every requested model.</param>
     private sealed class ChatOnly(IChatClient chat) : ICustomChatClient
     {
         public int Calls;
-        public IChatClient GetChatClient(string model) { Calls++; return chat; }
+
+        /// <summary>Records acquisition and returns the shared instance.</summary>
+        public IChatClient GetChatClient(string model)
+        {
+            Calls++;
+            return chat;
+        }
     }
+
+    /// <summary>Makes disposal of a shared chat observable.</summary>
+    /// <param name="inner">Chat client delegated to by the wrapper.</param>
     private sealed class SharedChat(IChatClient inner) : DelegatingChatClient(inner)
     {
         public bool Disposed;
+
+        /// <summary>Records disposal before invoking the base implementation.</summary>
         protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
     }
+
+    /// <summary>Observes the SDK body and supplies a scripted HTTP response.</summary>
+    /// <param name="respond">Callback that maps the serialized request to response content.</param>
     private sealed class OfflineHandler(Func<string, string> respond) : HttpMessageHandler
     {
         public int Calls;
         public string? Request;
         public bool Disposed;
         public HttpStatusCode Status = HttpStatusCode.OK;
+
+        /// <summary>Captures the request and returns the scripted content with the configured status.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
             Request = await request.Content!.ReadAsStringAsync(ct);
             return new(Status) { Content = new StringContent(respond(Request), Encoding.UTF8, "application/json") };
         }
-        protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
+
+        /// <summary>Records whether the transport was disposed.</summary>
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            base.Dispose(disposing);
+        }
     }
 }

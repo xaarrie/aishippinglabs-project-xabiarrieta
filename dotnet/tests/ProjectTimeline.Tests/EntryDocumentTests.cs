@@ -18,11 +18,16 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises entry document routes, upload limits, and artifact persistence with an isolated host.</summary>
 public sealed class EntryDocumentTests
 {
+    /// <summary>Expected maximum number of file bytes allowed by the entry document endpoint.</summary>
     private const int MaxFile = 4 * 1024 * 1024;
+
+    /// <summary>Expected total request cap, including multipart overhead.</summary>
     private const int MaxBody = MaxFile + 64 * 1024;
 
+    /// <summary>Checks successful conversion, canonical content type, and the absence of persisted artifacts.</summary>
     [Theory]
     [InlineData("txt", "Text", "text/plain")]
     [InlineData("md", "Text", "text/plain")]
@@ -47,6 +52,7 @@ public sealed class EntryDocumentTests
         Assert.Equal("Unchanged draft", (await h.Db.TimelineEntries.SingleAsync()).Content);
     }
 
+    /// <summary>Checks that authorization and target lookup reject requests before reading malformed multipart bodies.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -68,6 +74,7 @@ public sealed class EntryDocumentTests
         Assert.Empty(h.Files);
     }
 
+    /// <summary>Distinguishes the read-only reviewer from project roles with write access.</summary>
     [Theory]
     [InlineData("Reviewer", false)]
     [InlineData("Contributor", true)]
@@ -84,6 +91,7 @@ public sealed class EntryDocumentTests
         Assert.Equal(allowed ? HttpStatusCode.OK : HttpStatusCode.Forbidden, result.StatusCode);
     }
 
+    /// <summary>Pins the rejection status for invalid names, missing text, and unsupported or malformed formats.</summary>
     [Theory]
     [InlineData("empty.txt", "", 400)]
     [InlineData("space.txt", " \r\n\t", 400)]
@@ -106,6 +114,7 @@ public sealed class EntryDocumentTests
         Assert.Empty(h.Files);
     }
 
+    /// <summary>Rejects mismatches between claimed text and structured contents as well as corrupt inputs.</summary>
     [Theory]
     [InlineData("pdf-as-text")]
     [InlineData("docx-as-text")]
@@ -120,6 +129,7 @@ public sealed class EntryDocumentTests
         Assert.Empty(h.Files);
     }
 
+    /// <summary>Checks the inclusive file-byte limit for both routes, regardless of the declared length.</summary>
     [Theory]
     [InlineData(false, false, false)]
     [InlineData(true, false, false)]
@@ -140,6 +150,7 @@ public sealed class EntryDocumentTests
         Assert.Equal(put ? 1 : 0, h.Files.Length);
     }
 
+    /// <summary>Counts epilogue bytes toward the overall request limit even when length is misreported.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -153,6 +164,7 @@ public sealed class EntryDocumentTests
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, over.StatusCode);
     }
 
+    /// <summary>Rejects malformed multipart bodies and any shape other than one correctly named file.</summary>
     [Theory]
     [InlineData("two-files")]
     [InlineData("extra-field")]
@@ -175,6 +187,7 @@ public sealed class EntryDocumentTests
         Assert.Empty(h.Files);
     }
 
+    /// <summary>Checks exact original download, idempotent retries, and preservation of the first upload on conflict.</summary>
     [Theory]
     [InlineData("txt", "text/plain")]
     [InlineData("pdf", "application/pdf")]
@@ -205,6 +218,7 @@ public sealed class EntryDocumentTests
         Assert.Equal(path, h.Storage.GetSafePath(h.Project.Code, h.Timeline.Code, h.Entry.EntryNumber, row.RelativePath));
     }
 
+    /// <summary>Checks that content identity is stricter than byte length and that other entry IDs remain hidden.</summary>
     [Fact]
     public async Task Same_length_different_original_is_a_conflict_and_cross_entry_ids_are_not_exposed()
     {
@@ -223,6 +237,7 @@ public sealed class EntryDocumentTests
         Assert.Single(h.Files);
     }
 
+    /// <summary>Checks cleanup after a failed metadata save and successful reuse of the same ID on retry.</summary>
     [Fact]
     public async Task Save_failure_cleans_original_and_retry_with_same_id_recovers()
     {
@@ -238,6 +253,7 @@ public sealed class EntryDocumentTests
         Assert.Single(h.Files);
     }
 
+    /// <summary>Checks that a failed file copy leaves neither an artifact row nor an original on disk.</summary>
     [Fact]
     public async Task Copy_failure_has_no_database_row_or_retained_original()
     {
@@ -250,6 +266,7 @@ public sealed class EntryDocumentTests
         Assert.Single(h.Files); // Only the fixture's deliberate obstruction, not an original.
     }
 
+    /// <summary>Requires save cancellation to propagate without leaving the previously copied original behind.</summary>
     [Fact]
     public async Task Cancellation_during_database_save_cleans_original_and_propagates()
     {
@@ -258,6 +275,7 @@ public sealed class EntryDocumentTests
         Assert.Empty(await h.Db.TimelineArtifacts.ToListAsync()); Assert.Empty(h.Files);
     }
 
+    /// <summary>Checks the HTTP boundary at the artifact name column's maximum length.</summary>
     [Theory]
     [InlineData(255, 200)]
     [InlineData(256, 400)]
@@ -269,6 +287,7 @@ public sealed class EntryDocumentTests
         Assert.Equal(status == 200 ? 1 : 0, h.Files.Length);
     }
 
+    /// <summary>Checks that the allowed text extensions are returned with a detected plain-text MIME type.</summary>
     [Theory]
     [InlineData(".markdown")]
     [InlineData(".csv")]
@@ -289,6 +308,7 @@ public sealed class EntryDocumentTests
         Assert.Equal("text/plain", (await result.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("contentType").GetString());
     }
 
+    /// <summary>Checks that a matching artifact ID in another project cannot reveal its stored original.</summary>
     [Fact]
     public async Task Cross_project_uuid_collision_does_not_resolve_or_return_foreign_original()
     {
@@ -307,6 +327,7 @@ public sealed class EntryDocumentTests
         Assert.Single(h.Files); Assert.Single(await h.Db.TimelineArtifacts.ToListAsync());
     }
 
+    /// <summary>Checks the immutable validated upload contract and propagation of storage cancellation.</summary>
     [Fact]
     public async Task Storage_accepts_only_immutable_validated_original_and_propagates_cancellation()
     {
@@ -322,6 +343,7 @@ public sealed class EntryDocumentTests
         Assert.Single(h.Files);
     }
 
+    /// <summary>Checks that validation cancellation preserves caller stream ownership and leaves no persisted upload.</summary>
     [Fact]
     public async Task Cancellation_during_validation_keeps_stream_open_and_never_persists()
     {
@@ -331,6 +353,7 @@ public sealed class EntryDocumentTests
         Assert.True(input.CanRead); Assert.Empty(h.Files); Assert.Empty(await h.Db.TimelineArtifacts.ToListAsync());
     }
 
+    /// <summary>Checks that competing inserts reuse a matching winner or report conflict while cleaning up the loser.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -353,6 +376,7 @@ public sealed class EntryDocumentTests
         Assert.Equal(Bytes(conflict ? "World" : "Hello"), await File.ReadAllBytesAsync(Assert.Single(h.Files)));
     }
 
+    /// <summary>Pins the older storage entry point's ten-MiB limit and distinct format policy.</summary>
     [Fact]
     public async Task Legacy_artifact_storage_keeps_its_ten_MiB_and_old_type_policy()
     {
@@ -366,17 +390,24 @@ public sealed class EntryDocumentTests
         await Assert.ThrowsAsync<ArgumentException>(() => h.Storage.SaveAsync("P", "T", 1, "notes.txt", "text/plain", 5, new MemoryStream(Bytes("Hello")), default));
     }
 
+    /// <summary>Supplies a readable input that triggers cancellation at the validation read boundary.</summary>
+    /// <param name="cancellation">Source to cancel when validation attempts to read.</param>
     private sealed class CancelOnRead(CancellationTokenSource cancellation) : MemoryStream(Bytes("Hello"))
     {
+        /// <summary>Triggers the fixture cancellation before delegating to the in-memory read.</summary>
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
         { cancellation.Cancel(); return base.ReadAsync(buffer, ct); }
     }
 
+    /// <summary>Encodes fixture text as UTF-8 without a byte order mark.</summary>
     private static byte[] Bytes(string value) => Encoding.UTF8.GetBytes(value);
+
+    /// <summary>Serializes a one-file multipart body using the fixture's fixed boundary and optional trailing content.</summary>
     private static byte[] Multipart(string name, byte[] bytes, string field = "file", string? extra = null) =>
         [.. Bytes($"--test-boundary\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{name}\"\r\nContent-Type: application/x-untrusted\r\n\r\n"), .. bytes,
          .. Bytes($"\r\n--test-boundary{(extra is null ? "--\r\n" : "\r\n" + extra + "--test-boundary--\r\n")}")];
 
+    /// <summary>Builds a minimal Word package with the supplied text for upload tests.</summary>
     private static byte[] Docx(string text = "Hello document")
     {
         using var buffer = new MemoryStream();
@@ -393,6 +424,7 @@ public sealed class EntryDocumentTests
         return buffer.ToArray();
     }
 
+    /// <summary>Builds a minimal readable PDF for content detection and original-download checks.</summary>
     private static byte[] Pdf()
     {
         const string text = "BT /F1 12 Tf 50 750 Td (Hello PDF) Tj ET";
@@ -406,39 +438,75 @@ public sealed class EntryDocumentTests
         return Encoding.ASCII.GetBytes(builder.ToString());
     }
 
+    /// <summary>Injects failure, cancellation, or a competing write when artifact metadata is saved.</summary>
     private sealed class SaveFailure : SaveChangesInterceptor
     {
-        public bool Fail; public bool Cancel;
+        public bool Fail;
+        public bool Cancel;
         public Func<CancellationToken, Task>? BeforeSave;
+
+        /// <summary>Intercepts added artifact rows but leaves unrelated fixture saves alone.</summary>
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
             if (eventData.Context!.ChangeTracker.Entries<TimelineArtifact>().Any(x => x.State == EntityState.Added))
             {
                 if (Cancel) throw new OperationCanceledException("Fixture cancellation", cancellationToken);
                 if (Fail) throw new DbUpdateException("PRIVATE_SENTINEL");
-                if (BeforeSave is { } before) { BeforeSave = null; await before(cancellationToken); }
+                if (BeforeSave is { } before)
+                {
+                    // Disarm the hook before the competing writer saves its own artifact.
+                    BeforeSave = null;
+                    await before(cancellationToken);
+                }
             }
             return result;
         }
     }
 
+    /// <summary>Hosts document routes with test authentication, an isolated store, and artifact storage.</summary>
     private sealed class Host : IAsyncDisposable
     {
         private readonly WebApplication app;
         private readonly DbContextOptions<ProjectTimelineDbContext> options;
+
+        /// <summary>Opens a separate context over the same store for independent observations and writes.</summary>
         public ProjectTimelineDbContext OpenDb() => new(options);
         public readonly string Root = Path.Combine(Path.GetTempPath(), "entry-document-tests", Guid.NewGuid().ToString("N"));
+
+        /// <summary>Gets the context used to set up and inspect the fixture.</summary>
         public ProjectTimelineDbContext Db { get; }
+
+        /// <summary>Gets the in-process client configured for the default actor.</summary>
         public HttpClient Client { get; private set; } = null!;
+
+        /// <summary>Gets the default author and project owner.</summary>
         public User Actor { get; } = new() { Email = "documents@example.test", DisplayName = "Author" };
+
+        /// <summary>Gets the project that owns the timeline under test.</summary>
         public Project Project { get; } = new() { Code = "P", Name = "Project" };
+
+        /// <summary>Gets the timeline used by the import route.</summary>
         public Timeline Timeline { get; } = new() { Code = "T", Name = "Timeline" };
+
+        /// <summary>Gets the saved entry used by the attachment route.</summary>
         public TimelineEntry Entry { get; } = new() { EntryNumber = 1, Title = "Saved entry", Content = "Unchanged draft" };
+
+        /// <summary>Gets the storage service pointed at this fixture's artifact root.</summary>
         public ArtifactStorage Storage { get; }
+
+        /// <summary>Gets the interceptor that controls metadata save outcomes.</summary>
         public SaveFailure Failure { get; } = new();
+
+        /// <summary>Gets the import route for the seeded timeline.</summary>
         public string Import => $"/api/timelines/{Timeline.Id}/document-imports";
+
+        /// <summary>Builds the attachment route for the seeded entry and supplied document ID.</summary>
         public string Attach(Guid id) => $"/api/entries/{Entry.Id}/documents/{id}";
+
+        /// <summary>Gets all files currently written beneath this fixture's storage root.</summary>
         public string[] Files => Directory.Exists(Root) ? Directory.GetFiles(Root, "*", SearchOption.AllDirectories) : [];
+
+        /// <summary>Configures the document pipeline without starting it before seeding.</summary>
         private Host()
         {
             options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).AddInterceptors(Failure).Options;
@@ -453,13 +521,28 @@ public sealed class EntryDocumentTests
             app = builder.Build(); app.UseRouting(); app.UseAuthentication(); app.UseAuthorization();
             app.MapEntryDocuments();
         }
+
+        /// <summary>Seeds the ownership chain, starts the host, and authenticates the default test requests.</summary>
         public static async Task<Host> CreateAsync()
         {
-            var h = new Host(); h.Project.OwnerId = h.Actor.Id; h.Timeline.ProjectId = h.Project.Id; h.Entry.TimelineId = h.Timeline.Id; h.Entry.AuthorId = h.Actor.Id;
-            h.Db.AddRange(h.Actor, h.Project, h.Timeline, h.Entry); await h.Db.SaveChangesAsync(); await h.app.StartAsync();
-            h.Client = h.app.GetTestClient(); h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Actor.Id.ToString()); return h;
+            var h = new Host();
+            h.Project.OwnerId = h.Actor.Id;
+            h.Timeline.ProjectId = h.Project.Id;
+            h.Entry.TimelineId = h.Timeline.Id;
+            h.Entry.AuthorId = h.Actor.Id;
+            h.Db.AddRange(h.Actor, h.Project, h.Timeline, h.Entry);
+            await h.Db.SaveChangesAsync();
+            await h.app.StartAsync();
+
+            h.Client = h.app.GetTestClient();
+            h.Client.DefaultRequestHeaders.Add("X-Test-Actor", h.Actor.Id.ToString());
+            return h;
         }
+
+        /// <summary>Sends a single-file multipart request with optional length variants.</summary>
         public Task<HttpResponseMessage> Upload(string route, string name, byte[] bytes, bool put = false, bool chunked = false, bool lying = false) => Raw(route, Multipart(name, bytes), "multipart/form-data; boundary=test-boundary", put, chunked, lying);
+
+        /// <summary>Sends a custom body, optionally without a computed length or with a misleading length header.</summary>
         public async Task<HttpResponseMessage> Raw(string route, byte[] bytes, string type, bool put, bool chunked = false, bool lying = false)
         {
             using var request = new HttpRequestMessage(put ? HttpMethod.Put : HttpMethod.Post, route) { Content = new UploadContent(bytes, chunked) };
@@ -469,15 +552,31 @@ public sealed class EntryDocumentTests
             if (lying) request.Content.Headers.ContentLength = 1;
             return await Client.SendAsync(request);
         }
+
+        /// <summary>Shuts down the fixture and removes its in-memory state and test artifacts.</summary>
         public async ValueTask DisposeAsync()
         {
-            Client.Dispose(); await app.DisposeAsync(); await Db.Database.EnsureDeletedAsync(); await Db.DisposeAsync();
+            Client.Dispose();
+            await app.DisposeAsync();
+            await Db.Database.EnsureDeletedAsync();
+            await Db.DisposeAsync();
             if (Directory.Exists(Root)) Directory.Delete(Root, true); // Only this fixture's unique artifact root.
         }
     }
+
+    /// <summary>Sends identical fixture bytes with or without a computed content length.</summary>
+    /// <param name="bytes">Actual bytes delivered in the request body.</param>
+    /// <param name="chunked">Whether to report that the length cannot be computed.</param>
     private sealed class UploadContent(byte[] bytes, bool chunked) : HttpContent
     {
-        protected override bool TryComputeLength(out long length) { length = bytes.Length; return !chunked; }
+        /// <summary>Reports a known length only for the non-chunked case.</summary>
+        protected override bool TryComputeLength(out long length)
+        {
+            length = bytes.Length;
+            return !chunked;
+        }
+
+        /// <summary>Writes the fixture bytes regardless of the declared length.</summary>
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => stream.WriteAsync(bytes).AsTask();
     }
 }

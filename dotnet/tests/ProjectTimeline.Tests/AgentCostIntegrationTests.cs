@@ -9,13 +9,24 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks provider accounting and safe session telemetry across agent factory paths.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class AgentCostIntegrationTests
 {
+    /// <summary>Marks synthetic content and identifiers that must not appear in exported summaries.</summary>
     private const string Secret = "PRIVATE_COST_PAYLOAD_SENTINEL";
-    private static Dictionary<string, AgentTokenPricing> Prices() => new() { [Secret] = new(2m, 5m) };
-    public sealed class Result { public string? Value { get; set; } }
 
+    /// <summary>Provides a known price for the fixture's synthetic model.</summary>
+    private static Dictionary<string, AgentTokenPricing> Prices() => new() { [Secret] = new(2m, 5m) };
+
+    /// <summary>Represents the typed synthetic completion used by the wrapper tests.</summary>
+    public sealed class Result
+    {
+        /// <summary>Gets or sets the completion value.</summary>
+        public string? Value { get; set; }
+    }
+
+    /// <summary>Builds a metered synthetic turn containing either a tool request or a final answer.</summary>
     private static ChatResponse Response(bool tool = false) => new(new ChatMessage(ChatRole.Assistant,
         tool ? [new FunctionCallContent(Secret, "lookup", new Dictionary<string, object?> { ["input"] = Secret })] :
         [new TextContent("{\"Value\":\"" + Secret + "\"}")]))
@@ -25,6 +36,8 @@ public sealed class AgentCostIntegrationTests
             CachedInputTokenCount = 40, ReasoningTokenCount = 5 }
     };
 
+    /// <summary>Records calls, ambient activity, options, and disposal at the fake provider boundary.</summary>
+    /// <param name="respond">Script receiving the call number and forwarded cancellation token.</param>
     private sealed class Chat(Func<int, CancellationToken, Task<ChatResponse>> respond) : IChatClient
     {
         public int Calls, Disposals;
@@ -32,22 +45,38 @@ public sealed class AgentCostIntegrationTests
         public IEnumerable<ChatMessage>? Messages;
         public ChatOptions? Options;
         public CancellationToken Token;
+
+        /// <summary>Captures request state and invokes the script for the current turn.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            Current = Activity.Current; Messages = messages; Options = options; Token = cancellationToken;
+            Current = Activity.Current;
+            Messages = messages;
+            Options = options;
+            Token = cancellationToken;
             return respond(Interlocked.Increment(ref Calls), cancellationToken);
         }
+
+        /// <summary>Rejects streaming, which the scripted completion fixture does not model.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Exposes this fake for an unkeyed request for its own type.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => serviceType == typeof(Chat) && serviceKey is null ? this : null;
+
+        /// <summary>Counts disposal requests to make ownership observable.</summary>
         public void Dispose() => Disposals++;
     }
 
+    /// <summary>Owns a scoped activity listener and records completed spans across concurrent runs.</summary>
     private sealed class Capture : IDisposable
     {
         private readonly ActivityListener listener;
+
+        /// <summary>Gets the completed spans collected by the listener.</summary>
         public ConcurrentQueue<Activity> Stopped { get; } = new();
+
+        /// <summary>Registers an agent activity listener with the requested sampling mode.</summary>
         public Capture(ActivitySamplingResult sampling = ActivitySamplingResult.AllDataAndRecorded)
         {
             listener = new()
@@ -59,27 +88,36 @@ public sealed class AgentCostIntegrationTests
             };
             ActivitySource.AddActivityListener(listener);
         }
+
+        /// <summary>Unregisters the listener so it cannot observe subsequent tests.</summary>
         public void Dispose() => listener.Dispose();
     }
 
+    /// <summary>Initializes the selected wrapper with the supplied provider and optional fixture tools.</summary>
     private static ICustomAgent Agent(CustomOpenAIClient provider, bool harness = false, bool tools = false)
     {
         ICustomAgent agent = harness ? new LocalCustomHarnessAgent(provider) : new LocalCustomAgent(provider);
         agent.Init(Secret, Secret, Secret, tools ? [AIFunctionFactory.Create((string input) => input, "lookup")] : []);
         return agent;
     }
+    /// <summary>Creates structured run options with optional response validation.</summary>
     private static StructuredAgentRunOptions Options(Action<ChatResponse>? validate = null) => new()
     {
         ChatOptions = new(), SerializerOptions = new JsonSerializerOptions(),
         ValidateResponse = validate ?? (_ => { }), InvalidResult = () => new InvalidDataException(Secret)
     };
+    /// <summary>Invokes the selected text, typed, or structured overload with the synthetic input.</summary>
     private static async Task Run(ICustomAgent agent, string kind)
     {
-        if (kind == "text") Assert.Contains(Secret, (await agent.RunAsync(Secret)).Text);
-        else if (kind == "typed") Assert.Equal(Secret, (await agent.RunAsync<Result>(Secret)).Result.Value);
-        else Assert.Equal(Secret, (await agent.RunAsync<Result>(Secret, Options(), default)).Result.Value);
+        if (kind == "text")
+            Assert.Contains(Secret, (await agent.RunAsync(Secret)).Text);
+        else if (kind == "typed")
+            Assert.Equal(Secret, (await agent.RunAsync<Result>(Secret)).Result.Value);
+        else
+            Assert.Equal(Secret, (await agent.RunAsync<Result>(Secret, Options(), default)).Result.Value);
     }
 
+    /// <summary>Counts each admitted provider turn once, even when the SDK aggregates turns around a tool call.</summary>
     [Theory]
     [InlineData(false, "text")]
     [InlineData(false, "typed")]
@@ -88,18 +126,25 @@ public sealed class AgentCostIntegrationTests
     [InlineData(true, "typed")]
     public async Task Initialized_agents_count_each_provider_turn_once_below_tool_aggregation(bool harness, string kind)
     {
+        // Two tool turns precede the final answer, so one wrapper call should account for three turns.
         var chat = new Chat((call, _) => Task.FromResult(Response(tool: call < 3)));
         var agent = Agent(new CustomOpenAIClient(chat, true), harness, tools: true);
         using var session = AgentCostSession.Start(Prices());
         await Run(agent, kind);
         var totals = session.GetSnapshot().Totals;
-        Assert.Equal(3, chat.Calls); Assert.Equal(3, totals.CallCount);
-        Assert.Equal(300, totals.InputTokenCount); Assert.Equal(60, totals.OutputTokenCount);
-        Assert.Equal(360, totals.TotalTokenCount); Assert.Equal(120, totals.CachedInputTokenCount);
-        Assert.Equal(15, totals.ReasoningTokenCount); Assert.Equal(0.0009m, totals.EstimatedTotalCost);
-        Assert.True(totals.IsUsageComplete); Assert.True(totals.IsEstimatedCostComplete);
+        Assert.Equal(3, chat.Calls);
+        Assert.Equal(3, totals.CallCount);
+        Assert.Equal(300, totals.InputTokenCount);
+        Assert.Equal(60, totals.OutputTokenCount);
+        Assert.Equal(360, totals.TotalTokenCount);
+        Assert.Equal(120, totals.CachedInputTokenCount);
+        Assert.Equal(15, totals.ReasoningTokenCount);
+        Assert.Equal(0.0009m, totals.EstimatedTotalCost);
+        Assert.True(totals.IsUsageComplete);
+        Assert.True(totals.IsEstimatedCostComplete);
     }
 
+    /// <summary>Verifies that two already initialized agents account for their tool turns in the same operation.</summary>
     [Fact]
     public async Task Two_preinitialized_agents_share_operation_and_all_tool_turns()
     {
@@ -112,6 +157,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(0.0018m, session.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks that factory and structured run paths do not apply a second tracker to a decorated client.</summary>
     [Fact]
     public async Task Already_tracked_injected_provider_is_not_stacked_by_factories_or_structured_runs()
     {
@@ -125,6 +171,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(2, chat.Calls); Assert.Equal(2, session.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks accounting for direct SDK and judge calls without creating artificial wrapper spans.</summary>
     [Fact]
     public async Task Judge_and_direct_agent_factory_consumers_have_accounting_without_invented_run_spans()
     {
@@ -150,6 +197,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal("agent.session", Assert.Single(capture.Stopped).OperationName);
     }
 
+    /// <summary>Checks that both SDK-backed factories record the usage reported by the real adapter.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -164,6 +212,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(0.0003m, session.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks that the raw getter preserves client identity and does not implicitly track usage.</summary>
     [Fact]
     public async Task Raw_getter_preserves_identity_and_is_untracked_unless_explicitly_decorated()
     {
@@ -181,6 +230,7 @@ public sealed class AgentCostIntegrationTests
         tracked.Dispose(); Assert.Equal(1, chat.Disposals);
     }
 
+    /// <summary>Checks unchanged results, exceptions, and ownership when no session is active.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -195,6 +245,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(0, chat.Disposals); Assert.Null(AgentCostSession.Current);
     }
 
+    /// <summary>Checks failure identity and accounts only for provider work that actually happened.</summary>
     [Theory]
     [InlineData("error")]
     [InlineData("cancel")]
@@ -219,6 +270,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(0, chat.Disposals);
     }
 
+    /// <summary>Checks session parentage and a single final export of safe accounting totals.</summary>
     [Fact]
     public async Task Session_summary_parents_wrapper_spans_and_exports_only_safe_final_numeric_totals_once()
     {
@@ -252,6 +304,7 @@ public sealed class AgentCostIntegrationTests
         Safe(summary);
     }
 
+    /// <summary>Checks restoration of ambient session and activity state, including rejection of out-of-order disposal.</summary>
     [Fact]
     public void Empty_and_nested_sessions_restore_both_ambient_scopes_and_reject_non_lifo_disposal()
     {
@@ -277,6 +330,7 @@ public sealed class AgentCostIntegrationTests
         });
     }
 
+    /// <summary>Checks accounting independently of any activity listener or sampled span.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -294,6 +348,7 @@ public sealed class AgentCostIntegrationTests
         if (capture is not null) Assert.Empty(capture.Stopped);
     }
 
+    /// <summary>Requires unavailable values to be omitted instead of reported as zero and checks content redaction.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("partial")]
@@ -323,6 +378,7 @@ public sealed class AgentCostIntegrationTests
         Safe(summary);
     }
 
+    /// <summary>Checks that late completion neither revises nor re-exports the summary after disposal.</summary>
     [Fact]
     public async Task Early_disposal_freezes_inflight_summary_and_late_completion_is_not_reexported()
     {
@@ -341,6 +397,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(frozen, session.GetSnapshot().Totals); Assert.Single(capture.Stopped);
     }
 
+    /// <summary>Uses the configured model only when the response omits its own model identifier.</summary>
     [Theory]
     [InlineData(null, "PRIVATE_COST_PAYLOAD_SENTINEL", true)]
     [InlineData("unmapped-response", "PRIVATE_COST_PAYLOAD_SENTINEL", false)]
@@ -357,6 +414,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(1, snapshot.Totals.CallCount);
     }
 
+    /// <summary>Checks start-time attribution and preserves the parent scope when an invalid session cannot start.</summary>
     [Fact]
     public async Task Factory_captures_session_at_call_start_and_invalid_start_leaves_ambient_parent_unchanged()
     {
@@ -380,6 +438,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Equal(0.0003m, outer.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks that concurrent operations sharing a factory have separate counts and trace parents.</summary>
     [Fact]
     public async Task Shared_factories_isolate_concurrent_operation_scopes_and_span_parentage()
     {
@@ -400,6 +459,7 @@ public sealed class AgentCostIntegrationTests
         Assert.Null(AgentCostSession.Current);
     }
 
+    /// <summary>Asserts that summary metadata contains no sentinel content from the synthetic operation.</summary>
     private static void Safe(Activity summary)
     {
         Assert.Empty(summary.Events); Assert.Empty(summary.Links); Assert.Null(summary.StatusDescription);
@@ -412,9 +472,12 @@ public sealed class AgentCostIntegrationTests
         });
     }
 
+    /// <summary>Supplies a metered completion in the SDK wire format without using the network.</summary>
     private sealed class OfflineOpenAI : HttpMessageHandler
     {
         public int Calls;
+
+        /// <summary>Counts the request and returns the fixed provider completion.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;

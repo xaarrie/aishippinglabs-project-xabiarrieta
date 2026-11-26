@@ -8,8 +8,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks source-context binding and versioned digests for fact evaluation reports.</summary>
 public sealed class FactEvaluationInputTests
 {
+    /// <summary>Verifies that a fresh capture replaces stale human rows and binds the original CSV input in the report.</summary>
     [Fact]
     public async Task Capture_binds_original_CSV_Input_not_materialized_contract_or_stale_Humans()
     {
@@ -34,6 +36,7 @@ public sealed class FactEvaluationInputTests
         Assert.Equal(FactRunReportJson.HumanDigest(entries, report.SchemaVersion), report.HumanContentDigest);
     }
 
+    /// <summary>Checks the separate input validation rules for legacy and current reports after recomputing the digest.</summary>
     [Theory]
     [InlineData(1, "missing", true)]
     [InlineData(1, "null", true)]
@@ -80,6 +83,7 @@ public sealed class FactEvaluationInputTests
             Assert.Equal(suite.Snapshot.Entries.Single(e => e.Number == llm.Number).Input?.GetRawText() ?? "null", llm.Input?.GetRawText() ?? "null");
     }
 
+    /// <summary>Pins the legacy human digest against a known JSON preimage and verifies that input does not affect it.</summary>
     [Fact]
     public void Legacy_digest_has_frozen_byte_contract_and_excludes_Input_and_annotations()
     {
@@ -92,6 +96,7 @@ public sealed class FactEvaluationInputTests
         Assert.Equal(expected, FactRunReportJson.HumanDigest([Copy(human, JsonSerializer.SerializeToElement("migrated"))], 1));
     }
 
+    /// <summary>Checks agreement between structural JSON context comparison and the version-two digest.</summary>
     [Theory]
     [InlineData(null, "null", true)]
     [InlineData("null", null, true)]
@@ -116,11 +121,16 @@ public sealed class FactEvaluationInputTests
         var entries = suite.Snapshot.Entries.Select(h => Copy(h, Parse(actual))).ToArray();
         var report = FactRunReportJson.ReadFile(run.Report) with { HumanContentDigest = FactRunReportJson.HumanDigest(entries, 2) };
         void Validate() => FactRunReportJson.ValidateForJudge(report, FactRunMode.JudgeExtract, suite.CsvSha256, rows, entries);
-        if (equal) Validate(); else Assert.Throws<FormatException>(Validate);
+        if (equal)
+            Validate();
+        else
+            Assert.Throws<FormatException>(Validate);
+
         var expectedEntries = entries.Select(h => Copy(h, Parse(expected)));
         Assert.Equal(equal, FactRunReportJson.HumanDigest(expectedEntries, 2) == report.HumanContentDigest);
     }
 
+    /// <summary>Requires the current digest to reject a changed input even if the prepared metadata was also changed.</summary>
     [Fact]
     public async Task V2_digest_rejects_Input_only_mutation_even_when_prepared_context_matches_it()
     {
@@ -137,6 +147,7 @@ public sealed class FactEvaluationInputTests
         Assert.Throws<FormatException>(() => FactRunReportJson.ValidateForJudge(source, FactRunMode.JudgeExtract, suite.CsvSha256, rows, entries));
     }
 
+    /// <summary>Pins the runtime snapshot digest to the exact encoded payload.</summary>
     [Fact]
     public void Runtime_digest_retains_frozen_payload_semantics()
     {
@@ -146,10 +157,12 @@ public sealed class FactEvaluationInputTests
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(bytes))), FactRunReportJson.RuntimeDigest(runtime));
     }
 
+    /// <summary>Changes only the input context so digest differences can be attributed to that field.</summary>
     private static EvaluationEntry Copy(EvaluationEntry human, JsonElement? input) => new(human.Date, human.Number,
         human.Question, human.Category, human.ScenarioType, human.Rating, human.Correction, human.Explanation,
         human.JudgeType, human.Response, input: input);
 
+    /// <summary>Builds judge extraction options pointing to the fixture's capture files.</summary>
     private static FactCommandOptions JudgeCommand(FactTestRun run) => FactEvaluatorCommand.Parse([
         "judge-extract", "--input", run.Csv, "--comparison", run.Comparison, "--source-report", run.Report,
         "--report", Path.Combine(run.DirectoryPath, "judge.json")]);

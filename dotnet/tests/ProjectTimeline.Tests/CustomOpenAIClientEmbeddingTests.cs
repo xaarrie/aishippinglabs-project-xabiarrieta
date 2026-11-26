@@ -7,12 +7,18 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks embedding requests and response validation through an in-process HTTP transport.</summary>
 public sealed class CustomOpenAIClientEmbeddingTests
 {
+    /// <summary>Routes SDK requests to a test callback instead of the network.</summary>
+    /// <param name="send">Callback that supplies the response or throws on unexpected requests.</param>
     private sealed class Handler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
+        /// <summary>Forwards the request and cancellation token to the test callback.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => send(request, ct);
     }
+
+    /// <summary>Pins the request model and dimensions, then checks which vector shapes are accepted.</summary>
     [Theory]
     [InlineData(1536, 0.01f, true)]
     [InlineData(1535, 0.01f, false)]
@@ -36,11 +42,14 @@ public sealed class CustomOpenAIClientEmbeddingTests
             }), Encoding.UTF8, "application/json") };
         }));
         var client = new CustomOpenAIClient("offline", transport);
-        if (valid) Assert.Equal(1536, (await client.EmbedAsync("A claim", default)).Length);
-        else Assert.Equal("InvalidResponse", (await Assert.ThrowsAsync<TimelineFactProviderException>(() => client.EmbedAsync("A claim", default))).Code);
+        if (valid)
+            Assert.Equal(1536, (await client.EmbedAsync("A claim", default)).Length);
+        else
+            Assert.Equal("InvalidResponse", (await Assert.ThrowsAsync<TimelineFactProviderException>(() => client.EmbedAsync("A claim", default))).Code);
         Assert.Equal(1, calls);
     }
 
+    /// <summary>Verifies that a rate limit returns a safe error after one attempt.</summary>
     [Fact]
     public async Task Sdk_retries_are_disabled_and_errors_are_safe()
     {
@@ -56,6 +65,7 @@ public sealed class CustomOpenAIClientEmbeddingTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Checks that overlong input and a cancelled token are rejected before transport.</summary>
     [Fact]
     public async Task Cancellation_and_input_validation_do_not_send()
     {
@@ -65,6 +75,7 @@ public sealed class CustomOpenAIClientEmbeddingTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.EmbedAsync("claim", new CancellationToken(true)));
     }
 
+    /// <summary>Checks that cancellation at the HTTP boundary interrupts the first request without a retry.</summary>
     [Fact]
     public async Task Inflight_cancellation_reaches_sdk_transport_without_retry()
     {
@@ -82,6 +93,7 @@ public sealed class CustomOpenAIClientEmbeddingTests
         Assert.Equal(1, calls);
     }
 
+    /// <summary>Rejects embeddings containing NaN or either infinity even when encoded as native floats.</summary>
     [Theory]
     [InlineData(float.NaN)]
     [InlineData(float.PositiveInfinity)]

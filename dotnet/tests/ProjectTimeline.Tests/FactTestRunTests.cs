@@ -8,8 +8,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks managed fact evaluation runs, including recovery, provenance, and legacy-mode boundaries.</summary>
 public sealed class FactTestRunTests
 {
+    /// <summary>Checks that each managed mode accepts an explicit run identifier and evaluations root.</summary>
     [Theory]
     [InlineData("extract", FactRunMode.Extract)]
     [InlineData("validate", FactRunMode.Validate)]
@@ -22,6 +24,7 @@ public sealed class FactTestRunTests
         Assert.Equal(60, options.TimeoutSeconds);
     }
 
+    /// <summary>Rejects explicit legacy paths mixed with managed run settings.</summary>
     [Theory]
     [InlineData("extract")]
     [InlineData("validate")]
@@ -33,13 +36,17 @@ public sealed class FactTestRunTests
             [mode, "--test-id", "offline-run", "--input", "legacy.csv", "--output", "legacy.jsonl"]));
     }
 
+    /// <summary>Checks that a judge-first run publishes targets that the human path can reuse without losing annotations.</summary>
     [Fact]
     public async Task Judge_first_publishes_targets_and_later_human_reuses_them_and_annotations()
     {
         using var corpus = new Corpus();
-        var targets = 0; var judgments = 0;
+        var targets = 0;
+        var judgments = 0;
         using var target = new HttpClient(new Handler(() => { targets++; return FactTestRun.Extraction; }));
         using var judge = new HttpClient(new Handler(() => { judgments++; return "{\"Rating\":\"Good\",\"Explanation\":\"Supported.\"}"; }));
+
+        // Both commands share the same managed run; separate transports reveal any repeated work.
         async Task<int> Invoke(string mode) => await FactEvaluatorCommand.ExecuteAsync(
             [mode, "--test-id", "run1", "--evaluations-root", corpus.Root], TextWriter.Null, TextWriter.Null,
             _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target),
@@ -60,6 +67,7 @@ public sealed class FactTestRunTests
         Assert.Empty(Directory.GetFiles(run.DirectoryPath, "*.report.json"));
     }
 
+    /// <summary>Checks that recovery publishes a durable target response without repeating its call.</summary>
     [Fact]
     public async Task Durable_target_ready_phase_recovers_without_repeating_the_call()
     {
@@ -72,6 +80,8 @@ public sealed class FactTestRunTests
             loadSettings: () => throw new InvalidOperationException("Managed mode does not read legacy settings."));
         Assert.Equal(0, await Invoke("source")); Assert.Equal(2, calls);
         var source = await EvaluationTestRun.OpenAsync(corpus.Root, "source", "extraction");
+
+        // Seed one durable response in a fresh run to simulate an interruption before publication.
         var phase = await source.ReadLogSectionAsync<JsonElement>("fact-target-7");
         var recovered = await EvaluationTestRun.OpenAsync(corpus.Root, "recover", "extraction");
         await recovered.WriteLogSectionAsync("fact-target-7", phase);
@@ -83,6 +93,7 @@ public sealed class FactTestRunTests
         Assert.Equal("Answer", evidence.GetProperty("Rows")[0].GetProperty("Status").GetString());
     }
 
+    /// <summary>Checks that cancellation after durable readiness does not discard the answer needed at resume.</summary>
     [Fact]
     public async Task Cancellation_after_durable_ready_keeps_the_answer_for_resume()
     {
@@ -104,6 +115,7 @@ public sealed class FactTestRunTests
         Assert.Equal(2, (await run.ReadAsync()).Entries.Count);
     }
 
+    /// <summary>Checks that missing credentials do not mark a target attempt as spent.</summary>
     [Fact]
     public async Task Missing_key_does_not_consume_target_attempts()
     {
@@ -121,6 +133,7 @@ public sealed class FactTestRunTests
         Assert.Equal(2, (await run.ReadAsync()).Entries.Count);
     }
 
+    /// <summary>Rejects a legacy command writing to a managed destination before it reserves a report.</summary>
     [Fact]
     public async Task Legacy_target_rejects_managed_destination_without_reserving_report()
     {
@@ -136,6 +149,7 @@ public sealed class FactTestRunTests
         Assert.Empty((await run.ReadAsync()).Entries);
     }
 
+    /// <summary>Rejects a dangling worker lock without materializing the file it refers to.</summary>
     [Fact]
     public async Task Dangling_worker_lock_is_rejected_without_creating_its_target()
     {
@@ -150,6 +164,7 @@ public sealed class FactTestRunTests
         Assert.Equal(0, reads); Assert.False(File.Exists(target));
     }
 
+    /// <summary>Checks that missing bound evidence stops execution before the provider is used.</summary>
     [Fact]
     public async Task Missing_evidence_fails_closed_before_provider()
     {
@@ -166,6 +181,7 @@ public sealed class FactTestRunTests
         Assert.Single((await run.ReadAsync()).Entries);
     }
 
+    /// <summary>Verifies that help for each mode works without environment or provider access.</summary>
     [Theory]
     [InlineData("extract")]
     [InlineData("validate")]
@@ -179,6 +195,7 @@ public sealed class FactTestRunTests
         Assert.Contains("--test-id", output.ToString()); Assert.Contains("--input", output.ToString()); Assert.Equal("", error.ToString());
     }
 
+    /// <summary>Records an empty verifier case without model execution or a fabricated evaluation rating.</summary>
     [Fact]
     public async Task Empty_verifier_records_no_model_without_inventing_a_rating()
     {
@@ -195,6 +212,7 @@ public sealed class FactTestRunTests
         Assert.Contains("NoModel", await File.ReadAllTextAsync(run.LogPath));
     }
 
+    /// <summary>Checks that validation judging uses the saved provenance and frozen scenario data.</summary>
     [Fact]
     public async Task Verification_judge_reuses_cited_provenance_and_frozen_csv()
     {
@@ -231,6 +249,7 @@ public sealed class FactTestRunTests
         Assert.Equal(EvaluationRating.Bad, (await run.ReadAsync()).Entries.Single(e => e.Number == 7 && e.JudgeType == JudgeType.LLM).Correction);
     }
 
+    /// <summary>Checks that a failed target stays a coverage gap rather than being replayed or scored as Bad.</summary>
     [Fact]
     public async Task Failed_target_remains_a_gap_and_is_not_replayed_or_scored_bad()
     {
@@ -255,6 +274,7 @@ public sealed class FactTestRunTests
         Assert.Contains("not-json", await File.ReadAllTextAsync(run.LogPath));
     }
 
+    /// <summary>Checks that a judge failure retains the original response and is not retried on reopen.</summary>
     [Fact]
     public async Task Failed_judge_preserves_target_and_never_replays_failure()
     {
@@ -276,6 +296,7 @@ public sealed class FactTestRunTests
         Assert.Equal(2, await Invoke()); Assert.Equal(2, targets); Assert.Equal(2, judges);
     }
 
+    /// <summary>Checks the offline command paths for prompts and legacy arguments.</summary>
     [Fact]
     public async Task Prompt_and_legacy_paths_remain_offline_compatible()
     {
@@ -304,6 +325,7 @@ public sealed class FactTestRunTests
         Assert.Equal(4, (await new EvaluationFileStore(legacy).ReadAsync()).Entries.Count);
     }
 
+    /// <summary>Checks that the run records cancellation and does not replay a started target when resumed.</summary>
     [Fact]
     public async Task Cancellation_is_durable_and_does_not_replay_started_target()
     {
@@ -322,6 +344,7 @@ public sealed class FactTestRunTests
         Assert.Single((await run.ReadAsync()).Entries);
     }
 
+    /// <summary>Pins the number of scenario records the parser reads for each canonical corpus.</summary>
     [Fact]
     public void Canonical_corpora_have_expected_parser_counts()
     {
@@ -331,20 +354,34 @@ public sealed class FactTestRunTests
         Assert.True(extraction == 30 && verification == 53, $"Canonical parser counts: extraction={extraction}, verification={verification}.");
     }
 
+    /// <summary>Gets the source file path from the compiler for locating nearby corpus fixtures.</summary>
     private static string SourceFile([System.Runtime.CompilerServices.CallerFilePath] string path = "") => path;
+
+    /// <summary>Supplies an offline response without depending on the request body.</summary>
+    /// <param name="response">Callback returning the scripted response body.</param>
     private sealed class Handler(Func<string> response) : HttpMessageHandler
     {
+        /// <summary>Returns the callback's body as an HTTP response.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(FactTestRun.Completion(response()), Encoding.UTF8, "application/json") });
     }
+
+    /// <summary>Lets the fixture inspect a real request before supplying offline response content.</summary>
+    /// <param name="response">Callback that inspects the request and returns the response body.</param>
     private sealed class RequestHandler(Func<HttpRequestMessage, Task<string>> response) : HttpMessageHandler
     {
+        /// <summary>Passes the HTTP request to the asynchronous response callback.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             new(HttpStatusCode.OK) { Content = new StringContent(FactTestRun.Completion(await response(request)), Encoding.UTF8, "application/json") };
     }
+
+    /// <summary>Owns the scratch directory and synthetic inputs for a managed fact run.</summary>
     private sealed class Corpus : IDisposable
     {
+        /// <summary>Gets the unique temporary root that keeps each run isolated.</summary>
         public string Root { get; } = Path.Combine(Path.GetTempPath(), "fact-managed-" + Guid.NewGuid().ToString("N"));
+
+        /// <summary>Writes an extraction or validation corpus with the requested fixture content.</summary>
         public Corpus(bool validation = false, bool empty = false)
         {
             Directory.CreateDirectory(Root);
@@ -357,6 +394,8 @@ public sealed class FactTestRunTests
             var csv = "Number,Question,Category,Type,Input,Expected\n" + string.Join("\n", new[] { 7, 42 }.Select(n => $"{n},Question {n},Category,Type,{Cell(input)},{Cell(expected)}")) + "\n";
             foreach (var name in EvaluationTestRun.CorpusFiles.Values) File.WriteAllText(Path.Combine(Root, name), csv, new UTF8Encoding(false));
         }
+
+        /// <summary>Removes the scratch corpus and artifacts owned by this fixture.</summary>
         public void Dispose() => Directory.Delete(Root, recursive: true);
     }
 }

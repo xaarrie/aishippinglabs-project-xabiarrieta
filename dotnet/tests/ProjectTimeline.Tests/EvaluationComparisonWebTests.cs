@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the comparison host's file browser, snapshots, and protected annotation routes.</summary>
 public sealed class EvaluationComparisonWebTests
 {
+    /// <summary>Checks the protected embedded landing page and empty selection in a fresh host.</summary>
     [Fact]
     public async Task EmptyIsolatedHostHasProtectedEmbeddedPageAndNoSelectedFile()
     {
@@ -41,6 +43,7 @@ public sealed class EvaluationComparisonWebTests
             .Select(assembly => assembly.Name!).Where(name => name.StartsWith("ProjectTimeline.", StringComparison.Ordinal)));
     }
 
+    /// <summary>Lists available JSONL files and navigable directories without exposing unrelated files.</summary>
     [Fact]
     public async Task SelectorListsOnlyExistingJsonlAndNavigableDirectories()
     {
@@ -63,6 +66,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(JsonValueKind.Null, JsonSerializer.SerializeToElement(snapshot["entries"]![2]!["response"]).ValueKind);
     }
 
+    /// <summary>Checks that snapshot JSON preserves native input values independently of response data and metadata.</summary>
     [Theory]
     [InlineData("\"line one\\n<script>not markup</script>\"")]
     [InlineData("{\"Rating\":\"source context\",\"Text\":\"not a wrapper\",\"nested\":[0,false]}")]
@@ -97,6 +101,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.True(JsonNode.DeepEquals(source["Response"], persisted["Response"]));
     }
 
+    /// <summary>Checks that a legacy row exposes null input and that rating it does not add source context.</summary>
     [Fact]
     public async Task LegacySnapshotExposesNullInputAndAnnotationKeepsItAbsentInMeaning()
     {
@@ -116,6 +121,7 @@ public sealed class EvaluationComparisonWebTests
             EvaluationJsonl.DeserializeFile(await File.ReadAllTextAsync(host.FilePath))[0].Input!.Value.ValueKind);
     }
 
+    /// <summary>Rejects paths outside the selection rules for both reads and annotation writes.</summary>
     [Theory]
     [InlineData("../outside.jsonl")]
     [InlineData("nested/../../outside.jsonl")]
@@ -137,6 +143,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(HttpStatusCode.BadRequest, (await host.Post(edit)).StatusCode);
     }
 
+    /// <summary>Rejects absolute and parent-directory navigation through the directory endpoint.</summary>
     [Theory]
     [InlineData("../")]
     [InlineData("nested/..")]
@@ -148,6 +155,7 @@ public sealed class EvaluationComparisonWebTests
             (await host.Client.GetAsync("/api/directory?path=" + Uri.EscapeDataString(path))).StatusCode);
     }
 
+    /// <summary>Does not create missing data and surfaces malformed files as errors.</summary>
     [Fact]
     public async Task MissingFilesAreNotCreatedAndMalformedFilesAreVisibleErrors()
     {
@@ -160,6 +168,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Contains("error", await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Checks role-specific edits on the original file and protects its response against stale writes.</summary>
     [Fact]
     public async Task TypedRoleEditsSaveOriginalPathAndRejectStaleVersionsWithoutChangingResponse()
     {
@@ -191,6 +200,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(host.FilePath)!, "*.jsonl"));
     }
 
+    /// <summary>Checks that managed annotations persist across a rejected HTTP update and comparison rebuild.</summary>
     [Fact]
     public async Task ManagedRoleAnnotationsSurviveHttpConflictAndProjectionRebuild()
     {
@@ -234,6 +244,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.True(JsonNode.DeepEquals(before["entries"]![1]!["response"], rebuilt["entries"]![1]!["response"]));
     }
 
+    /// <summary>Checks optimistic concurrency when another request or an external edit changes the file.</summary>
     [Fact]
     public async Task ExternalChangesAndConcurrentRequestsDoNotSilentlyOverwrite()
     {
@@ -252,6 +263,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
     }
 
+    /// <summary>Requires local authority, the expected origin, and the matching antiforgery token and cookie to mutate.</summary>
     [Theory]
     [InlineData("missing-token", 400)]
     [InlineData("wrong-token", 400)]
@@ -286,6 +298,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(original, await File.ReadAllTextAsync(host.FilePath));
     }
 
+    /// <summary>Rejects malformed annotations and immutable fields without changing the selected file.</summary>
     [Theory]
     [InlineData("response", "forbidden")]
     [InlineData("input", "forbidden")]
@@ -308,6 +321,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(original, await File.ReadAllTextAsync(host.FilePath));
     }
 
+    /// <summary>Checks that an LLM rating is immutable and that clearing its annotation writes null.</summary>
     [Fact]
     public async Task LlmOriginalRatingIsNotEditableAndEmptyAnnotationNormalizesToNull()
     {
@@ -326,6 +340,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(HttpStatusCode.NotFound, (await host.Post(edit)).StatusCode);
     }
 
+    /// <summary>Checks that read-only endpoints also verify the incoming host and origin.</summary>
     [Fact]
     public async Task ReadEndpointsAlsoRejectForeignHostAndOrigin()
     {
@@ -338,6 +353,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(HttpStatusCode.Forbidden, (await host.Client.SendAsync(foreign)).StatusCode);
     }
 
+    /// <summary>Checks that linked paths are rejected for files, directories, and write sidecars.</summary>
     [SymbolicLinkFact]
     public async Task ReparseFilesDirectoriesAndSidecarsAreRejected()
     {
@@ -365,6 +381,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Throws<ArgumentException>(() => new RootedFiles(Path.Combine(host.Root, "linked-directory")));
     }
 
+    /// <summary>Rejects a write sidecar that is a directory without modifying its contents.</summary>
     [Fact]
     public async Task DirectorySidecarsAreRejectedWithoutTouchingTheirContents()
     {
@@ -379,6 +396,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal("synthetic", await File.ReadAllTextAsync(sentinel));
     }
 
+    /// <summary>Edits a copy of the example and checks that the source fixture remains unchanged.</summary>
     [Fact]
     public async Task SyntheticExampleLoadsAndEditsOnlyAnOutputDirectoryCopy()
     {
@@ -401,6 +419,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.NotEqual(original, await File.ReadAllTextAsync(host.FilePath));
     }
 
+    /// <summary>Checks the peer address independently of a valid local Host header.</summary>
     [Fact]
     public async Task NonLoopbackConnectionsAreRejectedEvenWithValidHost()
     {
@@ -409,6 +428,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Equal(403, context.Response.StatusCode);
     }
 
+    /// <summary>Checks that settings are deployed under the comparison application's own filename.</summary>
     [Fact]
     public void ApplicationSettingsAreDeployedUnderTheWebSpecificName()
     {
@@ -419,6 +439,7 @@ public sealed class EvaluationComparisonWebTests
             json.RootElement.GetProperty("Evaluation").GetProperty("JsonFilesDirectory").GetString());
     }
 
+    /// <summary>Checks that the configured directory drives file browsing and autosave updates the selected original.</summary>
     [Fact]
     public async Task ConfiguredDirectoryFeedsTheExistingBrowserAndOriginalFileAutosave()
     {
@@ -441,6 +462,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Single(Directory.GetFiles(root, "*.jsonl", SearchOption.AllDirectories));
     }
 
+    /// <summary>Checks that parsing an explicit root overrides settings without opening the directory.</summary>
     [Fact]
     public void CommandLineRootOverridesConfiguredDirectoryWithoutFilesystemAccess()
     {
@@ -452,6 +474,7 @@ public sealed class EvaluationComparisonWebTests
         Assert.Throws<ArgumentException>(() => ComparisonOptions.Parse(["--root", "one", "--root", "two"], "configured"));
     }
 
+    /// <summary>Requires a root from arguments or settings and pins the default local port.</summary>
     [Fact]
     public void CommandLineRequiresRootWhenUnconfiguredAndDefaultsToLoopbackPort7733()
     {
@@ -463,8 +486,10 @@ public sealed class EvaluationComparisonWebTests
         Assert.Throws<ArgumentException>(() => ComparisonOptions.Parse(["--root", AppContext.BaseDirectory, "--urls", "http://0.0.0.0"]));
     }
 
+    /// <summary>Reports missing Windows link privilege as an explicit skipped test.</summary>
     public sealed class SymbolicLinkFactAttribute : FactAttribute
     {
+        /// <summary>Probes link creation during discovery and skips only for the expected privilege error.</summary>
         public SymbolicLinkFactAttribute()
         {
             // xUnit 2 discovers skips before running the test. Never silently pass missing coverage.
@@ -479,14 +504,24 @@ public sealed class EvaluationComparisonWebTests
         }
     }
 
+    /// <summary>Owns an isolated comparison host and builds requests that use its real HTTP contracts.</summary>
+    /// <param name="app">Started app running on TestServer.</param>
+    /// <param name="client">Client with a valid local base address.</param>
+    /// <param name="root">Root of the fixture's comparison browser.</param>
     private sealed class Host(WebApplication app, HttpClient client, string root) : IAsyncDisposable
     {
+        /// <summary>Gets the client used to send requests to the in-process host.</summary>
         public HttpClient Client { get; } = client;
+
+        /// <summary>Gets the browser's configured fixture root.</summary>
         public string Root { get; } = root;
+
+        /// <summary>Gets the default nested JSONL path used by the seed and edit helpers.</summary>
         public string FilePath => Path.Combine(Root, "nested", "synthetic.jsonl");
         private string token = "";
         private string cookie = "";
 
+        /// <summary>Starts the comparison pipeline with explicit options or an isolated default root.</summary>
         public static async Task<Host> Start(ComparisonOptions? options = null)
         {
             var root = options?.Root ?? Path.Combine(AppContext.BaseDirectory, "evaluation-comparison-web-tests", Guid.NewGuid().ToString("N"));
@@ -498,6 +533,7 @@ public sealed class EvaluationComparisonWebTests
             return new Host(app, client, root);
         }
 
+        /// <summary>Writes paired and unpaired rows with structured context and inert markup samples.</summary>
         public void Seed()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
@@ -511,13 +547,18 @@ public sealed class EvaluationComparisonWebTests
             ]));
         }
 
+        /// <summary>Reads a successful response as a JSON node.</summary>
         public async Task<JsonNode> Json(string path)
         {
             var response = await Client.GetAsync(path);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             return JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
         }
+
+        /// <summary>Reads the snapshot of the default fixture file.</summary>
         public Task<JsonNode> Snapshot() => Json("/api/snapshot?file=nested/synthetic.jsonl");
+
+        /// <summary>Obtains the token and cookie that will authorize fixture annotation requests.</summary>
         public async Task Session()
         {
             var response = await Client.GetAsync("/api/session");
@@ -526,11 +567,15 @@ public sealed class EvaluationComparisonWebTests
             token = json["token"]!.GetValue<string>();
             cookie = response.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
         }
+
+        /// <summary>Builds a baseline human rating edit bound to the supplied snapshot version.</summary>
         public JsonObject Edit(string version) => new()
         {
             ["file"] = "nested/synthetic.jsonl", ["version"] = version, ["number"] = 1,
             ["judgeType"] = "Human", ["rating"] = "Good", ["explanation"] = "draft <img onerror=alert(1)>"
         };
+
+        /// <summary>Creates an annotation request with the local origin and current antiforgery state.</summary>
         public HttpRequestMessage Request(JsonObject edit)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/api/annotations") { Content = JsonContent.Create(edit) };
@@ -539,11 +584,15 @@ public sealed class EvaluationComparisonWebTests
             request.Headers.Add("Cookie", cookie);
             return request;
         }
+
+        /// <summary>Sends an annotation and disposes the outgoing request on completion.</summary>
         public async Task<HttpResponseMessage> Post(JsonObject edit)
         {
             using var request = Request(edit);
             return await Client.SendAsync(request);
         }
+
+        /// <summary>Sends a request with a controlled peer address and the otherwise accepted local authority.</summary>
         public Task<Microsoft.AspNetCore.Http.HttpContext> SendRemote(IPAddress remote) => app.GetTestServer().SendAsync(context =>
         {
             context.Request.Method = "GET";
@@ -553,6 +602,7 @@ public sealed class EvaluationComparisonWebTests
             context.Connection.RemoteIpAddress = remote;
         });
 
+        /// <summary>Disposes the HTTP client and shuts down the isolated host.</summary>
         public async ValueTask DisposeAsync()
         {
             Client.Dispose();

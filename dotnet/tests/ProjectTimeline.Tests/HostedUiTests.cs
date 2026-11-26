@@ -3,8 +3,10 @@ using System.Text.RegularExpressions;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks hosted UI assets and React source contracts without driving a browser.</summary>
 public sealed class HostedUiTests
 {
+    /// <summary>Pins workflow labels and related styling contracts in the hosted UI.</summary>
     [Fact]
     public void Hosted_asset_contains_required_workflow_labels()
     {
@@ -184,6 +186,7 @@ public sealed class HostedUiTests
         Assert.Contains("projects", bundle);
     }
 
+    /// <summary>Checks hidden routes and the shell dialog's focus and close behavior in source.</summary>
     [Fact]
     public void Shell_navigation_guards_hidden_and_modal_focus_lifecycle()
     {
@@ -202,6 +205,7 @@ public sealed class HostedUiTests
         Assert.Contains("document.removeEventListener(\"keydown\", onKeyDown, true)", source);
     }
 
+    /// <summary>Checks shared feedback, labeling, and semantic HTML controls.</summary>
     [Fact]
     public void Shared_primitives_keep_field_feedback_and_semantic_control_contracts()
     {
@@ -236,6 +240,7 @@ public sealed class HostedUiTests
         Assert.Contains(".form-grid > * { min-width: var(--ui-zero)", styles);
     }
 
+    /// <summary>Checks the visible loading, retry, and submission paths for registration and account screens.</summary>
     [Fact]
     public void Register_and_account_states_preserve_explicit_loading_retry_and_submission_boundaries()
     {
@@ -266,6 +271,7 @@ public sealed class HostedUiTests
         Assert.Contains("className=\"danger\" disabled={action.pending}", source);
     }
 
+    /// <summary>Checks compact register actions that use native disclosure and restore focus after closing.</summary>
     [Fact]
     public void Register_actions_use_native_disclosure_and_restore_focus_without_full_width_growth()
     {
@@ -287,6 +293,7 @@ public sealed class HostedUiTests
         Assert.Contains("Read full description for project", source);
     }
 
+    /// <summary>Pins workspace safeguards for content, explicit requests, and the separation of extraction from review.</summary>
     [Fact]
     public void Workspace_composition_keeps_safe_content_explicit_requests_and_extraction_review_source_boundaries()
     {
@@ -391,6 +398,7 @@ public sealed class HostedUiTests
         Assert.Contains("grid-template-columns: var(--ui-grid-workspace)", styles);
     }
 
+    /// <summary>Locates the repository containing the hosted assets from the test output directory.</summary>
     private static string FindRepositoryRoot(string start)
     {
         var current = new DirectoryInfo(start);

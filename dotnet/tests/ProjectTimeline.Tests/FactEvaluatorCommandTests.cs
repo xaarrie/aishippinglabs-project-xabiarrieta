@@ -5,8 +5,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks the fact evaluator command's offline help, path resolution, and validation order.</summary>
 public sealed class FactEvaluatorCommandTests
 {
+    /// <summary>Checks successful help and empty standard error without consulting environment or settings.</summary>
     [Theory]
     [InlineData("")]
     [InlineData("extract")]
@@ -26,6 +28,7 @@ public sealed class FactEvaluatorCommandTests
         Assert.Equal("", error.ToString());
     }
 
+    /// <summary>Verifies that an empty run publishes its default report beside the configured snapshot without a model call.</summary>
     [Fact]
     public async Task ConfiguredCanonicalDirectoryKeepsDefaultReportsAdjacentWithoutCallingAModel()
     {
@@ -49,6 +52,7 @@ public sealed class FactEvaluatorCommandTests
         Assert.Equal(csvBefore, await File.ReadAllBytesAsync(run.Csv));
     }
 
+    /// <summary>Rejects malformed options and invalid paths or files before reading credentials, with redacted diagnostics.</summary>
     [Theory]
     [InlineData("duplicate")]
     [InlineData("unknown")]
@@ -68,6 +72,8 @@ public sealed class FactEvaluatorCommandTests
     {
         var run = new FactTestRun();
         var args = new List<string> { "extract", "--input", run.Csv, "--output", run.Comparison, "--report", run.Report };
+
+        // Change one part of an otherwise valid run so the observed failure belongs to this case.
         switch (mutation)
         {
             case "duplicate": args.AddRange(["--input", run.Csv]); break;
@@ -86,7 +92,8 @@ public sealed class FactEvaluatorCommandTests
             case "parent": args[6] = Path.Combine(run.DirectoryPath, "missing", "report.json"); break;
         }
         var reads = 0;
-        using var output = new StringWriter(); using var error = new StringWriter();
+        using var output = new StringWriter();
+        using var error = new StringWriter();
         Assert.Equal(2, await FactEvaluatorCommand.ExecuteAsync(args.ToArray(), output, error, _ => { reads++; return "private-key"; },
             (_, _) => throw new InvalidOperationException("No real provider permitted.")));
         Assert.Equal(0, reads);

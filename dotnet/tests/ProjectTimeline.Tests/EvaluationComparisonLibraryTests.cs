@@ -4,15 +4,18 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks evaluation JSONL, annotation concurrency, and paired comparison metrics.</summary>
 public sealed class EvaluationComparisonLibraryTests
 {
     private static readonly DateTimeOffset Date = new(2026, 11, 2, 14, 30, 15, TimeSpan.FromHours(2));
 
+    /// <summary>Creates a comparison entry with defaults shared by the serialization and storage checks.</summary>
     private static EvaluationEntry Entry(int number = 1, JudgeType judge = JudgeType.LLM,
         EvaluationRating? rating = EvaluationRating.Bad, EvaluationRating? correction = null) =>
         EvaluationEntry.FromText(Date, number, "Question?", "search", "happy_path", judge,
             "Answer\n日本語", rating, correction, "original");
 
+    /// <summary>Checks that native and text responses stay distinct and dates serialize in the canonical UTC form.</summary>
     [Fact]
     public void TypedAndTextResponsesRoundTripWithCanonicalUtcDateAndDistinctTypes()
     {
@@ -32,6 +35,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.False(text.Response.TryGetProperty("text", out _));
     }
 
+    /// <summary>Checks that a retained response remains accessible after its original document is disposed.</summary>
     [Fact]
     public void ResponseIsDetachedFromCallerDocument()
     {
@@ -42,6 +46,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Contains("Nested", EvaluationJsonl.Serialize(entry));
     }
 
+    /// <summary>Rejects malformed dates, enums, scenario numbers, and object shapes in otherwise valid records.</summary>
     [Theory]
     [InlineData("\"Date\":\"20261102-12:30:15\"", "\"Date\":\"20260230-12:30:15\"")]
     [InlineData("\"Date\":\"20261102-12:30:15\"", "\"Date\":\"2026-11-02T12:30:15Z\"")]
@@ -63,6 +68,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Throws<FormatException>(() => EvaluationJsonl.Deserialize(json.Replace(original, replacement)));
     }
 
+    /// <summary>Distinguishes invalid required fields and human corrections from an empty rating that normalizes to null.</summary>
     [Fact]
     public void MissingFieldsAndInvalidHumanCorrectionAreRejectedAndEmptyRatingsNormalize()
     {
@@ -77,6 +83,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Throws<ArgumentException>(() => Entry(rating: (EvaluationRating)42));
     }
 
+    /// <summary>Allows two judges for the same case but rejects a duplicate case-and-judge pair.</summary>
     [Fact]
     public void JsonlAllowsBothRolesButRejectsDuplicateIdentity()
     {
@@ -88,6 +95,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Throws<FormatException>(() => EvaluationJsonl.DeserializeFile(line + "\n" + line));
     }
 
+    /// <summary>Checks that replacement and clearing operate on one judge at a time.</summary>
     [Fact]
     public async Task RoleReplacementResetsHumanAndPreservesLlmAndEmptyBatchOnlyRemovesSelectedRole()
     {
@@ -111,6 +119,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Equal(removed.Version, (await store.ReadAsync()).Version);
     }
 
+    /// <summary>Checks that annotation edits leave the source response and unrelated fields untouched.</summary>
     [Fact]
     public async Task TypedAnnotationChangesOnlyPermittedFields()
     {
@@ -130,6 +139,7 @@ public sealed class EvaluationComparisonLibraryTests
         await Assert.ThrowsAsync<KeyNotFoundException>(() => store.EditAnnotationAsync(new HumanRatingEdit(1, null, ""), cleared.Version));
     }
 
+    /// <summary>Checks that mixed, duplicate, invalid, and stale writes leave the original bytes unchanged.</summary>
     [Fact]
     public async Task MixedDuplicateInvalidAndStaleWritesLeaveSourceBytesUnchanged()
     {
@@ -145,6 +155,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Equal(before, await File.ReadAllBytesAsync(path));
     }
 
+    /// <summary>Checks that external changes and competing writers cannot silently overwrite newer data.</summary>
     [Fact]
     public async Task ExternalEditsAndSimultaneousWritersCannotSilentlyOverwrite()
     {
@@ -170,6 +181,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Single((await store.ReadAsync()).Entries);
     }
 
+    /// <summary>Checks that cancelling a lock wait leaves the source file untouched.</summary>
     [Fact]
     public async Task CooperativeLockWaitIsCancellableWithoutChangingSource()
     {
@@ -183,6 +195,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Equal(before, await File.ReadAllBytesAsync(path));
     }
 
+    /// <summary>Uses original matched ratings to compute metrics with Bad as the positive label.</summary>
     [Fact]
     public void MetricsUseOnlyPairedOriginalRatingsWithBadPositive()
     {
@@ -204,6 +217,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Equal(0.5, metrics.Recall);
     }
 
+    /// <summary>Checks undefined metrics for missing denominators and rejects duplicate inputs.</summary>
     [Fact]
     public void EmptyAndZeroDenominatorMetricsAreNullAndDuplicateInputIsRejected()
     {
@@ -222,6 +236,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Throws<ArgumentException>(() => EvaluationMetrics.Calculate([Entry(), Entry()]));
     }
 
+    /// <summary>Distinguishes absent and empty file versions and protects corrupt data from replacement.</summary>
     [Fact]
     public async Task MissingAndEmptyFilesHaveDifferentVersionsAndMalformedFilesAreNeverReplaced()
     {
@@ -242,6 +257,7 @@ public sealed class EvaluationComparisonLibraryTests
         await Assert.ThrowsAsync<FormatException>(() => store.ReadAsync());
     }
 
+    /// <summary>Checks that cancellation before a write leaves neither a source nor a temporary file.</summary>
     [Fact]
     public async Task PrecancelledWritesDoNotCreateASourceOrTempFile()
     {
@@ -255,6 +271,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(path)!, "*.tmp"));
     }
 
+    /// <summary>Pins the reference and predicted roles and shows which individual metrics can be undefined.</summary>
     [Fact]
     public void MetricsDoNotSwapTruthAndPredictionAndHandleEachZeroDenominatorIndependently()
     {
@@ -272,6 +289,7 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Null(falsePositive.Recall);
     }
 
+    /// <summary>Checks valid JSON null and canonical date precision without accepting malformed response JSON.</summary>
     [Fact]
     public void DefinedNullResponseAndSecondPrecisionAreSupportedButMalformedJsonIsNot()
     {
@@ -285,8 +303,10 @@ public sealed class EvaluationComparisonLibraryTests
         Assert.Throws<ArgumentException>(() => Entry(correction: (EvaluationRating)99));
     }
 
+    /// <summary>Creates an isolated store when the caller does not need its backing path.</summary>
     private static EvaluationFileStore NewStore() => NewStoreWithPath().Store;
 
+    /// <summary>Returns an isolated store and its path for byte-level and concurrency checks.</summary>
     private static (EvaluationFileStore Store, string Path) NewStoreWithPath()
     {
         // Keep all generated fixtures inside the expressly allowed new project surface.

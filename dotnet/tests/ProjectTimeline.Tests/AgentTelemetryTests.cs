@@ -7,28 +7,40 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Serializes tests that install process-wide activity listeners.</summary>
 [CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class AgentTelemetryCollection
 {
+    /// <summary>Names the shared nonparallel xUnit collection.</summary>
     public const string Name = "Agent telemetry listeners";
 }
 
+/// <summary>Checks agent run spans, redaction, and transparent results and failures.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class AgentTelemetryTests
 {
+    /// <summary>Identifies the application activity source that the tests observe.</summary>
     private const string SourceName = "ProjectTimeline.Agents";
+
+    /// <summary>Marks synthetic content that must not enter safe telemetry.</summary>
     private const string Secret = "PRIVATE_TELEMETRY_SENTINEL";
 
+    /// <summary>Represents the response shape used by the typed overload tests.</summary>
     public sealed class Result
     {
+        /// <summary>Gets or sets the synthetic value read from the model response.</summary>
         public string? Value { get; set; }
     }
 
+    /// <summary>Records the ambient span and token at the fake provider boundary.</summary>
+    /// <param name="respond">Callback that returns the scripted response or failure.</param>
     private sealed class Chat(Func<CancellationToken, Task<ChatResponse>> respond) : IChatClient
     {
         public int Calls;
         public CancellationToken Token;
         public Activity? Current;
+
+        /// <summary>Captures the active context before running the scripted response callback.</summary>
         public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -37,16 +49,27 @@ public sealed class AgentTelemetryTests
             Current = Activity.Current;
             return await respond(cancellationToken);
         }
+
+        /// <summary>Rejects streaming because the fixture sequences full responses.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Supplies no additional services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the fake provider owns no resources.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Collects completed activities from the configured source and owns the listener lifetime.</summary>
     private sealed class Capture : IDisposable
     {
         private readonly ActivityListener listener;
+
+        /// <summary>Gets finished activities in stop order.</summary>
         public List<Activity> Stopped { get; } = [];
+
+        /// <summary>Installs a listener for the given source and sampling mode.</summary>
         public Capture(string source = SourceName, ActivitySamplingResult sampling = ActivitySamplingResult.AllDataAndRecorded)
         {
             listener = new ActivityListener
@@ -58,12 +81,16 @@ public sealed class AgentTelemetryTests
             };
             ActivitySource.AddActivityListener(listener);
         }
+
+        /// <summary>Unregisters the process-wide listener.</summary>
         public void Dispose() => listener.Dispose();
     }
 
+    /// <summary>Creates a response with distinctive IDs that the safe telemetry must not record.</summary>
     private static ChatResponse Response(string text = "{\"Value\":\"PRIVATE_TELEMETRY_SENTINEL\"}") =>
         new(new ChatMessage(ChatRole.Assistant, text)) { ResponseId = Secret, ModelId = Secret };
 
+    /// <summary>Initializes an offline native or harness wrapper with controlled metadata and tools.</summary>
     private static ICustomAgent Create(Chat chat, bool harness = false, string name = "timelineFactExtraction", string model = "gpt-4o-mini",
         List<AITool>? tools = null)
     {
@@ -73,6 +100,7 @@ public sealed class AgentTelemetryTests
         return agent;
     }
 
+    /// <summary>Builds structured run options with configurable validation and failure callbacks.</summary>
     private static StructuredAgentRunOptions Options(Action<ChatResponse>? validate = null, Func<Exception>? invalid = null) => new()
     {
         ChatOptions = new ChatOptions(),
@@ -81,6 +109,7 @@ public sealed class AgentTelemetryTests
         InvalidResult = invalid ?? (() => new InvalidDataException(Secret))
     };
 
+    /// <summary>Dispatches the same synthetic input through the selected agent overload.</summary>
     private static async Task<AgentResponse> Run(ICustomAgent agent, string kind, StructuredAgentRunOptions? options = null,
         CancellationToken ct = default) => kind switch
     {
@@ -89,12 +118,14 @@ public sealed class AgentTelemetryTests
         _ => await agent.RunAsync<Result>(Secret, options ?? Options(), ct)
     };
 
+    /// <summary>Collects visible activity text and metadata for leak checks outside the main tag bag.</summary>
     private static string Payload(Activity activity) => string.Join("|",
         new[] { activity.OperationName, activity.DisplayName, activity.StatusDescription }
             .Concat(activity.TagObjects.Select(tag => $"{tag.Key}={tag.Value}"))
             .Concat(activity.Events.SelectMany(ev => new[] { ev.Name }.Concat(ev.Tags.Select(tag => $"{tag.Key}={tag.Value}"))))
             .Concat(activity.Links.SelectMany(link => link.Tags?.Select(tag => $"{tag.Key}={tag.Value}") ?? [])));
 
+    /// <summary>Checks the allowed run tags and requires no sensitive descriptions, events, or links.</summary>
     private static void Safe(Activity activity)
     {
         Assert.DoesNotContain(Secret, Payload(activity));
@@ -107,6 +138,7 @@ public sealed class AgentTelemetryTests
         }));
     }
 
+    /// <summary>Checks that an owned session parents the run and leaves no ambient session afterwards.</summary>
     private static Activity OwnedRun(Capture capture)
     {
         Assert.Equal(2, capture.Stopped.Count);
@@ -119,6 +151,7 @@ public sealed class AgentTelemetryTests
         return run;
     }
 
+    /// <summary>Checks successful result propagation and safe end-to-end spans for each supported overload.</summary>
     [Theory]
     [InlineData(false, "text")]
     [InlineData(false, "typed")]
@@ -163,6 +196,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks that provider exceptions reach callers unchanged while their content stays out of telemetry.</summary>
     [Theory]
     [InlineData(false, "text")]
     [InlineData(false, "typed")]
@@ -182,6 +216,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks that provider cancellation retains its exception identity through each supported overload.</summary>
     [Theory]
     [InlineData(false, "text")]
     [InlineData(false, "typed")]
@@ -203,6 +238,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks that a pre-initialization run fails as before and reports unknown configuration safely.</summary>
     [Theory]
     [InlineData(false, "text")]
     [InlineData(false, "typed")]
@@ -226,6 +262,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks that response validation and typed admission failures are attributed to the agent run.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -247,6 +284,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks cancellation before the call, during chat, and during validation without replacing the caller's token.</summary>
     [Theory]
     [InlineData("before")]
     [InlineData("chat")]
@@ -270,6 +308,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks ambient parentage for nested runs without creating spans for tools that never ran.</summary>
     [Fact]
     public async Task Nested_runs_preserve_ambient_parentage_without_fabricating_tool_spans()
     {
@@ -295,6 +334,7 @@ public sealed class AgentTelemetryTests
         Safe(root);
     }
 
+    /// <summary>Checks that arbitrary configuration and tool content do not become telemetry metadata.</summary>
     [Fact]
     public async Task Arbitrary_configuration_and_tool_payloads_are_not_telemetry_metadata()
     {
@@ -322,6 +362,7 @@ public sealed class AgentTelemetryTests
         Safe(span);
     }
 
+    /// <summary>Checks equivalent behavior with no listener and with an unsampled run.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -339,6 +380,7 @@ public sealed class AgentTelemetryTests
         if (capture is not null) Assert.Empty(capture.Stopped);
     }
 
+    /// <summary>Characterizes exception-text exposure in the installed SDK even with sensitive tracing disabled.</summary>
     [Fact]
     public async Task Installed_native_tracing_leaks_exception_text_even_with_sensitive_data_disabled()
     {

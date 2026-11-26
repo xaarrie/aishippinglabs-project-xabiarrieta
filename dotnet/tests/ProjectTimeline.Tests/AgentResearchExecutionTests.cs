@@ -10,11 +10,18 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks research execution limits, cancellation, and real SDK continuation behavior using offline transports.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class AgentResearchExecutionTests
 {
-    public sealed class Result { public string? Value { get; set; } }
+    /// <summary>Represents the minimal completion used to exercise typed runs.</summary>
+    public sealed class Result
+    {
+        /// <summary>Gets or sets the value from the synthetic completion.</summary>
+        public string? Value { get; set; }
+    }
 
+    /// <summary>Initializes either wrapper around the provided offline chat and optional test tools.</summary>
     private static ICustomAgent Agent(IChatClient chat, bool harness = false, List<AITool>? tools = null)
     {
         var provider = new CustomOpenAIClient(chat, true);
@@ -24,9 +31,11 @@ public sealed class AgentResearchExecutionTests
         return agent;
     }
 
+    /// <summary>Starts a research budget with an optional call limit, request token, and deadline override.</summary>
     private static AgentExecutionBudget Start(int calls = 6, CancellationToken ct = default, TimeSpan? timeout = null) =>
         AgentExecutionBudget.Start(new AgentExecutionBudgetOptions(calls, 1500, timeout ?? TimeSpan.FromSeconds(60)), ct);
 
+    /// <summary>Checks that the provider and usage tracker see six admitted calls but never the seventh.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -47,6 +56,7 @@ public sealed class AgentResearchExecutionTests
         Assert.All(chat.Options, options => Assert.Equal(1500, options!.MaxOutputTokens));
     }
 
+    /// <summary>Checks atomic admission under contention and independent limits for separate operations.</summary>
     [Fact]
     public async Task Parallel_admission_is_atomic_and_independent_operations_do_not_share_limits()
     {
@@ -65,6 +75,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Null(AgentExecutionBudget.Current);
     }
 
+    /// <summary>Checks that both wrappers forward cancellation through text and typed execution paths.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -88,6 +99,7 @@ public sealed class AgentResearchExecutionTests
         Assert.True(chat.Token.IsCancellationRequested);
     }
 
+    /// <summary>Checks that tool-error results still consume real provider turns during continuation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -113,6 +125,7 @@ public sealed class AgentResearchExecutionTests
         Assert.DoesNotContain("private", error.ToString());
     }
 
+    /// <summary>Checks that budgeting preserves native span hierarchy, exact usage, and tool event delivery.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -150,6 +163,7 @@ public sealed class AgentResearchExecutionTests
         Assert.All(chat.Activities, span => Assert.Contains(span, chats));
     }
 
+    /// <summary>Checks that a continuation after a thrown tool error cannot exceed the provider cap.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -169,6 +183,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1, session.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that capacity is not refunded within an operation and a later operation receives fresh limits.</summary>
     [Theory]
     [InlineData(false, "success")]
     [InlineData(true, "success")]
@@ -212,13 +227,15 @@ public sealed class AgentResearchExecutionTests
         Assert.Null(AgentExecutionBudget.Current);
     }
 
+    /// <summary>Reads the semantic operation tag used to identify captured spans.</summary>
     private static string? Operation(Activity span) => span.GetTagItem("gen_ai.operation.name") as string;
 
-    // Exercise the exact shared factory leaf without SDK option-merging obscuring identity assertions.
+    /// <summary>Exposes the shared provider boundary without SDK option merging, so reference identity stays observable.</summary>
     private static IChatClient Boundary(IChatClient chat) => (IChatClient)typeof(CustomOpenAIClient)
         .GetMethod("GetTrackedChatClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
         .Invoke(new CustomOpenAIClient(chat, true), ["offline"])!;
 
+    /// <summary>Clamps output in a copy of the request options while preserving unrelated settings.</summary>
     [Theory]
     [InlineData(null, 1500)]
     [InlineData(2000, 1500)]
@@ -247,6 +264,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Same(options.RawRepresentationFactory, observed.RawRepresentationFactory);
     }
 
+    /// <summary>Checks that search admission metadata controls only its request and is not forwarded to the provider.</summary>
     [Fact]
     public async Task Search_leaf_admission_is_request_local_and_never_reaches_provider_options()
     {
@@ -268,6 +286,7 @@ public sealed class AgentResearchExecutionTests
         Assert.All(chat.Options, value => Assert.Equal("tag", Assert.Single(value!.AdditionalProperties!).Key));
     }
 
+    /// <summary>Checks identity and transparency for unbudgeted responses, failures, and streams.</summary>
     [Fact]
     public async Task No_budget_is_transparent_including_options_token_response_errors_and_streaming()
     {
@@ -288,6 +307,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1, chat.StreamCalls);
     }
 
+    /// <summary>Checks that nested scopes restore the parent while in-flight work retains its original attribution.</summary>
     [Fact]
     public async Task Nested_scopes_restore_parent_and_inflight_calls_remain_attributed_to_original_budget()
     {
@@ -324,6 +344,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(3, chat.Calls);
     }
 
+    /// <summary>Denies pre-cancelled runs before reaching transport or usage accounting.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -345,6 +366,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(0, session.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks provider cancellation from either source while preserving unknown usage for interrupted calls.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -374,6 +396,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Null(session.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks delivery of both request and deadline cancellation to real SDK tool callbacks.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -403,6 +426,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1, chat.Calls);
     }
 
+    /// <summary>Checks that closing a scope cancels active work and denies later work that inherited it.</summary>
     [Fact]
     public async Task Disposal_cancels_inflight_work_and_stale_inherited_scope_never_bypasses_guard()
     {
@@ -434,6 +458,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1, chat.Calls);
     }
 
+    /// <summary>Rejects late success after expiry even if transport ignores cancellation.</summary>
     [Fact]
     public async Task Expired_budget_and_late_ignored_cancellation_response_cannot_publish_success()
     {
@@ -456,6 +481,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1, session.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that both SDK factory routes disable retries on HTTP 503 and enforce the six-call cap.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
@@ -485,6 +511,7 @@ public sealed class AgentResearchExecutionTests
         Assert.All(handler.Bodies, body => Assert.Contains("1500", body));
     }
 
+    /// <summary>Checks that the review tool loop admits a small result but blocks a large continuation before transport.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
@@ -514,6 +541,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(handler.Calls, scope.ProviderCallCount);
     }
 
+    /// <summary>Checks that retained SDK metadata contributes to admission while unsupported audio is rejected.</summary>
     [Theory]
     [InlineData("future_reference")]
     [InlineData("audio")]
@@ -541,9 +569,13 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Provides a two-turn tool script at the actual SDK transport boundary.</summary>
+    /// <param name="rawField">Optional extra response field inserted into the first turn.</param>
     private sealed class ToolHttp(string? rawField = null) : HttpMessageHandler
     {
         public int Calls;
+
+        /// <summary>Returns a tool request first and a final response on subsequent calls.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var first = ++Calls == 1;
@@ -560,10 +592,15 @@ public sealed class AgentResearchExecutionTests
         }
     }
 
+    /// <summary>Captures SDK request bodies and always returns a transient HTTP failure.</summary>
     private sealed class OfflineHttp : HttpMessageHandler
     {
         public int Calls;
+
+        /// <summary>Gets the serialized bodies received by the fake.</summary>
         public List<string> Bodies { get; } = [];
+
+        /// <summary>Records the request before returning an offline HTTP 503 response.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
@@ -575,6 +612,7 @@ public sealed class AgentResearchExecutionTests
         }
     }
 
+    /// <summary>Classifies caller-specific cancellation even when the operation scope has no request token.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -598,6 +636,7 @@ public sealed class AgentResearchExecutionTests
         Assert.True(chat.Token.IsCancellationRequested);
     }
 
+    /// <summary>Creates default output options on bounded calls and validates limits before modifying the ambient scope.</summary>
     [Fact]
     public async Task Null_options_are_created_for_bounded_calls_and_invalid_limits_do_not_replace_ambient_scope()
     {
@@ -613,6 +652,7 @@ public sealed class AgentResearchExecutionTests
         Assert.Equal(1500, Assert.Single(chat.Options)!.MaxOutputTokens);
     }
 
+    /// <summary>Requires legacy wrappers without cancellable overloads to report unsupported execution rather than ignore a token.</summary>
     [Fact]
     public async Task Legacy_implementations_fail_explicitly_instead_of_ignoring_new_cancellation_contracts()
     {
@@ -621,14 +661,22 @@ public sealed class AgentResearchExecutionTests
         await Assert.ThrowsAsync<NotSupportedException>(() => legacy.RunAsync<Result>("offline", CancellationToken.None));
     }
 
+    /// <summary>Implements only the original agent contract to exercise the interface defaults.</summary>
     private sealed class LegacyAgent : ICustomAgent
     {
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
+
+        /// <summary>Does nothing because the fixture only checks overload routing.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools) { }
+
+        /// <summary>Fails the test if a cancellable call falls back to the old text overload.</summary>
         public Task<AgentResponse> RunAsync(string message) => throw new Xunit.Sdk.XunitException("Legacy text run must not be used");
+
+        /// <summary>Fails the test if a cancellable call falls back to the old typed overload.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new Xunit.Sdk.XunitException("Legacy typed run must not be used");
     }
 
+    /// <summary>Uses the fixture usage but replaces the answer with a uniquely numbered tool request.</summary>
     private static ChatResponse ToolResponse(int call)
     {
         var response = Response();
@@ -636,20 +684,37 @@ public sealed class AgentResearchExecutionTests
         return response;
     }
 
+    /// <summary>Builds a typed success response with a known usage breakdown.</summary>
     private static ChatResponse Response() => new(new ChatMessage(ChatRole.Assistant, "{\"Value\":\"ok\"}"))
     {
         Usage = new() { InputTokenCount = 10, OutputTokenCount = 2, TotalTokenCount = 12 }, ModelId = "offline"
     };
 
+    /// <summary>Provides scripted chat responses and observes forwarding at the budget boundary.</summary>
+    /// <param name="respond">Optional script receiving the call number and provider cancellation token.</param>
     private sealed class Chat(Func<int, CancellationToken, Task<ChatResponse>>? respond = null) : IChatClient
     {
         public int Calls;
         public CancellationToken Token;
+
+        /// <summary>Gets the request options in the order the fake captured them.</summary>
         public ConcurrentQueue<ChatOptions?> Options { get; } = new();
+
+        /// <summary>Gets the ambient span captured on entry to each fake request.</summary>
         public ConcurrentQueue<Activity?> Activities { get; } = new();
         public int StreamCalls;
+
+        /// <summary>Gets the fixed instance used to test streaming pass-through identity.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> Stream { get; } = EmptyStream();
-        private static async IAsyncEnumerable<ChatResponseUpdate> EmptyStream() { await Task.Yield(); yield break; }
+
+        /// <summary>Creates an asynchronous stream that yields no updates.</summary>
+        private static async IAsyncEnumerable<ChatResponseUpdate> EmptyStream()
+        {
+            await Task.Yield();
+            yield break;
+        }
+
+        /// <summary>Records usage-boundary inputs and supplies the configured response for this turn.</summary>
         public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -660,13 +725,19 @@ public sealed class AgentResearchExecutionTests
             await Task.Yield();
             return respond is null ? Response() : await respond(call, cancellationToken);
         }
+
+        /// <summary>Counts streaming invocations and returns the fixed empty stream.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
             StreamCalls++;
             return Stream;
         }
+
+        /// <summary>Supplies no additional services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the fake owns no resources.</summary>
         public void Dispose() { }
     }
 }

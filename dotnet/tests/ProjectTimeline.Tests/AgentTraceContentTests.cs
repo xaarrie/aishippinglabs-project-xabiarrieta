@@ -16,9 +16,11 @@ using static ProjectTimeline.Tests.NativeAgentIntegrationTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks host composition and trace content policy without calling a model or starting a database.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class AgentTraceContentTests
 {
+    /// <summary>Verifies that extraction and verification share the registered policy even when export is absent.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData(true)]
@@ -47,6 +49,7 @@ public sealed class AgentTraceContentTests
             Assert.Same(client, Assert.Single(Fields(agent!).OfType<CustomOpenAIClient>()));
     }
 
+    /// <summary>Checks capture of question, answer, and tool evidence against the same host policy.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData(true)]
@@ -62,6 +65,7 @@ public sealed class AgentTraceContentTests
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         using var wire = await Wire.Start(capture: capture);
         var policy = wire.Services.GetRequiredService<AgentTelemetryOptions>();
+        // The first scripted turn fetches accepted evidence; the second cites it in the answer.
         var chat = new Chat(turn =>
         {
             if (turn == 1)
@@ -99,6 +103,7 @@ public sealed class AgentTraceContentTests
         Assert.Single(spans, span => Text(span, 5) == "execute_tool");
     }
 
+    /// <summary>Checks source wiring for the host policy in both search and review without executing startup.</summary>
     [Fact]
     public void Production_search_and_review_composition_passes_the_host_policy_without_starting_database_or_reading_credentials()
     {
@@ -116,6 +121,7 @@ public sealed class AgentTraceContentTests
         Assert.Contains("app.MapTimelineFactInformation();", program);
     }
 
+    /// <summary>Reads non-public instance fields to verify object identity across registrations.</summary>
     private static IEnumerable<object?> Fields(object instance) => instance.GetType()
         .GetFields(BindingFlags.Instance | BindingFlags.NonPublic).Select(field => field.GetValue(instance));
 }

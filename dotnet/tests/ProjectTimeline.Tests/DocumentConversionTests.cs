@@ -5,8 +5,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks content detection, Markdown fidelity, and bounded parsing for supported document formats.</summary>
 public sealed class DocumentConversionTests
 {
+    /// <summary>Checks that the converter recognizes and preserves text without relying on a filename.</summary>
     [Fact]
     public async Task DocumentConversion_Text_preserves_markdown_and_ignores_file_names()
     {
@@ -17,6 +19,7 @@ public sealed class DocumentConversionTests
         Assert.Equal(markdown, await converter.ConvertAsync(input));
     }
 
+    /// <summary>Verifies the Markdown representation of real Word structure and inline formatting.</summary>
     [Fact]
     public async Task DocumentConversion_Genuine_docx_preserves_structure_and_formatting()
     {
@@ -37,6 +40,7 @@ public sealed class DocumentConversionTests
         Assert.Equal(result.Markdown, await new WordToMarkdownConverter().ConvertAsync(new MemoryStream(bytes)));
     }
 
+    /// <summary>Checks page extraction from PDFs with compressed and uncompressed content streams.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -51,6 +55,7 @@ public sealed class DocumentConversionTests
         Assert.Equal(result.Markdown, await new PdfToMarkdownConverter().ConvertAsync(new MemoryStream(bytes)));
     }
 
+    /// <summary>Checks accepted UTF-8 and BOM-marked UTF-16 encodings through detection and conversion.</summary>
     [Theory]
     [InlineData("utf8")]
     [InlineData("utf8bom")]
@@ -71,6 +76,7 @@ public sealed class DocumentConversionTests
         Assert.Equal(text, (await Convert(bytes)).Markdown);
     }
 
+    /// <summary>Gets malformed encodings, unsupported encodings, and binary control inputs.</summary>
     public static TheoryData<byte[]> InvalidText => new()
     {
         new byte[] { 0xC3, 0x28 }, new byte[] { 0xFF, 0xFE, 0x41 },
@@ -79,6 +85,7 @@ public sealed class DocumentConversionTests
         new byte[] { 0x41, 0, 0x42, 0 }, new byte[] { 65, 1, 66 }, new byte[] { 65, 127, 66 }
     };
 
+    /// <summary>Requires a typed invalid-text result for malformed byte sequences and binary controls.</summary>
     [Theory]
     [MemberData(nameof(InvalidText))]
     public async Task DocumentConversion_Invalid_encodings_and_binary_controls_rejected(byte[] bytes)
@@ -86,6 +93,7 @@ public sealed class DocumentConversionTests
         await Reject(bytes, DocumentConversionError.InvalidText);
     }
 
+    /// <summary>Gets inputs with structured-file signatures but no supported readable document.</summary>
     public static TheoryData<byte[]> StructuredImpostors => new()
     {
         Encoding.ASCII.GetBytes("%PDF-1.7\nThis is not a PDF."),
@@ -97,6 +105,7 @@ public sealed class DocumentConversionTests
         Zip(new Dictionary<string, string> { ["[Content_Types].xml"] = "<Types/>", ["_rels/.rels"] = "<Relationships/>", ["word/document.xml"] = "<document/>" })
     };
 
+    /// <summary>Prevents broken structured documents from being salvaged as plain text.</summary>
     [Theory]
     [MemberData(nameof(StructuredImpostors))]
     public async Task DocumentConversion_Structured_impostors_never_fall_back_to_text(byte[] bytes)
@@ -106,6 +115,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => new TextToMarkdownConverter().ConvertAsync(new MemoryStream(bytes)));
     }
 
+    /// <summary>Pins the actual-byte size cutoff and leaves disposal of the nonseekable input with the caller.</summary>
     [Fact]
     public async Task DocumentConversion_Actual_size_boundary_and_nonseekable_stream_ownership()
     {
@@ -118,6 +128,7 @@ public sealed class DocumentConversionTests
         await Reject(Encoding.UTF8.GetBytes(" \r\n\t"), DocumentConversionError.EmptyContent);
     }
 
+    /// <summary>Checks cancellation before reading and after a nonseekable read has started.</summary>
     [Fact]
     public async Task DocumentConversion_Cancellation_before_and_during_nonseekable_read()
     {
@@ -130,6 +141,7 @@ public sealed class DocumentConversionTests
         Assert.False(stream.Disposed);
     }
 
+    /// <summary>Checks that format-specific converters do not accept inputs handled by a different converter.</summary>
     [Fact]
     public async Task DocumentConversion_Specific_converter_rejects_other_valid_formats()
     {
@@ -137,6 +149,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => new PdfToMarkdownConverter().ConvertAsync(new MemoryStream(Docx(Paragraph("text")))));
     }
 
+    /// <summary>Rejects active content and invalid Word package, relationship, ZIP, or XML structures.</summary>
     [Theory]
     [InlineData("macro")]
     [InlineData("active-part")]
@@ -181,6 +194,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => Convert(bytes));
     }
 
+    /// <summary>Exercises per-entry and total decompression limits as well as the archive entry count cap.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("total")]
@@ -196,6 +210,7 @@ public sealed class DocumentConversionTests
         await Reject(Zip(parts), DocumentConversionError.LimitExceeded);
     }
 
+    /// <summary>Rejects structured files with no extracted text instead of returning an empty success.</summary>
     [Fact]
     public async Task DocumentConversion_Empty_structured_extraction_is_an_error()
     {
@@ -205,6 +220,7 @@ public sealed class DocumentConversionTests
         await Reject(Docx("<w:p><w:r><w:rPr><w:b/></w:rPr><w:t> </w:t></w:r></w:p>"), DocumentConversionError.EmptyContent);
     }
 
+    /// <summary>Checks PDF page and expansion bounds and rejects encrypted documents.</summary>
     [Fact]
     public async Task DocumentConversion_Pdf_page_and_expansion_limits_and_encryption()
     {
@@ -213,6 +229,7 @@ public sealed class DocumentConversionTests
         await Reject(Pdf(new string('x', DocumentConversionLimits.MaxZipEntryBytes + 1), compressed: true), DocumentConversionError.LimitExceeded);
     }
 
+    /// <summary>Accepts standard package metadata and preserves numbered Word lists in Markdown.</summary>
     [Fact]
     public async Task DocumentConversion_Ordinary_OPC_properties_and_numbered_lists_are_supported()
     {
@@ -231,6 +248,7 @@ public sealed class DocumentConversionTests
         Assert.Equal("1. Not bold\tnext\nline", (await Convert(Zip(parts))).Markdown);
     }
 
+    /// <summary>Checks that forged length and checksum metadata cannot make a corrupted archive acceptable.</summary>
     [Fact]
     public async Task DocumentConversion_Zip_declared_lengths_and_crc_cannot_hide_corruption()
     {
@@ -241,6 +259,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => Convert(bytes));
     }
 
+    /// <summary>Requires structured output that exceeds the limit to fail rather than be silently truncated.</summary>
     [Fact]
     public async Task DocumentConversion_Structured_output_is_bounded_without_truncation()
     {
@@ -251,6 +270,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => Detect(truncated[..^40]));
     }
 
+    /// <summary>Requires a genuine Word main part rather than just a ZIP signature and plausible part names.</summary>
     [Fact]
     public async Task DocumentConversion_Docx_signature_requires_real_main_structure()
     {
@@ -262,6 +282,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => Detect(Zip(parts)));
     }
 
+    /// <summary>Checks that all supported formats can be converted from short reads without seeking.</summary>
     [Theory]
     [InlineData(DocumentType.Text)]
     [InlineData(DocumentType.Docx)]
@@ -281,6 +302,7 @@ public sealed class DocumentConversionTests
         Assert.False(input.Disposed);
     }
 
+    /// <summary>Checks that the package relationship selects the main part rather than a hard-coded path.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -298,6 +320,7 @@ public sealed class DocumentConversionTests
         Assert.Equal("relocated", (await Convert(Zip(parts))).Markdown);
     }
 
+    /// <summary>Checks that lying ZIP size metadata cannot hide an oversized payload.</summary>
     [Fact]
     public async Task DocumentConversion_Actual_zip_bytes_override_underreported_metadata()
     {
@@ -318,6 +341,7 @@ public sealed class DocumentConversionTests
         Assert.True(error.Error is DocumentConversionError.InvalidDocument or DocumentConversionError.LimitExceeded);
     }
 
+    /// <summary>Checks that active Word fields are rejected even outside the main document part.</summary>
     [Fact]
     public async Task DocumentConversion_Active_fields_in_secondary_word_parts_are_rejected()
     {
@@ -328,6 +352,7 @@ public sealed class DocumentConversionTests
         await Assert.ThrowsAsync<DocumentConversionException>(() => Detect(Zip(parts)));
     }
 
+    /// <summary>Finds a fixture signature and fails the test if it is missing before mutation.</summary>
     private static int FindSignature(byte[] bytes, byte[] signature)
     {
         var offset = bytes.AsSpan().IndexOf(signature);
@@ -335,17 +360,29 @@ public sealed class DocumentConversionTests
         return offset;
     }
 
+    /// <summary>Checks the exact typed error produced when conversion rejects a fixture.</summary>
     private static async Task Reject(byte[] bytes, DocumentConversionError expected)
     {
         var exception = await Assert.ThrowsAsync<DocumentConversionException>(() => Convert(bytes));
         Assert.Equal(expected, exception.Error);
     }
 
+    /// <summary>Runs content detection over a fresh in-memory stream.</summary>
     private static Task<DocumentType> Detect(byte[] bytes) => new DocumentTypeDetector().DetectAsync(new MemoryStream(bytes));
+
+    /// <summary>Runs the public conversion entry point over a fresh in-memory stream.</summary>
     private static Task<DocumentConversionResult> Convert(byte[] bytes) => new DocumentToMarkdownConverter().ConvertAsync(new MemoryStream(bytes));
+
+    /// <summary>Places fixture text inside a single Word paragraph and run.</summary>
     private static string Paragraph(string text) => $"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>";
+
+    /// <summary>Opens the main Word part with the standard WordprocessingML namespace.</summary>
     private const string WordOpen = "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>";
+
+    /// <summary>Closes the Word body and document elements.</summary>
     private const string WordClose = "</w:body></w:document>";
+
+    /// <summary>Defines the package content types and the standard Word main-part override.</summary>
     private const string ContentTypes = """
         <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
           <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -353,20 +390,26 @@ public sealed class DocumentConversionTests
           <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
         </Types>
         """;
+
+    /// <summary>Declares the package's relationship to its main Word document.</summary>
     private const string Relationships = """
         <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
           <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
         </Relationships>
         """;
 
+    /// <summary>Builds the minimal package parts around the supplied Word body markup.</summary>
     private static Dictionary<string, string> DocxParts(string body) => new()
     {
         ["[Content_Types].xml"] = ContentTypes,
         ["_rels/.rels"] = Relationships,
         ["word/document.xml"] = WordOpen + body + WordClose
     };
+
+    /// <summary>Packages the specified Word body as a minimal DOCX fixture.</summary>
     private static byte[] Docx(string body) => Zip(DocxParts(body));
 
+    /// <summary>Writes the specified parts as ZIP entries and can intentionally repeat the main document entry.</summary>
     private static byte[] Zip(Dictionary<string, string> parts, bool duplicate = false)
     {
         using var buffer = new MemoryStream();
@@ -386,7 +429,7 @@ public sealed class DocumentConversionTests
         return buffer.ToArray();
     }
 
-    // A complete PDF: catalog, page tree, Helvetica font, streams, xref and trailer.
+    /// <summary>Writes a complete minimal PDF with configurable page count, compression, and encryption metadata.</summary>
     private static byte[] Pdf(string text, int pages = 1, bool compressed = false, bool encrypted = false)
     {
         var objects = new List<byte[]>();
@@ -419,6 +462,7 @@ public sealed class DocumentConversionTests
             output.Write(objects[i]);
             output.Write(Ascii("\nendobj\n"));
         }
+        // Cross-reference entries point to the actual byte offsets of the objects just written.
         var xref = output.Position;
         output.Write(Ascii($"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n"));
         foreach (var offset in offsets.Skip(1)) output.Write(Ascii($"{offset:D10} 00000 n \n"));
@@ -426,26 +470,66 @@ public sealed class DocumentConversionTests
         return output.ToArray();
     }
 
+    /// <summary>Emulates a read-only nonseekable input and makes ownership and read cancellation observable.</summary>
+    /// <param name="bytes">Document bytes exposed by the stream.</param>
+    /// <param name="cancelAfterRead">Optional source cancelled after an asynchronous read.</param>
+    /// <param name="maxRead">Maximum bytes to return from an asynchronous read.</param>
     private sealed class NonSeekableStream(byte[] bytes, CancellationTokenSource? cancelAfterRead = null, int maxRead = int.MaxValue) : Stream
     {
         private readonly MemoryStream inner = new(bytes);
+
+        /// <summary>Gets whether a caller has disposed the wrapper.</summary>
         public bool Disposed { get; private set; }
+
+        /// <summary>Indicates that the fixture supports reading.</summary>
         public override bool CanRead => true;
+
+        /// <summary>Indicates that seeking is not supported.</summary>
         public override bool CanSeek => false;
+
+        /// <summary>Indicates that writes are not supported.</summary>
         public override bool CanWrite => false;
+
+        /// <summary>Rejects length queries to force actual-byte counting.</summary>
         public override long Length => throw new NotSupportedException();
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        /// <summary>Rejects position queries and assignments.</summary>
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        /// <summary>Reads at most the configured chunk size, optionally cancelling after that read.</summary>
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             var count = await inner.ReadAsync(buffer[..Math.Min(buffer.Length, maxRead)], cancellationToken);
             cancelAfterRead?.Cancel();
             return count;
         }
+
+        /// <summary>Reads synchronously from the underlying in-memory fixture.</summary>
         public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
-        protected override void Dispose(bool disposing) { Disposed = true; if (disposing) inner.Dispose(); base.Dispose(disposing); }
+
+        /// <summary>Records disposal and releases the backing stream during managed disposal.</summary>
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            if (disposing)
+                inner.Dispose();
+            base.Dispose(disposing);
+        }
+
+        /// <summary>Rejects flushing because the fixture has no write buffer.</summary>
         public override void Flush() => throw new NotSupportedException();
+
+        /// <summary>Rejects changing the read position.</summary>
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        /// <summary>Rejects resizing the read-only input.</summary>
         public override void SetLength(long value) => throw new NotSupportedException();
+
+        /// <summary>Rejects synchronous writes to the fixture.</summary>
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }

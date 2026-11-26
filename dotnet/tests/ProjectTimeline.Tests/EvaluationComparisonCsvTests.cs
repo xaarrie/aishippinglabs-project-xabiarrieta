@@ -4,8 +4,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks compatibility and validation for evaluation scenario CSV files.</summary>
 public sealed class EvaluationComparisonCsvTests
 {
+    /// <summary>Decodes quoted and multiline cells, native JSON, and metadata in a BOM-prefixed file.</summary>
     [Fact]
     public void ConventionalCsvSupportsBomQuotesNewlinesJsonAndUnknownMetadata()
     {
@@ -23,6 +25,7 @@ public sealed class EvaluationComparisonCsvTests
         Assert.Equal("team", scenario.Metadata["Owner"]);
     }
 
+    /// <summary>Verifies case-insensitive headers in the legacy format that quotes each whole record.</summary>
     [Fact]
     public void ExistingCaseInsensitiveNestedWholeRecordCsvIsReadWithoutRewriting()
     {
@@ -39,11 +42,14 @@ public sealed class EvaluationComparisonCsvTests
         Assert.Empty(scenarios[0].Metadata);
     }
 
+    /// <summary>Checks the shipped search corpus for preserved scenario data and byte-for-byte read-only access.</summary>
     [Fact]
     public void ExistingSearchFileReadsAllFiftyScenariosWithoutChangingItsBytes()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root != null && !Directory.Exists(Path.Combine(root.FullName, "evals"))) root = root.Parent;
+        while (root != null && !Directory.Exists(Path.Combine(root.FullName, "evals")))
+            root = root.Parent;
+
         var path = Path.Combine(root!.FullName, "evals", "search_facts_evaluation_scenarios.csv");
         var before = File.ReadAllBytes(path);
         var scenarios = EvaluationScenarioCsv.ReadFile(path);
@@ -54,9 +60,11 @@ public sealed class EvaluationComparisonCsvTests
         Assert.Equal(before, File.ReadAllBytes(path));
     }
 
+    /// <summary>Checks that nested record quoting preserves delimiters inside the question cell.</summary>
     [Fact]
     public void NestedQuotedQuestionCanContainAnEmbeddedNewlineAndComma()
     {
+        // Apply the legacy record quoting around a question that is already escaped as a CSV cell.
         var inner = "number,question,category,type\n1,\"First, line\nSecond\",C,T";
         var legacy = "\"number,question,category,type\"\n\"" +
             inner[(inner.IndexOf('\n') + 1)..].Replace("\"", "\"\"") + "\"";
@@ -64,6 +72,7 @@ public sealed class EvaluationComparisonCsvTests
         Assert.Equal("First, line\nSecond", scenario.Question);
     }
 
+    /// <summary>Rejects invalid scenario numbers, malformed CSV, missing fields, and invalid JSON cells.</summary>
     [Theory]
     [InlineData("Number,Question,Category,Type\n1,Q,C,T\n1,Other,C,T")]
     [InlineData("Number,Question,Category,Type\n0,Q,C,T")]
@@ -82,6 +91,7 @@ public sealed class EvaluationComparisonCsvTests
     public void InvalidRecordsAreRejected(string csv) =>
         Assert.Throws<FormatException>(() => EvaluationScenarioCsv.Read(new StringReader(csv)));
 
+    /// <summary>Preserves JSON values rather than flattening them to strings when transferring CSV scenes to JSONL.</summary>
     [Theory]
     [InlineData("\"text, with \\\"quotes\\\"\"")]
     [InlineData("{\"source\":{\"Text\":\"context\"}}")]
@@ -102,6 +112,7 @@ public sealed class EvaluationComparisonCsvTests
         Assert.Equal(JsonSerializer.Serialize(scenario.Input), JsonSerializer.Serialize(restored.Input));
     }
 
+    /// <summary>Distinguishes absent optional cells and a headers-only file from a file with no header.</summary>
     [Fact]
     public void EmptyOptionalCellsAreAbsentAndEmptyFileIsInvalid()
     {

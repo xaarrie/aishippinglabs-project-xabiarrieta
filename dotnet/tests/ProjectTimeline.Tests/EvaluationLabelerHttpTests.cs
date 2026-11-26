@@ -11,8 +11,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises rendered labels, protected writes, downloads, and startup readiness for the labeler.</summary>
 public sealed class EvaluationLabelerHttpTests
 {
+    /// <summary>Checks that Razor renders complete encoded question and answer text without assigning a label.</summary>
     [Fact]
     public async Task RazorShowsExactLongQuestionAndAnswerAsEncodedTextWithoutAutomaticLabels()
     {
@@ -38,6 +40,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.False(File.Exists(f.Labels));
     }
 
+    /// <summary>Checks encoded scenario-type display and the fallback when the optional per-record field is unusable.</summary>
     [Theory]
     [InlineData("[{\"header\":\"type\",\"value\":\"happy_path\"}]", "happy_path")]
     [InlineData("[null,42,{}, {\"header\":\"other\",\"value\":\"ignored\"},{\"header\":\"TYPE\",\"value\":\"  Exact Value  \"}]", "  Exact Value  ")]
@@ -81,6 +84,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.False(File.Exists(f.Labels));
     }
 
+    /// <summary>Shows that a null legacy response does not fabricate an answer or hide saved failures and messages.</summary>
     [Fact]
     public async Task LegacyNullResponseShowsNoInventedAnswerAndKeepsSavedFailureAndMessages()
     {
@@ -95,6 +99,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Contains("0 / 1 labeled", html);
     }
 
+    /// <summary>Checks that each Bad, category, and Good action persists without automatic navigation.</summary>
     [Fact]
     public async Task OneClickBadThenCategoryThenGoodPersistImmediatelyAndResumeWithoutAdvance()
     {
@@ -124,6 +129,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Contains("Loaded saved label", await restart.Page("/?record=0"));
     }
 
+    /// <summary>Resumes at a record still awaiting its Bad category even when every record has a label.</summary>
     [Fact]
     public async Task AllLabeledResumesAtPendingCategory()
     {
@@ -140,6 +146,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Contains("1 Bad needs category", html);
     }
 
+    /// <summary>Checks that invalid origin, antiforgery, path, and record inputs cannot write annotations.</summary>
     [Theory]
     [InlineData("missing-token", 400)]
     [InlineData("wrong-token", 400)]
@@ -185,6 +192,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(input, File.ReadAllBytes(f.Input));
     }
 
+    /// <summary>Rejects query inputs that attempt to select other files or out-of-range records.</summary>
     [Theory]
     [InlineData("/?path=../../secret")]
     [InlineData("/?record=1000")]
@@ -196,6 +204,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.GetAsync(path)).StatusCode);
     }
 
+    /// <summary>Checks that embedded script and stylesheet content do not depend on the process working directory.</summary>
     [Theory]
     [InlineData("/labeler.js", "text/javascript", "__RequestVerificationToken")]
     [InlineData("/labeler.css", "text/css", "pre-wrap")]
@@ -208,6 +217,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Contains(marker, await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Starts the built executable from the repository root and checks its page and embedded assets.</summary>
     [Fact]
     public async Task BuiltDllServesRazorAndEmbeddedAssetsFromRepositoryRoot()
     {
@@ -265,6 +275,7 @@ public sealed class EvaluationLabelerHttpTests
         }
     }
 
+    /// <summary>Checks that download returns committed CSV and refuses a file changed externally.</summary>
     [Fact]
     public async Task DownloadReturnsOnlyConfirmedCsvAndRejectsExternalChanges()
     {
@@ -285,6 +296,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
     }
 
+    /// <summary>Checks that a friendly conflict leaves externally edited CSV untouched.</summary>
     [Fact]
     public async Task ExternalCsvChangeReturnsFriendlyConflictWithoutClobber()
     {
@@ -300,6 +312,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(bytes, File.ReadAllBytes(f.Labels));
     }
 
+    /// <summary>Retries a per-probe timeout while the overall startup deadline remains active.</summary>
     [Fact]
     public async Task ReadinessRetriesOwnRequestTimeoutBeforeReady()
     {
@@ -315,6 +328,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(1, pauses);
     }
 
+    /// <summary>Retries a local connection refusal while waiting for startup readiness.</summary>
     [Fact]
     public async Task ReadinessRetriesConnectionRefusalBeforeReady()
     {
@@ -331,6 +345,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(1, pauses);
     }
 
+    /// <summary>Checks that overall cancellation halts readiness probing whether it occurs before or between requests.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -358,6 +373,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(beforeProbe ? 0 : 3, pauses);
     }
 
+    /// <summary>Does not retry a probe if the overall deadline or external cancellation occurs in flight.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -379,6 +395,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(0, pauses);
     }
 
+    /// <summary>Rejects readiness when the process exits before a probe, in flight, after a response, or during retry delay.</summary>
     [Theory]
     [InlineData("before-probe")]
     [InlineData("during-probe")]
@@ -420,6 +437,7 @@ public sealed class EvaluationLabelerHttpTests
         if (when == "after-response") Assert.True(content.Disposed);
     }
 
+    /// <summary>Preserves overall cancellation classification even if the process has also exited.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -440,6 +458,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(1, probe.Attempts);
     }
 
+    /// <summary>Does not retry unexpected cancellation or a transport error other than connection refusal.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -458,6 +477,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(0, pauses);
     }
 
+    /// <summary>Rejects an HTTP error without retrying and releases the failed response.</summary>
     [Fact]
     public async Task ReadinessDoesNotRetryHttpErrorsAndDisposesFailedResponse()
     {
@@ -474,6 +494,7 @@ public sealed class EvaluationLabelerHttpTests
         Assert.Equal(0, pauses);
     }
 
+    /// <summary>Polls the child process endpoint, retrying startup-only failures within the overall deadline.</summary>
     private static async Task<HttpResponseMessage> WaitForReadinessAsync(HttpClient client,
         CancellationToken deadline, CancellationToken processExited = default,
         CancellationToken cancellationToken = default, Func<CancellationToken, Task>? retryDelay = null)
@@ -521,16 +542,25 @@ public sealed class EvaluationLabelerHttpTests
         }
     }
 
+    /// <summary>Scripts readiness requests without starting a process or opening a socket.</summary>
+    /// <param name="send">Callback receiving the attempt number and the probe cancellation token.</param>
     private sealed class ReadinessProbe(Func<int, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
+        /// <summary>Gets the number of attempted probes.</summary>
         public int Attempts { get; private set; }
+
+        /// <summary>Advances the attempt count and runs the script for this probe.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             => send(++Attempts, cancellationToken);
     }
 
+    /// <summary>Makes disposal of the response content observable.</summary>
     private sealed class DisposalTrackingContent() : StringContent("Ready")
     {
+        /// <summary>Gets whether the content disposal path ran.</summary>
         public bool Disposed { get; private set; }
+
+        /// <summary>Records disposal before delegating to the base content.</summary>
         protected override void Dispose(bool disposing)
         {
             Disposed = true;
@@ -538,6 +568,7 @@ public sealed class EvaluationLabelerHttpTests
         }
     }
 
+    /// <summary>Extracts and decodes the content of the named preformatted HTML element.</summary>
     private static string TextInPre(string html, string id)
     {
         var start = html.IndexOf("<pre id=\"" + id + "\"", StringComparison.Ordinal);
@@ -546,12 +577,24 @@ public sealed class EvaluationLabelerHttpTests
     }
 }
 
+/// <summary>Owns the in-process labeler and builds HTTP requests against its real form contract.</summary>
+/// <param name="app">Started labeler app running on the test server.</param>
+/// <param name="client">Client connected to the in-process app.</param>
 internal sealed class LabelerHttpHost(WebApplication app, HttpClient client) : IAsyncDisposable
 {
+    /// <summary>Expected local origin used by fixture navigation and form submissions.</summary>
     public const string Origin = "http://localhost:5198";
+
+    /// <summary>Gets the client used for the labeler routes.</summary>
     public HttpClient Client { get; } = client;
+
+    /// <summary>Gets the antiforgery request token extracted from the latest page.</summary>
     public string Token { get; private set; } = "";
+
+    /// <summary>Gets the antiforgery cookie retained from page navigation.</summary>
     public string Cookie { get; private set; } = "";
+
+    /// <summary>Starts the real labeler pipeline over the fixture's synthetic files.</summary>
     public static async Task<LabelerHttpHost> Start(LabelerFixture fixture)
     {
         var app = LabelerApp.Create(new(fixture.Input, fixture.Labels), b => b.WebHost.UseTestServer());
@@ -560,6 +603,7 @@ internal sealed class LabelerHttpHost(WebApplication app, HttpClient client) : I
         client.BaseAddress = new Uri(Origin);
         return new(app, client);
     }
+    /// <summary>Reads the requested page and captures its antiforgery state for later submissions.</summary>
     public async Task<string> Page(string path = "/")
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
@@ -573,9 +617,12 @@ internal sealed class LabelerHttpHost(WebApplication app, HttpClient client) : I
         Token = WebUtility.HtmlDecode(html[start..html.IndexOf('"', start)]);
         return html;
     }
+    /// <summary>Builds the fields expected by a label save form, including its revision and request token.</summary>
     public List<KeyValuePair<string, string>> Fields(string label, string category, long revision)
         => [new("record", "0"), new("label", label), new("category", category),
             new("expectedRevision", revision.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("__RequestVerificationToken", Token)];
+
+    /// <summary>Submits a label with the fixture's current cookie and local origin.</summary>
     public async Task<HttpResponseMessage> Post(string label, string category, long revision)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/?handler=Label") { Content = new FormUrlEncodedContent(Fields(label, category, revision)) };
@@ -583,6 +630,7 @@ internal sealed class LabelerHttpHost(WebApplication app, HttpClient client) : I
         request.Headers.Add("Origin", Origin);
         return await Client.SendAsync(request);
     }
+    /// <summary>Disposes the HTTP client and shuts down the test host.</summary>
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();

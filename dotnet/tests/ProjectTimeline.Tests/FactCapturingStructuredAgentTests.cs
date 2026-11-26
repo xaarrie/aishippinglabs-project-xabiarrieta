@@ -9,8 +9,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks raw fact-response capture at the structured agent boundary.</summary>
 public sealed class FactCapturingStructuredAgentTests
 {
+    /// <summary>Checks capture-before-validation ordering without reading the lazy typed result or changing option references.</summary>
     [Fact]
     public async Task Captures_before_validation_preserves_options_refs_and_never_reads_lazy_Result()
     {
@@ -53,6 +55,7 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Equal(response.Text, agent.Capture.Text);
     }
 
+    /// <summary>Checks that each callback replaces the capture, including a final response that fails validation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -77,6 +80,7 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Equal(new(FactCaptureStage.NoResponse, 0, null, false), agent.Capture);
     }
 
+    /// <summary>Verifies exact forwarding and clearing of the previous capture across all run overloads.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -105,6 +109,7 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Equal(overload == 4 ? FactCaptureStage.CallbackAdmitted : FactCaptureStage.NoResponse, agent.Capture.Stage);
     }
 
+    /// <summary>Checks that initialization arguments and tool event subscriptions pass through unchanged.</summary>
     [Fact]
     public void Init_and_event_add_remove_are_transparent()
     {
@@ -128,6 +133,7 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Null(observed);
     }
 
+    /// <summary>Checks that the wrapper preserves native exceptions and cancellation while retaining a captured response.</summary>
     [Fact]
     public async Task Native_exceptions_and_cancellation_propagate_unchanged_with_capture_available()
     {
@@ -148,6 +154,7 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Equal("{}", state.Snapshot.Text);
     }
 
+    /// <summary>Bounds the diagnostic copy without shortening the response passed to validation.</summary>
     [Fact]
     public async Task Only_diagnostic_raw_text_is_bounded_and_validator_always_receives_original()
     {
@@ -169,6 +176,7 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Equal(FactCaptureStage.CallbackRejected, agent.Capture.Stage);
     }
 
+    /// <summary>Checks that diagnostic truncation does not split a surrogate pair and is reset by a later callback.</summary>
     [Fact]
     public async Task Diagnostic_truncation_is_surrogate_safe_and_cleared_by_the_next_callback()
     {
@@ -189,22 +197,33 @@ public sealed class FactCapturingStructuredAgentTests
         Assert.Equal(2, agent.Capture.CallbackCount);
     }
 
+    /// <summary>Wraps arbitrary text in a synthetic assistant response.</summary>
     private static ChatResponse Response(string text) => new(new ChatMessage(ChatRole.Assistant, text));
+
+    /// <summary>Creates structured run options with the supplied raw-response validator.</summary>
     private static StructuredAgentRunOptions Options(Action<ChatResponse> validate) => new()
     {
         ChatOptions = new(), SerializerOptions = new(), ValidateResponse = validate, InvalidResult = () => new InvalidDataException()
     };
+    /// <summary>Represents a typed result whose materialization the capture wrapper must not force.</summary>
+    /// <param name="Value">Value the typed result would carry on successful conversion.</param>
     private sealed record Payload(string Value);
+
+    /// <summary>Detects accidental deserialization of the typed result.</summary>
     private sealed class ExplodingConverter : JsonConverter<Payload>
     {
         public int Reads;
+        /// <summary>Counts and rejects attempts to deserialize the lazy result.</summary>
         public override Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         { Reads++; throw new InvalidDataException("Lazy Result was read."); }
+        /// <summary>Rejects serialization because this fixture only checks reads.</summary>
         public override void Write(Utf8JsonWriter writer, Payload value, JsonSerializerOptions options) => throw new NotSupportedException();
     }
+    /// <summary>Records calls and simulates the native agent's response-validation callbacks.</summary>
     private sealed class Spy : ICustomAgent
     {
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled;
+        /// <summary>Emits a test event so subscriptions can be checked through the wrapper.</summary>
         public void Raise(FunctionCallEventArgs args) => FunctionCalled?.Invoke(this, args);
         public (string, string, string) InitArgs;
         public List<AITool>? Tools;
@@ -216,12 +235,23 @@ public sealed class FactCapturingStructuredAgentTests
         public ChatResponse[] Responses = [Response("{}")];
         public bool ContinueAfterRejection;
         public Exception? BeforeCallbackFailure;
+        /// <summary>Records initialization fields and the original tools list.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools)
         { InitArgs = (agentName, model, instructions); Tools = tools; }
+
+        /// <summary>Records the text-only overload without a caller token.</summary>
         public Task<AgentResponse> RunAsync(string message) => Untyped(message, 0, default);
+
+        /// <summary>Records the typed overload without a caller token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => Typed<T>(message, 1, default);
+
+        /// <summary>Records the text-only overload with its caller token.</summary>
         public Task<AgentResponse> RunAsync(string message, CancellationToken ct) => Untyped(message, 2, ct);
+
+        /// <summary>Records the typed overload with its caller token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => Typed<T>(message, 3, ct);
+
+        /// <summary>Executes the scripted validation callbacks before returning the typed response.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             Options = options;
@@ -233,6 +263,7 @@ public sealed class FactCapturingStructuredAgentTests
             }
             return Typed<T>(message, 4, ct, options.SerializerOptions);
         }
+        /// <summary>Records forwarding data and constructs an untyped response.</summary>
         private Task<AgentResponse> Untyped(string message, int overload, CancellationToken ct)
         {
             Message = message; Overload = overload; Token = ct;
@@ -240,6 +271,7 @@ public sealed class FactCapturingStructuredAgentTests
             Returned = result;
             return Task.FromResult(result);
         }
+        /// <summary>Records forwarding data and constructs a typed response with the optional serializer.</summary>
         private Task<AgentResponse<T>> Typed<T>(string message, int overload, CancellationToken ct, JsonSerializerOptions? serializer = null) where T : class
         {
             Message = message; Overload = overload; Token = ct;

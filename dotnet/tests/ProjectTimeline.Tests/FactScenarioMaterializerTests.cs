@@ -7,8 +7,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks that saved fact scenarios resolve into production-compatible evidence and request objects.</summary>
 public sealed class FactScenarioMaterializerTests
 {
+    /// <summary>Enumerates persisted extraction and validation rows for the materialization theory.</summary>
     public static IEnumerable<object[]> Seeds()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
@@ -23,6 +25,7 @@ public sealed class FactScenarioMaterializerTests
         }
     }
 
+    /// <summary>Materializes the saved scenarios and checks their bound production inputs and feedback.</summary>
     [Theory]
     [MemberData(nameof(Seeds))]
     public void Every_seed_materializes_with_real_bound_inputs_and_feedback(int number, bool validation, EvaluationScenario row)
@@ -82,6 +85,7 @@ public sealed class FactScenarioMaterializerTests
         }
     }
 
+    /// <summary>Checks that answer evidence has a separate origin and that predecessor evidence uses its own spans.</summary>
     [Fact]
     public void Answers_use_distinct_synthetic_origin_and_predecessor_has_own_spans()
     {
@@ -99,6 +103,7 @@ public sealed class FactScenarioMaterializerTests
             prior.Feedback, materialized.Job, materialized.Entry, materialized.Source.Input));
     }
 
+    /// <summary>Checks that selectors resolve their literals in the explicitly named source field.</summary>
     [Theory]
     [InlineData("Title", "literal title", "literal", FactScenarioEvidenceField.Title)]
     [InlineData("Title", "literal content", "content", FactScenarioEvidenceField.Content)]
@@ -113,6 +118,7 @@ public sealed class FactScenarioMaterializerTests
         Assert.Equal(field == FactScenarioEvidenceField.Title ? title : content, selected.Quote);
     }
 
+    /// <summary>Rejects absent, repeated, overlapping, and empty evidence literals.</summary>
     [Theory]
     [InlineData("Missing", "missing")]
     [InlineData("word word", "word")]
@@ -124,6 +130,7 @@ public sealed class FactScenarioMaterializerTests
         Assert.Throws<FormatException>(() => EvidenceSelectorResolver.Resolve(source, [new(FactScenarioEvidenceField.Content, quote)]));
     }
 
+    /// <summary>Checks that intersecting evidence windows preserve whole code points and reconstruct a contiguous envelope.</summary>
     [Fact]
     public void Selects_all_intersecting_surrogate_safe_windows_and_reconstructs_contiguous_envelope()
     {
@@ -140,6 +147,7 @@ public sealed class FactScenarioMaterializerTests
         Assert.Equal(content, disjoint.Quote);
     }
 
+    /// <summary>Rejects uncertain literal placement even when the proposed spans meet the size limit.</summary>
     [Fact]
     public void Ambiguous_literal_is_rejected_even_when_proposed_windows_would_fit()
     {
@@ -150,6 +158,7 @@ public sealed class FactScenarioMaterializerTests
             [content, content, new(FactScenarioEvidenceField.Answer, new string('z', 512), "a")]));
     }
 
+    /// <summary>Checks the production evidence budget after expansion and removal of duplicate windows.</summary>
     [Fact]
     public void Expanded_budget_boundary_and_dedup_are_production_compatible()
     {
@@ -165,6 +174,7 @@ public sealed class FactScenarioMaterializerTests
             [content, new(FactScenarioEvidenceField.Answer, tooLarge.Input!.Answers[0].Answer, "a")]));
     }
 
+    /// <summary>Rejects unknown keys and fields, mixed evidence formats, and evidence drawn only from a question.</summary>
     [Fact]
     public void Rejects_invalid_keys_fields_mixed_legacy_evidence_and_question_only_text()
     {
@@ -190,6 +200,7 @@ public sealed class FactScenarioMaterializerTests
         Assert.Throws<TimelineFactProviderException>(() => new TimelineFactExtraction(fixture.Entry, duplicateKeys));
     }
 
+    /// <summary>Checks that recorded questions and earlier findings cannot act as new source evidence.</summary>
     [Fact]
     public void Questions_and_predecessor_findings_are_never_source_evidence()
     {
@@ -204,6 +215,7 @@ public sealed class FactScenarioMaterializerTests
             [new(FactScenarioEvidenceField.Content, "Nela")]));
     }
 
+    /// <summary>Rejects selectors that resolve to only the high or low code unit of a surrogate pair.</summary>
     [Theory]
     [InlineData(0xD83D)]
     [InlineData(0xDE00)]
@@ -240,6 +252,7 @@ public sealed class FactScenarioMaterializerTests
         Assert.Throws<FormatException>(() => EvidenceSelectorResolver.Resolve(source, [new(FactScenarioEvidenceField.Content, quote)]));
     }
 
+    /// <summary>Checks that a complete surrogate pair selects the same window as the production resolver.</summary>
     [Fact]
     public void Whole_surrogate_pair_literal_selects_the_actual_production_window()
     {
@@ -260,6 +273,7 @@ public sealed class FactScenarioMaterializerTests
         Assert.Equal(source.Content, selected.Quote);
     }
 
+    /// <summary>Rejects malformed feedback and an initial candidate claiming a clarification source.</summary>
     [Fact]
     public void Invalid_feedback_and_initial_clarification_kind_are_not_normalized()
     {
@@ -271,15 +285,24 @@ public sealed class FactScenarioMaterializerTests
         Assert.Throws<InvalidOperationException>(() => new FactScenarioMaterializer(() => Guid.Empty).Materialize(Seed("", "Content")));
     }
 
+    /// <summary>Creates a baseline entry-grounded candidate for fixture composition.</summary>
     internal static FactScenarioCandidate Candidate() => new("Claim", "entity", "Thing", "Content", FactScenarioSourceKind.Entry);
+
+    /// <summary>Creates a scenario with the supplied source and optional clarification data.</summary>
     internal static FactScenario Seed(string title, string content, IReadOnlyList<FactScenarioClarification>? answers = null,
         FactScenarioFeedback? feedback = null) => new(new(new(title, content), [Candidate()], answers, feedback),
             new(1, [], [], [], [], [], null, true));
+
+    /// <summary>Materializes a synthetic scenario using the fixed fixture clock.</summary>
     internal static MaterializedFactScenario Make(string title, string content, IReadOnlyList<FactScenarioClarification>? answers = null,
         FactScenarioFeedback? feedback = null) => new FactScenarioMaterializer(clock: new FixtureClock()).Materialize(Seed(title, content, answers, feedback));
+
+    /// <summary>Provides a deterministic UTC timestamp for scenario materialization.</summary>
     private sealed class FixtureClock : TimeProvider
     {
         internal static readonly DateTimeOffset Instant = new(2020, 1, 2, 3, 4, 5, TimeSpan.Zero);
+
+        /// <summary>Returns the fixed materialization instant.</summary>
         public override DateTimeOffset GetUtcNow() => Instant;
     }
 }

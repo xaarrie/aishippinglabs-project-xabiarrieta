@@ -7,8 +7,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks how each evaluation producer discovers and applies canonical directory settings.</summary>
 public sealed class EvaluationProducerSettingsTests
 {
+    /// <summary>Checks that each producer's distinct deployed settings file resolves the configured directory.</summary>
     [Theory]
     [InlineData("SearchFactsEvaluator")]
     [InlineData("SearchFactsJudge")]
@@ -21,6 +23,7 @@ public sealed class EvaluationProducerSettingsTests
             EvaluationDirectorySettings.Load(AppContext.BaseDirectory, filename).JsonFilesDirectory);
     }
 
+    /// <summary>Checks configured, absolute, and working-directory paths through each producer's parser.</summary>
     [Theory]
     [InlineData("search-human")]
     [InlineData("search-llm")]
@@ -38,6 +41,7 @@ public sealed class EvaluationProducerSettingsTests
         Assert.Equal(Path.GetFullPath("suite.jsonl"), CanonicalPath(mode, "suite.jsonl", Settings(configured: false)));
     }
 
+    /// <summary>Keeps legacy inputs, outputs, and explicit report paths outside canonical directory redirection.</summary>
     [Fact]
     public void SettingsDoNotEnableExportOrRedirectLegacyOrExplicitNoncanonicalPaths()
     {
@@ -58,6 +62,7 @@ public sealed class EvaluationProducerSettingsTests
         Assert.Equal("new.json", facts.Report);
     }
 
+    /// <summary>Verifies that directory settings neither supply missing filenames nor legalize conflicting options.</summary>
     [Fact]
     public void SettingsDoNotSupplyMandatoryFilenamesOrRelaxComparisonExclusivity()
     {
@@ -70,6 +75,7 @@ public sealed class EvaluationProducerSettingsTests
             "--comparison", "suite.jsonl"], settings));
     }
 
+    /// <summary>Verifies that both search commands handle help before consulting settings or credentials.</summary>
     [Fact]
     public async Task SearchHelpDoesNotLoadSettingsOrReadCredentials()
     {
@@ -80,6 +86,7 @@ public sealed class EvaluationProducerSettingsTests
             () => throw new InvalidOperationException("No credentials permitted."), loadSettings: NoSettings));
     }
 
+    /// <summary>Rejects a malformed configured snapshot before credentials are read or any output is changed.</summary>
     [Fact]
     public async Task SearchExportValidatesConfiguredCanonicalSnapshotBeforeCredentials()
     {
@@ -100,6 +107,7 @@ public sealed class EvaluationProducerSettingsTests
         Assert.Equal("malformed snapshot", await File.ReadAllTextAsync(canonical));
     }
 
+    /// <summary>Processes an existing empty snapshot without calling the provider or creating an extra JSONL file.</summary>
     [Fact]
     public async Task SearchJudgeUsesConfiguredExistingFileWithoutCredentialsForAnEmptyBatch()
     {
@@ -113,6 +121,7 @@ public sealed class EvaluationProducerSettingsTests
         Assert.Single(Directory.GetFiles(settings.JsonFilesDirectory!, "*.jsonl"));
     }
 
+    /// <summary>Returns the selected canonical path from the real command parser for a given producer mode.</summary>
     private static string CanonicalPath(string mode, string path, EvaluationDirectorySettings? settings) => mode switch
     {
         "search-human" => EvaluatorCommand.Parse(SearchArgs("--comparison-output", path), settings).ComparisonOutput!,
@@ -121,10 +130,12 @@ public sealed class EvaluationProducerSettingsTests
         _ => FactEvaluatorCommand.Parse([mode, "--input", "source.csv", "--comparison", path, "--source-report", "source.json"], settings).Comparison
     };
 
+    /// <summary>Supplies required search arguments and appends the options under test.</summary>
     private static string[] SearchArgs(params string[] extra) => ["--input", "source.csv", "--output", "legacy.jsonl",
         "--actor-id", "00000000-0000-0000-0000-000000000001", "--timeline-id", "00000000-0000-0000-0000-000000000002",
         "--expected-project-id", "00000000-0000-0000-0000-000000000003", .. extra];
 
+    /// <summary>Loads settings from an isolated application directory, optionally with no settings file.</summary>
     private static EvaluationDirectorySettings Settings(bool configured = true)
     {
         var applicationBase = Path.Combine(AppContext.BaseDirectory, "producer-settings-tests", Guid.NewGuid().ToString("N"));

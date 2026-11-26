@@ -7,8 +7,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks cost-session attribution, usage completeness, and exact-model pricing.</summary>
 public sealed class AgentCostSessionTests
 {
+    /// <summary>Pins how the installed adapter maps provider usage into typed counts and additional details.</summary>
     [Fact]
     public async Task Installed_OpenAI_adapter_exposes_typed_cache_and_reasoning_subsets()
     {
@@ -31,11 +33,13 @@ public sealed class AgentCostSessionTests
             usage.AdditionalCounts!.Keys.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>Provides distinct prices under exact, case-sensitive fixture model IDs.</summary>
     private static Dictionary<string, AgentTokenPricing> Prices() => new(StringComparer.Ordinal)
     {
         ["a"] = new(2m, 5m), ["b"] = new(3m, 7m)
     };
 
+    /// <summary>Builds a response with configurable usage and a fixed ID to detect accidental deduplication.</summary>
     private static ChatResponse Response(string? model = "a", long? input = 100, long? output = 20,
         long? total = 120, long? cached = null, long? reasoning = null) => new(new ChatMessage(ChatRole.Assistant, "synthetic"))
     {
@@ -44,29 +48,45 @@ public sealed class AgentCostSessionTests
             CachedInputTokenCount = cached, ReasoningTokenCount = reasoning }
     };
 
+    /// <summary>Records provider calls and delegates completion to an injected script.</summary>
+    /// <param name="respond">Script that receives the forwarded cancellation token.</param>
     private sealed class Chat(Func<CancellationToken, Task<ChatResponse>> respond) : IChatClient
     {
         public int Calls;
         public IEnumerable<ChatMessage>? Messages;
         public ChatOptions? Options;
         public CancellationToken Token;
+
+        /// <summary>Captures the original request before delegating the call.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref Calls);
-            Messages = messages; Options = options; Token = cancellationToken;
+            Messages = messages;
+            Options = options;
+            Token = cancellationToken;
             return respond(cancellationToken);
         }
+
+        /// <summary>Rejects streaming because the fake provides complete usage at response time.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Supplies no additional services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the fake owns no external resources.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Wraps a fixed response in the real usage tracker with optional configured model attribution.</summary>
     private static UsageTrackingChatClient Client(ChatResponse response, string? model = null) =>
         new(new Chat(_ => Task.FromResult(response)), model);
+
+    /// <summary>Sends the same synthetic chat message to the supplied client.</summary>
     private static Task<ChatResponse> Call(IChatClient client) => client.GetResponseAsync([new(ChatRole.User, "synthetic")]);
 
+    /// <summary>Checks decimal aggregation by exact model without dropping legitimately repeated response IDs.</summary>
     [Fact]
     public async Task Aggregates_exact_models_and_legitimate_repeated_responses_with_decimal_arithmetic()
     {
@@ -89,6 +109,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(2, snapshot.Models.Single(m => m.ModelId == "a").Totals.CallCount);
     }
 
+    /// <summary>Checks that both agent wrappers reach the nonstreaming provider boundary used by cost tracking.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -105,6 +126,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0.0006m, session.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks aggregation of parallel calls in one session and isolation of independent sessions.</summary>
     [Fact]
     public async Task Parallel_calls_share_session_but_independent_async_sessions_are_isolated()
     {
@@ -126,6 +148,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(8, children.Select(child => child.SessionId).Distinct().Count());
     }
 
+    /// <summary>Attributes usage to the session active at call start and checks ambient restoration after nesting.</summary>
     [Fact]
     public async Task Captures_session_at_call_start_and_restores_nested_scope()
     {
@@ -147,6 +170,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0.0003m, outer.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks transparent forwarding without a session and rejects attaching an earlier call to a later session.</summary>
     [Fact]
     public async Task No_session_is_transparent_and_late_session_does_not_capture_earlier_call()
     {
@@ -166,6 +190,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0, session.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Preserves failure and cancellation exception identity while marking usage as unknown.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -183,6 +208,7 @@ public sealed class AgentCostSessionTests
         Assert.False(totals.IsUsageComplete); Assert.False(totals.IsEstimatedCostComplete);
     }
 
+    /// <summary>Checks that incomplete or inconsistent usage is not promoted to a complete token breakdown.</summary>
     [Theory]
     [InlineData(null, 20L, 20L)]
     [InlineData(100L, null, 100L)]
@@ -201,6 +227,7 @@ public sealed class AgentCostSessionTests
         Assert.False(totals.IsEstimatedCostComplete);
     }
 
+    /// <summary>Distinguishes unreported usage from an explicit zero-token response.</summary>
     [Fact]
     public async Task Absent_usage_is_unknown_but_explicit_zero_usage_is_complete()
     {
@@ -215,6 +242,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0m, totals.KnownEstimatedCost);
     }
 
+    /// <summary>Requires a valid cached-input subset for a discount and avoids double-counting reasoning tokens.</summary>
     [Theory]
     [InlineData(40L, "0.00024")]
     [InlineData(0L, "0.0003")]
@@ -235,6 +263,7 @@ public sealed class AgentCostSessionTests
         if (cost is null) Assert.Equal(0.0001m, totals.KnownEstimatedCost); // Only output is priceable.
     }
 
+    /// <summary>Checks that uniform pricing needs no optional subsets but does not synthesize a reported total.</summary>
     [Fact]
     public async Task Missing_optional_subsets_do_not_block_uniform_prices_or_invent_total_tokens()
     {
@@ -246,6 +275,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0.0003m, totals.EstimatedTotalCost); // Cost only needs input/output for uniform rates.
     }
 
+    /// <summary>Pins exact model matching and precedence of response, request, and configuration identifiers.</summary>
     [Theory]
     [InlineData("a", "b", "a", "0.00044")]
     [InlineData("a", "unknown", "a", null)]
@@ -265,6 +295,7 @@ public sealed class AgentCostSessionTests
         Assert.True(snapshot.Totals.IsUsageComplete);
     }
 
+    /// <summary>Checks that caller mutation cannot rewrite prices or earlier snapshots and that known partial cost survives.</summary>
     [Fact]
     public async Task Prices_and_snapshots_are_frozen_and_unknown_prices_preserve_known_partial_cost()
     {
@@ -283,6 +314,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(1, after.Totals.UnknownCostCallCount);
     }
 
+    /// <summary>Checks validation of price and currency inputs and rejects wrapping the same tracker twice.</summary>
     [Fact]
     public void Invalid_prices_currency_and_duplicate_direct_decorators_are_rejected()
     {
@@ -295,6 +327,7 @@ public sealed class AgentCostSessionTests
         Assert.Null(AgentCostSession.Current);
     }
 
+    /// <summary>Checks that disposal freezes incomplete totals and does not attribute late work to the parent.</summary>
     [Fact]
     public async Task Disposing_with_inflight_work_freezes_incomplete_snapshot_and_never_attributes_late_work_to_parent()
     {
@@ -313,6 +346,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0, parent.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Pins reverse-order disposal for nested scopes and allows repeated disposal of a closed scope.</summary>
     [Fact]
     public void Disposal_requires_LIFO_and_is_idempotent()
     {
@@ -329,6 +363,7 @@ public sealed class AgentCostSessionTests
         finally { inner.Dispose(); outer.Dispose(); }
     }
 
+    /// <summary>Checks that accounting overflow neither replaces the response nor claims complete totals.</summary>
     [Fact]
     public async Task Numeric_overflow_does_not_replace_provider_results_or_claim_complete_totals()
     {
@@ -341,6 +376,7 @@ public sealed class AgentCostSessionTests
         Assert.False(totals.IsUsageComplete);
     }
 
+    /// <summary>Rejects a reported total below an independently known input or output count.</summary>
     [Theory]
     [InlineData(100L, null, 50L)]
     [InlineData(null, 20L, 10L)]
@@ -354,6 +390,7 @@ public sealed class AgentCostSessionTests
         Assert.Null(totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks that unavailable components remain unknown while known counts and cost remain observable.</summary>
     [Fact]
     public async Task Partial_components_remain_unknown_while_other_counts_and_partial_cost_stay_available()
     {
@@ -370,6 +407,7 @@ public sealed class AgentCostSessionTests
         Assert.Throws<NotSupportedException>(() => ((IList<AgentModelCostSnapshot>)snapshot.Models).Clear());
     }
 
+    /// <summary>Checks that later mutation of a provider response cannot rewrite usage already recorded.</summary>
     [Fact]
     public async Task Response_mutation_cannot_rewrite_observed_usage_or_snapshots()
     {
@@ -383,6 +421,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal("a", Assert.Single(session.GetSnapshot().Models).ModelId);
     }
 
+    /// <summary>Checks that inherited work in a disposed scope does not start tracking against the still-live parent.</summary>
     [Fact]
     public async Task Disposed_scope_in_inherited_context_does_not_fall_through_to_live_parent()
     {
@@ -402,6 +441,7 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0, child.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks that disabling session tracking does not wrap provider exceptions or cancellation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -413,6 +453,7 @@ public sealed class AgentCostSessionTests
         Assert.Null(AgentCostSession.Current);
     }
 
+    /// <summary>Distinguishes unavailable prices from a free call and permits no cache count when rates are equal.</summary>
     [Fact]
     public async Task Empty_catalog_never_makes_zero_usage_free_and_equal_cache_rate_needs_no_subset_count()
     {
@@ -427,8 +468,10 @@ public sealed class AgentCostSessionTests
         Assert.Equal(0.0003m, uniform.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Returns completion JSON for SDK adapter checks without a network connection.</summary>
     private sealed class OfflineOpenAI : HttpMessageHandler
     {
+        /// <summary>Supplies detailed input and output usage in the provider's wire format.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {

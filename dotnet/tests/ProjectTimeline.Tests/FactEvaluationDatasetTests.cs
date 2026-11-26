@@ -10,8 +10,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks coverage, provenance, and representability of the saved fact evaluation scenarios.</summary>
 public sealed class FactEvaluationDatasetTests
 {
+    /// <summary>Gets the repository root from the test's output directory.</summary>
     private static string Root
     {
         get
@@ -22,9 +24,11 @@ public sealed class FactEvaluationDatasetTests
         }
     }
 
+    /// <summary>Reads scenarios from the extraction or validation dataset, as requested.</summary>
     private static IReadOnlyList<EvaluationScenario> Read(bool validation) => EvaluationScenarioCsv.ReadFile(
         Path.Combine(Root, "evals", validation ? "fact_validation_evaluation_scenarios.csv" : "extraction_evaluation_scenarios.csv"));
 
+    /// <summary>Parses every row through the production CSV and typed fact scenario readers.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -50,6 +54,7 @@ public sealed class FactEvaluationDatasetTests
         }
     }
 
+    /// <summary>Checks separate scenario coverage for every supplied specification without mixing source texts.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -68,6 +73,7 @@ public sealed class FactEvaluationDatasetTests
             Assert.Equal(FactScenarioDisposition.Approved, FactScenarioJson.Parse(rows.Single(row => row.Number == 6), true).Expected.Disposition);
     }
 
+    /// <summary>Checks grounded positives and wrong-alternative negatives against the same source.</summary>
     [Fact]
     public void BothSidesOfEveryAlternativeHaveOwnPositiveAndSwappedNegativeWithSameSource()
     {
@@ -87,6 +93,7 @@ public sealed class FactEvaluationDatasetTests
         }
     }
 
+    /// <summary>Requires negative cases that actually mutate claim or evidence content rather than only relabeling it.</summary>
     [Fact]
     public void QuantitiesDatesActorsNegationMetadataAndQuotesAreRealMutantsNotAllPassLabels()
     {
@@ -122,6 +129,7 @@ public sealed class FactEvaluationDatasetTests
         Assert.Equal(new[] { 0, 1 }, mixed.Expected.Candidates.Select(x => x.CandidateIndex));
     }
 
+    /// <summary>Checks that the rubric allows multiple grounded claims without imposing an unsupported minimum.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -149,6 +157,7 @@ public sealed class FactEvaluationDatasetTests
         }
     }
 
+    /// <summary>Checks sanitized coordinates and exclusion records against the curated seed manifest.</summary>
     [Fact]
     public void SourceOneRecordsExclusionsAndSanitizedCoordinatesWithoutReadingExcludedMaterial()
     {
@@ -166,6 +175,7 @@ public sealed class FactEvaluationDatasetTests
         Assert.Contains("IDTimeLineArtifact:int Nullable", scenario.Input.Source.Content);
     }
 
+    /// <summary>Compares the seed's labels and evidence windows with production enum and span handling.</summary>
     [Fact]
     public void ProductionEnumsAndEvidenceWindowsAgreeWithSeedContractWithoutCoreDependencies()
     {
@@ -182,6 +192,7 @@ public sealed class FactEvaluationDatasetTests
             assembly.Name!.Contains("BusinessLogic") || assembly.Name.Contains("DataAccessLogic"));
     }
 
+    /// <summary>Checks that saved answers bind to evidence windows but their questions do not.</summary>
     [Fact]
     public void SavedAnswersBindUsingActualConstructorsAndQuestionsAreNotEvidenceSpans()
     {
@@ -220,6 +231,7 @@ public sealed class FactEvaluationDatasetTests
         }
     }
 
+    /// <summary>Checks that source titles can ground claims even when there is no body text.</summary>
     [Fact]
     public void DescriptiveTitleCanSupportFactsAndEmptyBodyDoesNotForceEmptyExtraction()
     {

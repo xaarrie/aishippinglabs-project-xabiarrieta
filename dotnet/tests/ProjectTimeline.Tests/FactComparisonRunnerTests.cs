@@ -6,8 +6,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks how the judge binds captured responses and runtime evidence before publishing comparisons.</summary>
 public sealed class FactComparisonRunnerTests
 {
+    /// <summary>Verifies that judging starts from captured human responses and runtime evidence, not target execution or annotations.</summary>
     [Fact]
     public async Task Judge_reuses_original_Human_and_runtime_without_target_or_annotation_leakage()
     {
@@ -19,6 +21,8 @@ public sealed class FactComparisonRunnerTests
         using var suite = await FactSuitePreparation.PrepareAsync(command);
         Assert.Equal(2, suite.Cases.Count);
         var source = FactRunReportJson.ReadFile(run.Report);
+
+        // Inspect the final judge input, not just the source report, for annotation and internal metadata leaks.
         foreach (var item in suite.Cases)
         {
             Assert.Equal(source.Rows.Single(r => r.Number == item.Human.Number).RuntimeDigest, FactRunReportJson.RuntimeDigest(item.Row.Runtime!));
@@ -30,7 +34,10 @@ public sealed class FactComparisonRunnerTests
         }
         var calls = 0;
         var result = await FactComparisonRunner.RunAsync(suite, (_, _) =>
-        { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Supported response.")); });
+        {
+            calls++;
+            return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Supported response."));
+        });
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(2, calls);
         var saved = (await store.ReadAsync()).Entries;
@@ -48,6 +55,7 @@ public sealed class FactComparisonRunnerTests
         }
     }
 
+    /// <summary>Checks that changes outside the digest's content contract do not break report binding.</summary>
     [Fact]
     public async Task Report_roundtrip_digest_ignores_annotations_date_whitespace_and_property_order()
     {
@@ -63,6 +71,7 @@ public sealed class FactComparisonRunnerTests
             e.Date, e.Number, e.Question, e.Category, e.ScenarioType, JudgeType.Human, "changed", input: e.Input)), report.SchemaVersion));
     }
 
+    /// <summary>Rejects stale, mismatched, or incomplete source bindings before reading the environment or creating agents.</summary>
     [Theory]
     [InlineData("csv")]
     [InlineData("human")]
@@ -101,6 +110,7 @@ public sealed class FactComparisonRunnerTests
         Assert.Equal(2, exit); Assert.Equal(0, reads);
     }
 
+    /// <summary>Rejects malformed report fields, invalid enum values, duplicate cases, and missing model information.</summary>
     [Theory]
     [InlineData("unknown")]
     [InlineData("duplicate")]
@@ -140,6 +150,7 @@ public sealed class FactComparisonRunnerTests
         Assert.Throws<FormatException>(() => FactRunReportJson.Parse(text));
     }
 
+    /// <summary>Rejects tampering with evidence spans, candidate binding, or the runtime digest before provider work.</summary>
     [Theory]
     [InlineData("span-id")]
     [InlineData("range")]
@@ -170,6 +181,7 @@ public sealed class FactComparisonRunnerTests
         }
     }
 
+    /// <summary>Checks that each typed judge failure survives publication as a coverage gap.</summary>
     [Theory]
     [InlineData("ResponseLimit")]
     [InlineData("ResponseSchema")]
@@ -192,6 +204,7 @@ public sealed class FactComparisonRunnerTests
         Assert.DoesNotContain((await new EvaluationFileStore(run.Comparison).ReadAsync()).Entries, e => e.JudgeType == JudgeType.LLM);
     }
 
+    /// <summary>Checks that schema failures become gaps and that cancellation or write conflicts do not trigger retries.</summary>
     [Fact]
     public async Task Judge_technical_schema_failure_is_gap_and_cancellation_or_conflict_never_retries()
     {
@@ -235,6 +248,7 @@ public sealed class FactComparisonRunnerTests
         Assert.Single((await store.ReadAsync()).Entries, x => x.JudgeType == JudgeType.LLM);
     }
 
+    /// <summary>Checks that a real verifier's rejection or clarification assessment retains the original evidence identity.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -312,6 +326,7 @@ public sealed class FactComparisonRunnerTests
         Assert.Equal(2, judgeCalls); Assert.Equal(new[] { "OPENAI_API_KEY" }, environmentNames);
     }
 
+    /// <summary>Checks that a too-large final projection publishes an input-limit gap without calling the judge.</summary>
     [Fact]
     public async Task Oversized_final_projection_leaves_typed_InputLimit_gaps_without_judge_calls()
     {
@@ -327,6 +342,7 @@ public sealed class FactComparisonRunnerTests
         Assert.DoesNotContain((await new EvaluationFileStore(run.Comparison).ReadAsync()).Entries, e => e.JudgeType == JudgeType.LLM);
     }
 
+    /// <summary>Pins the inclusive input limit against the final UTF-8 byte count.</summary>
     [Theory]
     [InlineData(786432, true)]
     [InlineData(786433, false)]
@@ -346,6 +362,7 @@ public sealed class FactComparisonRunnerTests
         Assert.Equal(admitted ? 1 : 0, run.Calls);
     }
 
+    /// <summary>Rejects inconsistent saved-answer identity, ranges, and cited evidence before the judge can run.</summary>
     [Theory]
     [InlineData("answer-id")]
     [InlineData("answer-key")]
@@ -394,12 +411,16 @@ public sealed class FactComparisonRunnerTests
         }
     }
 
+    /// <summary>Builds judge options against the fixture's original capture and the named output report.</summary>
     private static FactCommandOptions Command(FactTestRun run, string name = "judge.json") =>
         FactEvaluatorCommand.Parse(["judge-extract", "--input", run.Csv, "--comparison", run.Comparison, "--source-report", run.Report,
             "--report", Path.Combine(run.DirectoryPath, name)]);
+    /// <summary>Creates a completed target capture with a scripted extraction response.</summary>
     private static async Task<FactTestRun> Captured()
     {
-        var run = new FactTestRun(); using var http = run.Http(_ => FactTestRun.Extraction);
-        Assert.Equal(0, await run.Target(http)); return run;
+        var run = new FactTestRun();
+        using var http = run.Http(_ => FactTestRun.Extraction);
+        Assert.Equal(0, await run.Target(http));
+        return run;
     }
 }
