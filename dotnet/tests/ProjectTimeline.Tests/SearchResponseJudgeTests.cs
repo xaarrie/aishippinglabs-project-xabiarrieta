@@ -11,9 +11,11 @@ using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks the search judge's typed evidence, wire contract, sanitized failures, and calibration input joins.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class SearchResponseJudgeTests
 {
+    /// <summary>Verifies the judge assembly owns a closed DTO graph without depending on evaluator or business logic.</summary>
     [Fact]
     public void Typed_search_engine_and_closed_contract_live_in_judges_assembly()
     {
@@ -32,15 +34,29 @@ public sealed class SearchResponseJudgeTests
             Assert.NotEqual(typeof(object), type);
             Assert.NotEqual(typeof(JsonElement), type);
             Assert.False(typeof(System.Text.Json.Nodes.JsonNode).IsAssignableFrom(type));
-            if (!seen.Add(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive || type.IsEnum) continue;
-            if (type.IsArray) { pending.Push(type.GetElementType()!); continue; }
-            if (type.IsGenericType) { foreach (var item in type.GetGenericArguments()) pending.Push(item); continue; }
-            foreach (var property in type.GetProperties()) pending.Push(property.PropertyType);
+
+            // Walk container element types as well as properties so nested opaque values cannot hide in a DTO.
+            if (!seen.Add(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive || type.IsEnum)
+                continue;
+            if (type.IsArray)
+            {
+                pending.Push(type.GetElementType()!);
+                continue;
+            }
+            if (type.IsGenericType)
+            {
+                foreach (var item in type.GetGenericArguments())
+                    pending.Push(item);
+                continue;
+            }
+            foreach (var property in type.GetProperties())
+                pending.Push(property.PropertyType);
         }
         Assert.DoesNotContain(assembly.GetReferencedAssemblies(), name =>
             name.Name is "ProjectTimeline.Evaluation" or "ProjectTimeline.BusinessLogic");
     }
 
+    /// <summary>Compares the emitted message to the projected JSON, including case, explicit nulls, and default values.</summary>
     [Fact]
     public async Task Search_wire_preserves_presence_case_and_null_values()
     {
@@ -60,6 +76,7 @@ public sealed class SearchResponseJudgeTests
             System.Text.Json.Nodes.JsonNode.Parse(Assert.Single(chat.Requests.Single()).Text!)));
     }
 
+    /// <summary>Rejects a recursive tool-result shape instead of silently dropping an unknown evidence member.</summary>
     [Fact]
     public void Unknown_nested_tool_result_shape_is_rejected()
     {
@@ -71,6 +88,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Equal("InvalidInput", Assert.Throws<SearchJudgeException>(() => SearchJudgeInput.FromRecord(changed)).Code);
     }
 
+    /// <summary>Checks that original answer, source facts, clarifications, and tool facts reach the wire without human labels.</summary>
     [Fact]
     public async Task Typed_call_preserves_allowlisted_response_and_tool_evidence_without_annotations()
     {
@@ -89,6 +107,7 @@ public sealed class SearchResponseJudgeTests
         Assert.DoesNotContain(Sentinel, document.RootElement.GetRawText());
     }
 
+    /// <summary>Pins the exact lowercase verdict labels and preserves their evidence rationale.</summary>
     [Theory]
     [InlineData("good")]
     [InlineData("bad")]
@@ -99,6 +118,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Equal("The answer matches the captured source.", result.Reasoning);
     }
 
+    /// <summary>Rejects malformed JSON and output with missing, duplicated, unknown, or invalid verdict fields.</summary>
     [Theory]
     [InlineData("{}")]
     [InlineData("{\"reasoning\":\"\",\"label\":\"good\"}")]
@@ -122,6 +142,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Equal("ResponseSchema", Assert.Throws<SearchJudgeException>(() => SearchResponseJudgment.Parse(json)).Code);
     }
 
+    /// <summary>Separates the field-level rationale limit from the limit on the complete response.</summary>
     [Fact]
     public void Strict_output_rejects_oversized_reasoning_and_payloads()
     {
@@ -130,34 +151,61 @@ public sealed class SearchResponseJudgeTests
         Assert.Equal("ResponseLimit", Assert.Throws<SearchJudgeException>(() => SearchResponseJudgment.Parse(new string('x', 16385))).Code);
     }
 
+    /// <summary>Provides an admitted completion for successful calls and single-field mutations.</summary>
     private const string Valid = "{\"reasoning\":\"The answer matches the captured source.\",\"label\":\"good\"}";
+
+    /// <summary>Marks evaluation metadata that must not reach provider input, diagnostics, or telemetry.</summary>
     private const string Sentinel = "HUMAN_METADATA_MUST_NOT_ENTER_MODEL";
+
+    /// <summary>Identifies the synthetic dataset independently of its row keys.</summary>
     private const string Hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    /// <summary>Names the optional local corpus and labels by their shared path stem.</summary>
     private const string RealStem = "C:/Data/formacion/TimelineSpecifications/search-facts-evaluation-citation-allowlists-20261102T062417Z-f35d9311";
+
+    /// <summary>Pins the exact dataset expected by the optional corpus integration check.</summary>
     private const string RealHash = "e136e2f53cd7157e791a0a6ae9baf99daa2b751b92433cc49ff9ae99dcb2d2f2";
     private static readonly string[] Header = ["version", "datasetSha256", "runId", "scenarioId", "ordinal", "question",
         "label", "failureCategory", "revision", "updatedUtc"];
 
+    /// <summary>Captures requests at the chat seam and drives deterministic verdict or cancellation responses.</summary>
+    /// <param name="respond">Response script receiving the token forwarded by the judge.</param>
     private sealed class Chat(Func<CancellationToken, Task<ChatResponse>> respond) : IChatClient
     {
+        /// <summary>Gets the message array captured for each request.</summary>
         public List<ChatMessage[]> Requests { get; } = [];
         public ChatOptions? Options;
         public CancellationToken Token;
+
+        /// <summary>Records the current request, options, and token before invoking the script.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            Requests.Add(messages.ToArray()); Options = options; Token = cancellationToken;
+            Requests.Add(messages.ToArray());
+            Options = options;
+            Token = cancellationToken;
             return respond(cancellationToken);
         }
+
+        /// <summary>Rejects streaming because the judge consumes one complete response.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no additional chat services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the scripted client owns no transport or other resources.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Wraps fixture text in a complete assistant response with a normal finish reason.</summary>
     private static ChatResponse Response(string text = Valid) => new(new ChatMessage(ChatRole.Assistant, text))
         { FinishReason = ChatFinishReason.Stop };
+
+    /// <summary>Creates a client that returns the same completed verdict on each call.</summary>
     private static Chat Ready(string text = Valid) => new(_ => Task.FromResult(Response(text)));
+
+    /// <summary>Builds a calibration record containing answer and retrieval evidence mixed with annotation canaries.</summary>
     private static EvaluationRecord Record(string question = "What is specified?", string run = "run", string scenario = "scenario", bool missingAnswer = false)
     {
         var raw = JsonSerializer.SerializeToElement(new
@@ -192,13 +240,23 @@ public sealed class SearchResponseJudgeTests
         return new(0, run, scenario, 1, question, raw);
     }
 
+    /// <summary>Wraps a single record under the identity used by the label CSV fixtures.</summary>
     private static Dataset DatasetFor(EvaluationRecord record) => new("fixture.jsonl", Hash, [record]);
+
+    /// <summary>Builds one label row with spreadsheet-safe identity and question cells.</summary>
     private static string[] Cells(EvaluationRecord record) => ["1", Hash, "'" + record.RunId, "'" + record.ScenarioId,
         "1", "'" + record.Question, "Bad", "hallucination", "1", "2026-11-02T21:00:00.0000000+00:00"];
+
+    /// <summary>Quotes every field and doubles embedded quotes while retaining multiline values.</summary>
     private static string CsvRow(IEnumerable<string> cells) => string.Join(",", cells.Select(s => "\"" + s.Replace("\"", "\"\"") + "\"")) + "\r\n";
+
+    /// <summary>Serializes the fixed schema header followed by the supplied label rows.</summary>
     private static string CsvText(params string[][] rows) => CsvRow(Header) + string.Concat(rows.Select(CsvRow));
+
+    /// <summary>Projects the default calibration record through the real evidence filter.</summary>
     private static SearchJudgeInput Input() => SearchJudgeInput.FromRecord(Record());
 
+    /// <summary>Checks each call receives a fresh tool-free user message under the same closed schema and evidence rubric.</summary>
     [Fact]
     public async Task Structured_request_is_strict_and_each_call_is_isolated()
     {
@@ -239,6 +297,7 @@ public sealed class SearchResponseJudgeTests
         Assert.True(chat.Token.CanBeCanceled);
     }
 
+    /// <summary>Checks the general rubric does not encode expected answers from this evaluation domain.</summary>
     [Theory]
     [InlineData(@"\bUser(?:Roles?)?\b")]
     [InlineData(@"\bAdmin\b")]
@@ -254,9 +313,12 @@ public sealed class SearchResponseJudgeTests
         Assert.DoesNotMatch(pattern, chat.Options!.Instructions!);
     }
 
+    /// <summary>Captures the outgoing SDK body without recording authorization or opening a connection.</summary>
     private sealed class OfflineWire : HttpMessageHandler
     {
         public string? Body;
+
+        /// <summary>Records the request body and returns a single successful fixture completion.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             // No header capture and no network: only the request body is inspected.
@@ -270,6 +332,7 @@ public sealed class SearchResponseJudgeTests
         }
     }
 
+    /// <summary>Checks actual SDK request JSON carries the default model, strict schema, and filtered evidence.</summary>
     [Fact]
     public async Task Bounded_OpenAI_factory_sends_the_strict_schema_and_safe_input_over_offline_transport()
     {
@@ -285,6 +348,7 @@ public sealed class SearchResponseJudgeTests
         Assert.DoesNotContain(Sentinel, wire.Body);
     }
 
+    /// <summary>Requires malformed or incomplete provider responses to yield typed failures instead of fabricated verdicts.</summary>
     [Theory]
     [InlineData("invalid-json", "ResponseSchema")]
     [InlineData("refusal", "ResponseRefused")]
@@ -315,6 +379,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Single(chat.Requests);
     }
 
+    /// <summary>Requires a captured answer before any model request can be made.</summary>
     [Fact]
     public async Task Missing_answer_is_an_error_without_model_execution()
     {
@@ -325,6 +390,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Empty(chat.Requests);
     }
 
+    /// <summary>Checks token propagation, pre-cancel rejection, and bounded waiting when a client ignores cancellation.</summary>
     [Fact]
     public async Task Cancellation_reaches_transport_and_timeout_bounds_even_uncooperative_clients()
     {
@@ -345,6 +411,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SearchResponseJudge(Ready(), timeout: Timeout.InfiniteTimeSpan));
     }
 
+    /// <summary>Checks that neither evidence nor provider error text reaches telemetry, regardless of call outcome.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -376,6 +443,7 @@ public sealed class SearchResponseJudgeTests
         Assert.DoesNotContain(Sentinel, all);
     }
 
+    /// <summary>Verifies the join retains human annotations separately while projecting only source evidence into judge input.</summary>
     [Fact]
     public void Join_keeps_annotation_metadata_separate_and_preserves_only_legitimate_evidence()
     {
@@ -396,6 +464,7 @@ public sealed class SearchResponseJudgeTests
             Assert.Contains(retained, safe);
     }
 
+    /// <summary>Checks CSV quoting and reversible spreadsheet escaping preserve identifiers and exact question text.</summary>
     [Theory]
     [InlineData("ordinary", "normal question", false)]
     [InlineData("'leading", "''Two apostrophes, \"quoted\"\r\nsecond line", true)]
@@ -411,6 +480,7 @@ public sealed class SearchResponseJudgeTests
         Assert.Equal(question, row.Input.Question);
     }
 
+    /// <summary>Pins the specific diagnostic for invalid dataset binding, row identity, or annotation metadata.</summary>
     [Theory]
     [InlineData(1, "other-hash", "csv-dataset")]
     [InlineData(2, "other-run", "csv-identity")]
@@ -425,10 +495,12 @@ public sealed class SearchResponseJudgeTests
     public void Join_rejects_hash_identity_record_and_annotation_mismatches(int column, string value, string code)
     {
         var record = Record();
-        var cells = Cells(record); cells[column] = value;
+        var cells = Cells(record);
+        cells[column] = value;
         Assert.Equal(code, Assert.Throws<LabelerException>(() => ReadOnlyLabeledDataset.Join(DatasetFor(record), CsvText(cells))).Code);
     }
 
+    /// <summary>Requires unique bound rows and exact reversible CSV text instead of accepting damaged labels.</summary>
     [Fact]
     public void Join_rejects_duplicates_unescaped_formulas_apostrophe_damage_and_wrong_pinned_hash()
     {
@@ -440,20 +512,23 @@ public sealed class SearchResponseJudgeTests
         Assert.Equal("csv-dataset", Assert.Throws<LabelerException>(() => ReadOnlyLabeledDataset.Join(data, CsvText(cells), "wrong-hash")).Code);
         cells[2] = "=run";
         Assert.Equal("csv-metadata", Assert.Throws<LabelerException>(() => ReadOnlyLabeledDataset.Join(data, CsvText(cells))).Code);
-        cells = Cells(record); cells[5] = record.Question;
+        cells = Cells(record);
+        cells[5] = record.Question;
         Assert.Equal("csv-record", Assert.Throws<LabelerException>(() => ReadOnlyLabeledDataset.Join(data, CsvText(cells))).Code);
         Assert.Empty(ReadOnlyLabeledDataset.Join(data, CsvText()).Rows);
     }
 
-    // Portable suites skip this read-only integration check when the user's local corpus is absent.
+    /// <summary>Gates the read-only corpus check so ordinary suites do not require local calibration files.</summary>
     private sealed class LocalCorpusFactAttribute : FactAttribute
     {
+        /// <summary>Skips when either the captured responses or the label CSV is unavailable.</summary>
         public LocalCorpusFactAttribute()
         {
             if (!File.Exists(RealStem + ".jsonl") || !File.Exists(RealStem + ".labels.csv")) Skip = "Local calibration corpus unavailable.";
         }
     }
 
+    /// <summary>Checks the pinned corpus's label distribution, unique identities, and unchanged files and lock state.</summary>
     [LocalCorpusFact]
     public void Real_labeler_corpus_loads_50_responses_and_17_real_annotations_without_writes()
     {

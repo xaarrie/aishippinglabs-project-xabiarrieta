@@ -12,41 +12,69 @@ using Evaluator = ProjectTimeline.SearchFactsEvaluator.Program;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks offline capture, export, and judging across the legacy and canonical search evaluation paths.</summary>
 public sealed class SearchComparisonIntegrationTests
 {
     private static readonly TimelineFactInformationCoverage Coverage = new(1, 0, 0, 1, false, []);
     private static readonly EvaluationScope Scope = new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Admin", Coverage);
+
+    /// <summary>Creates a distinct artifact directory for one comparison test.</summary>
     private static string DirectoryPath()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "search-comparison-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(path);
         return path;
     }
+
+    /// <summary>Builds opt-in evaluator arguments for separate legacy and canonical destinations.</summary>
     private static string[] Args(string csv, string legacy, string canonical) => ["--input", csv, "--output", legacy,
         "--actor-id", Scope.ActorId.ToString(), "--timeline-id", Scope.TimelineId.ToString(),
         "--expected-project-id", Scope.ProjectId.ToString(), "--comparison-output", canonical];
+
+    /// <summary>Supplies inert configuration placeholders so tests do not read the process environment.</summary>
     private static string? EnvironmentValue(string name) => name == "OPENAI_API_KEY" ? "offline-placeholder"
         : "Host=localhost;Database=synthetic;Username=synthetic";
+
+    /// <summary>Authorizes the fixture scope and supplies a scripted answer without provider or database calls.</summary>
     private sealed class Backend : IEvaluationBackend
     {
         public int Calls;
         public Func<int, CancellationToken, Task<TimelineFactInformationResponse>> Answer = (_, _) =>
             Task.FromResult(new TimelineFactInformationResponse("ONE_CAPTURED_ANSWER", [], [], Coverage));
+
+        /// <summary>Rejects discovery because tests explicitly name the scope.</summary>
         public Task<IReadOnlyList<ScopeCandidate>> ListScopesAsync(CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Returns the approved fixture scope independently of environment settings.</summary>
         public Task<EvaluationScope> InspectAsync(EvaluatorCommand command, CancellationToken ct) => Task.FromResult(Scope);
+
+        /// <summary>Creates a separate scenario session backed by the shared answer script.</summary>
         public IScenarioSession CreateSession(EvaluatorCommand command) => new Session(this);
     }
+
+    /// <summary>Adapts the backend's numbered response script to the scenario session contract.</summary>
+    /// <param name="backend">Owner of the script and total invocation count.</param>
     private sealed class Session(Backend backend) : IScenarioSession
     {
+        /// <summary>Gets an empty transcript because responses are fabricated directly.</summary>
         public IReadOnlyList<CapturedMessage> Messages => [];
+
+        /// <summary>Gets no cost because the script does not use a model.</summary>
         public AgentCostSnapshot? Cost => null;
+
+        /// <summary>Advances the shared invocation count and forwards cancellation to the response script.</summary>
         public Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct) => backend.Answer(++backend.Calls, ct);
+
+        /// <summary>Completes immediately because the session owns no external resources.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
+
+    /// <summary>Creates a recognizable prior row to distinguish replacement from preservation.</summary>
     private static EvaluationEntry Entry(int number, JudgeType role) => EvaluationEntry.FromText(
         DateTimeOffset.UtcNow, number, "Old question", "old", "old", role, "OLD_RESPONSE",
         EvaluationRating.Bad, explanation: "OLD_ANNOTATION");
 
+    /// <summary>Requires both outputs to share one capture while retaining the canonical case number and legacy ordinal separately.</summary>
     [Theory]
     [InlineData("42,First question,search,normal\n7,Second question,search,edge", 42, 7)]
     [InlineData("7,Second question,search,edge\n42,First question,search,normal", 7, 42)]
@@ -84,6 +112,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal(2, backend.Calls);
     }
 
+    /// <summary>Checks native context and case metadata reach the canonical row while the answers and existing judge row stay intact.</summary>
     [Theory]
     [MemberData(nameof(SearchComparisonInputTests.Contexts), MemberType = typeof(SearchComparisonInputTests))]
     public async Task Opt_in_captures_original_native_input_by_declared_number_without_changing_answers(string? json)
@@ -116,7 +145,9 @@ public sealed class SearchComparisonIntegrationTests
             Assert.Equal((definition.Question, definition.Category, definition.ScenarioType),
                 (human.Question, human.Category, human.ScenarioType));
             Assert.Equal("ONE_CAPTURED_ANSWER", human.Response.GetProperty("Content").GetString());
-            Assert.Null(human.Rating); Assert.Null(human.Correction); Assert.Equal("", human.Explanation);
+            Assert.Null(human.Rating);
+            Assert.Null(human.Correction);
+            Assert.Equal("", human.Explanation);
         }
         Assert.Equal(EvaluationJsonl.Serialize(oldLlm), EvaluationJsonl.Serialize(Assert.Single(entries, e => e.JudgeType == JudgeType.LLM)));
         var legacyRows = (await File.ReadAllLinesAsync(legacy))
@@ -125,6 +156,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.All(legacyRows, row => Assert.Equal("ONE_CAPTURED_ANSWER", row.Response!.Content));
     }
 
+    /// <summary>Checks legacy whole-row quotation is accepted and missing source context stays null through judgment.</summary>
     [Fact]
     public async Task Whole_row_quoted_legacy_export_and_judge_leave_missing_input_null()
     {
@@ -147,6 +179,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.All(entries, e => Assert.Equal("null", e.Input?.GetRawText() ?? "null"));
     }
 
+    /// <summary>Requires invalid definitions, colliding paths, and corrupt output to fail before external setup.</summary>
     [Theory]
     [InlineData("number,question,category,type\n42,First question,s,n\n42,Second question,s,n", "valid")]
     [InlineData("number,question,category,type\n,First question,s,n", "valid")]
@@ -173,6 +206,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal(text, await File.ReadAllTextAsync(csv));
     }
 
+    /// <summary>Compares both parser views of the checked-in corpus without rewriting its bytes.</summary>
     [Fact]
     public void Common_input_accepts_the_unchanged_legacy_fifty_row_csv_and_cross_checks_metadata()
     {
@@ -188,6 +222,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal(bytes, File.ReadAllBytes(path));
     }
 
+    /// <summary>Rejects inconsistent case identity before locking or reading the destination snapshot.</summary>
     [Fact]
     public async Task Metadata_mismatch_is_rejected_before_snapshot_read()
     {
@@ -199,6 +234,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.False(File.Exists(Path.Combine(directory, "suite.jsonl.lock")));
     }
 
+    /// <summary>Distinguishes whole-batch aborts from individual failed cases while preserving existing LLM rows.</summary>
     [Theory]
     [InlineData("cancel")]
     [InlineData("interrupt")]
@@ -222,6 +258,7 @@ public sealed class SearchComparisonIntegrationTests
             if (call == 2 && mode == "cancel") { cancellation.Cancel(); ct.ThrowIfCancellationRequested(); }
             if (call == 1 && mode == "interrupt") throw new UnauthorizedAccessException("PRIVATE");
             if (call == 1 && mode == "failure-gap") throw new InvalidOperationException("PRIVATE");
+            // Simulate an intervening annotation edit with the real versioned store.
             if (call == 1 && mode == "version")
             {
                 var store = new EvaluationFileStore(canonical);
@@ -251,10 +288,15 @@ public sealed class SearchComparisonIntegrationTests
         if (mode == "version") { Assert.Equal(2, backend.Calls); Assert.Contains("VersionConflict", output.ToString()); }
         if (mode == "cancel") Assert.Equal(1, manifest.GetProperty("cancelled").GetInt32());
     }
+
+    /// <summary>Recovers the exact previous row for a comparison that includes its timestamp.</summary>
     private static EvaluationEntry EntryWithOriginalDate(string file, JudgeType role) =>
         EvaluationJsonl.DeserializeFile(file).Single(e => e.JudgeType == role);
 
+    /// <summary>Marks evaluation metadata that must not enter a model request or sanitized diagnostic.</summary>
     private const string Sentinel = "ANNOTATION_MUST_NOT_LEAK";
+
+    /// <summary>Builds an answer containing legitimate evidence alongside deliberately misplaced annotations.</summary>
     private static EvaluationEntry Human(int number, EvaluationRating? rating = null, bool camel = false)
     {
         var response = JsonSerializer.SerializeToElement(new
@@ -271,6 +313,7 @@ public sealed class SearchComparisonIntegrationTests
         return new(DateTimeOffset.UtcNow, number, "What was captured?", Sentinel, Sentinel, rating, null, Sentinel, JudgeType.Human, response);
     }
 
+    /// <summary>Judges human rows regardless of existing rating and verifies the new LLM rows preserve the complete responses.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -304,6 +347,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.DoesNotContain(snapshot.Entries, e => e.Number == 99);
     }
 
+    /// <summary>Reports failed cases as sanitized gaps, removing stale LLM judgments without rewriting the human row.</summary>
     [Theory]
     [InlineData("ResponseSchema")]
     [InlineData("ResponseRefused")]
@@ -331,6 +375,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.DoesNotContain(Sentinel, JsonSerializer.Serialize(result.Failures));
     }
 
+    /// <summary>Requires cancellation or a concurrent edit to prevent publishing any replacement judgments.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -362,6 +407,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal(2, calls); Assert.Equal(original, await File.ReadAllTextAsync(path));
     }
 
+    /// <summary>Validates all persisted human answers before credentials are read or judgment can start.</summary>
     [Theory]
     [InlineData("null")]
     [InlineData("{}")]
@@ -381,6 +427,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal(0, keys); Assert.Equal(original, await File.ReadAllTextAsync(path));
     }
 
+    /// <summary>Compares legacy and observed runs for the same persisted payload and one execution each.</summary>
     [Fact]
     public async Task Legacy_without_opt_in_and_observed_run_have_equivalent_payloads_and_single_execution()
     {
@@ -415,6 +462,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.False(File.Exists(canonical)); Assert.False(File.Exists(canonical + ".lock"));
     }
 
+    /// <summary>Checks that a failed verdict cannot block a later case or remain as an old LLM row.</summary>
     [Fact]
     public async Task Whole_judge_attempt_continues_after_failure_and_publishes_only_successes()
     {
@@ -431,6 +479,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal("A material unsupported claim.", llm.Explanation);
     }
 
+    /// <summary>Checks missing credentials produce a typed failure and count summary without leaving a verdict.</summary>
     [Fact]
     public async Task Cli_reports_typed_failure_gaps_separately_without_a_key_or_provider_call()
     {
@@ -443,6 +492,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Equal(JudgeType.Human, Assert.Single((await new EvaluationFileStore(path).ReadAsync()).Entries).JudgeType);
     }
 
+    /// <summary>Requires both commands to describe comparison flags without consulting configuration.</summary>
     [Fact]
     public async Task Help_is_available_without_environment_access()
     {
@@ -452,6 +502,7 @@ public sealed class SearchComparisonIntegrationTests
         Assert.Contains("--comparison-output", output.ToString()); Assert.Contains("--comparison", output.ToString());
     }
 
+    /// <summary>Checks canonical mode accepts a model override but rejects legacy dataset and report options.</summary>
     [Fact]
     public void Canonical_judge_mode_is_explicit_and_exclusive()
     {

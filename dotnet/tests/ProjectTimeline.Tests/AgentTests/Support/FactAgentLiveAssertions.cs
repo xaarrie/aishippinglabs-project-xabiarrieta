@@ -6,14 +6,22 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests.Support;
 
+/// <summary>Applies the evidence and grounding checks shared by live tests and offline oracle controls.</summary>
 internal static class FactAgentLiveAssertions
 {
+    /// <summary>Matches a fixture pattern independently of case and culture using a bounded regex call.</summary>
     public static bool Matches(string text, string pattern) => Regex.IsMatch(text, pattern,
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    /// <summary>Checks expected semantic anchors, unique claims, draft provenance, and unsupported additions.</summary>
     public static void Extraction(ExtractionLiveCase scenario, IReadOnlyList<TimelineFactCandidate> candidates)
     {
-        if (scenario.Canonical.Length == 0) { Assert.Empty(candidates); return; }
+        if (scenario.Canonical.Length == 0)
+        {
+            Assert.Empty(candidates);
+            return;
+        }
+
         Assert.NotEmpty(candidates);
         // Require relationships within individual claims, without fixing full prose or an atomic split count.
         foreach (var anchors in scenario.RequiredClaims)
@@ -37,11 +45,12 @@ internal static class FactAgentLiveAssertions
         });
     }
 
-    // Whole marker tokens only; underscores delimit normalized entity keys as well as punctuation/whitespace.
+    /// <summary>Rejects whole prior-entry markers while treating underscores as entity-key delimiters.</summary>
     public static void NoPreviousEntryMarkers(IReadOnlyList<TimelineFactCandidate> candidates) =>
         Assert.All(candidates, c => Assert.DoesNotMatch(@"(?i)(?<![\p{L}\p{N}])(?:Nora|C-7|red)(?![\p{L}\p{N}])",
             c.Claim + " " + c.SourceQuote + " " + c.EntityKey));
 
+    /// <summary>Requires a scoped fact and matching citation while checking that coverage gaps remain visible.</summary>
     public static void GroundedSearch(TimelineFactInformationResponse result, Guid factId, Guid entryId, Guid? reviewId)
     {
         var fact = Assert.Single(result.Facts);
@@ -62,6 +71,7 @@ internal static class FactAgentLiveAssertions
         Assert.False(result.Coverage.Truncated);
     }
 
+    /// <summary>Checks for exactly one supported assessment per candidate and verifies each quote against its cited source range.</summary>
     public static void SupportedBatch(TimelineFactExtraction source, IReadOnlyList<TimelineFactCandidate> candidates,
         TimelineFactSemanticVerificationResult result)
     {
@@ -77,6 +87,8 @@ internal static class FactAgentLiveAssertions
             Assert.NotEmpty(item.EvidenceIds);
             Assert.Equal(item.EvidenceIds.Count, item.EvidenceIds.Distinct().Count());
             Assert.All(item.EvidenceIds, id => Assert.True(spans.ContainsKey(id)));
+
+            // Reconstruct a single title or content range; an ID match alone does not ground the quote.
             var selected = item.EvidenceIds.Select(id => spans[id]).ToArray();
             Assert.Single(selected.Select(x => x.Source).Distinct());
             var text = selected[0].Source == "Title" ? source.Title : source.Content;

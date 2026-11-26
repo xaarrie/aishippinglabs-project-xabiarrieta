@@ -8,18 +8,29 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks generated judge schemas against the provider contract and contrasts them with the generic SDK path.</summary>
 public sealed class JudgeSchemaTests
 {
+    /// <summary>Models a response with one constrained field.</summary>
+    /// <param name="Value">Required string with a minimum length.</param>
     private sealed record Original([property: System.ComponentModel.DataAnnotations.MinLength(1)] string Value);
+
+    /// <summary>Adds a field so the test can distinguish schema generation from a hard-coded schema.</summary>
+    /// <param name="Value">The original constrained string.</param>
+    /// <param name="Extra">The additional required string.</param>
     private sealed record Changed([property: System.ComponentModel.DataAnnotations.MinLength(1)] string Value, string Extra);
 
+    /// <summary>Checks that a new CLR field appears as a required JSON property without relaxing strict object validation.</summary>
     [Fact]
     public void Framework_schema_changes_when_the_response_class_changes()
     {
         var helper = typeof(ProjectTimeline.AgentFramework.LocalCustomAgent).Assembly.GetType("ProjectTimeline.AgentFramework.StrictResponseSchema");
         Assert.NotNull(helper);
         var method = helper!.GetMethod("For")!;
+
+        // Invoke the same generic helper for both response shapes.
         JsonElement Schema(Type t) => (JsonElement)method.MakeGenericMethod(t).Invoke(null, null)!;
+
         var original = Schema(typeof(Original));
         var changed = Schema(typeof(Changed));
         Assert.Equal(1, original.GetProperty("properties").GetProperty("value").GetProperty("minLength").GetInt32());
@@ -29,6 +40,7 @@ public sealed class JudgeSchemaTests
         Assert.False(changed.GetProperty("additionalProperties").GetBoolean());
     }
 
+    /// <summary>Pins each judge's schema to its established wire shape without depending on JSON formatting.</summary>
     [Fact]
     public void All_six_response_schemas_preserve_the_previous_provider_contract()
     {
@@ -53,14 +65,18 @@ public sealed class JudgeSchemaTests
              {"type":"object","additionalProperties":false,"required":["reasoning","label"],"properties":{"reasoning":{"type":"string","minLength":1,"maxLength":2000,"description":"Brief rationale grounded in the captured answer and evidence; not a chain of thought."},"label":{"type":"string","enum":["good","bad"]}}}
              """)
         };
+
         foreach (var (actual, expected) in schemas)
             Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(expected),
                 System.Text.Json.Nodes.JsonNode.Parse(actual.GetRawText())), $"Expected {expected}; actual {actual}");
     }
 
+    /// <summary>Captures the emitted schema request and supplies a successful offline completion.</summary>
     private sealed class Capture : HttpMessageHandler
     {
         public JsonElement Request;
+
+        /// <summary>Keeps a copy of the outbound JSON after the parser is disposed.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             using var document = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
@@ -71,6 +87,7 @@ public sealed class JudgeSchemaTests
         }
     }
 
+    /// <summary>Demonstrates that the generic SDK emits a schema wrapper without the guided path's strict flag.</summary>
     [Fact]
     public async Task Native_generic_sdk_does_not_emit_strict_guided_contract()
     {

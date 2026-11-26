@@ -13,9 +13,11 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks that opaque SDK metadata remains budgeted without becoming part of the application contract.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 public sealed class SdkMetadataContractTests
 {
+    /// <summary>Compares search and reconciliation with and without SDK extensions while checking persisted facts stay unchanged.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -64,16 +66,20 @@ public sealed class SdkMetadataContractTests
                 Assert.Equal(accepted.Id, Assert.Single(result.Citations).FactId);
             });
         }
+
+        // Report only the diagnostic shape, then check both the draft and accepted fact snapshots.
         Assert.True(error is null, $"Calls={handler.Calls}; outer={error?.GetType().Name}; inner={error?.InnerException?.GetType().Name}; reason={(error?.InnerException as AgentInputBudgetException)?.Reason}");
         Assert.Equal(2, handler.Calls);
         Assert.Equal(before, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()));
     }
 
+    /// <summary>Checks budget growth for opaque metadata on both a completion and an individual tool call.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void Opaque_sdk_metadata_is_counted(bool standaloneToolCall)
     {
+        // Vary the extension payload without changing the visible chat content.
         long Count(int length)
         {
             var metadata = JsonSerializer.Serialize(new string('x', length));
@@ -99,9 +105,11 @@ public sealed class SdkMetadataContractTests
             }
             return new AgentRequestTokenCounter().CountTokens([message], new ChatOptions(), CancellationToken.None);
         }
+
         Assert.True(Count(4096) - Count(0) >= 4096);
     }
 
+    /// <summary>Checks that continuation uses Luna capacity and an oversized continuation never reaches transport or cost accounting.</summary>
     [Theory]
     [InlineData(30000, true)]
     [InlineData(180000, false)]
@@ -120,7 +128,9 @@ public sealed class SdkMetadataContractTests
                 chatClient: chat, telemetryOptions: new(CaptureAgentContent: false)).RunAsync("Who owns Atlas delivery?");
             Assert.Equal(accepted.Id, Assert.Single(result.Citations).FactId);
         });
-        if (allowed) Assert.Null(error);
+
+        if (allowed)
+            Assert.Null(error);
         else
         {
             var failure = Assert.IsType<TimelineFactInformationSynthesisException>(error);
@@ -131,10 +141,19 @@ public sealed class SdkMetadataContractTests
         Assert.Equal(before, JsonSerializer.Serialize(await f.Db.TimelineFacts.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync()));
     }
 
+    /// <summary>Simulates one tool call and one structured result at the HTTP boundary.</summary>
+    /// <param name="reconciliation">Selects the reconciliation response contract instead of search.</param>
+    /// <param name="metadata">Controls whether to attach opaque SDK extensions to the tool-call turn.</param>
+    /// <param name="factId">Accepted fact the search answer may cite.</param>
+    /// <param name="padding">Size of the optional metadata payload used by budget checks.</param>
     private sealed class Provider(bool reconciliation, bool metadata, Guid factId, int padding = 0) : HttpMessageHandler
     {
+        /// <summary>Gets the number of requests that reached the scripted provider.</summary>
         public int Calls { get; private set; }
+
         private JsonNode? input;
+
+        /// <summary>Checks strict outbound options and returns either a tool call or the bound final result.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -151,6 +170,7 @@ public sealed class SdkMetadataContractTests
                 if (input is null)
                     input = JsonNode.Parse(body["messages"]![1]!["content"]!.GetValue<string>());
             }
+
             JsonObject message;
             if (Calls == 1)
             {

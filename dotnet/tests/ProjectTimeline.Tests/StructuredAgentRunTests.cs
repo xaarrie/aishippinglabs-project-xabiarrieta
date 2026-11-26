@@ -17,16 +17,22 @@ using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises structured agent calls, native schema emission, request ownership, and review budgeting through offline transports.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class StructuredAgentRunTests
 {
     private static readonly TimelineFactExtraction Source = new("Title", "Source");
     private static readonly TimelineFactCandidate[] Candidates = [new("Claim", "entity", "Thing", "Source")];
+
+    /// <summary>Gets a supported assessment tied to an actual span in the synthetic source.</summary>
     private static string Verification => JsonSerializer.Serialize(new { assessments = new[] { new {
         candidateIndex = 0, supported = true, supportScore = 1.0, issues = Array.Empty<string>(),
         evidenceIds = new[] { TimelineFactSourceEvidence.Create(Source).Last().Id }
     } } });
 
+    /// <summary>Detects structured execution and records its type, options, input, and cancellation token.</summary>
+    /// <param name="text">Exact assistant message returned to the typed adapter.</param>
+    /// <param name="cancel">Optional source canceled after the incoming token is recorded.</param>
     private sealed class TypedAgent(string text, CancellationTokenSource? cancel = null) : ICustomAgent
     {
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
@@ -37,6 +43,8 @@ public sealed class StructuredAgentRunTests
         public string? Model;
         public string? Name;
         public string? Input;
+
+        /// <summary>Records agent identity and checks initialization supplies instructions without tools.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools)
         {
             Assert.Empty(tools);
@@ -44,8 +52,14 @@ public sealed class StructuredAgentRunTests
             Model = model;
             Name = agentName;
         }
+
+        /// <summary>Fails if the caller drops the typed contract.</summary>
         public Task<AgentResponse> RunAsync(string message) => throw new Xunit.Sdk.XunitException("Untyped path called");
+
+        /// <summary>Fails if the caller uses legacy typing without structured options.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new Xunit.Sdk.XunitException("Legacy typed path called");
+
+        /// <summary>Records the request, checks arranged cancellation, and wraps text with the supplied serializer options.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             Calls++;
@@ -59,18 +73,25 @@ public sealed class StructuredAgentRunTests
         }
     }
 
-    // Offline SDK transport also keeps a bypassed typed spy observable without any live calls.
+    /// <summary>Keeps a bypassed typed spy observable while preventing real SDK traffic from leaving the process.</summary>
+    /// <param name="text">Exact assistant text for the completion.</param>
+    /// <param name="finish">Native finish reason for admission.</param>
+    /// <param name="refusal">Optional provider refusal instead of application-level output.</param>
     private sealed class Handler(string text, string finish, string? refusal) : HttpMessageHandler
     {
+        /// <summary>Returns the configured completion and finish metadata in provider wire shape.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new {
                 id = "offline", model = "gpt-4o-mini", created = 0,
                 choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content = text, refusal } } }
             }), Encoding.UTF8, "application/json") });
     }
+
+    /// <summary>Creates a real SDK client sealed to the fixture transport.</summary>
     private static CustomOpenAIClient Client(string text, string finish = "stop", string? refusal = null) =>
         new("fake-offline-credential", new HttpClient(new Handler(text, finish, refusal)));
 
+    /// <summary>Checks both domain agents forward the selected identity, exact schema, and strict serializer settings to the typed overload.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -102,6 +123,7 @@ public sealed class StructuredAgentRunTests
         Assert.False(options.SerializerOptions.PropertyNameCaseInsensitive);
     }
 
+    /// <summary>Distinguishes invalid candidates, response shape errors, and size limits while keeping raw text out of diagnostics.</summary>
     [Theory]
     [InlineData("unknown-property", "CandidateShape")]
     [InlineData("duplicate-property", "CandidateShape")]
@@ -150,6 +172,7 @@ public sealed class StructuredAgentRunTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Proves native finish and refusal metadata take precedence over JSON parsing.</summary>
     [Theory]
     [InlineData("length", null, "ResponseTruncated")]
     [InlineData("content_filter", null, "ResponseRefused")]
@@ -163,11 +186,15 @@ public sealed class StructuredAgentRunTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Exposes only the chat seam, hiding concrete factory capabilities from the domain agents.</summary>
+    /// <param name="client">Client factory wrapped by the compatibility test.</param>
     private sealed class ChatOnly(ICustomChatClient client) : ICustomChatClient
     {
+        /// <summary>Delegates the requested model to the underlying offline client.</summary>
         public IChatClient GetChatClient(string model) => client.GetChatClient(model);
     }
 
+    /// <summary>Checks both domain agents still use the default model and parse typed responses through a chat-only client.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -188,20 +215,31 @@ public sealed class StructuredAgentRunTests
         }
     }
 
+    /// <summary>Cancels during a chat reply to exercise the adapter's post-call check.</summary>
+    /// <param name="cancellation">Source canceled after the received token is captured.</param>
     private sealed class CancellingChat(CancellationTokenSource cancellation) : IChatClient
     {
         public CancellationToken Token;
+
+        /// <summary>Records the supplied token and returns after triggering cancellation.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
             Token = cancellationToken;
             cancellation.Cancel();
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "{}")));
         }
+
+        /// <summary>Rejects streaming because cancellation is injected at complete-response return.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no optional chat services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the caller owns the cancellation source.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Checks a token canceled during chat stops the run before native response admission.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -218,12 +256,19 @@ public sealed class StructuredAgentRunTests
         Assert.True(chat.Token.IsCancellationRequested);
     }
 
+    /// <summary>Implements only the original typed execution contract to test compatibility without downgrade.</summary>
     private sealed class LegacyAgent : ICustomAgent
     {
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
         public int Calls;
+
+        /// <summary>Does nothing because the fixture always returns a fixed completion.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools) { }
+
+        /// <summary>Rejects the untyped path, which the compatibility check does not exercise.</summary>
         public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+
+        /// <summary>Counts a legacy typed invocation and returns the empty extraction control.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class
         {
             Calls++;
@@ -231,6 +276,7 @@ public sealed class StructuredAgentRunTests
         }
     }
 
+    /// <summary>Checks the adapter prepares serializer metadata for typed access without freezing or changing caller options.</summary>
     [Fact]
     public async Task Local_adapter_populates_missing_serializer_metadata_without_mutating_caller_options()
     {
@@ -251,6 +297,7 @@ public sealed class StructuredAgentRunTests
         Assert.Null(serializer.TypeInfoResolver);
     }
 
+    /// <summary>Lets an existing fake handle its legacy contract while requiring structured execution to fail explicitly.</summary>
     [Fact]
     public async Task Legacy_agent_fakes_keep_their_contract_but_never_silently_downgrade_structured_runs()
     {
@@ -261,19 +308,22 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(1, fake.Calls);
     }
 
+    /// <summary>Provides an admitted review result with every required collection present and empty.</summary>
     private const string EmptyReview = """
         {"additions":[],"invalidations":[],"questions":[],"invalidationAssessments":[]}
         """;
 
+    /// <summary>Invokes the internal review overload without widening the production API for tests.</summary>
     private static Task<TimelineFactReviewResult> RunReview(TimelineFactOptimizationAgent agent, object envelope,
         TimelineFactReviewTools tools, CancellationToken ct) => (Task<TimelineFactReviewResult>)typeof(TimelineFactOptimizationAgent)
         .GetMethod("RunAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
         .Invoke(agent, [envelope, tools, ct])!;
 
+    /// <summary>Gets the production review schema for exact comparisons with the provider request.</summary>
     private static JsonElement ReviewSchema => (JsonElement)typeof(TimelineFactOptimizationAgent)
         .GetField("ReviewSchema", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
 
-    // This handler is the only HTTP transport: no request can reach a network service.
+    /// <summary>Builds a provider completion fixture with exact text and native metadata for offline admission tests.</summary>
     private static string Completion(string text = EmptyReview, string finish = "stop", string? refusal = null) =>
         JsonSerializer.Serialize(new
         {
@@ -282,6 +332,7 @@ public sealed class StructuredAgentRunTests
             usage = new { prompt_tokens = 7, completion_tokens = 3, total_tokens = 10 }
         });
 
+    /// <summary>Gets a tool-call completion that forces the SDK to prepare a continuation.</summary>
     private static string ToolTurn => """
         {"id":"offline","model":"gpt-4o-mini","created":0,"choices":[{"index":0,"finish_reason":"tool_calls",
           "message":{"role":"assistant","content":null,"tool_calls":[{"id":"call1","type":"function",
@@ -289,9 +340,14 @@ public sealed class StructuredAgentRunTests
           "usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10}}
         """;
 
+    /// <summary>Intercepts every HTTP request in memory and checks that it targets the chat completion endpoint.</summary>
+    /// <param name="reply">Optional response script receiving the one-based request number.</param>
     private sealed class CaptureHandler(Func<int, string>? reply = null) : HttpMessageHandler
     {
+        /// <summary>Gets the actual SDK request bodies detached from their parsers.</summary>
         public List<JsonElement> Requests { get; } = [];
+
+        /// <summary>Records a completion request and returns the scripted or default provider response.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Assert.Equal(HttpMethod.Post, request.Method);
@@ -302,6 +358,7 @@ public sealed class StructuredAgentRunTests
         }
     }
 
+    /// <summary>Checks the SDK emits all supplied schema constraints even after the caller disposes the source document.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -337,6 +394,7 @@ public sealed class StructuredAgentRunTests
             $"The installed adapter must retain every original schema constraint. Expected: {schema.GetRawText()} Actual: {contract.GetProperty("schema").GetRawText()}");
     }
 
+    /// <summary>Compares each admitted request's conservative count against actual UTF-8 bytes, including an optional tool continuation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -370,11 +428,16 @@ public sealed class StructuredAgentRunTests
         }
     }
 
+    /// <summary>Observes the owned request at the production budget counter.</summary>
+    /// <param name="afterCount">Optional mutation or cancellation hook invoked after measuring.</param>
     private sealed class RealCounter(Action? afterCount = null) : IAgentRequestTokenCounter
     {
+        /// <summary>Gets the conservative estimates in request order.</summary>
         public List<long> Costs { get; } = [];
         public IReadOnlyList<ChatMessage>? Messages;
         public ChatOptions? Options;
+
+        /// <summary>Captures the counted graph and verifies native factory emission has not yet occurred.</summary>
         public long CountTokens(IReadOnlyList<ChatMessage> messages, ChatOptions options, CancellationToken ct)
         {
             Assert.Null(options.RawRepresentationFactory);
@@ -387,10 +450,12 @@ public sealed class StructuredAgentRunTests
         }
     }
 
+    /// <summary>Accesses the SDK leaf without publishing a production API solely for structural tests.</summary>
     private static IChatClient Tracked(CustomOpenAIClient client) => (IChatClient)typeof(CustomOpenAIClient)
         .GetMethod("GetTrackedChatClient", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
         .Invoke(client, ["gpt-4o-mini"])!;
 
+    /// <summary>Mutates caller-owned inputs during counting and checks the wire payload still uses its independent snapshot.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -412,6 +477,8 @@ public sealed class StructuredAgentRunTests
         ChatMessage[] messages = [new(ChatRole.User, [text]),
             new(ChatRole.Assistant, [new FunctionCallContent("call1", "lookup", arguments)]),
             new(ChatRole.Tool, [new FunctionResultContent("call1", result)])];
+
+        // Mutate and dispose the originals at the last point before the SDK emits the request.
         var counter = new RealCounter(() =>
         {
             document.Dispose();
@@ -439,6 +506,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Compares the registered tool, copied counting declaration, and native wire schema without requiring object identity.</summary>
     [Fact]
     public async Task Strict_owned_search_declaration_matches_counted_graph_and_offline_native_wire()
     {
@@ -476,20 +544,47 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Detects reflection or projection into an unregistered declaration.</summary>
     private sealed class HostileProjectionTool : AIFunctionDeclaration
     {
         public int GetterCalls;
-        public override string Name { get { GetterCalls++; throw new InvalidOperationException("Hostile getter."); } }
+
+        /// <summary>Records and rejects any attempt to read the untrusted declaration's name.</summary>
+        public override string Name
+        {
+            get
+            {
+                GetterCalls++;
+                throw new InvalidOperationException("Hostile getter.");
+            }
+        }
     }
 
+    /// <summary>Shows that wrapping a registered function does not inherit its registration.</summary>
+    /// <param name="inner">Registered function the wrapper attempts to stand in for.</param>
     private sealed class UnregisteredSearchWrapper(AIFunction inner) : DelegatingAIFunction(inner)
     {
         public int Invocations, GetterCalls;
-        public override string Name { get { GetterCalls++; throw new InvalidOperationException("Unregistered getter."); } }
+
+        /// <summary>Records and rejects inspection of the wrapper's name.</summary>
+        public override string Name
+        {
+            get
+            {
+                GetterCalls++;
+                throw new InvalidOperationException("Unregistered getter.");
+            }
+        }
+
+        /// <summary>Records and rejects execution before the registered function can be invoked.</summary>
         protected override ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments, CancellationToken cancellationToken)
-        { Invocations++; throw new InvalidOperationException("Unregistered invocation."); }
+        {
+            Invocations++;
+            throw new InvalidOperationException("Unregistered invocation.");
+        }
     }
 
+    /// <summary>Requires strict tool admission to reject opaque and substituted tools without invoking user code or tracking a call.</summary>
     [Theory]
     [InlineData("unregistered")]
     [InlineData("substituted")]
@@ -514,6 +609,7 @@ public sealed class StructuredAgentRunTests
         Assert.Empty(handler.Requests); Assert.Equal(0, operation.ProviderCallCount); Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks an approved tool does not bypass the input ceiling or post-count cancellation check.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -536,10 +632,12 @@ public sealed class StructuredAgentRunTests
         Assert.Empty(handler.Requests); Assert.Equal(0, operation.ProviderCallCount); Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Creates the review budget with a selectable context size, counter, and external token.</summary>
     private static AgentExecutionBudget ReviewBudget(IAgentRequestTokenCounter counter, int window = 128000, CancellationToken ct = default) =>
         AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60))
         { InputBudget = new(window, 2048) { Counter = counter } }, ct);
 
+    /// <summary>Requires a strict native review format and compares every schema field structurally.</summary>
     private static void AssertExactFormat(JsonElement request, JsonElement schema)
     {
         var format = request.GetProperty("response_format");
@@ -550,6 +648,7 @@ public sealed class StructuredAgentRunTests
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(schema.GetRawText()), JsonNode.Parse(contract.GetProperty("schema").GetRawText())));
     }
 
+    /// <summary>Checks the baseline request exceeds the smaller default window even with no envelope content.</summary>
     [Fact]
     public async Task Native_review_default_window_rejects_the_static_request_before_HTTP_or_usage()
     {
@@ -576,6 +675,7 @@ public sealed class StructuredAgentRunTests
         Assert.True(counter.Costs[0] + 4096 + 2048 > 32768);
     }
 
+    /// <summary>Distinguishes over-limit requests from cancellation while requiring neither to reserve or bill a provider call.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -599,6 +699,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Calibrates a window to fit the first turn exactly so only the larger tool continuation is rejected.</summary>
     [Fact]
     public async Task Native_review_tool_continuation_is_recounted_and_rejected_without_a_second_send_or_charge()
     {
@@ -628,6 +729,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(10, cost.GetSnapshot().Totals.TotalTokenCount);
     }
 
+    /// <summary>Checks malformed, oversized, or provider-rejected review output fails after one request.</summary>
     [Theory]
     [InlineData("malformed")]
     [InlineData("duplicate")]
@@ -662,20 +764,27 @@ public sealed class StructuredAgentRunTests
         Assert.Single(handler.Requests);
     }
 
+    /// <summary>Gets malformed request cases for both ordinary and already-accounted chat paths.</summary>
     public static IEnumerable<object[]> StrictRejections =>
         from tracked in new[] { false, true }
         from kind in new[] { "raw", "raw-without-descriptor", "conflict", "unknown", "forged", "object", "hidden", "deep", "copy-limit", "disposed-tool", "unknown-tool", "schema-limit", "schema-depth", "schema-name", "schema-description", "schema-disposed", "invalid-role", "invalid-number", "null-stop" }
         select new object[] { tracked, kind };
 
+    /// <summary>Detects accidental evaluation of an arbitrary caller-owned result object.</summary>
     private sealed class OpaqueResult
     {
+        /// <summary>Fails the test if validation attempts to serialize the object through its getter.</summary>
         public string Value => throw new Xunit.Sdk.XunitException("Opaque getter invoked");
     }
+
+    /// <summary>Detects accidental inspection of an opaque tool declaration.</summary>
     private sealed class OpaqueTool : AIFunctionDeclaration
     {
+        /// <summary>Fails the test if the adapter tries to obtain the unapproved tool's name.</summary>
         public override string Name => throw new Xunit.Sdk.XunitException("Opaque tool getter invoked");
     }
 
+    /// <summary>Requires invalid caller-owned graphs, options, and schemas to fail before transport or user code executes.</summary>
     [Theory]
     [MemberData(nameof(StrictRejections))]
     public async Task Strict_invalid_shapes_never_reach_HTTP_accounting_or_caller_factories(bool alreadyTracked, string kind)
@@ -732,6 +841,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks both SDK tracking paths reject a large schema and cancellation without reserving calls.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -760,6 +870,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks cloned native metadata, tool arguments, and source attribution remain intact after their originals are changed.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -798,6 +909,7 @@ public sealed class StructuredAgentRunTests
         AssertExactFormat(request, ReviewSchema);
     }
 
+    /// <summary>Cancels during the second count after real tool dispatch and checks only the first provider attempt was charged.</summary>
     [Fact]
     public async Task External_cancel_after_real_SDK_tool_turn_stops_before_second_HTTP_and_usage()
     {
@@ -820,8 +932,10 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Inspects the prepared native factory at the final chat boundary.</summary>
     private sealed class NativeEmissionProbe : IChatClient
     {
+        /// <summary>Requires independent native format instances and no leaked framework descriptors.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
             var first = Assert.IsType<ChatCompletionOptions>(options!.RawRepresentationFactory!(new NativeEmissionProbe()));
@@ -834,11 +948,18 @@ public sealed class StructuredAgentRunTests
             Assert.Null(options.AdditionalProperties);
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, EmptyReview)));
         }
+
+        /// <summary>Rejects streaming because the probe validates synchronous factory results on a complete call.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no additional transport services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the probe owns no external resources.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Checks the strict native-only factory is emitted after the request goes through the production counter.</summary>
     [Fact]
     public async Task Framework_emitter_is_pure_fresh_native_format_only_after_real_counting()
     {
@@ -849,6 +970,7 @@ public sealed class StructuredAgentRunTests
         Assert.Single(counter.Costs);
     }
 
+    /// <summary>Checks strict shape validation remains mandatory when the optional request budget is absent.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -874,6 +996,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Checks strict format emission works without turning on the planner's separate input budget.</summary>
     [Fact]
     public async Task Native_review_exact_format_works_without_activating_planner_input_admission()
     {
@@ -888,6 +1011,7 @@ public sealed class StructuredAgentRunTests
         AssertExactFormat(Assert.Single(handler.Requests), ReviewSchema);
     }
 
+    /// <summary>Compares an unbilled prepared-request measurement with the at-send count, including a larger continuation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -922,6 +1046,7 @@ public sealed class StructuredAgentRunTests
         Assert.All(handler.Requests, x => AssertExactFormat(x, ReviewSchema));
     }
 
+    /// <summary>Checks the prepared compact payload is sent verbatim and retains clarification and passage references.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -989,6 +1114,7 @@ public sealed class StructuredAgentRunTests
         }
     }
 
+    /// <summary>Consumes one operation budget across multiple reviews, charging both turns and stopping before a thirty-third request.</summary>
     [Fact]
     public async Task Prepared_review_shares_exactly_thirty_two_underlying_requests_including_tool_continuations()
     {
@@ -1016,6 +1142,7 @@ public sealed class StructuredAgentRunTests
         Assert.All(handler.Requests, request => Assert.Equal(4096, request.GetProperty("max_completion_tokens").GetInt32()));
     }
 
+    /// <summary>Checks preflight is free and each initial batch request sees fresh history and distinct candidate assignments.</summary>
     [Fact]
     public async Task Native_planner_preflights_all_batches_without_usage_and_executes_fresh_Harness_histories()
     {
@@ -1046,6 +1173,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(assigned.Count, assigned.Distinct().Count());
     }
 
+    /// <summary>Checks a second-batch parse failure or cancellation stops execution rather than repacking and retrying.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1055,7 +1183,8 @@ public sealed class StructuredAgentRunTests
         var candidates = Enumerable.Range(0, 60).Select(i => new TimelineFactCandidate("claim" + i,
             "shared-key", "Requirement", "BEGIN" + i + new string((char)('a' + i), 300) + "END" + i)).ToArray();
         f.Entry.Content = "Alice owns delivery.\n" + string.Join("\n" + new string('z', 1500) + "\n", candidates.Select(x => x.SourceQuote));
-        await f.Db.SaveChangesAsync(); await TimelineFactReviewBatchTests.GenerateAsync(f, candidates);
+        await f.Db.SaveChangesAsync();
+        await TimelineFactReviewBatchTests.GenerateAsync(f, candidates);
         using var cancellation = new CancellationTokenSource();
         using var handler = new CaptureHandler(call =>
         {
@@ -1074,6 +1203,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(2, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Requires the bound rejecting counter before measurement can succeed or record any usage.</summary>
     [Fact]
     public async Task Measurement_without_its_rejecting_operation_counter_fails_before_reservation_and_usage()
     {
@@ -1091,27 +1221,35 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, cost.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Uses the internal preparation path with the fixture's closed selection contract.</summary>
     private static object PrepareAdjudication(object envelope)
     {
         var method = typeof(TimelineFactOptimizationAgent).GetMethod("PrepareAdjudication", TimelineFactReviewAdjudicationTests.Static);
         Assert.NotNull(method);
         return method.Invoke(null, [envelope, TimelineFactReviewAdjudicationTests.Contract()])!;
     }
+
+    /// <summary>Invokes the internal preflight counter without dispatching selection.</summary>
     private static Task<long> MeasureAdjudication(object request, object counter, CancellationToken ct)
     {
         var method = typeof(TimelineFactOptimizationAgent).GetMethod("MeasureAdjudicationAsync", TimelineFactReviewAdjudicationTests.Static);
         Assert.NotNull(method);
         return (Task<long>)method.Invoke(null, [request, counter, ct])!;
     }
+
+    /// <summary>Executes the exact prepared selection request through the internal agent boundary.</summary>
     private static Task RunAdjudication(TimelineFactOptimizationAgent agent, object request, CancellationToken ct)
     {
         var method = typeof(TimelineFactOptimizationAgent).GetMethod("RunPreparedAdjudicationAsync", TimelineFactReviewAdjudicationTests.Instance);
         Assert.NotNull(method);
         return (Task)method.Invoke(agent, [request, ct])!;
     }
+
+    /// <summary>Creates the same specialized counter the planner binds to its review operation.</summary>
     private static IAgentRequestTokenCounter SelectionCounter() => (IAgentRequestTokenCounter)Activator.CreateInstance(
         TimelineFactReviewAdjudicationTests.Internal("TimelineFactReviewRequestCounter"), nonPublic: true)!;
 
+    /// <summary>Checks adjudication's measured and emitted payloads agree under a typed strict schema with no tools.</summary>
     [Fact]
     public async Task Prepared_adjudication_is_typed_no_tools_strict_and_uses_native_zero_send_measurement_recipe()
     {
@@ -1162,6 +1300,7 @@ public sealed class StructuredAgentRunTests
         Assert.True(spy.Token.CanBeCanceled);
     }
 
+    /// <summary>Checks malformed or inadmissible selection output fails safely after one recorded attempt.</summary>
     [Theory]
     [InlineData("json")]
     [InlineData("omitted")]
@@ -1190,6 +1329,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(1, usage.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Requires counter mismatch, cancellation, or overflow to stop adjudication before any provider work.</summary>
     [Theory]
     [InlineData("mismatch")]
     [InlineData("cancel")]
@@ -1218,6 +1358,7 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Uses the final review budget slot for selection and verifies measurement neither consumes a slot nor resets the operation.</summary>
     [Fact]
     public async Task Adjudication_shares_remaining_operation_calls_with_common_review_without_reset_or_extra_charge()
     {
@@ -1242,6 +1383,7 @@ public sealed class StructuredAgentRunTests
         Assert.All(handler.Requests.Take(31), x => Assert.Equal(handler.Requests[0].GetRawText(), x.GetRawText()));
     }
 
+    /// <summary>Checks cancellation between counting and dispatch leaves the request budget, transport, and accounting untouched.</summary>
     [Fact]
     public async Task Adjudication_post_count_cancellation_never_reserves_sends_or_charges()
     {
@@ -1261,9 +1403,11 @@ public sealed class StructuredAgentRunTests
         Assert.Equal(0, usage.GetSnapshot().Totals.CallCount);
     }
 
+    /// <summary>Serializes the actual SDK format object for wire-shape assertions.</summary>
     private static string ModelReaderWriterJson(OpenAI.Chat.ChatResponseFormat format) =>
         System.ClientModel.Primitives.ModelReaderWriter.Write(format).ToString();
 
+    /// <summary>Checks both domain agents observe caller cancellation on their typed overload instead of falling back.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

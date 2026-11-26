@@ -3,9 +3,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
-// Corpus integrity checks only; expected/forbidden fact metadata is not a model-quality score.
+/// <summary>Checks corpus integrity and evidence provenance, not model quality.</summary>
 public sealed class ConversationFixtureTests
 {
+    /// <summary>Verifies that metadata points to readable source entries and distinguishes current evidence from history.</summary>
     [Theory]
     [InlineData("software-functionality")]
     [InlineData("software-ambiguous-control")]
@@ -22,6 +23,8 @@ public sealed class ConversationFixtureTests
         Assert.NotEmpty(fixture.ContextOnlyFacts);
         Assert.NotEmpty(fixture.ForbiddenFacts);
         Assert.NotEmpty(fixture.UnspecifiedOptionalFields);
+
+        // Check that both kinds of evidence resolve through the same scoped repository tools.
         var allFacts = fixture.ExpectedFacts.Concat(fixture.ContextOnlyFacts).ToArray();
         Assert.Equal(allFacts.Length, allFacts.Select(fact => fact.Key).Distinct().Count());
         foreach (var fact in allFacts)
@@ -31,13 +34,15 @@ public sealed class ConversationFixtureTests
         }
         Assert.All(fixture.ExpectedFacts, fact => Assert.Equal(fixture.CurrentEntryId, fact.SourceEntryId));
         Assert.All(fixture.ContextOnlyFacts, fact => Assert.NotEqual(fixture.CurrentEntryId, fact.SourceEntryId));
-        Assert.All(fixture.ForbiddenFacts, fact => {
+        Assert.All(fixture.ForbiddenFacts, fact =>
+        {
             Assert.NotEmpty(fact.Reason);
             Assert.DoesNotContain(fact.Text, fixture.Current.Content);
         });
         Assert.All(fixture.Clarifications, question => Assert.Contains(question.SourceQuote, fixture.Current.Content));
     }
 
+    /// <summary>Distinguishes an intentionally unspecified field from an ambiguity that requires clarification.</summary>
     [Fact]
     public void Corpus_covers_three_domains_two_languages_optional_fields_and_a_genuine_ambiguity_control()
     {
@@ -45,6 +50,7 @@ public sealed class ConversationFixtureTests
             ConversationFixtures.All.Select(fixture => fixture.Domain).Distinct().Order());
         Assert.Contains(ConversationFixtures.All, fixture => fixture.Language == "en");
         Assert.Contains(ConversationFixtures.All, fixture => fixture.Language == "es");
+
         var optional = ConversationFixtures.Get("software-functionality");
         Assert.Empty(optional.Clarifications);
         Assert.Contains("targetDate", optional.UnspecifiedOptionalFields);
@@ -55,6 +61,7 @@ public sealed class ConversationFixtureTests
         Assert.NotNull(ambiguous.CompleteAnswers);
     }
 
+    /// <summary>Checks that the complete round retains the first answer and resolves the remaining known question.</summary>
     [Fact]
     public void Partial_and_complete_answer_rounds_address_only_known_stable_question_IDs()
     {

@@ -6,8 +6,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks Luna cost estimates against request-level tiers and provider-reported usage.</summary>
 public sealed class LunaPricingTests
 {
+    /// <summary>Checks the tariff on each side of the threshold without counting cache writes as additional input.</summary>
     [Theory]
     [InlineData(272000, 1000, 2000, "0.05552")]
     [InlineData(272001, 1000, 2000, "0.1104404")]
@@ -16,12 +18,14 @@ public sealed class LunaPricingTests
         using var session = AgentCostSession.Start();
         session.BeginCall(AgentModelPolicy.ChatModel);
         session.CompleteCall(AgentModelPolicy.ChatModel, Response(input, cached, writes));
+
         var totals = session.GetSnapshot().Totals;
         Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), totals.EstimatedTotalCost);
         Assert.True(totals.IsEstimatedCostComplete);
         Assert.Equal(input + 1000, totals.TotalTokenCount);
     }
 
+    /// <summary>Requires the long-context threshold to apply within a call rather than to the accumulated session total.</summary>
     [Fact]
     public void Two_short_requests_do_not_become_a_long_request_when_aggregated()
     {
@@ -34,6 +38,7 @@ public sealed class LunaPricingTests
         Assert.Equal(0.0824m, session.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Separates incomplete standard pricing from incomplete usage when the tier or cache counts are invalid for estimation.</summary>
     [Theory]
     [InlineData(100, 80, 40, "default")]
     [InlineData(100, 0, -1, "default")]
@@ -48,6 +53,7 @@ public sealed class LunaPricingTests
         if (writes < 0 || cached + writes > input) Assert.False(session.GetSnapshot().Totals.IsUsageComplete);
     }
 
+    /// <summary>Checks that invalid write figures mark usage incomplete even under caller-supplied or missing tariffs.</summary>
     [Theory]
     [InlineData("default", 40)]
     [InlineData("empty", 40)]
@@ -76,20 +82,36 @@ public sealed class LunaPricingTests
         if (catalog == "flat") Assert.Equal(0.0021m, totals.EstimatedTotalCost); // Caller tariff remains authoritative.
     }
 
+    /// <summary>Combines normalized usage with raw provider metadata for the service tier and cache writes.</summary>
     private static ChatResponse Response(long input, long cached, long writes, string tier = "default")
     {
         var raw = System.ClientModel.Primitives.ModelReaderWriter.Read<OpenAI.Chat.ChatCompletion>(BinaryData.FromString(JsonSerializer.Serialize(new
         {
-            id = "offline", model = AgentModelPolicy.ChatModel, created = 0, service_tier = tier,
+            id = "offline",
+            model = AgentModelPolicy.ChatModel,
+            created = 0,
+            service_tier = tier,
             choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content = "synthetic" } } },
-            usage = new { prompt_tokens = input, completion_tokens = 1000, total_tokens = input + 1000,
-                prompt_tokens_details = new { cached_tokens = cached, cache_write_tokens = writes } }
+            usage = new
+            {
+                prompt_tokens = input,
+                completion_tokens = 1000,
+                total_tokens = input + 1000,
+                prompt_tokens_details = new { cached_tokens = cached, cache_write_tokens = writes }
+            }
         })));
         return new(new ChatMessage(ChatRole.Assistant, "synthetic"))
         {
-            ModelId = AgentModelPolicy.ChatModel, RawRepresentation = raw,
-            Usage = new() { InputTokenCount = input, OutputTokenCount = 1000, TotalTokenCount = input + 1000,
-                CachedInputTokenCount = cached, ReasoningTokenCount = 100 }
+            ModelId = AgentModelPolicy.ChatModel,
+            RawRepresentation = raw,
+            Usage = new()
+            {
+                InputTokenCount = input,
+                OutputTokenCount = 1000,
+                TotalTokenCount = input + 1000,
+                CachedInputTokenCount = cached,
+                ReasoningTokenCount = 100
+            }
         };
     }
 }

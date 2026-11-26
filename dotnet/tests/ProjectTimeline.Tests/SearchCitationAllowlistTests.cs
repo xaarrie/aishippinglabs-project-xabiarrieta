@@ -11,10 +11,13 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks citation authorization at the native schema, observation, and final publication boundaries.</summary>
 public sealed class SearchCitationAllowlistTests
 {
+    /// <summary>Instructs the offline transport to emit a tool call instead of final text.</summary>
     private const string Plan = "CALL_SEARCH_ALICE";
 
+    /// <summary>Requires the synthesis leaf's fact and context enums to contain exactly the IDs emitted by retrieval.</summary>
     [Fact]
     public async Task Native_wire_enums_are_exact_projected_fact_and_context_namespaces()
     {
@@ -36,7 +39,9 @@ public sealed class SearchCitationAllowlistTests
             return JsonSerializer.Serialize(new { content = "Alice owns delivery.", citedFactIds = facts, citedContextEvidenceIds = contexts });
         });
         var response = await Agent(f, transport).RunAsync("alice", default, capture);
-        Assert.Single(response.Citations); Assert.Single(response.ContextCitations);
+
+        Assert.Single(response.Citations);
+        Assert.Single(response.ContextCitations);
         Assert.NotNull(capture.Snapshot.Available);
         var availableFacts = capture.Snapshot.Available.AvailableFactIds.ToArray();
         var availableContexts = capture.Snapshot.Available.ContextEvidenceIds.ToArray();
@@ -61,6 +66,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.Equal(availableContexts, result.Result.CitedContextEvidenceIds);
     }
 
+    /// <summary>Checks that native rejection records separate occurrence, distinct, and invalid counts without exposing private text.</summary>
     [Theory]
     [InlineData("entry")]
     [InlineData("fact")]
@@ -90,11 +96,15 @@ public sealed class SearchCitationAllowlistTests
         Assert.Equal(new[] { wrong }, snapshot.Observed.Contexts.UnknownIds);
         Assert.Equal((2, 2, 1), (snapshot.Observed.Facts.CitedOccurrenceCount, snapshot.Observed.Facts.CitedDistinctCount, snapshot.Observed.Facts.InvalidGuidCount));
         Assert.Equal((2, 1, 1), (snapshot.Observed.Contexts.CitedOccurrenceCount, snapshot.Observed.Contexts.CitedDistinctCount, snapshot.Observed.Contexts.InvalidGuidCount));
-        Assert.False(snapshot.FinalValidationAttempted); Assert.Null(snapshot.FinalLedger);
-        Assert.False(snapshot.PublicationAttempted); Assert.False(snapshot.Published);
-        Assert.DoesNotContain("PRIVATE", JsonSerializer.Serialize(snapshot)); Assert.Equal(2, wire.Calls);
+        Assert.False(snapshot.FinalValidationAttempted);
+        Assert.Null(snapshot.FinalLedger);
+        Assert.False(snapshot.PublicationAttempted);
+        Assert.False(snapshot.Published);
+        Assert.DoesNotContain("PRIVATE", JsonSerializer.Serialize(snapshot));
+        Assert.Equal(2, wire.Calls);
     }
 
+    /// <summary>Checks that case-only GUID differences resolve to the same authority without inflating observation counts.</summary>
     [Fact]
     public async Task Uppercase_known_GUIDs_are_admitted_and_repeated_validation_is_idempotent()
     {
@@ -113,9 +123,12 @@ public sealed class SearchCitationAllowlistTests
         Assert.Equal(1, snapshot.Observed.Contexts.CitedOccurrenceCount);
         Assert.Equal<Guid>(snapshot.Available!.AvailableFactIds, snapshot.FinalLedger!.FactIds);
         Assert.Equal<Guid>(snapshot.Available.ContextEvidenceIds, snapshot.FinalLedger.ContextEvidenceIds);
-        Assert.True(snapshot.FinalValidationAttempted); Assert.True(snapshot.PublicationAttempted); Assert.True(snapshot.Published);
+        Assert.True(snapshot.FinalValidationAttempted);
+        Assert.True(snapshot.PublicationAttempted);
+        Assert.True(snapshot.Published);
     }
 
+    /// <summary>Requires budget exhaustion to remain terminal regardless of the continuation's context citations.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -143,6 +156,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Distinguishes unavailable citation observation from successfully parsing empty arrays.</summary>
     [Theory]
     [InlineData("not JSON")]
     [InlineData("null")]
@@ -160,6 +174,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.False(capture.Snapshot.FinalValidationAttempted);
     }
 
+    /// <summary>Shows that schema rejection can still expose citation counts, whereas native refusal blocks observation entirely.</summary>
     [Fact]
     public async Task Content_rejection_still_observes_both_arrays_and_native_refusal_does_not()
     {
@@ -171,6 +186,8 @@ public sealed class SearchCitationAllowlistTests
         await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => Agent(f, wire).RunAsync("alice", default, capture));
         Assert.Equal(new[] { fact.Id }, capture.Snapshot.Observed!.Facts.CitedIds);
         Assert.Empty(capture.Snapshot.Observed.Contexts.CitedIds); Assert.False(capture.Snapshot.FinalValidationAttempted);
+
+        // The second run looks invalid at the text layer too, but native refusal must win.
         var refusedCapture = new TimelineFactCitationCapture();
         using var refusal = new Wire((turn, _) => turn == 1 ? Plan : "PRIVATE_INVALID_JSON") { Finish = "content_filter" };
         var error = await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => Agent(f, refusal).RunAsync("alice", default, refusedCapture));
@@ -178,6 +195,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.NotNull(refusedCapture.Snapshot.Available); Assert.Null(refusedCapture.Snapshot.Observed);
     }
 
+    /// <summary>Checks that a typed agent bypassing native admission still cannot publish an unknown citation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -197,6 +215,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.Equal(1, context ? capture.Snapshot.Observed!.Contexts.UnknownDistinctCount : capture.Snapshot.Observed!.Facts.UnknownDistinctCount);
     }
 
+    /// <summary>Requires bounded diagnostic ID lists without truncating membership authority or observed counts.</summary>
     [Fact]
     public async Task Diagnostic_clipping_preserves_exact_counts_and_never_clips_membership_catalog()
     {
@@ -216,10 +235,12 @@ public sealed class SearchCitationAllowlistTests
         Assert.DoesNotContain("PRIVATE", JsonSerializer.Serialize(capture.Snapshot));
     }
 
+    /// <summary>Checks that the native schema owns its projected IDs and still requires typed arrays when no IDs are available.</summary>
     [Fact]
     public async Task Catalog_and_schema_copy_projection_before_input_mutation_or_disposal_and_empty_facts_remain_typed()
     {
-        var fact = Guid.NewGuid(); var context = Guid.NewGuid();
+        var fact = Guid.NewGuid();
+        var context = Guid.NewGuid();
         var options = Options([fact], [context], new());
         using var wire = new Wire((_, request) =>
         {
@@ -244,7 +265,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.DoesNotContain("\"enum\"", schema.GetRawText());
     }
 
-    // Internal factory is exercised without expanding the production API just for tests.
+    /// <summary>Builds options via the internal projection factory, then invalidates caller-owned inputs to test snapshot semantics.</summary>
     private static StructuredAgentRunOptions Options(Guid[] facts, Guid[] contexts, TimelineFactCitationCapture capture)
     {
         using var matches = JsonDocument.Parse(JsonSerializer.Serialize(new { Results = new[] { new { Facts = facts.Select(Id => new { Id }) } }, Truncated = false }));
@@ -254,10 +275,13 @@ public sealed class SearchCitationAllowlistTests
             .GetMethod("FromProjection", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [matches.RootElement, sources.RootElement]);
         var options = (StructuredAgentRunOptions)assembly.GetType("ProjectTimeline.BusinessLogic.Agents.TimelineFactStructuredResponse")!
             .GetMethod("SearchSynthesisOptions", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [1500, catalog, capture])!;
-        Array.Fill(facts, Guid.NewGuid()); Array.Fill(contexts, Guid.NewGuid());
+        // These changes must not alter the schema already built from the projection.
+        Array.Fill(facts, Guid.NewGuid());
+        Array.Fill(contexts, Guid.NewGuid());
         return options;
     }
 
+    /// <summary>Reads a citation enum only after checking that its items are UUID strings.</summary>
     private static string[] Enum(JsonElement properties, string name)
     {
         var items = properties.GetProperty(name).GetProperty("items");
@@ -265,17 +289,29 @@ public sealed class SearchCitationAllowlistTests
         Assert.Equal("uuid", items.GetProperty("format").GetString());
         return items.GetProperty("enum").EnumerateArray().Select(x => x.GetString()!).ToArray();
     }
+
+    /// <summary>Extracts the latest tool result from the provider continuation request.</summary>
     private static JsonElement Input(JsonElement request) => JsonSerializer.Deserialize<JsonElement>(
         request.GetProperty("messages").EnumerateArray().Last(x => x.GetProperty("role").GetString() == "tool").GetProperty("content").GetString()!);
+
+    /// <summary>Runs the real scoped search agent through an offline harness and the supplied optional bounds.</summary>
     private static SearchEntriesAgent Agent(TimelineFactReviewFixture f, Wire transport, TimelineFactResearchOptions? options = null) =>
         new(f.Db, new(f.Project.Id, f.Timeline.Id), f.Actor.Id, false,
             () => new LocalCustomHarnessAgent(new CustomOpenAIClient("offline-synthetic-key", new HttpClient(transport), true)), options: options);
 
+    /// <summary>Provides raw response fixtures while capturing the real SDK request path offline.</summary>
+    /// <param name="respond">Chooses the reply from the call number and parsed request.</param>
     private sealed class Wire(Func<int, JsonElement, string> respond) : HttpMessageHandler
     {
+        /// <summary>Gets the number of completed request reads.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Gets the configured finish reason for a noninitial response.</summary>
         public string Finish { get; init; } = "stop";
+
         private bool searchLoop;
+
+        /// <summary>Returns either the search tool control or a raw leaf fixture without normalizing malformed JSON.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var body = JsonSerializer.Deserialize<JsonElement>(await request.Content!.ReadAsStringAsync(ct));

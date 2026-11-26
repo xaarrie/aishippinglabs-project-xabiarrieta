@@ -9,10 +9,12 @@ using static ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Exercises conflict recognition for an explicit contradiction in the same scope.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 [Trait("Category", "LiveModel")]
 public sealed class TimelineFactReconciliationLiveModelTests
 {
+    /// <summary>Requires a reason and the single accepted fact ID that the candidate negates.</summary>
     [LiveModelFact]
     public async Task Explicit_same_scope_negation_identifies_only_the_conflicting_fact()
     {
@@ -28,10 +30,12 @@ public sealed class TimelineFactReconciliationLiveModelTests
     }
 }
 
+/// <summary>Exercises regeneration and reconciliation without allowing judgment to publish facts.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 [Trait("Category", "LiveModel")]
 public sealed class TimelineFactIsolatedReconciliationLiveModelTests
 {
+    /// <summary>Checks that regeneration keeps the candidate ID and grounds the revised claim in the clarification.</summary>
     [LiveModelFact]
     public async Task Regeneration_preserves_identity_and_quotes_the_explicit_correction()
     {
@@ -48,6 +52,7 @@ public sealed class TimelineFactIsolatedReconciliationLiveModelTests
         Assert.Contains(result.SourceQuote, explanation, StringComparison.Ordinal);
     }
 
+    /// <summary>Distinguishes a compatible recommendation from a database update or invalidation.</summary>
     [LiveModelFact]
     public async Task Compatible_draft_uses_scoped_search_without_invalidations_or_persistence()
     {
@@ -62,19 +67,26 @@ public sealed class TimelineFactIsolatedReconciliationLiveModelTests
         var tools = new TimelineFactIsolatedReconciliationTools(f.Db, new TimelineFactSearch(f.Db, f.Scope(entry), f.Actor.Id, false));
         var result = await new TimelineFactIsolatedReconciliationAgent(FactAgentLiveFixtures.CreateClient())
             .ReconcileAsync(candidate, false, tools, CancellationToken.None);
-        Assert.Equal("Accepted", result.Status); Assert.Null(result.Reason);
-        Assert.Empty(result.RelatedIds); Assert.Empty(result.Invalidations);
+        Assert.Equal("Accepted", result.Status);
+        Assert.Null(result.Reason);
+        Assert.Empty(result.RelatedIds);
+        Assert.Empty(result.Invalidations);
         Assert.True(tools.Successful > 0);
+
+        // Re-read persisted rows to separate the verdict from durable state.
         var stored = await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == draft.Id);
-        Assert.Equal("Draft", stored.Status); Assert.Null(stored.Embedding);
+        Assert.Equal("Draft", stored.Status);
+        Assert.Null(stored.Embedding);
         Assert.True((await f.Db.TimelineFacts.AsNoTracking().SingleAsync(x => x.Id == accepted.Id)).Valid);
     }
 }
 
+/// <summary>Exercises the pair judge against a prepared view containing virtual claims.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 [Trait("Category", "LiveModel")]
 public sealed class TimelineFactGuidedPairJudgmentLiveModelTests
 {
+    /// <summary>Requires the conflict verdict to identify the exact pair the worklist supplied.</summary>
     [LiveModelFact]
     public async Task Opposing_virtual_claims_return_a_bound_conflict()
     {
@@ -89,15 +101,18 @@ public sealed class TimelineFactGuidedPairJudgmentLiveModelTests
         var pair = Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs());
         var result = await new TimelineFactGuidedPairJudgmentAgent(FactAgentLiveFixtures.CreateClient(), "gpt-4o-mini")
             .JudgeAsync(view, pair, CancellationToken.None);
-        Assert.Equal(pair, result.Pair); Assert.Equal("Conflict", result.State);
+        Assert.Equal(pair, result.Pair);
+        Assert.Equal("Conflict", result.State);
         Assert.False(string.IsNullOrWhiteSpace(result.Rationale));
     }
 }
 
+/// <summary>Exercises guided candidate judgment over synthetic data, not ownership admission.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 [Trait("Category", "LiveModel")]
 public sealed class TimelineFactGuidedCandidateDecisionLiveModelTests
 {
+    /// <summary>Checks that redundant evidence resolves without clarification and stays bound to the supplied identifiers.</summary>
     [LiveModelFact]
     public async Task Already_covered_claim_resolves_with_bound_DATA_ids_and_no_questions()
     {
@@ -112,8 +127,11 @@ public sealed class TimelineFactGuidedCandidateDecisionLiveModelTests
             unresolvedConflicts = Array.Empty<object>(), missingInformation = Array.Empty<object>() });
         var result = await new TimelineFactGuidedCandidateDecisionAgent(FactAgentLiveFixtures.CreateClient(), "gpt-4o-mini")
             .DecideAsync(candidate, view, responseId, evidence, CancellationToken.None);
-        Assert.Equal(candidate, result.Candidate); Assert.Equal(view, result.View); Assert.Equal(responseId, result.ResponseId);
-        Assert.Equal("Resolved", result.Decision); Assert.Empty(result.Questions);
+        Assert.Equal(candidate, result.Candidate);
+        Assert.Equal(view, result.View);
+        Assert.Equal(responseId, result.ResponseId);
+        Assert.Equal("Resolved", result.Decision);
+        Assert.Empty(result.Questions);
         Assert.False(string.IsNullOrWhiteSpace(result.Rationale));
     }
 }

@@ -8,25 +8,32 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Exercises live extraction for semantic fidelity and isolation of consecutive entries.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 [Trait("Category", "LiveModel")]
 public sealed class TimelineFactExtractionLiveModelTests
 {
+    /// <summary>Requires the vehicle color and ownership assertions to survive extraction, independent of grouping.</summary>
     [LiveModelFact]
     public Task Extracts_multiple_independent_claims() => ExtractAsync("multi-claim");
 
+    /// <summary>Checks that numeric values remain tied to their original equipment and units.</summary>
     [LiveModelFact]
     public Task Retains_quantities_and_units() => ExtractAsync("quantities-units");
 
+    /// <summary>Checks that a tentative shipment date does not imply approval or completed delivery.</summary>
     [LiveModelFact]
     public Task Retains_dates_conditions_and_negation() => ExtractAsync("date-condition-negation");
 
+    /// <summary>Requires tentative leak evidence to remain tentative without padding the output with repeated claims.</summary>
     [LiveModelFact]
     public Task Preserves_ambiguity_without_duplicate_padding() => ExtractAsync("ambiguity-duplicate");
 
+    /// <summary>Requires the extractor to return no candidates when title and content are empty.</summary>
     [LiveModelFact]
     public Task Empty_entry_has_no_invented_claims() => ExtractAsync("empty");
 
+    /// <summary>Supplies the real extraction and captured evidence to a live judge and requires one passing verdict per exact criterion.</summary>
     [LiveModelFact]
     public async Task Judge_evaluates_real_extraction_against_explicit_criteria()
     {
@@ -94,6 +101,7 @@ public sealed class TimelineFactExtractionLiveModelTests
                 failures.Select(criterion => $"{criterion.CriterionDescription}: {criterion.Judgement}")));
     }
 
+    /// <summary>Runs the gated client on the chosen source and applies the shared semantic assertions.</summary>
     private static async Task ExtractAsync(string caseId)
     {
         var scenario = FactAgentLiveFixtures.Extraction(caseId);
@@ -103,6 +111,7 @@ public sealed class TimelineFactExtractionLiveModelTests
         FactAgentLiveAssertions.Extraction(scenario, candidates);
     }
 
+    /// <summary>Reuses one extractor to check that later responses, including an empty result, retain no earlier evidence.</summary>
     [LiveModelFact]
     public async Task Different_entries_reusing_one_client_and_agent_do_not_leak_history()
     {

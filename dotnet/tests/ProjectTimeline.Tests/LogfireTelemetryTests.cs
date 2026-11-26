@@ -13,13 +13,20 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks Logfire registration, offline OTLP export, and the framework span privacy contract.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class LogfireTelemetryTests
 {
+    /// <summary>Marks an offline authorization value that must never be exported in protobuf.</summary>
     private const string DummyToken = "pylf_v1_dummy_offline_only";
+
+    /// <summary>Provides the accepted European trace endpoint.</summary>
     private const string EuEndpoint = "https://logfire-eu.pydantic.dev/v1/traces";
+
+    /// <summary>Provides the accepted US trace endpoint.</summary>
     private const string UsEndpoint = "https://logfire-us.pydantic.dev/v1/traces";
 
+    /// <summary>Builds an in-memory settings snapshot without reading machine configuration.</summary>
     private static IConfiguration Configuration(string? endpoint = null, string? token = null, string? service = null) =>
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -29,6 +36,7 @@ public sealed class LogfireTelemetryTests
             ["Logfire:CaptureAgentContent"] = "false"
         }).Build();
 
+    /// <summary>Checks absent connection settings register only the disabled-by-default capture option.</summary>
     [Theory]
     [InlineData(null, null, null)]
     [InlineData("", "", null)]
@@ -44,6 +52,7 @@ public sealed class LogfireTelemetryTests
         Assert.Null(provider.GetService<TracerProvider>());
     }
 
+    /// <summary>Requires incomplete settings to produce a fixed diagnostic before registering any service.</summary>
     [Theory]
     [InlineData("endpoint-only")]
     [InlineData("token-only")]
@@ -59,6 +68,7 @@ public sealed class LogfireTelemetryTests
         Assert.Empty(services);
     }
 
+    /// <summary>Rejects destinations outside the exact regional HTTPS trace endpoint allowlist.</summary>
     [Theory]
     [InlineData("not-a-uri")]
     [InlineData("http://logfire-eu.pydantic.dev/v1/traces")]
@@ -79,6 +89,7 @@ public sealed class LogfireTelemetryTests
         Assert.Empty(services);
     }
 
+    /// <summary>Rejects token forms that could alter authorization header syntax without exposing their values.</summary>
     [Theory]
     [InlineData("scheme-prefix")]
     [InlineData("newline")]
@@ -100,6 +111,7 @@ public sealed class LogfireTelemetryTests
         Assert.Empty(services);
     }
 
+    /// <summary>Checks actual protobuf posts, span parentage, accounting tags, and isolation from other telemetry signals.</summary>
     [Theory]
     [InlineData(EuEndpoint, null, "ProjectTimeline.WebApi")]
     [InlineData(EuEndpoint, "", "ProjectTimeline.WebApi")]
@@ -157,6 +169,8 @@ public sealed class LogfireTelemetryTests
                 Assert.False(payload.Contains(endpoint, StringComparison.Ordinal), "Exporter endpoint must not appear in the payload.");
                 Assert.DoesNotContain(SummaryChat.Sentinel, payload);
             });
+
+            // Inspect decoded OTLP resource, scope, and span fields rather than matching body text.
             var resourceSpans = requests.SelectMany(request => Messages(request.Body, 1)).ToArray();
             Assert.NotEmpty(resourceSpans);
             Assert.All(resourceSpans, resourceSpan =>
@@ -194,21 +208,31 @@ public sealed class LogfireTelemetryTests
         Assert.False(framework.HasListeners());
     }
 
+    /// <summary>Supplies billable synthetic usage with a private marker in model and message fields.</summary>
     private sealed class SummaryChat : IChatClient
     {
+        /// <summary>Marks content that must not appear in the exported spans.</summary>
         public const string Sentinel = "PRIVATE_OTLP_SESSION_PAYLOAD";
+
+        /// <summary>Returns fixed usage so the session's token and cost tags can be checked exactly.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default) => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, Sentinel))
             {
                 ModelId = Sentinel, Usage = new() { InputTokenCount = 100, OutputTokenCount = 20, TotalTokenCount = 120 }
             });
+
+        /// <summary>Rejects streaming because the export fixture records a complete response.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no optional transport services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the synthetic client owns no resources.</summary>
         public void Dispose() { }
     }
 
-    // Assert the actual OTLP AnyValue type, not just a text match in the protobuf payload.
+    /// <summary>Decodes the fixture's supported OTLP value types so assertions preserve number and Boolean types.</summary>
     internal static object AnyValue(byte[] data)
     {
         var offset = 0;
@@ -222,16 +246,25 @@ public sealed class LogfireTelemetryTests
         };
     }
 
+    /// <summary>Captures the export request without storing the authorization header value.</summary>
+    /// <param name="Endpoint">Destination configured on the outbound request.</param>
+    /// <param name="Method">HTTP method used by the exporter.</param>
+    /// <param name="ContentType">Export body media type.</param>
+    /// <param name="RawAuthorizationIsCorrect">Whether the header matches the exact offline token.</param>
+    /// <param name="Body">Serialized export payload.</param>
     internal sealed record Request(Uri? Endpoint, HttpMethod Method, string? ContentType, bool RawAuthorizationIsCorrect, byte[] Body);
 
+    /// <summary>Intercepts exporter requests for both HTTP send paths without opening a connection.</summary>
     internal sealed class CaptureHandler : HttpMessageHandler
     {
+        /// <summary>Gets captured posts in enqueue order.</summary>
         public System.Collections.Concurrent.ConcurrentQueue<Request> Requests { get; } = new();
 
-        // The OTLP exporter can use HttpClient's synchronous Send path.
+        /// <summary>Routes synchronous exporter calls through the same capture logic.</summary>
         protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) =>
             SendAsync(request, cancellationToken).GetAwaiter().GetResult();
 
+        /// <summary>Records payload and header validity and returns a successful offline response.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var rawAuthIsCorrect = request.Headers.TryGetValues("Authorization", out var headers)
@@ -242,8 +275,7 @@ public sealed class LogfireTelemetryTests
         }
     }
 
-    // Minimal protobuf reader for the OTLP length-delimited fields asserted above.
-    // It also skips the numeric/fixed-width fields emitted by the real exporter.
+    /// <summary>Extracts matching length-delimited protobuf fields and skips numeric and fixed-width values.</summary>
     internal static List<byte[]> Messages(byte[] data, int field)
     {
         var messages = new List<byte[]>();
@@ -253,23 +285,32 @@ public sealed class LogfireTelemetryTests
             var key = Varint(data, ref offset);
             switch (key & 7)
             {
-                case 0: Varint(data, ref offset); break;
-                case 1: offset += 8; break;
+                case 0:
+                    Varint(data, ref offset);
+                    break;
+                case 1:
+                    offset += 8;
+                    break;
                 case 2:
                     var length = checked((int)Varint(data, ref offset));
                     if (key >> 3 == (ulong)field) messages.Add(data.AsSpan(offset, length).ToArray());
                     offset += length;
                     break;
-                case 5: offset += 4; break;
-                default: throw new InvalidDataException("Unexpected protobuf wire type.");
+                case 5:
+                    offset += 4;
+                    break;
+                default:
+                    throw new InvalidDataException("Unexpected protobuf wire type.");
             }
         }
         Assert.Equal(data.Length, offset);
         return messages;
     }
 
+    /// <summary>Requires one occurrence of the field and decodes it as UTF-8 text.</summary>
     internal static string Text(byte[] data, int field) => Encoding.UTF8.GetString(Assert.Single(Messages(data, field)));
 
+    /// <summary>Reads one unsigned protobuf varint and advances the caller's offset past it.</summary>
     private static ulong Varint(byte[] data, ref int offset)
     {
         ulong value = 0;

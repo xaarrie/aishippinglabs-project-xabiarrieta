@@ -14,8 +14,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks HTTP resolution of a project's primary timeline, including access, legacy data, and concurrent requests.</summary>
 public sealed class ProjectTimelineProvisioningTests
 {
+    /// <summary>Requires repeated resolution to keep one primary, creating a timeline only when no legacy one exists.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -37,6 +39,7 @@ public sealed class ProjectTimelineProvisioningTests
         if (timelineCount == 1) Assert.Equal(h.Timelines[0].Id, id);
     }
 
+    /// <summary>Requires an explicit choice for ambiguous legacy data without dropping unselected history.</summary>
     [Fact]
     public async Task Multiple_legacy_timelines_require_explicit_choice_and_preserve_all_rows()
     {
@@ -59,6 +62,7 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Equal(new[] { "Legacy 0", "Legacy 1" }, await h.Db.TimelineEntries.OrderBy(x => x.Title).Select(x => x.Title).ToArrayAsync());
     }
 
+    /// <summary>Rejects empty and foreign selections without setting a primary or altering timeline history.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -74,6 +78,7 @@ public sealed class ProjectTimelineProvisioningTests
         await h.AssertUnresolvedAsync(2);
     }
 
+    /// <summary>Lets a reviewer read an existing valid primary without updating the project timestamp.</summary>
     [Fact]
     public async Task Valid_primary_is_retained_and_readable_without_writes()
     {
@@ -92,6 +97,7 @@ public sealed class ProjectTimelineProvisioningTests
             HttpStatusCode.BadRequest, "invalid_timeline_selection");
     }
 
+    /// <summary>Checks that resolving an unset primary always requires write access, regardless of candidate count.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -107,6 +113,7 @@ public sealed class ProjectTimelineProvisioningTests
         await h.AssertUnresolvedAsync(count);
     }
 
+    /// <summary>Checks that a project contributor and a persisted administrator can both provision a missing timeline.</summary>
     [Theory]
     [InlineData("Contributor")]
     [InlineData("Admin")]
@@ -118,6 +125,7 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Single(await h.Db.Timelines.ToArrayAsync());
     }
 
+    /// <summary>Distinguishes unauthenticated or inactive actors from authenticated actors without project access.</summary>
     [Theory]
     [InlineData("anonymous", 401)]
     [InlineData("malformed", 401)]
@@ -139,6 +147,7 @@ public sealed class ProjectTimelineProvisioningTests
         await h.AssertUnresolvedAsync(0);
     }
 
+    /// <summary>Requires a new explicit choice when the stored primary is missing or belongs to another project.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -156,6 +165,7 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Equal(h.Timelines[1].Id, (await response.Content.ReadFromJsonAsync<Resolution>())!.TimelineId);
     }
 
+    /// <summary>Checks that parallel provisioning requests converge on the same newly created timeline.</summary>
     [Fact]
     public async Task Concurrent_empty_project_resolution_creates_only_one_timeline()
     {
@@ -167,6 +177,7 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Single(await h.Db.Timelines.ToArrayAsync());
     }
 
+    /// <summary>Requires exactly one competing legacy choice to win without deleting either timeline.</summary>
     [Fact]
     public async Task Competing_initial_choices_do_not_overwrite_the_winner()
     {
@@ -178,6 +189,7 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Equal(2, await h.Db.Timelines.CountAsync());
     }
 
+    /// <summary>Checks ordinary project edits preserve the primary for both omitted and explicitly null selections.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -196,6 +208,7 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Equal("Edited", project.Name);
     }
 
+    /// <summary>Requires malformed IDs to fail before an empty project is provisioned.</summary>
     [Fact]
     public async Task Malformed_selection_is_rejected_before_any_mutation()
     {
@@ -204,6 +217,7 @@ public sealed class ProjectTimelineProvisioningTests
         await h.AssertUnresolvedAsync(0);
     }
 
+    /// <summary>Checks explicit primary changes require a manager and a project-owned timeline without altering history.</summary>
     [Fact]
     public async Task Legacy_explicit_primary_update_remains_manager_only_and_project_scoped()
     {
@@ -226,7 +240,12 @@ public sealed class ProjectTimelineProvisioningTests
         Assert.Equal(2, await h.Db.TimelineEntries.CountAsync());
     }
 
+    /// <summary>Represents a successful resolution response.</summary>
+    /// <param name="ProjectId">Project that was resolved.</param>
+    /// <param name="TimelineId">Selected primary timeline.</param>
     private sealed record Resolution(Guid ProjectId, Guid TimelineId);
+
+    /// <summary>Checks the HTTP status and machine-readable error before returning the body for optional further assertions.</summary>
     private static async Task<JsonElement> AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string error)
     {
         Assert.Equal(status, response.StatusCode);
@@ -235,20 +254,42 @@ public sealed class ProjectTimelineProvisioningTests
         return body;
     }
 
+    /// <summary>Hosts project timeline endpoints over seeded in-memory data with test authentication.</summary>
     private sealed class Host : IAsyncDisposable
     {
         private readonly WebApplication app;
+
+        /// <summary>Gets the context used to seed and independently re-read stored test state.</summary>
         public ProjectTimelineDbContext Db { get; }
+
+        /// <summary>Gets the HTTP client bound to the in-memory server.</summary>
         public HttpClient Client { get; private set; } = null!;
+
+        /// <summary>Gets the project owner used by default.</summary>
         public User Owner { get; } = Actor("Owner");
+
+        /// <summary>Gets the collaborator allowed to resolve but not manage the project.</summary>
         public User Contributor { get; } = Actor("Contributor");
+
+        /// <summary>Gets the collaborator limited to reading the existing primary.</summary>
         public User Reviewer { get; } = Actor("Reviewer");
+
+        /// <summary>Gets the persisted actor with no project grant.</summary>
         public User Stranger { get; } = Actor("Stranger");
+
+        /// <summary>Gets the actor whose administrator role is stored in the database.</summary>
         public User Admin { get; } = Actor("Admin");
+
+        /// <summary>Gets the disabled actor used to distinguish identity from authentication.</summary>
         public User Inactive { get; } = Actor("Inactive");
+
+        /// <summary>Gets the legacy project whose primary starts unset.</summary>
         public Project Project { get; } = new() { Code = "LEGACY", Name = "Legacy" };
+
+        /// <summary>Gets the legacy timelines originally seeded with their own entries.</summary>
         public List<Timeline> Timelines { get; } = [];
 
+        /// <summary>Wires the production endpoint and authorization service without starting the full application.</summary>
         private Host()
         {
             var options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
@@ -275,11 +316,13 @@ public sealed class ProjectTimelineProvisioningTests
             app.MapProjectTimelines();
         }
 
+        /// <summary>Seeds users and legacy timelines, then starts the server with the owner selected.</summary>
         public static async Task<Host> CreateAsync(int count)
         {
             var h = new Host();
             var consultant = new UserRole { RoleName = "Consultant" };
-            foreach (var user in new[] { h.Owner, h.Contributor, h.Reviewer, h.Stranger, h.Inactive }) user.UserRole = consultant;
+            foreach (var user in new[] { h.Owner, h.Contributor, h.Reviewer, h.Stranger, h.Inactive })
+                user.UserRole = consultant;
             h.Admin.UserRole = new UserRole { RoleName = "Admin" };
             h.Inactive.IsActive = false;
             h.Project.Owner = h.Owner;
@@ -300,16 +343,19 @@ public sealed class ProjectTimelineProvisioningTests
             return h;
         }
 
+        /// <summary>Switches the actor for subsequent requests through the test authentication header.</summary>
         public void As(User user)
         {
             Client.DefaultRequestHeaders.Remove("X-Test-Actor");
             Client.DefaultRequestHeaders.Add("X-Test-Actor", user.Id.ToString());
         }
 
+        /// <summary>Posts to the resolution endpoint with an absent or explicitly supplied JSON body.</summary>
         public Task<HttpResponseMessage> ResolveAsync(object? body = null) => body is null
             ? Client.PostAsync($"/api/projects/{Project.Id}/timeline/resolve", null)
             : Client.PostAsJsonAsync($"/api/projects/{Project.Id}/timeline/resolve", body);
 
+        /// <summary>Checks failed resolution left the primary, timestamp, rows, and job queue unchanged.</summary>
         public async Task AssertUnresolvedAsync(int timelines)
         {
             Db.ChangeTracker.Clear();
@@ -321,6 +367,7 @@ public sealed class ProjectTimelineProvisioningTests
             Assert.Empty(await Db.TimelineFactJobs.ToArrayAsync());
         }
 
+        /// <summary>Releases the client, host, and seed context.</summary>
         public async ValueTask DisposeAsync()
         {
             Client.Dispose();
@@ -328,6 +375,7 @@ public sealed class ProjectTimelineProvisioningTests
             await Db.DisposeAsync();
         }
 
+        /// <summary>Creates a distinct synthetic user without any real address or identity provider.</summary>
         private static User Actor(string name) => new() { Email = $"{name}@example.test", DisplayName = name };
     }
 }

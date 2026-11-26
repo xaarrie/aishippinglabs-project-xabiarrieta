@@ -1,11 +1,42 @@
 namespace ProjectTimeline.Tests.AgentTests.Support;
 
-// These are source conversations and semantic expectations for later live evaluations, NOT model responses.
+/// <summary>Identifies expected evidence by key and the entry that supplies its wording.</summary>
+/// <param name="Key">Stable label used by corpus checks.</param>
+/// <param name="SourceEntryId">Identifier of the entry containing the evidence.</param>
+/// <param name="Text">Literal evidence excerpt.</param>
 internal sealed record SourceFact(string Key, Guid SourceEntryId, string Text);
+
+/// <summary>Describes an unsupported claim and explains why it is excluded.</summary>
+/// <param name="Text">Claim the source does not support.</param>
+/// <param name="Reason">Distinction the fixture expects the evaluator to retain.</param>
 internal sealed record ForbiddenFact(string Text, string Reason);
+
+/// <summary>Maps a real ambiguity to a source excerpt and a stable clarification identifier.</summary>
+/// <param name="Id">Key used by subsequent answer rounds.</param>
+/// <param name="SourceQuote">Wording that exposes the ambiguity.</param>
+/// <param name="Issue">Question the fixture expects to resolve the ambiguity.</param>
 internal sealed record ClarificationCase(string Id, string SourceQuote, string Issue);
+
+/// <summary>Captures the known and outstanding answers after a clarification round.</summary>
+/// <param name="Answers">Responses indexed by question ID.</param>
+/// <param name="UnresolvedQuestionIds">Questions still awaiting a response.</param>
 internal sealed record AnswerRound(IReadOnlyDictionary<string, string> Answers, IReadOnlyList<string> UnresolvedQuestionIds);
 
+/// <summary>Defines source conversations and semantic expectations, not model responses.</summary>
+/// <param name="Id">Stable case identifier.</param>
+/// <param name="Domain">Topic the source conversation represents.</param>
+/// <param name="Language">Language code of the source text.</param>
+/// <param name="TimelineId">Timeline used to scope the review.</param>
+/// <param name="CurrentEntryId">Entry selected as the review anchor.</param>
+/// <param name="Entries">Seeded entries, including scope and boundary controls.</param>
+/// <param name="Snapshots">Seeded history boundaries.</param>
+/// <param name="ExpectedFacts">Evidence visible in the current entry.</param>
+/// <param name="ContextOnlyFacts">Evidence present only in history.</param>
+/// <param name="ForbiddenFacts">Unsupported interpretations used as negative controls.</param>
+/// <param name="UnspecifiedOptionalFields">Fields the source does not specify and need not clarify.</param>
+/// <param name="Clarifications">Ambiguities that do require a response.</param>
+/// <param name="PartialAnswers">Optional round leaving some questions open.</param>
+/// <param name="CompleteAnswers">Optional round resolving all questions.</param>
 internal sealed record ConversationFixture(
     string Id,
     string Domain,
@@ -22,17 +53,24 @@ internal sealed record ConversationFixture(
     AnswerRound? PartialAnswers = null,
     AnswerRound? CompleteAnswers = null)
 {
+    /// <summary>Gets the source entry whose claims the fixture asks the reviewer to evaluate.</summary>
     public PersistedConversationEntry Current => Entries.Single(entry => entry.Id == CurrentEntryId);
+
+    /// <summary>Creates a fresh adapter source so read logs and injected failures cannot leak between tests.</summary>
     public FakeConversationRepository CreateRepository() => new(Entries, Snapshots);
 }
 
+/// <summary>Provides a multilingual corpus with consistent visibility boundaries across domains.</summary>
 internal static class ConversationFixtures
 {
+    /// <summary>Gets the curated cases in their fixed corpus order.</summary>
     public static IReadOnlyList<ConversationFixture> All { get; } =
         [SoftwareFunctionality(), SoftwareAmbiguity(), TravelPreparation(), BusinessObjectives()];
 
+    /// <summary>Resolves exactly one case by its stable identifier.</summary>
     public static ConversationFixture Get(string id) => All.Single(fixture => fixture.Id == id);
 
+    /// <summary>Models explicit draft persistence and team roles without inventing optional delivery details.</summary>
     private static ConversationFixture SoftwareFunctionality()
     {
         var seed = Seed(1,
@@ -54,6 +92,7 @@ internal static class ConversationFixtures
             ["targetDate", "budget", "priority", "acceptanceCriteria"], []);
     }
 
+    /// <summary>Models an ambiguous export reference whose answer changes which workflow is retired.</summary>
     private static ConversationFixture SoftwareAmbiguity()
     {
         var seed = Seed(2,
@@ -72,6 +111,7 @@ internal static class ConversationFixtures
             CompleteAnswers: new(new Dictionary<string, string> { ["Q1"] = "The monthly billing CSV export; leave the signed-report PDF export unchanged." }, []));
     }
 
+    /// <summary>Provides Spanish source text with quantities, conditional dates, and a shared cost ceiling.</summary>
     private static ConversationFixture TravelPreparation()
     {
         var seed = Seed(3,
@@ -95,6 +135,7 @@ internal static class ConversationFixtures
             ["targetDate", "provider"], []);
     }
 
+    /// <summary>Models a measurable objective and two independent questions resolved over separate answer rounds.</summary>
     private static ConversationFixture BusinessObjectives()
     {
         var seed = Seed(4,
@@ -124,8 +165,7 @@ internal static class ConversationFixtures
             }, []));
     }
 
-    // Stable synthetic identities, deliberately shuffled storage and noncontiguous sequence numbers.
-    // Every domain gets an old boundary, readable history/current, a future entry and a foreign entry.
+    /// <summary>Builds the shared timeline shape, including archived, visible, future, and foreign entries.</summary>
     private static SeededConversation Seed(int group, string historyTitle, string history, string title, string content)
     {
         Guid Id(int item) => Guid.Parse($"00000000-0000-0000-{group:D4}-{item:D12}");
@@ -135,10 +175,18 @@ internal static class ConversationFixtures
         var current = new PersistedConversationEntry(Id(30), timeline, 30, title, content);
         var future = new PersistedConversationEntry(Id(40), timeline, 40, "Later decision", "Future-only decision: purchase approved for 9000 EUR. Not available at review time.");
         var foreign = new PersistedConversationEntry(Id(50), Id(2), 25, "Other timeline", "Foreign-only fact: use the unrelated Orion supplier.");
+
+        // Shuffle storage order so adapters must derive chronology from the noncontiguous sequences.
         return new(timeline, prior, current, [future, current, foreign, old, prior],
             [new(timeline, [old.Id])]);
     }
 
+    /// <summary>Bundles the shared seed with direct handles to the two visible evidence entries.</summary>
+    /// <param name="TimelineId">Timeline containing the review anchor.</param>
+    /// <param name="History">Visible earlier entry.</param>
+    /// <param name="Current">Current review entry.</param>
+    /// <param name="Entries">All entries, not just those in the window.</param>
+    /// <param name="Snapshots">Archive boundary for this seed.</param>
     private sealed record SeededConversation(
         Guid TimelineId, PersistedConversationEntry History, PersistedConversationEntry Current,
         IReadOnlyList<PersistedConversationEntry> Entries, IReadOnlyList<ConversationSnapshot> Snapshots);

@@ -17,19 +17,25 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Marks the synthetic pilot as skipped unless a dedicated pilot opt-in is present.</summary>
 public sealed class SyntheticPilotFactAttribute : FactAttribute
 {
+    /// <summary>Checks discovery flags without loading configuration or credentials.</summary>
     public SyntheticPilotFactAttribute() => Skip = (Environment.GetEnvironmentVariable("SYNTHETIC_PILOT_RUN") == "1"
         || Environment.GetEnvironmentVariable("SYNTHETIC_PILOT_FAILED_RUN_V2") == "1")
         ? null
         : "Explicit synthetic pilot execution is disabled.";
 }
 
+/// <summary>Validates the synthetic retrieval corpus offline and provides a separately gated execution and reporting pilot.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 public sealed class SyntheticSearchPilotTests
 {
+    /// <summary>Gets the explicitly configured root for the pilot corpus and report tree.</summary>
     private static string Root => Environment.GetEnvironmentVariable("SYNTHETIC_PILOT_ROOT")
         ?? throw new InvalidOperationException("SYNTHETIC_PILOT_ROOT is required.");
+
+    /// <summary>Loads the pinned corpus bytes and checks that the ordered cases are all explicitly synthetic.</summary>
     private static IReadOnlyList<EvaluationScenario> Scenarios()
     {
         var bytes = File.ReadAllBytes(Path.Combine(Root, "evals", "search_facts_synthetic_scenarios.csv"));
@@ -40,6 +46,7 @@ public sealed class SyntheticSearchPilotTests
         return rows;
     }
 
+    /// <summary>Checks stored fixture behavior with no dependency on paid opt-in or credential sources.</summary>
     [Fact]
     public async Task OfflineFixturePreflight()
     {
@@ -55,6 +62,7 @@ public sealed class SyntheticSearchPilotTests
         else await CheckFixtures(Scenarios());
     }
 
+    /// <summary>Checks effective evidence, exclusion controls, lexical fallback, and read-only retrieval for all scenarios.</summary>
     private static async Task CheckFixtures(IReadOnlyList<EvaluationScenario> rows)
     {
         Assert.Equal(Enumerable.Range(1, 8), rows.Select(x => x.Number));
@@ -68,8 +76,15 @@ public sealed class SyntheticSearchPilotTests
                 new(fixture.Project.Id, fixture.Timeline.Id), fixture.Actor.Id, false)
                 .SearchHybridAsync(row.Question, vectors);
             Assert.Equal(before, await fixture.Snapshot());
-            if (row.Number is 5 or 6) { Assert.Empty(result.Facts); Assert.Equal(0, vectors.Calls); }
-            else Assert.NotEmpty(result.Facts);
+
+            if (row.Number is 5 or 6)
+            {
+                Assert.Empty(result.Facts);
+                Assert.Equal(0, vectors.Calls);
+            }
+            else
+                Assert.NotEmpty(result.Facts);
+
             if (row.Number == 8)
             {
                 Assert.Contains(result.Coverage.Warnings, x => x.Contains("lexical fallback", StringComparison.OrdinalIgnoreCase));
@@ -78,6 +93,7 @@ public sealed class SyntheticSearchPilotTests
         }
     }
 
+    /// <summary>Rejects paths with an existing reparse point at any level before writing pilot artifacts.</summary>
     private static void RejectLinks(string path)
     {
         for (var current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current))
@@ -85,6 +101,7 @@ public sealed class SyntheticSearchPilotTests
                 Assert.False((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0, "Linked output path.");
     }
 
+    /// <summary>Reserves a single run, reports only its captured evidence to the judge, and leaves human annotations unset.</summary>
     [SyntheticPilotFact]
     public async Task ExecuteOnceAndLeaveHumanRatingsUnset()
     {
@@ -210,11 +227,18 @@ public sealed class SyntheticSearchPilotTests
                 }
             });
         }
-        catch (Exception error) { publicationFailure = error.GetType().Name; }
+        catch (Exception error)
+        {
+            publicationFailure = error.GetType().Name;
+        }
         await File.WriteAllTextAsync(Path.Combine(output, "judge-status.json"), JsonSerializer.Serialize(new { judged, publicationFailure }));
         var final = await store.ReadAsync();
         Assert.All(final.Entries.Where(x => x.JudgeType == JudgeType.Human), x =>
-        { Assert.Null(x.Rating); Assert.Null(x.Correction); Assert.Equal("", x.Explanation); });
+        {
+            Assert.Null(x.Rating);
+            Assert.Null(x.Correction);
+            Assert.Equal("", x.Explanation);
+        });
         await File.WriteAllTextAsync(Path.Combine(output, "completed.json"), JsonSerializer.Serialize(new
         {
             plannedScenarios = rows.Count, searchOperations, searchCompleted = entries.Count, searchFailed = failures,
@@ -229,6 +253,7 @@ public sealed class SyntheticSearchPilotTests
         Assert.Equal(0, judged.ExitCode);
     }
 
+    /// <summary>Projects failure chains into type names, status, and fixed flags without serializing error text.</summary>
     private static object SafeDiagnostic(Exception error)
     {
         var chain = new List<object>();
@@ -248,6 +273,7 @@ public sealed class SyntheticSearchPilotTests
             synthesisReason = (error as TimelineFactInformationSynthesisException)?.Reason?.ToString(), chain };
     }
 
+    /// <summary>Checks that nested provider text is removed while recognized schema flags remain.</summary>
     [Fact]
     public void DiagnosticsDoNotPersistProviderMessages()
     {
@@ -259,6 +285,7 @@ public sealed class SyntheticSearchPilotTests
         Assert.True(parsed.RootElement.GetProperty("chain")[1].GetProperty("mentionsUuid").GetBoolean());
     }
 
+    /// <summary>Uses real SDK parsing to distinguish opaque metadata from an inadmissible reasoning output shape.</summary>
     [Theory]
     [InlineData(false, "minimal")]
     [InlineData(true, "minimal")]
@@ -295,10 +322,19 @@ public sealed class SyntheticSearchPilotTests
         Assert.False(schema.GetProperty("schema").GetProperty("additionalProperties").GetBoolean());
     }
 
+    /// <summary>Serves a synthetic tool turn or final result without contacting the SDK's external endpoint.</summary>
+    /// <param name="toolTurn">Whether to return retrieval before the final answer.</param>
+    /// <param name="factId">Fixture fact the tool-backed reply cites.</param>
+    /// <param name="variant">Optional wire extension applied to the tool response.</param>
     private sealed class OfflineSearchTransport(bool toolTurn, Guid factId, string variant) : HttpMessageHandler
     {
+        /// <summary>Gets the number of requests observed by the fake transport.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Gets the latest request body detached from its parser.</summary>
         public JsonElement Request { get; private set; }
+
+        /// <summary>Records the outgoing schema and returns a provider-shaped response for the selected variant.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -351,9 +387,14 @@ public sealed class SyntheticSearchPilotTests
         }
     }
 
+    /// <summary>Supplies a deterministic vector or failure without performing external embedding work.</summary>
+    /// <param name="fail">Whether the search must fall back to lexical retrieval.</param>
     private sealed class FixtureEmbeddings(bool fail) : ICustomEmbeddingClient
     {
+        /// <summary>Gets the number of embedding requests not canceled at entry.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Checks cancellation before returning the fixed vector or the synthetic provider error.</summary>
         public Task<float[]> EmbedAsync(string input, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
@@ -362,27 +403,53 @@ public sealed class SyntheticSearchPilotTests
                 : Task.FromResult(Vector());
         }
     }
-    private static float[] Vector() { var vector = new float[1536]; vector[0] = 1; return vector; }
 
+    /// <summary>Creates a fresh unit vector of the expected embedding dimension.</summary>
+    private static float[] Vector()
+    {
+        var vector = new float[1536];
+        vector[0] = 1;
+        return vector;
+    }
+
+    /// <summary>Seeds one isolated in-memory project and controlled evidence for a corpus case.</summary>
     private sealed class Fixture : IAsyncDisposable
     {
         private readonly string name = Guid.NewGuid().ToString();
         private readonly InMemoryDatabaseRoot root = new();
+
+        /// <summary>Gets the context used by the public retrieval and evidence queries.</summary>
         public ProjectTimelineDbContext Db { get; }
+
+        /// <summary>Gets the synthetic owner used by the fixture's scoped operations.</summary>
         public User Actor { get; } = new() { Email = "pilot@example.test", DisplayName = "Synthetic", PasswordHash = "fixture-only" };
+
+        /// <summary>Gets the project selected for the search operation.</summary>
         public Project Project { get; } = new() { Code = "ORBIT", Name = "Synthetic Orbit" };
+
+        /// <summary>Gets the selected timeline used to identify in-scope evidence.</summary>
         public Timeline Timeline { get; } = new() { Code = "MAIN", Name = "Synthetic Main" };
+
+        /// <summary>Gets the mapping from corpus IDs to stored fact IDs.</summary>
         public Dictionary<string, Guid> Map { get; } = new();
+
+        /// <summary>Creates an isolated store using the test vector mapping.</summary>
         private Fixture() => Db = new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
             .UseInMemoryDatabase(name, root)
             .ReplaceService<IModelCustomizer, TimelineFactHybridSearchTests.VectorModelCustomizer>().Options);
+
+        /// <summary>Opens a second context to seed deliberate negative states and vectors in the same fixture.</summary>
         private DbContext Raw() => new(new DbContextOptionsBuilder().UseInMemoryDatabase(name, root).UseModel(Db.Model).Options);
+
+        /// <summary>Uses the real accept service for provenance before arranging per-case status and scope controls.</summary>
         public static async Task<Fixture> Create(EvaluationScenario row)
         {
             var f = new Fixture();
             var role = new UserRole { RoleName = "User" };
-            f.Actor.UserRole = role; f.Actor.IDUserRole = role.Id;
-            f.Project.OwnerId = f.Actor.Id; f.Timeline.ProjectId = f.Project.Id;
+            f.Actor.UserRole = role;
+            f.Actor.IDUserRole = role.Id;
+            f.Project.OwnerId = f.Actor.Id;
+            f.Timeline.ProjectId = f.Project.Id;
             f.Db.AddRange(role, f.Actor, f.Project, f.Timeline);
             await f.Db.SaveChangesAsync();
             foreach (var source in row.Input!.Value.GetProperty("facts").EnumerateArray())
@@ -417,6 +484,8 @@ public sealed class SyntheticSearchPilotTests
             f.Db.ChangeTracker.Clear();
             return f;
         }
+
+        /// <summary>Compares the effective query with corpus facts that are accepted, valid, and in the selected project.</summary>
         public async Task Check(EvaluationScenario row)
         {
             var effective = await TimelineFactEvidence.Effective(Db, Timeline.Id).Select(x => x.Id).ToArrayAsync();
@@ -426,6 +495,8 @@ public sealed class SyntheticSearchPilotTests
                 .Select(x => Map[x.GetProperty("id").GetString()!]).Order().ToArray();
             Assert.Equal(expected, effective.Order().ToArray());
         }
+
+        /// <summary>Serializes stable, untracked row projections so each search can be checked for writes.</summary>
         public async Task<string> Snapshot() => JsonSerializer.Serialize(new
         {
             facts = (await Db.TimelineFacts.AsNoTracking().ToArrayAsync()).OrderBy(x => x.Id)
@@ -442,6 +513,8 @@ public sealed class SyntheticSearchPilotTests
             proposals = (await Db.TimelineFactProposals.AsNoTracking().ToArrayAsync()).OrderBy(x => x.Id)
                 .Select(x => new { x.Id, x.EntryId, x.Status, x.SourceFingerprint })
         });
+
+        /// <summary>Releases the fixture's in-memory context.</summary>
         public ValueTask DisposeAsync() => Db.DisposeAsync();
     }
 }

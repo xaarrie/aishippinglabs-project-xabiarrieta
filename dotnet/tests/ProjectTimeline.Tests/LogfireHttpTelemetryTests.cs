@@ -19,14 +19,23 @@ using static ProjectTimeline.Tests.LogfireTelemetryTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks HTTP and agent span parentage, sampling, and privacy in the final offline OTLP export.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class LogfireHttpTelemetryTests
 {
+    /// <summary>Marks HTTP request and activity data that must never be exported.</summary>
     private const string Secret = "PRIVATE_HTTP_PAYLOAD_SENTINEL";
+
+    /// <summary>Marks agent data whose disclosure is controlled separately from HTTP sanitization.</summary>
     private const string AgentContent = "DISCLOSED_AGENT_CONTENT_SENTINEL";
+
+    /// <summary>Provides a valid trace ID for the incoming W3C context controls.</summary>
     private const string Trace = "12345678901234567890123456789012";
+
+    /// <summary>Provides the expected remote parent span ID in a valid incoming context.</summary>
     private const string Parent = "1234567890123456";
 
+    /// <summary>Checks that HTTP, session, and SDK spans form a coherent hierarchy with or without a valid remote parent.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("00-12345678901234567890123456789012-1234567890123456-01")]
@@ -58,10 +67,14 @@ public sealed class LogfireHttpTelemetryTests
             Assert.Equal(Trace, Convert.ToHexString(Messages(root, 1).Single()).ToLowerInvariant());
             Assert.Equal(Parent, Convert.ToHexString(Messages(root, 4).Single()).ToLowerInvariant());
         }
-        else Assert.Empty(Messages(root, 4));
+        else
+            Assert.Empty(Messages(root, 4));
+
+
         AssertSafe(app, spans);
     }
 
+    /// <summary>Checks that the request still runs while an unsampled remote parent suppresses the entire export.</summary>
     [Fact]
     public async Task Incoming_unsampled_HTTP_parent_exports_nothing_including_session()
     {
@@ -73,6 +86,7 @@ public sealed class LogfireHttpTelemetryTests
         Assert.Empty(app.Transport.Bodies);
     }
 
+    /// <summary>Checks that an unconfigured host runs the agent without a tracer provider or exporter traffic.</summary>
     [Fact]
     public async Task No_configuration_leaves_HTTP_and_agent_unexported()
     {
@@ -83,6 +97,7 @@ public sealed class LogfireHttpTelemetryTests
         Assert.Empty(app.Transport.Bodies);
     }
 
+    /// <summary>Checks that HTTP sanitization and suppression still apply when agent content capture is enabled.</summary>
     [Theory]
     [InlineData("normal", false)]
     [InlineData("error", false)]
@@ -99,7 +114,9 @@ public sealed class LogfireHttpTelemetryTests
         using var app = await Fixture.Start(scenario: scenario, capture: capture);
         if (scenario == "error")
             await Assert.ThrowsAsync<InvalidOperationException>(() => app.Send());
-        else await app.Send();
+        else
+            await app.Send();
+
         var spans = app.Flush();
         Assert.Contains(spans, span => Name(span) == "agent.harness.run");
         Assert.Contains(spans, span => Name(span) == "agent.session");
@@ -114,8 +131,10 @@ public sealed class LogfireHttpTelemetryTests
         AssertSafe(app, spans);
     }
 
+    /// <summary>Reads the OTLP span name from the wire field.</summary>
     private static string Name(byte[] span) => Text(span, 5);
 
+    /// <summary>Decodes exported string and integer attributes for allowlist comparisons.</summary>
     private static Dictionary<string, string> Tags(byte[] span) => Messages(span, 9).ToDictionary(
         tag => Text(tag, 1), tag =>
         {
@@ -124,6 +143,7 @@ public sealed class LogfireHttpTelemetryTests
             return value[0] == 10 ? Text(value, 1) : ReadInteger(value).ToString();
         });
 
+    /// <summary>Reads the small integer values used by this fixture's OTLP attributes.</summary>
     private static int ReadInteger(byte[] value)
     {
         Assert.Equal(24, value[0]);
@@ -132,6 +152,7 @@ public sealed class LogfireHttpTelemetryTests
         return result;
     }
 
+    /// <summary>Checks raw exports for payload leaks and decoded spans for unapproved fields or values.</summary>
     private static void AssertSafe(Fixture app, byte[][] spans)
     {
         Assert.NotEmpty(app.Transport.Bodies);
@@ -169,14 +190,28 @@ public sealed class LogfireHttpTelemetryTests
         }
     }
 
+    /// <summary>Runs the real HTTP and agent pipeline in memory with a controlled exporter and SDK client.</summary>
+    /// <param name="host">Started test host.</param>
+    /// <param name="transport">Offline OTLP sink.</param>
+    /// <param name="chat">Offline agent chat probe.</param>
+    /// <param name="hostingListener">Listener that observes HTTP activity completion.</param>
+    /// <param name="stopped">Signal released when the hosting activity stops.</param>
     private sealed class Fixture(IHost host, Transport transport, Chat chat, ActivityListener hostingListener,
         TaskCompletionSource stopped) : IDisposable
     {
+        /// <summary>Gets the host that owns the tracer registration and test server.</summary>
         public IHost Host { get; } = host;
+
+        /// <summary>Gets the handler that records serialized exporter requests.</summary>
         public Transport Transport { get; } = transport;
+
+        /// <summary>Gets the chat probe that observes invocation and activity sampling.</summary>
         public Chat Chat { get; } = chat;
+
+        /// <summary>Gets whether agent content disclosure is configured.</summary>
         public bool Capture { get; init; }
 
+        /// <summary>Builds the fixture with an optionally contaminated endpoint and a sealed export transport.</summary>
         public static async Task<Fixture> Start(bool enabled = true, string scenario = "normal", bool capture = false)
         {
             // Model the real host's local, unrecorded HTTP activity without sampling it on.
@@ -238,8 +273,10 @@ public sealed class LogfireHttpTelemetryTests
             return new Fixture(host, transport, chat, hostingListener, stopped) { Scenario = scenario, Capture = capture };
         }
 
+        /// <summary>Gets the control that selects request method and activity contamination.</summary>
         private string Scenario { get; init; } = "normal";
 
+        /// <summary>Sends a request with synthetic private fields and waits for the hosting activity to stop.</summary>
         public async Task Send(string? traceparent = null)
         {
             using var client = Host.GetTestClient();
@@ -264,6 +301,7 @@ public sealed class LogfireHttpTelemetryTests
             }
         }
 
+        /// <summary>Flushes the provider and flattens the exported OTLP resource and scope envelopes to spans.</summary>
         public byte[][] Flush()
         {
             Assert.True(Host.Services.GetRequiredService<TracerProvider>().ForceFlush(10_000));
@@ -271,6 +309,7 @@ public sealed class LogfireHttpTelemetryTests
                 .SelectMany(resource => Messages(resource, 2)).SelectMany(scope => Messages(scope, 2)).ToArray();
         }
 
+        /// <summary>Releases the host, activity listener, and fake export transport.</summary>
         public void Dispose()
         {
             Host.Dispose();
@@ -279,10 +318,13 @@ public sealed class LogfireHttpTelemetryTests
         }
     }
 
+    /// <summary>Supplies a fixed agent response and records whether the active span was sampled.</summary>
     private sealed class Chat : IChatClient
     {
         public int Calls;
         public bool Recorded;
+
+        /// <summary>Records activity state at invocation and places the agent sentinel in the synthetic reply.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -291,17 +333,29 @@ public sealed class LogfireHttpTelemetryTests
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, AgentContent))
                 { ModelId = AgentContent, Usage = new() { InputTokenCount = 1, OutputTokenCount = 1, TotalTokenCount = 2 } });
         }
+
+        /// <summary>Rejects streaming because the HTTP test uses a complete reply.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no additional transport services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the chat probe owns no external resources.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Terminates export requests in memory without contacting the configured endpoint.</summary>
     private sealed class Transport : HttpMessageHandler
     {
+        /// <summary>Gets the exported protobuf bodies for wire-level checks.</summary>
         public ConcurrentQueue<byte[]> Bodies { get; } = new();
+
+        /// <summary>Handles synchronous exporter sends using the shared capture path.</summary>
         protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) =>
             SendAsync(request, cancellationToken).GetAwaiter().GetResult();
+
+        /// <summary>Records the serialized body and acknowledges the export offline.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Bodies.Enqueue(await request.Content!.ReadAsByteArrayAsync(cancellationToken));

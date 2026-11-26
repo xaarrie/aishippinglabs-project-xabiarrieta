@@ -7,10 +7,12 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Exercises the live optimizer's clarification flow independently of proposal persistence.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 [Trait("Category", "LiveModel")]
 public sealed class TimelineFactOptimizationLiveModelTests
 {
+    /// <summary>Checks that uncertain ownership does not invalidate a fact until a clarification supports a grounded replacement.</summary>
     [LiveModelFact]
     public async Task Ambiguous_conflict_requires_clarification_then_proposes_supported_replacement_without_writes()
     {
@@ -25,6 +27,7 @@ public sealed class TimelineFactOptimizationLiveModelTests
         var revision = f.Timeline.FactRevision;
         var proposals = await f.Db.TimelineFactProposals.CountAsync();
         var first = await planner.PlanAsync();
+
         Assert.Empty(first.Draft.Invalidations); // No newest-wins rule for an undecided change.
         Assert.Contains(first.Draft.Questions, q => string.IsNullOrWhiteSpace(q.Answer)
             && FactAgentLiveAssertions.Matches(q.Question, "(?:Liam|Nora|Atlas)")
@@ -48,6 +51,7 @@ public sealed class TimelineFactOptimizationLiveModelTests
         revision = f.Timeline.FactRevision;
         proposals = await f.Db.TimelineFactProposals.CountAsync();
         var clarified = await planner.PlanAsync(stored.Id, answers);
+
         var invalidation = Assert.Single(clarified.Draft.Invalidations);
         Assert.Equal(old.Id, invalidation.FactId);
         Assert.False(string.IsNullOrWhiteSpace(invalidation.Reason));
@@ -66,6 +70,7 @@ public sealed class TimelineFactOptimizationLiveModelTests
         Assert.Equal(stored.Id, clarified.PreviousProposalId);
         await AssertReadOnlyAsync(proposals, revision);
 
+        // Verify durable state as well as the change tracker after each planning phase.
         async Task AssertReadOnlyAsync(int expectedProposals, long expectedRevision)
         {
             Assert.False(f.Db.ChangeTracker.HasChanges());

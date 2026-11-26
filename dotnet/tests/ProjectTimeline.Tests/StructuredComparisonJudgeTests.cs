@@ -12,9 +12,11 @@ using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks the comparison judge's typed contract, offline SDK behavior, privacy, and ownership boundaries.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class StructuredComparisonJudgeTests
 {
+    /// <summary>Checks that the judge assembly owns its contract without depending on evaluation or business logic.</summary>
     [Fact]
     public void Comparison_execution_and_contract_live_in_judges_assembly()
     {
@@ -31,6 +33,7 @@ public sealed class StructuredComparisonJudgeTests
             property.PropertyType == typeof(JsonElement) || property.PropertyType == typeof(object));
     }
 
+    /// <summary>Walks nested DTOs and generic arguments to rule out opaque JSON and object-valued evidence.</summary>
     [Fact]
     public void All_comparison_dto_graphs_are_closed_and_contain_no_json_or_object_values()
     {
@@ -49,7 +52,10 @@ public sealed class StructuredComparisonJudgeTests
             Assert.NotEqual(typeof(object), type);
             Assert.NotEqual(typeof(JsonElement), type);
             Assert.False(typeof(System.Text.Json.Nodes.JsonNode).IsAssignableFrom(type));
-            if (!seen.Add(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive || type.IsEnum) continue;
+
+            // Closed scalar leaves and previously visited types do not need further traversal.
+            if (!seen.Add(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive || type.IsEnum)
+                continue;
             if (type.IsGenericType)
             {
                 foreach (var argument in type.GetGenericArguments()) pending.Push(argument);
@@ -59,6 +65,7 @@ public sealed class StructuredComparisonJudgeTests
         }
     }
 
+    /// <summary>Checks that extraction and validation preserve their distinct response shapes and cited source spans.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -85,6 +92,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal(1, chat.Calls);
     }
 
+    /// <summary>Uses multibyte text to pin the inclusive request limit to UTF-8 bytes, not characters.</summary>
     [Theory]
     [InlineData(786432, true)]
     [InlineData(786433, false)]
@@ -101,6 +109,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal(allowed ? 1 : 0, chat.Calls);
     }
 
+    /// <summary>Compares the actual user message to the original search evidence without renaming or filling fields.</summary>
     [Fact]
     public async Task Search_wire_preserves_original_names_nulls_and_values()
     {
@@ -114,6 +123,7 @@ public sealed class StructuredComparisonJudgeTests
             System.Text.Json.Nodes.JsonNode.Parse(json), System.Text.Json.Nodes.JsonNode.Parse(Assert.Single(chat.Messages!).Text!)));
     }
 
+    /// <summary>Requires an unrecognized nested evidence field to fail without invoking the provider.</summary>
     [Fact]
     public async Task Unsupported_search_evidence_rejects_before_provider()
     {
@@ -125,23 +135,47 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal(0, chat.Calls);
     }
 
+    /// <summary>Provides an admitted verdict for success paths and one-field mutations.</summary>
     private const string Valid = "{\"Rating\":\"Good\",\"Explanation\":\"Grounded in captured evidence.\"}";
+
+    /// <summary>Marks synthetic provider credentials and diagnostics that must not enter outputs or spans.</summary>
     private const string ProviderCanary = "JUDGE_PROVIDER_PRIVATE";
+
+    /// <summary>Captures judge requests and tracks borrowed-client disposal.</summary>
+    /// <param name="response">Supplies the response or failure for the given cancellation token.</param>
     private sealed class Chat(Func<CancellationToken, Task<ChatResponse>> response) : IChatClient
     {
         public int Calls;
         public int DisposeCalls;
         public ChatOptions? Options;
         public ChatMessage[]? Messages;
+
+        /// <summary>Records the submitted message and options before running the response script.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
-        { Calls++; Options = options; Messages = messages.ToArray(); return response(cancellationToken); }
+        {
+            Calls++;
+            Options = options;
+            Messages = messages.ToArray();
+            return response(cancellationToken);
+        }
+
+        /// <summary>Rejects streaming because verdict admission handles complete responses.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no optional chat services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Records disposal so tests can observe premature release by a judge.</summary>
         public void Dispose() => DisposeCalls++;
     }
+
+    /// <summary>Wraps verdict text in a normally completed assistant response.</summary>
     private static ChatResponse Response(string text = Valid) => new(new ChatMessage(ChatRole.Assistant, text)) { FinishReason = ChatFinishReason.Stop };
+
+    /// <summary>Gets a fresh evidence payload with recognizable privacy markers.</summary>
     private static JsonElement Input => JsonSerializer.SerializeToElement(new { Question = "What is captured?", Response = new { Content = "CAPTURED_ONLY" } });
 
+    /// <summary>Pins both accepted labels and verifies the rationale survives parsing.</summary>
     [Theory]
     [InlineData("Good", EvaluationRating.Good)]
     [InlineData("Bad", EvaluationRating.Bad)]
@@ -152,6 +186,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal("Grounded.", result.Explanation);
     }
 
+    /// <summary>Requires exact labels, a nonblank rationale, and no duplicate or extra properties.</summary>
     [Theory]
     [InlineData("{}")]
     [InlineData("{\"Rating\":\"good\",\"Explanation\":\"Reason\"}")]
@@ -166,6 +201,7 @@ public sealed class StructuredComparisonJudgeTests
     public void Typed_contract_rejects_unknown_null_duplicate_and_wrong_enums(string json) =>
         Assert.Equal("ResponseSchema", Assert.Throws<ComparisonJudgeException>(() => ComparisonJudgment.Parse(json)).ReasonCode);
 
+    /// <summary>Distinguishes safe transport and admission diagnostics from completed verdicts.</summary>
     [Theory]
     [InlineData("schema", "ResponseSchema")]
     [InlineData("refusal", "ResponseRefused")]
@@ -190,36 +226,42 @@ public sealed class StructuredComparisonJudgeTests
         var chat = new Chat(_ => mutation == "provider" ? throw new InvalidOperationException("PRIVATE_PROVIDER_PAYLOAD") : Task.FromResult(response));
         using var judge = new StructuredComparisonJudge(chat, "Judge captured evidence.");
         var error = await Assert.ThrowsAsync<ComparisonJudgeException>(() => judge.JudgeAsync(Input));
-        Assert.Equal(code, error.ReasonCode); Assert.Null(error.InnerException);
-        Assert.DoesNotContain("PRIVATE_PROVIDER_PAYLOAD", error.ToString()); Assert.Equal(1, chat.Calls);
+
+        Assert.Equal(code, error.ReasonCode);
+        Assert.Null(error.InnerException);
+        Assert.DoesNotContain("PRIVATE_PROVIDER_PAYLOAD", error.ToString());
+        Assert.Equal(1, chat.Calls);
     }
 
+    /// <summary>Serializes provider shape with independently configurable finish, refusal, and answer fields.</summary>
     private static string WireResponse(string finish = "stop", string? refusal = null, string content = Valid) => JsonSerializer.Serialize(new
     {
         id = "offline", model = "chosen-model", created = 0,
         choices = new[] { new { index = 0, finish_reason = finish, message = new { role = "assistant", content, refusal } } }
     });
+
+    /// <summary>Simulates native completion, failed HTTP status, or thrown transport error without network requests.</summary>
+    /// <param name="finish">Native finish reason for a successful HTTP reply.</param>
+    /// <param name="refusal">Optional native refusal text.</param>
+    /// <param name="status">HTTP status returned when not throwing.</param>
+    /// <param name="throwHttp">Whether to throw instead of returning a response.</param>
     private sealed class Wire(string finish, string? refusal, int status, bool throwHttp = false) : HttpMessageHandler
     {
         public int Calls;
         public int DisposeCalls;
         public string? Body;
+
+        /// <summary>Captures the request and returns or throws the selected provider outcome.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Calls++; Body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            Calls++;
+            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
             if (throwHttp) throw new HttpRequestException(ProviderCanary + "_MESSAGE");
             return new((HttpStatusCode)status) { Content = new StringContent(status == 200 ? WireResponse(finish, refusal)
                 : JsonSerializer.Serialize(new { error = new { message = ProviderCanary + "_BODY" } }), Encoding.UTF8, "application/json") };
         }
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) DisposeCalls++;
-            base.Dispose(disposing);
-        }
-    }
-    private sealed class Transport(HttpMessageHandler handler) : HttpClient(handler)
-    {
-        public int DisposeCalls;
+
+        /// <summary>Records explicit handler disposal before running normal cleanup.</summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing) DisposeCalls++;
@@ -227,12 +269,28 @@ public sealed class StructuredComparisonJudgeTests
         }
     }
 
+    /// <summary>Tracks disposal of the caller-owned HTTP client separately from its handler.</summary>
+    /// <param name="handler">Offline handler the client normally owns.</param>
+    private sealed class Transport(HttpMessageHandler handler) : HttpClient(handler)
+    {
+        public int DisposeCalls;
+
+        /// <summary>Records explicit client disposal before running normal cleanup.</summary>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) DisposeCalls++;
+            base.Dispose(disposing);
+        }
+    }
+
+    /// <summary>Flattens exposed activity fields, including event and link tags, for privacy assertions.</summary>
     private static string TelemetryPayload(Activity activity) => string.Join("|",
         new[] { activity.OperationName, activity.DisplayName, activity.StatusDescription }
             .Concat(activity.TagObjects.Select(tag => $"{tag.Key}={tag.Value}"))
             .Concat(activity.Events.SelectMany(ev => new[] { ev.Name }.Concat(ev.Tags.Select(tag => $"{tag.Key}={tag.Value}"))))
             .Concat(activity.Links.SelectMany(link => link.Tags?.Select(tag => $"{tag.Key}={tag.Value}") ?? [])));
 
+    /// <summary>Checks that the wire request has no tool selection and carries only the expected user evidence.</summary>
     private static void AssertCapturedToolFreeRequest(Wire wire)
     {
         using var document = JsonDocument.Parse(wire.Body!);
@@ -243,6 +301,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal(Input.GetRawText(), user.GetProperty("content").GetString());
     }
 
+    /// <summary>Requires either the exact fixture verdict or the sanitized provider-failure diagnostic.</summary>
     private static async Task AssertJudgmentOutcome(StructuredComparisonJudge judge, bool fail)
     {
         if (!fail) Assert.Equal(ComparisonJudgment.Parse(Valid), await judge.JudgeAsync(Input));
@@ -256,6 +315,7 @@ public sealed class StructuredComparisonJudgeTests
         }
     }
 
+    /// <summary>Uses the real SDK to check strict schema, no tools, and exactly one request regardless of admission outcome.</summary>
     [Theory]
     [InlineData("stop", null, 200, null)]
     [InlineData("length", null, 200, "ResponseTruncated")]
@@ -286,6 +346,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.False(document.RootElement.TryGetProperty("tools", out _));
     }
 
+    /// <summary>Checks both HTTP failure paths retain an error span without private provider or caller text.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -319,6 +380,7 @@ public sealed class StructuredComparisonJudgeTests
         });
     }
 
+    /// <summary>Reuses a caller-supplied chat client across judges after both successful and failed calls.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -341,6 +403,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal(0, chat.DisposeCalls);
     }
 
+    /// <summary>Checks that disposing a factory-created judge leaves the supplied HTTP client and handler usable.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -370,6 +433,7 @@ public sealed class StructuredComparisonJudgeTests
         // This observes borrowed resources, not disposal of the factory's private SDK client.
     }
 
+    /// <summary>Checks timeout, pre-cancellation, and input and response limits with no unnecessary provider requests.</summary>
     [Fact]
     public async Task Cancellation_input_and_timeout_bounds_prevent_unbounded_or_unnecessary_calls()
     {
@@ -391,6 +455,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.Equal("ResponseLimit", Assert.Throws<ComparisonJudgeException>(() => ComparisonJudgment.Parse(new string('x', 16385))).ReasonCode);
     }
 
+    /// <summary>Checks captured spans for evidence, verdict, and raw error leaks under success and failure.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -415,6 +480,7 @@ public sealed class StructuredComparisonJudgeTests
         Assert.DoesNotContain("Grounded in captured evidence.", text);
     }
 
+    /// <summary>Checks successive judge calls use one fresh evidence message, no tools, and a JSON response contract.</summary>
     [Fact]
     public async Task Adapter_makes_isolated_tool_free_strict_calls()
     {

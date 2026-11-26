@@ -3,9 +3,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
-// Retained live-execution safeguards; rewrite-specific semantic oracles are retired.
+/// <summary>Covers retained live-execution safeguards, not the retired rewrite-specific oracles.</summary>
 public sealed class EvaluationOracleTests
 {
+    /// <summary>Checks exact opt-in matching and the diagnostic for missing credentials using only injected values.</summary>
     [Theory]
     [InlineData(null, false)]
     [InlineData("0", false)]

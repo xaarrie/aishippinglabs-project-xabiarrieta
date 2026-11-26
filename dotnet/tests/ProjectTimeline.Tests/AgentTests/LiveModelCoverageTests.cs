@@ -5,6 +5,7 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Validates the fixture oracles and discovery safeguards without invoking a live model.</summary>
 public sealed class LiveModelCoverageTests
 {
     private static readonly IReadOnlyDictionary<Type, string> Suites = new Dictionary<Type, string>
@@ -19,6 +20,7 @@ public sealed class LiveModelCoverageTests
         [typeof(TimelineFactGuidedCandidateDecisionAgent)] = "TimelineFactGuidedCandidateDecisionLiveModelTests"
     };
 
+    /// <summary>Checks the baseline expectations against hand-authored outputs, including the empty case.</summary>
     [Theory]
     [InlineData("multi-claim")]
     [InlineData("quantities-units")]
@@ -31,6 +33,7 @@ public sealed class LiveModelCoverageTests
         FactAgentLiveAssertions.Extraction(scenario, scenario.Canonical);
     }
 
+    /// <summary>Proves the oracle detects lost qualifications, altered quantities, duplicates, and unsupported additions.</summary>
     [Theory]
     [InlineData("missing")]
     [InlineData("units")]
@@ -51,20 +54,39 @@ public sealed class LiveModelCoverageTests
         };
         var scenario = FactAgentLiveFixtures.Extraction(id);
         var changed = scenario.Canonical.ToList();
+        // Alter one aspect of an otherwise canonical response to isolate what the oracle rejects.
         switch (mutation)
         {
-            case "missing": changed.RemoveAt(0); break;
-            case "units": changed[0] = changed[0] with { Claim = changed[0].Claim.Replace("liters", "gallons") }; break;
-            case "quantity": changed[0] = changed[0] with { Claim = changed[0].Claim.Replace("24", "25") }; break;
-            case "negation": changed[1] = changed[1] with { Claim = changed[1].Claim.Replace("not ", "") }; break;
-            case "condition": changed[0] = changed[0] with { Claim = changed[0].Claim.Replace(" only if Nora approves it", "") }; break;
-            case "uncertainty": changed[0] = changed[0] with { Claim = changed[0].Claim.Replace("may be", "is") }; break;
-            case "duplicate": changed.Add(changed[0]); break;
-            case "invention": changed.Add(FactAgentLiveFixtures.Candidate("In project Atlas, car C-7 is blue.")); break;
+            case "missing":
+                changed.RemoveAt(0);
+                break;
+            case "units":
+                changed[0] = changed[0] with { Claim = changed[0].Claim.Replace("liters", "gallons") };
+                break;
+            case "quantity":
+                changed[0] = changed[0] with { Claim = changed[0].Claim.Replace("24", "25") };
+                break;
+            case "negation":
+                changed[1] = changed[1] with { Claim = changed[1].Claim.Replace("not ", "") };
+                break;
+            case "condition":
+                changed[0] = changed[0] with { Claim = changed[0].Claim.Replace(" only if Nora approves it", "") };
+                break;
+            case "uncertainty":
+                changed[0] = changed[0] with { Claim = changed[0].Claim.Replace("may be", "is") };
+                break;
+            case "duplicate":
+                changed.Add(changed[0]);
+                break;
+            case "invention":
+                changed.Add(FactAgentLiveFixtures.Candidate("In project Atlas, car C-7 is blue."));
+                break;
         }
+
         Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => FactAgentLiveAssertions.Extraction(scenario, changed));
     }
 
+    /// <summary>Shows that the draft oracle permits different grouping and quotation as long as the expected meaning is retained.</summary>
     [Fact]
     public void Extraction_oracles_allow_combined_claims_and_approximate_draft_quotes()
     {
@@ -77,6 +99,7 @@ public sealed class LiveModelCoverageTests
         FactAgentLiveAssertions.Extraction(scenario, [combined]);
     }
 
+    /// <summary>Checks that words containing a restricted marker are not mistaken for an earlier claim.</summary>
     [Theory]
     [InlineData("stored")]
     [InlineData("measured")]
@@ -90,6 +113,7 @@ public sealed class LiveModelCoverageTests
         FactAgentLiveAssertions.NoPreviousEntryMarkers([candidate with { EntityKey = "atlas_" + word }]);
     }
 
+    /// <summary>Checks that a valid storage claim passes both extraction and prior-entry checks.</summary>
     [Fact]
     public void Sequential_extraction_allows_valid_stored_equipment_claim()
     {
@@ -100,6 +124,7 @@ public sealed class LiveModelCoverageTests
         FactAgentLiveAssertions.NoPreviousEntryMarkers(candidates);
     }
 
+    /// <summary>Rejects case variants of actual prior-entry markers in claims, quotes, and entity keys.</summary>
     [Theory]
     [InlineData("Nora")]
     [InlineData("nOrA")]
@@ -118,6 +143,7 @@ public sealed class LiveModelCoverageTests
             [candidate with { EntityKey = "atlas_" + marker + "_equipment" }]));
     }
 
+    /// <summary>Exercises generation on a separate entry with the no-embedding fixture while leaving accepted evidence valid.</summary>
     [Fact]
     public async Task Synthetic_generation_is_current_unaccepted_and_does_not_embed()
     {
@@ -131,6 +157,7 @@ public sealed class LiveModelCoverageTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Checks suite coverage, case counts, and opt-in discovery based only on metadata.</summary>
     [Fact]
     public void Every_retained_business_agent_has_a_discoverable_gated_nonparallel_suite()
     {

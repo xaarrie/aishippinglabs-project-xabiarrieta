@@ -6,10 +6,11 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
-// Scripted responses verify prompt wiring and contracts, not model semantic quality.
+/// <summary>Uses scripted responses to verify prompt wiring, not the semantic quality of model answers.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class SearchEntriesPromptContractTests
 {
+    /// <summary>Pins instructions that distinguish informational questions from requests to mutate data.</summary>
     [Theory]
     [InlineData("are informational, including descriptions of CRUD or merge behavior")]
     [InlineData("not requests to execute changes")]
@@ -25,6 +26,7 @@ public sealed class SearchEntriesPromptContractTests
             ? Regex.Replace(planning, @"\s+", " ") : planning);
     }
 
+    /// <summary>Pins the evidence, entity fidelity, and partial-answer instructions used to ground synthesis.</summary>
     [Theory]
     [InlineData("evidence entails the exact entity, field")]
     [InlineData("relationship direction, actor, conditions, scope and modality")]
@@ -41,6 +43,7 @@ public sealed class SearchEntriesPromptContractTests
         Assert.Contains(contract, synthesis);
     }
 
+    /// <summary>Drives a search turn and a synthesis turn while capturing the instructions sent to both.</summary>
     private static async Task<(string Planning, string Synthesis)> CaptureInstructionsAsync()
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
@@ -67,6 +70,8 @@ public sealed class SearchEntriesPromptContractTests
             Assert.Equal(question, input.GetProperty("question").GetString());
             Assert.False(input.TryGetProperty("matches", out _));
             Assert.False(input.TryGetProperty("sources", out _));
+
+            // Begin without preloaded evidence; the first turn must retrieve the fact through the advertised tool.
             if (turn == 1)
             {
                 Assert.DoesNotContain(messages, x => x.Role == ChatRole.Assistant || x.Role == ChatRole.Tool);
@@ -81,6 +86,8 @@ public sealed class SearchEntriesPromptContractTests
                 return new ChatResponse(new ChatMessage(ChatRole.Assistant,
                     [new FunctionCallContent("search-1", tool.Name, args)])) { FinishReason = ChatFinishReason.ToolCalls };
             }
+
+            // The second turn can cite the accepted fact only after its result is in the conversation.
             Assert.Equal(2, turn);
             var search = Assert.Single(messages.SelectMany(x => x.Contents).OfType<FunctionResultContent>(),
                 x => x.CallId == "search-1");
@@ -107,9 +114,14 @@ public sealed class SearchEntriesPromptContractTests
         return (instructions[0], instructions[1]);
     }
 
+    /// <summary>Adapts a turn-by-turn transcript script to the agent's injected chat interface.</summary>
+    /// <param name="script">Checks the current request and returns the corresponding response.</param>
     private sealed class ScriptChat(Func<int, IList<ChatMessage>, ChatOptions?, ChatResponse> script) : IChatClient
     {
+        /// <summary>Gets the number of scripted turns attempted.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Executes one scripted turn and attaches metadata expected by the real admission path.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -127,9 +139,15 @@ public sealed class SearchEntriesPromptContractTests
             response.ModelId = "gpt-4o-mini";
             return Task.FromResult(response);
         }
+
+        /// <summary>Rejects streaming because the fixture exercises complete tool and synthesis turns.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no services beyond the scripted chat interface.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because the script owns no transport to dispose.</summary>
         public void Dispose() { }
     }
 }

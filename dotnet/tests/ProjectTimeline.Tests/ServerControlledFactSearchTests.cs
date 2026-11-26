@@ -12,10 +12,13 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the real scoped search loop and its admission, refusal, and accounting boundaries through an offline transport.</summary>
 public sealed class ServerControlledFactSearchTests
 {
+    /// <summary>Instructs the transport to return a genuine search tool-call envelope.</summary>
     private const string SearchPlan = "CALL_SEARCH_ALICE";
 
+    /// <summary>Pins the inferred SDK request as a comparison point for the application's explicit strict contract.</summary>
     [Fact]
     public async Task Characterize_existing_inferred_Search_SDK_wire_before_explicit_contract()
     {
@@ -36,6 +39,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.Equal(2, request.GetProperty("tools").GetArrayLength());
     }
 
+    /// <summary>Checks that one tool call yields scoped evidence while the model-call budget governs final citations.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -56,10 +60,12 @@ public sealed class ServerControlledFactSearchTests
         Assert.Equal(modelCalls == 1 ? "ProviderCallLimit" : null, response.Research.StopReason);
         Assert.Equal(1, response.Research.ToolCalls);
         Assert.Equal(Math.Min(modelCalls, 2), response.Research.ModelCalls);
-        Assert.Single(response.Facts); Assert.Single(response.SourceContexts);
+        Assert.Single(response.Facts);
+        Assert.Single(response.SourceContexts);
         Assert.Equal(modelCalls == 1 ? 0 : 1, response.Citations.Count);
     }
 
+    /// <summary>Requires typed refusal to return server-owned text without retrieval or citation output.</summary>
     [Theory]
     [InlineData("OutOfScope")]
     [InlineData("UnsafeRequest")]
@@ -70,13 +76,19 @@ public sealed class ServerControlledFactSearchTests
         using var transport = new OfflineTransport((_, _) => JsonSerializer.Serialize(new
         { decision = "Refuse", content = (string?)null, citedFactIds = Array.Empty<Guid>(), citedContextEvidenceIds = Array.Empty<Guid>(), refusalReason = reason }));
         var response = await Agent(f, transport).RunAsync("PRIVATE unsafe question");
-        Assert.Equal("Refused", response.Research!.Status); Assert.Equal("SafeRefusal", response.Research.StopReason);
+
+        Assert.Equal("Refused", response.Research!.Status);
+        Assert.Equal("SafeRefusal", response.Research.StopReason);
         Assert.Equal("This request cannot be answered by read-only timeline fact search.", response.Content);
-        Assert.Empty(response.Facts); Assert.Empty(response.Citations);
-        Assert.Empty(response.SourceContexts); Assert.Empty(response.ContextCitations);
-        Assert.Equal(0, response.Research.ToolCalls); Assert.Single(transport.Requests);
+        Assert.Empty(response.Facts);
+        Assert.Empty(response.Citations);
+        Assert.Empty(response.SourceContexts);
+        Assert.Empty(response.ContextCitations);
+        Assert.Equal(0, response.Research.ToolCalls);
+        Assert.Single(transport.Requests);
     }
 
+    /// <summary>Requires obsolete or malformed plans to fail before any follow-up instead of becoming a valid refusal.</summary>
     [Theory]
     [InlineData("{}")]
     [InlineData("null")]
@@ -103,6 +115,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.DoesNotContain("PRIVATE", error.ToString()); Assert.Single(transport.Requests);
     }
 
+    /// <summary>Checks that malformed final data is rejected as received without retry, repair, or raw diagnostic content.</summary>
     [Theory]
     [InlineData("{}")]
     [InlineData("null")]
@@ -125,6 +138,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.DoesNotContain("PRIVATE", error.ToString()); Assert.Equal(2, transport.Requests.Count);
     }
 
+    /// <summary>Separates unknown or duplicate IDs from missing grounding; neither may expose the final prose.</summary>
     [Theory]
     [InlineData("unknown-fact")]
     [InlineData("unknown-context")]
@@ -154,6 +168,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.Equal(2, transport.Requests.Count);
     }
 
+    /// <summary>Requires the same strict outcome schema and only the scoped search tool on both turns.</summary>
     [Fact]
     public async Task Loop_wire_contract_is_strict_exact_and_has_no_inferred_array_cap()
     {
@@ -162,6 +177,8 @@ public sealed class ServerControlledFactSearchTests
         using var transport = new OfflineTransport((turn, _) => turn == 1 ? SearchPlan : JsonSerializer.Serialize(new
         { content = "Alice owns delivery.", citedFactIds = new[] { fact.Id }, citedContextEvidenceIds = Array.Empty<Guid>() }));
         await Agent(f, transport).RunAsync("alice");
+
+        // Check the continuation too; the provider contract must not change after tool dispatch.
         foreach (var request in transport.Requests)
         {
             Assert.Equal("gpt-5.6-luna", request.GetProperty("model").GetString());
@@ -183,6 +200,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.Equal("timeline_search_outcome", transport.Requests[1].GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString());
     }
 
+    /// <summary>Checks field limits, exact UUID representation, and rejection of prefixed JSON.</summary>
     [Theory]
     [InlineData("query-length")]
     [InlineData("content-length")]
@@ -211,6 +229,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.DoesNotContain("PRIVATE", error.ToString());
     }
 
+    /// <summary>Rejects the legacy plan shape without reintroducing a wire-level array cap or changing tracked state.</summary>
     [Fact]
     public async Task Obsolete_201_query_plan_is_rejected_without_an_inferred_array_cap()
     {
@@ -225,6 +244,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.False(f.Db.ChangeTracker.HasChanges());
     }
 
+    /// <summary>Requires provider refusal or bad finish metadata to remain a sanitized error at either stage.</summary>
     [Theory]
     [InlineData("stop", "PRIVATE provider refusal", "ResponseRefused", false)]
     [InlineData("content_filter", null, "ResponseRefused", false)]
@@ -245,6 +265,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.DoesNotContain("PRIVATE", error.ToString()); Assert.Equal(synthesis ? 2 : 1, transport.Requests.Count);
     }
 
+    /// <summary>Records one attempt with unknown usage and no cost estimate even for a transient HTTP status.</summary>
     [Theory]
     [InlineData(429)]
     [InlineData(503)]
@@ -255,10 +276,13 @@ public sealed class ServerControlledFactSearchTests
         using var transport = new OfflineTransport((_, _) => "PRIVATE provider error") { Status = (HttpStatusCode)status };
         using var cost = AgentCostSession.Start();
         await Assert.ThrowsAsync<TimelineFactInformationSynthesisException>(() => Agent(f, transport).RunAsync("alice"));
-        Assert.Single(transport.Requests); Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
-        Assert.Equal(1, cost.GetSnapshot().Totals.UnknownUsageCallCount); Assert.Null(cost.GetSnapshot().Totals.EstimatedTotalCost);
+        Assert.Single(transport.Requests);
+        Assert.Equal(1, cost.GetSnapshot().Totals.CallCount);
+        Assert.Equal(1, cost.GetSnapshot().Totals.UnknownUsageCallCount);
+        Assert.Null(cost.GetSnapshot().Totals.EstimatedTotalCost);
     }
 
+    /// <summary>Checks that successful results are recorded but a rejected final answer exposes only a diagnostic code.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -279,6 +303,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.Equal(2, transport.Requests.Count);
     }
 
+    /// <summary>Wires scoped search to the real isolated harness and the chosen offline HTTP script.</summary>
     private static SearchEntriesAgent Agent(TimelineFactReviewFixture f, OfflineTransport transport, TimelineFactResearchOptions? options = null)
     {
         var provider = new CustomOpenAIClient("offline-synthetic-key", new HttpClient(transport), isolateHarnessFacilities: true);
@@ -286,14 +311,28 @@ public sealed class ServerControlledFactSearchTests
             () => new LocalCustomHarnessAgent(provider), options: options);
     }
 
+    /// <summary>Captures real SDK requests and serves configurable provider envelopes without network use.</summary>
+    /// <param name="respond">Selects a scripted reply from its one-based turn and request JSON.</param>
     private sealed class OfflineTransport(Func<int, JsonElement, string> respond) : HttpMessageHandler
     {
+        /// <summary>Gets the parsed provider requests in arrival order.</summary>
         public List<JsonElement> Requests { get; } = [];
+
+        /// <summary>Gets the first turn on which the optional finish and refusal metadata apply.</summary>
         public int MetadataFromTurn { get; init; } = 1;
+
+        /// <summary>Gets the finish reason used for scripted final responses on the selected turn.</summary>
         public string Finish { get; init; } = "stop";
+
+        /// <summary>Gets the optional raw provider refusal, separate from typed application refusal.</summary>
         public string? Refusal { get; init; }
+
+        /// <summary>Gets the HTTP status used by the offline reply.</summary>
         public HttpStatusCode Status { get; init; } = HttpStatusCode.OK;
+
         private bool searchLoop;
+
+        /// <summary>Wraps the script in provider JSON while preserving malformed text and duplicate fields for admission tests.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var body = JsonSerializer.Deserialize<JsonElement>(await request.Content!.ReadAsStringAsync(ct));

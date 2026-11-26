@@ -9,9 +9,11 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Checks the isolated chat factory and project-tool behavior with an injected transport.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 public sealed class CustomOpenAIClientIsolationTests
 {
+    /// <summary>Pins constructor overloads that make isolation and offline transport injection explicit.</summary>
     [Fact]
     public void Factory_supports_explicit_isolation_and_credential_free_injected_transport()
     {
@@ -23,10 +25,12 @@ public sealed class CustomOpenAIClientIsolationTests
                 .SequenceEqual([typeof(bool)]));
     }
 
+    /// <summary>Requires a null injected client to fail rather than fall back to provider configuration.</summary>
     [Fact]
     public void Null_injected_transport_is_rejected_without_consulting_credentials()
         => Assert.Throws<ArgumentNullException>(() => new CustomOpenAIClient((IChatClient)null!, isolateHarnessFacilities: true));
 
+    /// <summary>Verifies both factory paths use the supplied client and the isolated harness exposes only the injected function.</summary>
     [Fact]
     public async Task All_factories_use_injected_transport_and_isolated_harness_has_only_explicit_tools()
     {
@@ -51,6 +55,7 @@ public sealed class CustomOpenAIClientIsolationTests
         Assert.DoesNotContain("SKILL.md", options.Instructions ?? "", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Checks that an isolated agent with no configured tools sends a tool-free request.</summary>
     [Fact]
     public async Task Local_harness_without_project_tools_does_not_advertise_web_search()
     {
@@ -67,6 +72,7 @@ public sealed class CustomOpenAIClientIsolationTests
         Assert.Empty(options.Tools ?? []);
     }
 
+    /// <summary>Checks that run overloads preserve explicit project-tool execution and evidence without adding hosted search.</summary>
     [Theory]
     [InlineData("text", false)]
     [InlineData("text", true)]
@@ -134,6 +140,8 @@ public sealed class CustomOpenAIClientIsolationTests
             Assert.DoesNotContain(options.Tools, supplied => supplied is HostedWebSearchTool);
             Assert.Equal(toolName, Assert.IsAssignableFrom<AIFunction>(Assert.Single(options.Tools)).Name);
         });
+
+        // Compare the transcript before and after execution, then check its corresponding notifications.
         Assert.Empty(transport.Messages[0].SelectMany(message => message.Contents).OfType<FunctionResultContent>());
         var result = Assert.Single(transport.Messages[1].SelectMany(message => message.Contents).OfType<FunctionResultContent>());
         Assert.Equal(callId, result.CallId);
@@ -147,8 +155,10 @@ public sealed class CustomOpenAIClientIsolationTests
         Assert.Equal(JsonSerializer.Serialize(expectedResult), JsonSerializer.Serialize(notification.Result));
     }
 
+    /// <summary>Represents the minimal response the typed overloads deserialize from the scripted wire result.</summary>
     public sealed class WireResult
     {
+        /// <summary>Gets or sets the message returned by the offline script.</summary>
         [JsonPropertyName("message")]
         public string Message { get; set; } = "";
     }

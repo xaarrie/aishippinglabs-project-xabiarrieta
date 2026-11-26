@@ -6,13 +6,16 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the search judge runner's reports, metric denominators, and failure handling without a live model.</summary>
 public sealed class SearchResponseJudgeRunnerTests
 {
+    /// <summary>Builds a prediction row with an independent human label, judge result, and execution status.</summary>
     private static SearchJudgePrediction Prediction(string human, string? judge, string status = "Success") => new(
         new("hash", "run", "scenario", 1), "Question", "Answer", JsonSerializer.SerializeToElement(new { }),
         JsonSerializer.SerializeToElement(Array.Empty<object>()), new(human, human == "Bad" ? "hallucination" : "", 1, DateTimeOffset.UnixEpoch),
         status, judge is null ? null : new("Grounded rationale", judge), status == "Error" ? "ResponseSchema" : null);
 
+    /// <summary>Pins the confusion matrix to Bad as the positive class and excludes failures from accuracy calculations.</summary>
     [Fact]
     public void Bad_is_positive_and_only_successes_enter_metric_denominators()
     {
@@ -30,6 +33,7 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.Equal(5.0 / 6, metrics.Coverage!.Value, 10);
     }
 
+    /// <summary>Distinguishes undefined metrics from measured zero when there are no successful judgments.</summary>
     [Fact]
     public void No_successes_have_undefined_accuracy_not_zero_measured_accuracy()
     {
@@ -43,6 +47,7 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.Null(empty.Coverage);
     }
 
+    /// <summary>Checks that perfect agreement on only Good rows still leaves the Bad denominators empty.</summary>
     [Fact]
     public void Good_only_successes_leave_bad_precision_and_recall_undefined()
     {
@@ -53,15 +58,28 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.Equal((0, 0, 0, 2), (metrics.TP, metrics.FP, metrics.FN, metrics.TN));
     }
 
-    // All fixtures/reports live in the authorized generated-artifact tree, never beside real inputs.
+    /// <summary>Creates source and report paths in generated test artifacts, never beside real inputs.</summary>
     private sealed class Fixture
     {
+        /// <summary>Gets the per-case artifact directory.</summary>
         public string Root { get; } = Path.Combine(AppContext.BaseDirectory, "runner-fixtures", Guid.NewGuid().ToString("N"));
+
+        /// <summary>Gets the source JSONL path, including an intentionally unlabeled row.</summary>
         public string Input => Path.Combine(Root, "source.jsonl");
+
+        /// <summary>Gets the CSV path inferred from the source dataset name.</summary>
         public string Labels => Path.Combine(Root, "source.labels.csv");
+
+        /// <summary>Gets the original rubric used to verify the frozen copy.</summary>
         public string Prompt => Path.Combine(Root, "prompt.md");
+
+        /// <summary>Gets the destination inspected for reports and preflight side effects.</summary>
         public string Output => Path.Combine(Root, "report");
+
+        /// <summary>Gets command arguments that use the default label lookup.</summary>
         public string[] Args => ["--input", Input, "--output", Output, "--prompt", Prompt];
+
+        /// <summary>Writes a hashed dataset, deliberately reversed labels, and an exact rubric.</summary>
         public Fixture(params string[] humanLabels)
         {
             Directory.CreateDirectory(Root);
@@ -83,19 +101,29 @@ public sealed class SearchResponseJudgeRunnerTests
             File.WriteAllText(Labels, header + labels, new UTF8Encoding(false));
             File.WriteAllText(Prompt, "# Exact calibration rubric\nGeneral evidence principles.\n", new UTF8Encoding(false));
         }
+
+        /// <summary>Gets a parsed command pointing to the fixture's input and report paths.</summary>
         public SearchJudgeCommand Command => SearchJudgeCommand.Parse(Args);
+
+        /// <summary>Gets the prediction rows re-read from the generated JSONL report.</summary>
         public SearchJudgePrediction[] Predictions => File.ReadLines(Path.Combine(Output, "predictions.jsonl"))
             .Select(line => JsonSerializer.Deserialize<SearchJudgePrediction>(line, new JsonSerializerOptions(JsonSerializerDefaults.Web))!).ToArray();
     }
 
+    /// <summary>Computes the lowercase SHA-256 representation used in the provenance report.</summary>
     private static string Sha(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+
+    /// <summary>Creates a scripted verdict with a multiline rationale for report assertions.</summary>
     private static SearchResponseJudgment Result(string label) => new("Full grounded reasoning\nwith evidence", label);
 
+    /// <summary>Checks ordered, incrementally flushed predictions and complete provenance while leaving every source file byte-identical.</summary>
     [Fact]
     public async Task Runner_exports_complete_disagreements_provenance_and_metrics_without_mutating_inputs()
     {
         var f = new Fixture("Bad", "Good", "Bad", "Good");
-        var source = File.ReadAllBytes(f.Input); var labels = File.ReadAllBytes(f.Labels); var prompt = File.ReadAllBytes(f.Prompt);
+        var source = File.ReadAllBytes(f.Input);
+        var labels = File.ReadAllBytes(f.Labels);
+        var prompt = File.ReadAllBytes(f.Prompt);
         var seen = new List<string>();
         var progress = new StringWriter();
         var result = await SearchJudgeRunner.RunAsync(f.Command, (input, snapshot, _) =>
@@ -149,12 +177,14 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.False(File.Exists(f.Labels + ".lock"));
     }
 
+    /// <summary>Checks that only allowlisted error codes survive and later successful rows still count.</summary>
     [Fact]
     public async Task Row_errors_are_sanitized_excluded_and_do_not_stop_later_attempts()
     {
         const string secret = "PROVIDER_SECRET_SENTINEL";
         var f = new Fixture("Bad", "Good", "Bad", "Good");
-        var calls = 0; var progress = new StringWriter();
+        var calls = 0;
+        var progress = new StringWriter();
         var result = await SearchJudgeRunner.RunAsync(f.Command, (_, _, _) => ++calls switch
         {
             1 => Task.FromException<SearchResponseJudgment>(new SearchJudgeException("ResponseSchema")),
@@ -174,6 +204,7 @@ public sealed class SearchResponseJudgeRunnerTests
         foreach (var path in Directory.GetFiles(f.Output)) Assert.DoesNotContain(secret, File.ReadAllText(path));
     }
 
+    /// <summary>Distinguishes the canceled in-flight row from rows never started, including pre-cancellation.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -185,7 +216,8 @@ public sealed class SearchResponseJudgeRunnerTests
         var calls = 0;
         var result = await SearchJudgeRunner.RunAsync(f.Command, (_, _, ct) =>
         {
-            calls++; cancellation.Cancel();
+            calls++;
+            cancellation.Cancel();
             return Task.FromCanceled<SearchResponseJudgment>(ct);
         }, new StringWriter(), cancellation.Token);
         Assert.Equal(beforeFirst ? 0 : 1, calls);
@@ -199,6 +231,7 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.Equal(1, result.ExitCode);
     }
 
+    /// <summary>Verifies validation completes before judging and never alters an existing report destination.</summary>
     [Theory]
     [InlineData("directory")]
     [InlineData("file")]
@@ -220,6 +253,7 @@ public sealed class SearchResponseJudgeRunnerTests
         else Assert.False(Directory.Exists(f.Output));
     }
 
+    /// <summary>Rejects invalid scripted labels and distinguishes undefined accuracy in both JSON and progress output.</summary>
     [Fact]
     public async Task No_successes_display_undefined_metrics_and_invalid_fake_results_are_errors()
     {
@@ -232,6 +266,7 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.Equal(JsonValueKind.Null, metrics.RootElement.GetProperty("accuracy").ValueKind);
     }
 
+    /// <summary>Checks that help does not invoke credential lookup and missing credentials cannot create a report.</summary>
     [Fact]
     public async Task Help_and_missing_key_never_create_output_or_load_credentials_from_files()
     {
@@ -254,6 +289,7 @@ public sealed class SearchResponseJudgeRunnerTests
         Assert.DoesNotContain(secret, error.ToString());
     }
 
+    /// <summary>Pins inferred paths, model and timeout defaults, explicit overrides, and strict option parsing.</summary>
     [Fact]
     public void Cli_defaults_and_explicit_settings_are_exact_and_unknown_or_duplicate_flags_fail()
     {

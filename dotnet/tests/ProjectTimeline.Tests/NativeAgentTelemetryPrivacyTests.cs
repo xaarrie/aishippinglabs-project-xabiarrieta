@@ -12,13 +12,17 @@ using static ProjectTimeline.Tests.LogfireTelemetryTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks native activity sanitization at the actual OTLP export boundary.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class NativeAgentTelemetryPrivacyTests
 {
-    // A literal lets RED exercise missing registration before the public constant exists.
+    /// <summary>Pins the source name independently of the application constant.</summary>
     private const string NativeSource = "ProjectTimeline.Agents.Native";
+
+    /// <summary>Marks synthetic activity data that must not survive export.</summary>
     private const string Secret = "PRIVATE_NATIVE_PAYLOAD_SENTINEL";
 
+    /// <summary>Checks the listener is limited to the exact source, rather than subscribing by vendor or prefix.</summary>
     [Fact]
     public async Task Host_subscribes_to_exact_native_source_only_when_configured()
     {
@@ -35,6 +39,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
             .OfType<OpenTelemetry.Logs.OpenTelemetryLoggerProvider>());
     }
 
+    /// <summary>Checks that wire sanitization preserves IDs, error state, and numeric usage while rewriting unsafe labels.</summary>
     [Theory]
     [InlineData("invoke_agent")]
     [InlineData("chat")]
@@ -81,7 +86,10 @@ public sealed class NativeAgentTelemetryPrivacyTests
             span.SetStatus(ActivityStatusCode.Error, Secret);
             span.TraceStateString = "vendor=" + Secret;
         }
+
         var spans = fixture.Flush();
+
+        // Compare decoded IDs and typed values rather than relying only on an absence-of-text check.
         Assert.Equal(3, spans.Length);
         var child = Assert.Single(spans, span => Text(span, 5) == (operation == Secret ? "other" : operation));
         Assert.Equal(Convert.FromHexString(trace.ToHexString()), Assert.Single(Messages(child, 1)));
@@ -112,6 +120,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Requires suppression of contaminated child spans even when content capture is enabled, without losing the wrapper span.</summary>
     [Theory]
     [InlineData("exception", false)]
     [InlineData("event-name", false)]
@@ -149,11 +158,15 @@ public sealed class NativeAgentTelemetryPrivacyTests
                         ["exception.type"] = Secret, ["exception.message"] = Secret, ["exception.stacktrace"] = Secret
                     }));
                     break;
-                case "event-name": span.AddEvent(new ActivityEvent(Secret)); break;
+                case "event-name":
+                    span.AddEvent(new ActivityEvent(Secret));
+                    break;
                 case "event-attribute":
                     span.AddEvent(new ActivityEvent("safe", tags: new ActivityTagsCollection { [Secret] = Secret }));
                     break;
-                case "empty-event": span.AddEvent(new ActivityEvent("safe")); break;
+                case "empty-event":
+                    span.AddEvent(new ActivityEvent("safe"));
+                    break;
                 case "link-context":
                     span.AddLink(new ActivityLink(new ActivityContext(ActivityTraceId.CreateRandom(),
                         ActivitySpanId.CreateRandom(), ActivityTraceFlags.Recorded, "vendor=" + Secret)));
@@ -161,7 +174,9 @@ public sealed class NativeAgentTelemetryPrivacyTests
                 case "link-attribute":
                     span.AddLink(new ActivityLink(default, new ActivityTagsCollection { [Secret] = Secret }));
                     break;
-                default: span.AddLink(new ActivityLink(default)); break;
+                default:
+                    span.AddLink(new ActivityLink(default));
+                    break;
             }
         }
         var parentSpan = Assert.Single(fixture.Flush());
@@ -170,6 +185,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Checks inherited trace state is removed before a wrapper child can copy it while retaining parentage.</summary>
     [Fact]
     public async Task Start_clears_inherited_tracestate_before_wrapper_descendants()
     {
@@ -191,6 +207,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Checks unsafe tag types are never stringified and valid integral boundaries remain exportable.</summary>
     [Fact]
     public async Task Untrusted_objects_and_invalid_counts_are_omitted_without_string_conversion()
     {
@@ -234,6 +251,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Checks that recognized version metadata is exportable but a private version suppresses only the native span.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -258,6 +276,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Requires a source with private immutable tags to be suppressed in both capture modes.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -278,6 +297,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Requires native export to respect an unsampled remote parent rather than create a recorded child.</summary>
     [Fact]
     public async Task Unsampled_incoming_parent_stays_unrecorded()
     {
@@ -292,6 +312,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         Assert.Empty(fixture.Transport.Requests);
     }
 
+    /// <summary>Checks native instrumentation is inactive without enabled exporter settings.</summary>
     [Fact]
     public async Task Absent_configuration_does_not_register_native_listener_or_provider()
     {
@@ -303,6 +324,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
         Assert.Empty(fixture.Transport.Requests);
     }
 
+    /// <summary>Checks opt-in content capture still rejects objects instead of invoking their string conversion.</summary>
     [Fact]
     public async Task Content_mode_rejects_nonstring_content_without_invoking_untrusted_conversion()
     {
@@ -320,19 +342,29 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Reads the exported tags while preserving OTLP value types for assertions.</summary>
     private static Dictionary<string, object> Tags(byte[] span) => Messages(span, 9).ToDictionary(
         tag => Text(tag, 1), tag => AnyValue(Assert.Single(Messages(tag, 2))));
 
+    /// <summary>Acts as a canary for unintended calls into tag value objects.</summary>
     private sealed class ExplosiveValue
     {
+        /// <summary>Fails immediately if sanitization tries to stringify the untrusted value.</summary>
         public override string ToString() => throw new InvalidOperationException("Untrusted ToString must never run.");
     }
 
+    /// <summary>Owns an offline host and a capture transport that records final exporter bytes.</summary>
+    /// <param name="host">Started host containing the real telemetry registration.</param>
+    /// <param name="transport">In-memory sink for exporter requests.</param>
     private sealed class Fixture(IHost host, CaptureHandler transport) : IDisposable
     {
+        /// <summary>Gets the host whose service provider controls telemetry lifetime.</summary>
         public IHost Host { get; } = host;
+
+        /// <summary>Gets the sink holding the serialized outbound posts.</summary>
         public CaptureHandler Transport { get; } = transport;
 
+        /// <summary>Starts the host with optional tracing and agent-content settings and no network fallback.</summary>
         public static async Task<Fixture> Start(bool enabled = true, bool capture = false)
         {
             var transport = new CaptureHandler();
@@ -353,6 +385,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
             return new Fixture(host, transport);
         }
 
+        /// <summary>Flushes pending posts and flattens their resource and scope wrappers to spans.</summary>
         public byte[][] Flush()
         {
             Assert.True(Host.Services.GetRequiredService<TracerProvider>().ForceFlush(10_000));
@@ -360,6 +393,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
                 .SelectMany(resource => Messages(resource, 2)).SelectMany(scope => Messages(scope, 2)).ToArray();
         }
 
+        /// <summary>Verifies authorized protobuf posts contain no private sentinel in the serialized body.</summary>
         public void AssertWireSafe()
         {
             Assert.NotEmpty(Transport.Requests);
@@ -371,6 +405,7 @@ public sealed class NativeAgentTelemetryPrivacyTests
             }
         }
 
+        /// <summary>Releases the exporter host and the borrowed test transport.</summary>
         public void Dispose()
         {
             Host.Dispose();

@@ -3,8 +3,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Checks the fake's read window, isolation, and failure controls before model tests rely on it.</summary>
 public sealed class FakeConversationRepositoryTests
 {
+    /// <summary>Requires reads to stay inside the chronological window ending at the anchor.</summary>
     [Theory]
     [InlineData("software-functionality")]
     [InlineData("software-ambiguous-control")]
@@ -29,6 +31,7 @@ public sealed class FakeConversationRepositoryTests
         Assert.Equal(repository.OriginalState, repository.CaptureState());
     }
 
+    /// <summary>Verifies that independent adapters cannot share anchors or resolve one from the wrong timeline.</summary>
     [Fact]
     public async Task Anchor_selection_is_per_adapter_and_can_only_select_persisted_entries_in_its_timeline()
     {
@@ -55,6 +58,7 @@ public sealed class FakeConversationRepositoryTests
         Assert.Equal(repository.OriginalState, repository.CaptureState());
     }
 
+    /// <summary>Defines the fallback window when no snapshot supplies a lower bound.</summary>
     [Fact]
     public async Task No_snapshot_exposes_only_same_timeline_history_through_the_anchor()
     {
@@ -68,6 +72,7 @@ public sealed class FakeConversationRepositoryTests
         Assert.Equal(repository.OriginalState, repository.CaptureState());
     }
 
+    /// <summary>Checks that only valid earlier snapshots contribute a lower bound, based on their latest member.</summary>
     [Fact]
     public async Task Boundary_uses_largest_strictly_preceding_snapshot_max_and_ignores_invalid_snapshots()
     {
@@ -91,6 +96,7 @@ public sealed class FakeConversationRepositoryTests
         Assert.Equal(repository.OriginalState, repository.CaptureState());
     }
 
+    /// <summary>Mutates input arrays and returned IDs to verify that the fake holds an independent read-only seed.</summary>
     [Fact]
     public async Task Caller_owned_seeds_and_returned_ID_lists_cannot_mutate_persisted_state()
     {
@@ -115,6 +121,7 @@ public sealed class FakeConversationRepositoryTests
         Assert.True(((ICollection<Guid>)repository.Snapshots[0].EntryIds).IsReadOnly);
     }
 
+    /// <summary>Checks that injected list and fetch failures are independent, reversible, and local to one repository.</summary>
     [Fact]
     public async Task List_and_per_entry_failures_are_independently_configurable_without_changing_source_state()
     {
@@ -131,6 +138,7 @@ public sealed class FakeConversationRepositoryTests
         repository.EntryFailures[ids[1]] = fetchFailure;
         Assert.Equal(fixture.Entries.Single(entry => entry.Id == ids[0]).Content, await tools.fetch_entry(ids[0]));
         Assert.Same(fetchFailure, await Assert.ThrowsAsync<InvalidOperationException>(() => tools.fetch_entry(ids[1])));
+
         // Failure settings belong to one repository, not a static/domain-specific fake.
         var independent = fixture.CreateRepository();
         Assert.Equal(fixture.Current.Content, await independent.SelectAnchor(fixture.TimelineId, fixture.CurrentEntryId).fetch_entry(ids[1]));
@@ -140,6 +148,7 @@ public sealed class FakeConversationRepositoryTests
         Assert.Equal(independent.OriginalState, independent.CaptureState());
     }
 
+    /// <summary>Rejects duplicate identity or sequence keys before a read window can be resolved.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

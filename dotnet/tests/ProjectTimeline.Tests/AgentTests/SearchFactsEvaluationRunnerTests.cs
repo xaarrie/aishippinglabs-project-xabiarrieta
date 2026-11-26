@@ -17,8 +17,10 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Exercises evaluator input, isolated scenario execution, and persisted diagnostics without external services.</summary>
 public sealed class SearchFactsEvaluationRunnerTests
 {
+    /// <summary>Checks CSV decoding preserves the ordered values while provenance hashes the original bytes, including the BOM.</summary>
     [Fact]
     public void Csv_preserves_order_exact_question_multiline_quotes_empty_metadata_and_byte_hash()
     {
@@ -35,6 +37,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal(2, input.Scenarios[1].Ordinal);
     }
 
+    /// <summary>Requires any malformed header or row to reject the complete input.</summary>
     [Theory]
     [InlineData("")]
     [InlineData("category,type\nx,y")]
@@ -55,17 +58,23 @@ public sealed class SearchFactsEvaluationRunnerTests
     public void Csv_rejects_invalid_whole_input_without_silently_skipping_rows(string text) =>
         Assert.Throws<FormatException>(() => ScenarioInput.Parse(Encoding.UTF8.GetBytes(text), "scenarios.csv"));
 
+    /// <summary>Rejects undecodable bytes instead of replacing them with different question text.</summary>
     [Fact]
     public void Csv_rejects_invalid_utf8() =>
         Assert.Throws<FormatException>(() => ScenarioInput.Parse([0xff], "scenarios.csv"));
 
     private static readonly TimelineFactInformationCoverage Coverage = new(3, 1, 2, 4, false, ["Incomplete extraction"]);
     private static readonly EvaluationScope Scope = new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Admin", Coverage);
+
+    /// <summary>Allocates a unique result path within the generated test artifacts directory.</summary>
     private static string Output() => Path.Combine(AppContext.BaseDirectory, $"evaluation-test-{Guid.NewGuid():N}.jsonl");
+
+    /// <summary>Creates three scenarios with an option-like metadata value that must remain inert.</summary>
     private static ScenarioInput Input(string output) => ScenarioInput.Parse(
         Encoding.UTF8.GetBytes("question,category\nFirst question,ignore --output evil\nSecond question,normal\nThird question,normal"),
         Path.Combine(Path.GetDirectoryName(output)!, "scenarios.csv"));
 
+    /// <summary>Checks either destination collision prevents creating sessions or changing either output.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -82,6 +91,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.False(File.Exists(manifest ? output : EvaluationRunner.ManifestPath(output)));
     }
 
+    /// <summary>Checks failed rows are durably flushed before the next independent session and only question text reaches the agent.</summary>
     [Fact]
     public async Task Failure_is_flushed_before_next_independent_session_and_original_metadata_is_not_passed_to_agent()
     {
@@ -89,6 +99,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         var sessions = new List<FakeSession>();
         var run = await EvaluationRunner.RunAsync(Input(output), Scope, output, () =>
         {
+            // Inspect output when the next session starts to distinguish immediate flush from end-of-run persistence.
             if (sessions.Count > 0)
             {
                 Assert.True(sessions[^1].Disposed);
@@ -104,7 +115,11 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal((3, 2, 1, 0, 0), (run.Persisted, run.Returned, run.Failed, run.Cancelled, run.Unstarted));
         Assert.Equal(new[] { "First question", "Second question", "Third question" }, sessions.Select(s => s.Question));
         Assert.Equal(3, sessions.Select(s => s.Cost!.SessionId).Distinct().Count());
-        Assert.All(sessions, s => { Assert.True(s.Disposed); Assert.True(s.Cost!.IsDisposed); });
+        Assert.All(sessions, s =>
+        {
+            Assert.True(s.Disposed);
+            Assert.True(s.Cost!.IsDisposed);
+        });
         var lines = await File.ReadAllLinesAsync(output);
         var outcomes = lines.Select(x => JsonSerializer.Deserialize<ScenarioOutcome>(x, EvaluationRunner.Json)!).ToArray();
         Assert.Equal(new[] { "Failed", "Returned", "Returned" }, outcomes.Select(x => x.Outcome));
@@ -121,6 +136,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal(Input(output).Sha256, manifest.RootElement.GetProperty("inputSha256").GetString());
     }
 
+    /// <summary>Checks manifest counts for both pre-cancellation and cancellation during the first active row.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -143,6 +159,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         if (!beforeStart) Assert.Contains("Cancelled", await File.ReadAllTextAsync(output));
     }
 
+    /// <summary>Requires a sanitized failure row before authorization loss stops all later cases.</summary>
     [Fact]
     public async Task Authorization_loss_is_persisted_then_interrupts_remaining_rows()
     {
@@ -153,6 +170,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain("secret", await File.ReadAllTextAsync(output));
     }
 
+    /// <summary>Distinguishes a global interruption from completion even if there are no remaining rows.</summary>
     [Fact]
     public async Task Unsafe_global_failure_on_last_row_still_marks_manifest_interrupted()
     {
@@ -163,6 +181,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal((1, 1, 0), (run.Persisted, run.Failed, run.Unstarted));
     }
 
+    /// <summary>Rejects conflicting modes, missing options, and repeated or unknown flags.</summary>
     [Theory]
     [InlineData("--list-scopes --actor-id bad")]
     [InlineData("--preflight")]
@@ -171,6 +190,7 @@ public sealed class SearchFactsEvaluationRunnerTests
     public void Cli_rejects_ambiguous_or_incomplete_options(string arguments) =>
         Assert.Throws<ArgumentException>(() => EvaluatorCommand.Parse(arguments.Split(' ')));
 
+    /// <summary>Pins explicit scope identifiers as CLI inputs, separate from scenario data.</summary>
     [Fact]
     public void Cli_requires_explicit_scope_and_never_uses_scenario_metadata()
     {
@@ -183,6 +203,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal(Scope.ProjectId, command.ExpectedProjectId);
     }
 
+    /// <summary>Preserves returned transcript evidence before lazy parsing while omitting failed-tool exception details.</summary>
     [Fact]
     public async Task Capture_retains_returned_messages_before_typed_result_validation_without_exception_payloads()
     {
@@ -199,6 +220,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain("private-header", json);
     }
 
+    /// <summary>Checks capture keeps both returned stages and forwards the same options and token without persisting rejected content.</summary>
     [Fact]
     public async Task Structured_capture_forwards_options_and_accumulates_returned_stages_before_lazy_access()
     {
@@ -230,6 +252,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Empty(new CapturingAgent(new StructuredCaptureProbe()).Messages);
     }
 
+    /// <summary>Records the structured overload and returns different fixtures for planning and synthesis.</summary>
     private sealed class StructuredCaptureProbe : ICustomAgent
     {
         public StructuredAgentRunOptions? Options;
@@ -237,12 +260,21 @@ public sealed class SearchFactsEvaluationRunnerTests
         public Exception? Error;
         private int calls;
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
+
+        /// <summary>Confirms neither scripted stage receives executable tools.</summary>
         public void Init(string name, string model, string instructions, List<AITool> tools) => Assert.Empty(tools);
+
+        /// <summary>Fails if the capture adapter falls back to an untyped call.</summary>
         public Task<AgentResponse> RunAsync(string message) => throw new Xunit.Sdk.XunitException("Untyped path");
+
+        /// <summary>Fails if the capture adapter discards structured options on the legacy typed path.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new Xunit.Sdk.XunitException("Legacy path");
+
+        /// <summary>Records the exact request context and distinguishes a returned message from a pre-return failure.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
-            Options = options; Token = ct;
+            Options = options;
+            Token = ct;
             if (Error is not null) throw Error;
             var text = ++calls == 1 ? "{\"decision\":\"Search\",\"queries\":[\"alice\"],\"refusalReason\":null}" : "not valid json";
             var returned = new ChatMessage(ChatRole.Assistant, text) { AdditionalProperties = new() { ["private-header"] = DiagnosticSecret } };
@@ -251,6 +283,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Checks scope inspection can succeed or fail without creating scenario sessions or result files.</summary>
     [Theory]
     [InlineData(true, true)]
     [InlineData(false, true)]
@@ -276,6 +309,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain("private database failure", output.ToString());
     }
 
+    /// <summary>Rejects malformed later rows and occupied outputs before reading configuration or constructing a backend.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -299,6 +333,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         if (!invalidCsv) Assert.Equal("existing manifest", await File.ReadAllTextAsync(EvaluationRunner.ManifestPath(path)));
     }
 
+    /// <summary>Requires scope discovery to list only metadata with no provider key lookup, inspection, or execution.</summary>
     [Fact]
     public async Task Discovery_uses_no_provider_credential_and_does_not_execute_sessions()
     {
@@ -314,6 +349,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal("[]", output.ToString().Trim());
     }
 
+    /// <summary>Checks the normalized diagnostic fields and requires a causal-chain projection.</summary>
     private static void AssertDiagnostic(AgentFailureDiagnostic expected, AgentFailureDiagnostic? actual)
     {
         Assert.NotNull(actual);
@@ -322,8 +358,10 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.NotNull(actual.CausalChain);
     }
 
+    /// <summary>Marks synthetic private data that safe diagnostics must not expose.</summary>
     private const string DiagnosticSecret = "PRIVATE_DIAGNOSTIC_SENTINEL";
 
+    /// <summary>Checks each capture overload records a safe JSON error category without substituting the original exception.</summary>
     [Theory]
     [InlineData("init")]
     [InlineData("text")]
@@ -348,6 +386,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain(DiagnosticSecret, JsonSerializer.Serialize(capture.FailureDiagnostic, EvaluationRunner.Json));
     }
 
+    /// <summary>Pins safe status and provider codes from one HTTP attempt through capture and persisted failure rows.</summary>
     [Theory]
     [InlineData(401, "invalid_api_key", "invalid_api_key")]
     [InlineData(400, "model_not_found", "model_not_found")]
@@ -387,6 +426,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Requires missing codes to stay absent when response text is malformed, too large, too deep, or only a message.</summary>
     [Theory]
     [InlineData("malformed")]
     [InlineData("oversized")]
@@ -412,6 +452,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain(DiagnosticSecret, JsonSerializer.Serialize(capture.FailureDiagnostic, EvaluationRunner.Json));
     }
 
+    /// <summary>Preserves a status from a transport exception without fabricating an upstream application code.</summary>
     [Theory]
     [InlineData(401)]
     [InlineData(400)]
@@ -423,6 +464,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         AssertDiagnostic(new("HttpProvider", "HttpRequestException", status), AgentFailureDiagnostic.FromException(error));
     }
 
+    /// <summary>Checks fallback classification and the depth boundary on causal inspection without leaking exception contents.</summary>
     [Fact]
     public void Diagnostic_chain_is_bounded_and_unknown_types_transport_and_cancellation_are_safe()
     {
@@ -440,6 +482,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain(DiagnosticSecret, JsonSerializer.Serialize(bounded, EvaluationRunner.Json));
     }
 
+    /// <summary>Requires persisted failures to keep both the normalized outer result and the safe captured cause.</summary>
     [Fact]
     public async Task Diagnostic_row_keeps_normalized_synthesis_error_and_safe_underlying_cause()
     {
@@ -458,6 +501,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Clears stale observations after a good call and omits empty diagnostic fields for legacy sessions.</summary>
     [Fact]
     public async Task Diagnostic_success_clears_prior_failure_and_optional_field_is_omitted_for_legacy_sessions()
     {
@@ -480,6 +524,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Requires failures outside the capture decorator to retain their execution stage and safe terminal classification.</summary>
     [Theory]
     [InlineData("lazy", "ResultParsing", "JsonSchemaParse", null)]
     [InlineData("ledger", "ResultParsing", "StructuredResponse", "Other")]
@@ -506,7 +551,11 @@ public sealed class SearchFactsEvaluationRunnerTests
         if (kind == "citation") fake.Result.CitedFactIds = [Guid.NewGuid()];
         if (kind == "context") fake.Result.CitedContextEvidenceIds = [Guid.NewGuid()];
         if (kind == "blank") fake.Result.Content = " ";
-        if (kind == "coverage") { f.Actor.IsActive = false; await f.Db.SaveChangesAsync(); }
+        if (kind == "coverage")
+        {
+            f.Actor.IsActive = false;
+            await f.Db.SaveChangesAsync();
+        }
         if (kind == "revision") fake.Script = async () =>
         {
             using var raw = f.Unguarded();
@@ -541,6 +590,7 @@ public sealed class SearchFactsEvaluationRunnerTests
             row.RootElement.GetProperty("error").GetProperty("code").GetString());
     }
 
+    /// <summary>Checks that a supplemental cancellation observation cannot replace the root evidence-read failure.</summary>
     [Fact]
     public async Task Terminal_domain_failure_wins_over_supplementary_loop_cancellation()
     {
@@ -557,6 +607,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Requires failures at either end of session lifetime to produce sanitized terminal rows.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -575,6 +626,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Checks typed categories, safe unknown-enum fallback, and compatibility with older diagnostic JSON.</summary>
     [Fact]
     public void Diagnostic_domain_subclasses_unknown_codes_and_legacy_payloads_stay_safe()
     {
@@ -602,6 +654,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal("Other", AgentFailureDiagnostic.FromException(new ScopeSafetyException((ScopeFailure)int.MaxValue)).Reason);
     }
 
+    /// <summary>Requires known research reasons to survive classification through their general exception base.</summary>
     [Theory]
     [InlineData("InvalidQueryBatch")]
     [InlineData("InvalidQuery")]
@@ -624,16 +677,33 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal(code, diagnostic.Reason);
     }
 
+    /// <summary>Connects the real search workflow and its diagnostic capture to the evaluation session contract.</summary>
+    /// <param name="search">Search operation under test.</param>
+    /// <param name="capture">Adapter that observes returned messages and agent failures.</param>
     private sealed class SearchSession(SearchEntriesAgent search, CapturingAgent capture) : IScenarioSession
     {
         private readonly TimelineFactCitationCapture citations = new();
+
+        /// <summary>Gets the latest citation state published by the search operation.</summary>
         public TimelineFactCitationSnapshot? CitationDiagnostics => citations.Snapshot;
+
+        /// <summary>Gets the transcript captured from returned agent messages.</summary>
         public IReadOnlyList<CapturedMessage> Messages => capture.Messages;
+
+        /// <summary>Gets no accounting snapshot for this scripted session.</summary>
         public AgentCostSnapshot? Cost => null;
+
+        /// <summary>Gets the decorator's safe observation, distinct from the outer search failure.</summary>
         public AgentFailureDiagnostic? AgentFailure => capture.FailureDiagnostic;
+
+        /// <summary>Runs scoped search while collecting citation diagnostics for the persisted output.</summary>
         public Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct) => search.RunAsync(question, ct, citations);
+
+        /// <summary>Completes immediately because the test owns the fixture lifetime.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
+
+    /// <summary>Checks the runner samples citation diagnostics after disposal for success, failure, cancellation, and disposal failure.</summary>
     [Theory]
     [InlineData("response")]
     [InlineData("failure")]
@@ -655,19 +725,38 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.DoesNotContain(DiagnosticSecret, line);
     }
 
+    /// <summary>Exposes citation data only after cleanup so sampling order can be asserted.</summary>
+    /// <param name="ending">Selects the simulated terminal path.</param>
+    /// <param name="stop">Source used to trigger cancellation during execution.</param>
     private sealed class CitationSnapshotSession(string ending, CancellationTokenSource stop) : IScenarioSession
     {
         private bool disposed;
         private readonly TimelineFactCitationSnapshot snapshot = new(new([Guid.NewGuid()], 1, [], 0, [], 0, false, false), null, false, null, false, false);
-        public TimelineFactCitationSnapshot? CitationDiagnostics { get { Assert.True(disposed); return snapshot; } }
+
+        /// <summary>Gets the prepared snapshot after verifying disposal has started.</summary>
+        public TimelineFactCitationSnapshot? CitationDiagnostics
+        {
+            get
+            {
+                Assert.True(disposed);
+                return snapshot;
+            }
+        }
+
+        /// <summary>Gets an empty transcript because the result is produced directly.</summary>
         public IReadOnlyList<CapturedMessage> Messages => [];
+
+        /// <summary>Gets no cost for the scripted response.</summary>
         public AgentCostSnapshot? Cost => null;
+
+        /// <summary>Returns the fixture result unless the selected case throws or cancels.</summary>
         public Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct)
         {
             if (ending == "failure") throw new InvalidOperationException(DiagnosticSecret);
             if (ending == "cancel") { stop.Cancel(); ct.ThrowIfCancellationRequested(); }
             return Task.FromResult(new TimelineFactInformationResponse("Returned", [], [], Coverage));
         }
+        /// <summary>Marks the snapshot ready even when the fixture simulates a cleanup failure.</summary>
         public ValueTask DisposeAsync()
         {
             disposed = true;
@@ -676,16 +765,30 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Provides independent outer and decorator failure controls for normalization tests.</summary>
+    /// <param name="error">Exception raised by execution, if configured.</param>
+    /// <param name="observation">Independent safe observation exposed by the session.</param>
+    /// <param name="disposeFailure">Whether cleanup should throw a separate failure.</param>
     private sealed class OuterFailureSession(Exception? error, AgentFailureDiagnostic? observation = null, bool disposeFailure = false) : IScenarioSession
     {
+        /// <summary>Gets an empty transcript for this diagnostic-only fixture.</summary>
         public IReadOnlyList<CapturedMessage> Messages => [];
+
+        /// <summary>Gets no cost because no provider is invoked.</summary>
         public AgentCostSnapshot? Cost => null;
+
+        /// <summary>Gets the optional supplemental observation.</summary>
         public AgentFailureDiagnostic? AgentFailure => observation;
+
+        /// <summary>Returns a synthetic result or throws the exact arranged outer error.</summary>
         public Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct) => error is null
             ? Task.FromResult(new TimelineFactInformationResponse("Returned", [], [], Coverage)) : throw error;
+
+        /// <summary>Completes or raises an independent synthetic cleanup failure.</summary>
         public ValueTask DisposeAsync() => disposeFailure ? throw new FormatException(DiagnosticSecret) : ValueTask.CompletedTask;
     }
 
+    /// <summary>Checks complete persisted rows cannot expose arbitrary exception text or data and do not mutate the exception.</summary>
     [Fact]
     public async Task Full_failure_rows_exclude_unknown_exception_messages_Data_and_ToString()
     {
@@ -702,42 +805,82 @@ public sealed class SearchFactsEvaluationRunnerTests
         Assert.Equal(DiagnosticSecret, original.Data[DiagnosticSecret]);
     }
 
+    /// <summary>Supplies a private marker through both exception text surfaces.</summary>
     private sealed class PrivateDiagnosticException() : Exception(DiagnosticSecret)
     {
+        /// <summary>Returns the marker to detect accidental stringification by reporting code.</summary>
         public override string ToString() => DiagnosticSecret;
     }
+
+    /// <summary>Triggers the same exception across initialization and run overloads until switched to success.</summary>
+    /// <param name="error">Exception instance used for identity assertions.</param>
+    /// <param name="failInit">Whether initialization throws the arranged error.</param>
     private sealed class DiagnosticAgent(Exception error, bool failInit = false) : ICustomAgent
     {
+        /// <summary>Gets or sets whether execution throws rather than returning the success control.</summary>
         public bool Fail { get; set; } = true;
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
-        public void Init(string name, string model, string instructions, List<AITool> tools) { if (failInit) throw error; }
+
+        /// <summary>Injects the configured initialization failure without invoking a model.</summary>
+        public void Init(string name, string model, string instructions, List<AITool> tools)
+        {
+            if (failInit)
+                throw error;
+        }
+
+        /// <summary>Routes the untyped overload to the same failure control without a supplied token.</summary>
         public Task<AgentResponse> RunAsync(string message) => RunAsync(message, CancellationToken.None);
+
+        /// <summary>Routes legacy typed execution to the cancellable typed overload with no token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => RunAsync<T>(message, CancellationToken.None);
+
+        /// <summary>Throws the arranged instance or returns the empty object used to clear failure state.</summary>
         public Task<AgentResponse> RunAsync(string message, CancellationToken ct)
         {
             if (Fail) throw error;
             return Task.FromResult(new AgentResponse(new ChatMessage(ChatRole.Assistant, "{}")));
         }
+
+        /// <summary>Preserves the same execution outcome while wrapping a successful response for typed access.</summary>
         public async Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class =>
             new(await RunAsync(message, ct), JsonSerializerOptions.Default);
     }
+
+    /// <summary>Simulates the boundary that normalizes a captured parse error into a synthesis failure.</summary>
     private sealed class NormalizingDiagnosticSession : IScenarioSession
     {
         private readonly CapturingAgent capture = new(new DiagnosticAgent(new JsonException(DiagnosticSecret)));
+
+        /// <summary>Gets messages observed before the failure, if any.</summary>
         public IReadOnlyList<CapturedMessage> Messages => capture.Messages;
+
+        /// <summary>Gets no cost because the failure is injected locally.</summary>
         public AgentCostSnapshot? Cost => null;
+
+        /// <summary>Gets the captured parse observation even though a different exception terminates the run.</summary>
         public AgentFailureDiagnostic? AgentFailure => capture.FailureDiagnostic;
+
+        /// <summary>Raises the outer synthesis error after the capture adapter records the inner failure.</summary>
         public async Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct)
         {
             try { await capture.RunAsync<TimelineFactInformationResult>(question, ct); }
             catch (Exception) { throw new TimelineFactInformationSynthesisException(); }
             throw new InvalidOperationException("Synthetic failure expected");
         }
+        /// <summary>Completes immediately because the synthetic failure owns no resources.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
+
+    /// <summary>Returns an offline provider error with private markers in the body and headers.</summary>
+    /// <param name="status">HTTP status to return.</param>
+    /// <param name="code">Optional provider code for the default body.</param>
+    /// <param name="body">Exact body override for malformed or bounded-input cases.</param>
     private sealed class DiagnosticHttp(int status, string? code, string? body = null) : HttpMessageHandler
     {
+        /// <summary>Gets the number of attempts, allowing retry behavior to be checked.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Returns the configured status and diagnostic fixture without network access.</summary>
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
@@ -751,28 +894,57 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Counts which preflight paths reached the backend without opening a database.</summary>
+    /// <param name="authorized">Whether inspecting the fixture scope succeeds.</param>
     private sealed class FakeBackend(bool authorized) : IEvaluationBackend
     {
+        /// <summary>Gets the number of scope inspection attempts.</summary>
         public int Inspections { get; private set; }
+
+        /// <summary>Gets the number of session constructions.</summary>
         public int Sessions { get; private set; }
+
+        /// <summary>Gets the number of discovery requests.</summary>
         public int Lists { get; private set; }
+
+        /// <summary>Records discovery and returns an empty candidate list.</summary>
         public Task<IReadOnlyList<ScopeCandidate>> ListScopesAsync(CancellationToken ct)
-        { Lists++; return Task.FromResult<IReadOnlyList<ScopeCandidate>>([]); }
+        {
+            Lists++;
+            return Task.FromResult<IReadOnlyList<ScopeCandidate>>([]);
+        }
+
+        /// <summary>Returns the arranged scope or simulates an authorization failure.</summary>
         public Task<EvaluationScope> InspectAsync(EvaluatorCommand command, CancellationToken ct)
         {
             Inspections++;
             if (!authorized) throw new UnauthorizedAccessException("private database failure");
             return Task.FromResult(Scope);
         }
-        public IScenarioSession CreateSession(EvaluatorCommand command) { Sessions++; return new FakeSession(); }
+
+        /// <summary>Records session construction and issues a separate synthetic session.</summary>
+        public IScenarioSession CreateSession(EvaluatorCommand command)
+        {
+            Sessions++;
+            return new FakeSession();
+        }
     }
 
+    /// <summary>Returns messages and a failed tool result before lazy access detects malformed final JSON.</summary>
     private sealed class ReturnedInvalidAgent : ICustomAgent
     {
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
+
+        /// <summary>Does not initialize tools because the transcript is prebuilt.</summary>
         public void Init(string agentName, string model, string instructions, List<AITool> tools) { }
+
+        /// <summary>Rejects untyped execution because it would bypass lazy typed parsing.</summary>
         public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+
+        /// <summary>Returns the same typed fixture without requiring a caller token.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => RunAsync<T>(message, CancellationToken.None);
+
+        /// <summary>Builds the transcript with private metadata and an intentionally invalid final message.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class
         {
             var call = new ChatMessage(ChatRole.Assistant, [new FunctionCallContent("1", "search_facts_batch",
@@ -785,12 +957,24 @@ public sealed class SearchFactsEvaluationRunnerTests
         }
     }
 
+    /// <summary>Exercises isolated scenario accounting and records what the runner passed to the session.</summary>
+    /// <param name="error">Optional exception to raise after checking cancellation.</param>
+    /// <param name="cancel">Optional source to cancel during execution.</param>
     private sealed class FakeSession(Exception? error = null, CancellationTokenSource? cancel = null) : IScenarioSession
     {
+        /// <summary>Gets whether the runner disposed the session.</summary>
         public bool Disposed { get; private set; }
+
+        /// <summary>Gets the exact question passed to execution.</summary>
         public string? Question { get; private set; }
+
+        /// <summary>Gets a fixed transcript marker for the outcome row.</summary>
         public IReadOnlyList<CapturedMessage> Messages => [new("assistant", [new("text", "returned message")])];
+
+        /// <summary>Gets the snapshot taken after the per-call cost scope has closed.</summary>
         public AgentCostSnapshot? Cost { get; private set; }
+
+        /// <summary>Runs under a fresh cost scope and simulates success, failure, or cancellation.</summary>
         public async Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct)
         {
             Question = question;
@@ -803,8 +987,18 @@ public sealed class SearchFactsEvaluationRunnerTests
                 if (error is not null) throw error;
                 return new("Insufficient evidence", [], [], Coverage);
             }
-            finally { cost.Dispose(); Cost = cost.GetSnapshot(); }
+            finally
+            {
+                cost.Dispose();
+                Cost = cost.GetSnapshot();
+            }
         }
-        public ValueTask DisposeAsync() { Disposed = true; return ValueTask.CompletedTask; }
+
+        /// <summary>Records cleanup so the next session can verify lifetime isolation.</summary>
+        public ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return ValueTask.CompletedTask;
+        }
     }
 }

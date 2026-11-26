@@ -9,11 +9,16 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks managed search capture, judgment, replay prevention, and CLI preflight using offline seams.</summary>
 public sealed class SearchTestRunTests
 {
+    /// <summary>Keeps a private copy of the evaluation corpus outside the worktree.</summary>
     private sealed class Fixture : IDisposable
     {
+        /// <summary>Gets the temporary directory used for source copies and generated outputs.</summary>
         public string Root { get; } = Path.Combine(Path.GetTempPath(), "search-test-run-" + Guid.NewGuid().ToString("N"));
+
+        /// <summary>Locates the checked-in corpus and copies only its managed-run files.</summary>
         public Fixture()
         {
             Directory.CreateDirectory(Root);
@@ -24,12 +29,17 @@ public sealed class SearchTestRunTests
             foreach (var file in EvaluationTestRun.CorpusFiles.Values)
                 File.Copy(Path.Combine(current!.FullName, "Evaluations", file), Path.Combine(Root, file));
         }
+
+        /// <summary>Removes all scratch artifacts when the test releases its fixture.</summary>
         public void Dispose() => Directory.Delete(Root, true);
     }
 
     private static readonly TimelineFactInformationCoverage Coverage = new(1, 0, 0, 1, false, []);
+
+    /// <summary>Creates a recognizable answer for the scenario number without retrieved evidence.</summary>
     private static TimelineFactInformationResponse Answer(int number) => new($"Answer {number}", [], [], Coverage);
 
+    /// <summary>Checks that each completed case is visible before the next capture and that rerunning does no additional work.</summary>
     [Theory]
     [InlineData(JudgeType.Human)]
     [InlineData(JudgeType.LLM)]
@@ -41,6 +51,8 @@ public sealed class SearchTestRunTests
         Assert.Equal(50, definitions.Count);
         var captures = 0;
         var judgments = 0;
+
+        // Check durability from the next callback, not just from the end of the run.
         async Task<TimelineFactInformationResponse> Capture(EvaluationScenario scenario, CancellationToken ct)
         {
             Assert.Equal(captures, (await run.ReadAsync(ct)).Entries.Count(e => e.JudgeType == role));
@@ -75,6 +87,7 @@ public sealed class SearchTestRunTests
             Directory.GetFiles(run.DirectoryPath).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
+    /// <summary>Pins the managed default root and verifies explicit model and timeout flags are forwarded by parsing.</summary>
     [Fact]
     public void Managed_default_root_and_explicit_model_limits()
     {
@@ -85,6 +98,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(17, command.TimeoutSeconds);
     }
 
+    /// <summary>Checks that the LLM-first run also publishes a human row that can later be annotated without another capture.</summary>
     [Fact]
     public async Task Llm_first_then_Human_reuses_answers_and_keeps_annotations()
     {
@@ -112,6 +126,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(rated.Version, (await run.ReadAsync()).Version);
     }
 
+    /// <summary>Requires a failed shared capture to stay terminal when reopened with either other role.</summary>
     [Theory]
     [InlineData(JudgeType.Human, JudgeType.LLM)]
     [InlineData(JudgeType.LLM, JudgeType.Human)]
@@ -132,6 +147,7 @@ public sealed class SearchTestRunTests
         Assert.Empty((await run.ReadAsync()).Entries);
     }
 
+    /// <summary>Rejects a scope change before credentials or backend access even when the answer is already stored.</summary>
     [Fact]
     public async Task Test_scope_cannot_change_even_when_all_responses_exist()
     {
@@ -155,6 +171,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(before, (await run.ReadAsync()).Version);
     }
 
+    /// <summary>Prevents attributing an older unbound capture to a newly proposed scope.</summary>
     [Theory]
     [InlineData("search-Human-1-capture")]
     [InlineData("search-target-1")]
@@ -172,6 +189,7 @@ public sealed class SearchTestRunTests
         Assert.Empty((await run.ReadAsync()).Entries);
     }
 
+    /// <summary>Publishes an already completed case without credentials even when a separate case remains failed.</summary>
     [Fact]
     public async Task Ineligible_failed_case_does_not_require_key_or_block_durable_publication()
     {
@@ -196,12 +214,14 @@ public sealed class SearchTestRunTests
         Assert.All(entries, entry => Assert.Equal(2, entry.Number));
     }
 
+    /// <summary>Pins the root described in help to the managed default.</summary>
     [Fact]
     public void Managed_help_matches_default_root()
     {
         Assert.Contains("The root defaults to ./Evaluations.", SearchJudgeCommand.Usage);
     }
 
+    /// <summary>Requires the worker lease before checking credentials, with no reads when another worker has it.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -234,6 +254,7 @@ public sealed class SearchTestRunTests
         Assert.Empty((await run.ReadAsync()).Entries);
     }
 
+    /// <summary>Prevents the legacy command from touching a managed comparison file or reading credentials for it.</summary>
     [Fact]
     public async Task Legacy_judge_rejects_managed_destination_before_key_access()
     {
@@ -248,23 +269,44 @@ public sealed class SearchTestRunTests
         Assert.Equal(version, (await run.ReadAsync()).Version);
     }
 
+    /// <summary>Supplies an authorized scope and counts offline scenario runs without opening a database.</summary>
     private sealed class Backend : IEvaluationBackend
     {
         public int Calls;
+
+        /// <summary>Rejects discovery because managed execution receives an explicit scope.</summary>
         public Task<IReadOnlyList<ScopeCandidate>> ListScopesAsync(CancellationToken ct) => throw new NotSupportedException();
+
+        /// <summary>Echoes the requested IDs into an authorized synthetic scope.</summary>
         public Task<EvaluationScope> InspectAsync(EvaluatorCommand command, CancellationToken ct) =>
             Task.FromResult(new EvaluationScope(command.ActorId, command.TimelineId, command.ExpectedProjectId, "Admin", Coverage));
+
+        /// <summary>Creates an independent session that reports invocations back to the backend.</summary>
         public IScenarioSession CreateSession(EvaluatorCommand command) => new Session(this);
     }
+
+    /// <summary>Produces the single-case scripted answer without model messages or costs.</summary>
+    /// <param name="backend">Owner of the aggregate invocation counter.</param>
     private sealed class Session(Backend backend) : IScenarioSession
     {
+        /// <summary>Gets the empty transcript because the answer bypasses provider chat.</summary>
         public IReadOnlyList<CapturedMessage> Messages => [];
+
+        /// <summary>Gets no cost because no provider request occurs.</summary>
         public AgentCostSnapshot? Cost => null;
+
+        /// <summary>Records execution and returns the first scenario's synthetic answer.</summary>
         public Task<TimelineFactInformationResponse> RunAsync(string question, CancellationToken ct)
-        { backend.Calls++; return Task.FromResult(Answer(1)); }
+        {
+            backend.Calls++;
+            return Task.FromResult(Answer(1));
+        }
+
+        /// <summary>Completes immediately because the session owns no external resources.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    /// <summary>Drives the interactive ID prompt and confirms both injected stages publish their rows.</summary>
     [Fact]
     public async Task Managed_cli_prompts_for_test_id_and_executes_with_injected_backend_and_judge()
     {
@@ -291,6 +333,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(2, (await run.ReadAsync()).Entries.Count);
     }
 
+    /// <summary>Checks human mode skips judging and an offline reopen retains the saved human rating.</summary>
     [Fact]
     public async Task Human_mode_never_judges_and_reopening_preserves_web_annotation()
     {
@@ -318,6 +361,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(1, backend.Calls);
     }
 
+    /// <summary>Requires the missing connection setting to be named before a backend or capture is created.</summary>
     [Fact]
     public async Task Missing_backend_configuration_is_actionable_and_never_attempts_a_scenario()
     {
@@ -335,6 +379,7 @@ public sealed class SearchTestRunTests
         Assert.Null(await run.ReadLogSectionAsync<System.Text.Json.JsonElement?>("search-LLM-1-capture"));
     }
 
+    /// <summary>Pins offline help and legacy flag parsing without enabling execution.</summary>
     [Fact]
     public async Task Help_and_explicit_legacy_parsing_remain_offline()
     {
@@ -353,6 +398,7 @@ public sealed class SearchTestRunTests
             "--expected-project-id", Guid.NewGuid().ToString(), "--preflight"]).Preflight);
     }
 
+    /// <summary>Aborts an empty interactive response without running credential preflight or selecting a legacy mode.</summary>
     [Fact]
     public async Task No_arguments_prompt_for_test_id_before_configuration_or_legacy_modes()
     {
@@ -362,6 +408,7 @@ public sealed class SearchTestRunTests
         Assert.Contains("test", output.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Requires a new run ID for an unrated LLM row instead of overwriting it or charging for replay.</summary>
     [Fact]
     public async Task Existing_unrated_llm_is_reported_as_a_gap_without_replacement_or_paid_replay()
     {
@@ -380,6 +427,7 @@ public sealed class SearchTestRunTests
         Assert.Null(Assert.Single((await run.ReadAsync()).Entries).Rating);
     }
 
+    /// <summary>Shows that a resumed run preserves successful labels and does not replay a recorded judge failure.</summary>
     [Fact]
     public async Task Failed_judgment_does_not_replay_paid_work_and_preserves_completed_labels()
     {

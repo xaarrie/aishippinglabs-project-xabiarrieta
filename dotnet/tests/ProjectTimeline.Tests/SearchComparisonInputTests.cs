@@ -6,13 +6,16 @@ using Xunit;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Checks which fields from human evaluation rows reach the comparison judge and its published result.</summary>
 public sealed class SearchComparisonInputTests
 {
+    /// <summary>Gets cases for absent, explicitly null, empty, and multilingual source context.</summary>
     public static TheoryData<string?> Contexts => new()
     {
         null, "null", "{}", "{\"Source\":\"Original context, 日本語\\nsecond line\"}"
     };
 
+    /// <summary>Requires unknown context fields to fail validation rather than reach the judge.</summary>
     [Fact]
     public void Unsupported_scenario_context_is_rejected_before_judging()
     {
@@ -21,7 +24,10 @@ public sealed class SearchComparisonInputTests
         Assert.Equal("InvalidInput", error.ReasonCode);
     }
 
+    /// <summary>Marks human-only annotations that must not appear in a judge input.</summary>
     private const string Annotation = "HUMAN_ANNOTATION_MUST_NOT_LEAK";
+
+    /// <summary>Creates a human row containing legitimate answer evidence alongside annotation sentinels.</summary>
     private static EvaluationEntry Human(string? json)
     {
         var response = JsonSerializer.SerializeToElement(new
@@ -34,6 +40,7 @@ public sealed class SearchComparisonInputTests
             EvaluationRating.Bad, null, Annotation, JudgeType.Human, response, input);
     }
 
+    /// <summary>Checks the projected shape preserves source data while excluding both top-level and nested annotations.</summary>
     [Theory]
     [MemberData(nameof(Contexts))]
     public void Projection_retains_native_source_context_but_excludes_comparison_annotations(string? json)
@@ -54,6 +61,7 @@ public sealed class SearchComparisonInputTests
         Assert.False(response.GetProperty("Facts")[0].TryGetProperty("Explanation", out _));
     }
 
+    /// <summary>Requires over-budget context to be rejected without shrinking the original input.</summary>
     [Fact]
     public void Native_context_counts_toward_existing_judge_payload_limit_without_clipping()
     {
@@ -62,6 +70,7 @@ public sealed class SearchComparisonInputTests
         Assert.Equal(768 * 1024, human.Input!.Value.GetString()!.Length);
     }
 
+    /// <summary>Checks that publishing a verdict copies the question, answer, and context without rewriting the human row.</summary>
     [Theory]
     [MemberData(nameof(Contexts))]
     public async Task Judge_copies_native_context_and_complete_answer_without_mutating_human_annotations(string? json)
@@ -86,6 +95,8 @@ public sealed class SearchComparisonInputTests
             return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded rationale"));
         });
         Assert.Equal((1, 1, 1, 0), (calls, result.Attempted, result.Published, result.Failures.Count));
+
+        // Compare the persisted human row and the new judge row independently.
         var entries = (await new EvaluationFileStore(path).ReadAsync()).Entries;
         Assert.Equal(EvaluationJsonl.Serialize(human), EvaluationJsonl.Serialize(Assert.Single(entries, e => e.JudgeType == JudgeType.Human)));
         var llm = Assert.Single(entries, e => e.JudgeType == JudgeType.LLM);

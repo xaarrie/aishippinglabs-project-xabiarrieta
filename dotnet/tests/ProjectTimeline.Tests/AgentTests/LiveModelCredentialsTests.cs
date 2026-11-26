@@ -5,9 +5,11 @@ using Xunit;
 
 namespace ProjectTimeline.Tests.AgentTests;
 
+/// <summary>Tests live credential selection, discovery, and error handling without consulting real credential sources.</summary>
 [Collection(IsolatedAgentCollection.Name)]
 public sealed class LiveModelCredentialsTests
 {
+    /// <summary>Pins a dedicated configuration identity using assembly metadata alone.</summary>
     [Fact]
     public void Test_assembly_has_its_own_explicit_user_secrets_identity()
     {
@@ -17,6 +19,7 @@ public sealed class LiveModelCredentialsTests
         Assert.Equal("ProjectTimeline.Tests-e1899e37-47c2-4d29-9aca-d7e656777469", identity.UserSecretsId);
     }
 
+    /// <summary>Requires a nonblank environment value to pass through unchanged without triggering fallback.</summary>
     [Theory]
     [InlineData("synthetic-environment-override")]
     [InlineData("  synthetic-environment-override  ")]
@@ -30,6 +33,7 @@ public sealed class LiveModelCredentialsTests
         Assert.Equal(1, reads);
     }
 
+    /// <summary>Checks the read order when there is no usable environment value.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -46,12 +50,14 @@ public sealed class LiveModelCredentialsTests
         Assert.Equal(["environment", "store"], reads);
     }
 
+    /// <summary>Supplies each pair of absent or whitespace-only test inputs.</summary>
     public static IEnumerable<object?[]> MissingSources()
     {
         string?[] blanks = [null, "", " ", "\r\n\t"];
         return from environment in blanks from store in blanks select new object?[] { environment, store };
     }
 
+    /// <summary>Requires a clean configuration diagnostic when neither source can supply a value.</summary>
     [Theory]
     [MemberData(nameof(MissingSources))]
     public void Missing_or_blank_sources_fail_clearly_before_model_invocation(string? environment, string? store)
@@ -64,6 +70,7 @@ public sealed class LiveModelCredentialsTests
         Assert.Null(error.InnerException);
     }
 
+    /// <summary>Checks that common source failures never expose the original diagnostic or its nested exception.</summary>
     [Theory]
     [InlineData(false, "format")]
     [InlineData(false, "access")]
@@ -74,7 +81,8 @@ public sealed class LiveModelCredentialsTests
     public void Source_read_failures_are_sanitized_without_raw_diagnostics_or_inner_errors(bool storeFails, string failure)
     {
         const string privateDetail = "synthetic-private-diagnostic-with-credential-content";
-        Exception cause = failure switch {
+        Exception cause = failure switch
+        {
             "format" => new FormatException(privateDetail, new Exception(privateDetail)),
             "access" => new UnauthorizedAccessException(privateDetail),
             _ => new IOException(privateDetail)
@@ -88,6 +96,7 @@ public sealed class LiveModelCredentialsTests
         Assert.Null(error.InnerException);
     }
 
+    /// <summary>Uses a call counter to prove rejected opt-in values prevent even selecting a source.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -105,11 +114,13 @@ public sealed class LiveModelCredentialsTests
         Assert.NotNull(LiveModelGate.SkipReason(gate));
     }
 
+    /// <summary>Checks that exact opt-in dispatches once to the injected resolver.</summary>
     [Fact]
     public void Enabled_gate_resolves_only_the_explicitly_injected_sources()
     {
         var calls = 0;
-        var key = LiveModelCredentials.ResolveForLiveExecution("1", () => {
+        var key = LiveModelCredentials.ResolveForLiveExecution("1", () =>
+        {
             calls++;
             return LiveModelCredentials.Resolve(() => null, () => "synthetic-enabled-credential");
         });
@@ -118,6 +129,7 @@ public sealed class LiveModelCredentialsTests
         Assert.Equal(1, calls);
     }
 
+    /// <summary>Inspects discovery and gate call targets to ensure they cannot select credentials or load configuration directly.</summary>
     [Fact]
     public void Discovery_attributes_do_not_call_credential_selection_or_configuration()
     {
@@ -129,6 +141,7 @@ public sealed class LiveModelCredentialsTests
         }
     }
 
+    /// <summary>Checks that gate and resolver code do not call the process environment setter.</summary>
     [Fact]
     public void Credential_resolution_and_live_setup_never_mutate_process_environment()
     {
@@ -139,6 +152,7 @@ public sealed class LiveModelCredentialsTests
                 "Live credential setup must not mutate process-global environment.");
     }
 
+    /// <summary>Enumerates resolvable call-like IL operands in declared and nested methods without invoking them.</summary>
     private static IEnumerable<MethodBase> CalledMethods(Type type)
     {
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
@@ -147,11 +161,14 @@ public sealed class LiveModelCredentialsTests
             var il = method.GetMethodBody()?.GetILAsByteArray() ?? [];
             for (var offset = 0; offset + 4 < il.Length; offset++)
             {
-                if (il[offset] is not (0x28 or 0x6f or 0x73)) continue; // call, callvirt, newobj
+                // Look for call, callvirt, and newobj. This is a byte scan, not a full IL decoder.
+                if (il[offset] is not (0x28 or 0x6f or 0x73))
+                    continue;
                 MethodBase? target;
                 try { target = method.Module.ResolveMethod(BitConverter.ToInt32(il, offset + 1)); }
                 catch (ArgumentException) { continue; } // Operand bytes can resemble opcodes.
-                if (target is not null) yield return target;
+                if (target is not null)
+                    yield return target;
             }
         }
         foreach (var nested in type.GetNestedTypes(flags))

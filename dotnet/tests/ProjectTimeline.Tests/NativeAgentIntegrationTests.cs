@@ -16,11 +16,14 @@ using static ProjectTimeline.Tests.LogfireTelemetryTests;
 
 namespace ProjectTimeline.Tests;
 
+/// <summary>Exercises the real agent SDK and exporter with synthetic chat, tool calls, and usage.</summary>
 [Collection(AgentTelemetryCollection.Name)]
 public sealed class NativeAgentIntegrationTests
 {
+    /// <summary>Marks private fixture data that must not appear in sanitized wire output.</summary>
     private const string Secret = "PRIVATE_NATIVE_INTEGRATION_SENTINEL";
 
+    /// <summary>Checks one invocation owns both provider turns and the activity used for actual tool execution.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -67,6 +70,7 @@ public sealed class NativeAgentIntegrationTests
         Assert.Same(sessionActivity, Activity.Current);
     }
 
+    /// <summary>Checks exported parentage and cost totals across the wrapper, direct SDK, and judge entry points.</summary>
     [Theory]
     [InlineData("text", false)]
     [InlineData("typed", false)]
@@ -95,6 +99,8 @@ public sealed class NativeAgentIntegrationTests
         Assert.Equal(kind == "judge" ? 1 : 2, chat.Calls);
         Assert.Equal(chat.Calls, session.GetSnapshot().Totals.CallCount);
         Assert.Equal(chat.Calls * 0.0003m, session.GetSnapshot().Totals.EstimatedTotalCost);
+
+        // The decoded span tree must agree with the separately observed execution and cost counts.
         var spans = wire.Flush();
         var invoke = Assert.Single(spans, span => Name(span) == "invoke_agent");
         var chats = spans.Where(span => Name(span) == "chat").ToArray();
@@ -123,6 +129,7 @@ public sealed class NativeAgentIntegrationTests
         wire.AssertSafe(spans);
     }
 
+    /// <summary>Checks failure and cancellation preserve wrapper outcomes and accounting without exporting raw diagnostics.</summary>
     [Theory]
     [InlineData(false, "error")]
     [InlineData(true, "error")]
@@ -165,6 +172,7 @@ public sealed class NativeAgentIntegrationTests
         wire.AssertSafe(spans);
     }
 
+    /// <summary>Introduces contamination during an actual chat or tool activity and requires only that activity to be dropped.</summary>
     [Theory]
     [InlineData(false, false, false)]
     [InlineData(false, false, true)]
@@ -178,6 +186,8 @@ public sealed class NativeAgentIntegrationTests
         bool harness, bool inTool, bool link)
     {
         using var wire = await Wire.Start();
+
+        // Assert the active SDK span at the injection point so the control cannot contaminate the wrapper by accident.
         void Contaminate()
         {
             var activity = Activity.Current!;
@@ -186,7 +196,12 @@ public sealed class NativeAgentIntegrationTests
             if (link) activity.AddLink(new ActivityLink(default, new ActivityTagsCollection { [Secret] = Secret }));
             else activity.AddEvent(new ActivityEvent(Secret, tags: new ActivityTagsCollection { [Secret] = Secret }));
         }
-        var tool = AIFunctionFactory.Create((string input) => { Contaminate(); return input; }, Secret, Secret);
+
+        var tool = AIFunctionFactory.Create((string input) =>
+        {
+            Contaminate();
+            return input;
+        }, Secret, Secret);
         var chat = new Chat(call =>
         {
             if (!inTool && call == 1) Contaminate();
@@ -211,6 +226,7 @@ public sealed class NativeAgentIntegrationTests
         wire.AssertSafe(spans);
     }
 
+    /// <summary>Verifies concurrent runs on one agent retain their own cost scope and independent trace tree.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
@@ -254,6 +270,7 @@ public sealed class NativeAgentIntegrationTests
         Assert.Null(AgentCostSession.Current);
     }
 
+    /// <summary>Checks that call counts and cost estimates remain available when tracing is disabled or the parent is unsampled.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -284,6 +301,7 @@ public sealed class NativeAgentIntegrationTests
         Assert.Same(parent, Activity.Current);
     }
 
+    /// <summary>Identifies the underlying SDK's content tag types before exporter sanitization.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -297,9 +315,14 @@ public sealed class NativeAgentIntegrationTests
         await agent.RunAsync(Secret);
         foreach (var key in ContentKeys)
             Assert.Contains(capture.Stopped, span => span.GetTagItem(key) is string);
-        Assert.All(capture.Stopped, span => { Assert.Empty(span.Events); Assert.Empty(span.Links); });
+        Assert.All(capture.Stopped, span =>
+        {
+            Assert.Empty(span.Events);
+            Assert.Empty(span.Links);
+        });
     }
 
+    /// <summary>Compares raw and exported conversation values to check default and opt-out disclosure behavior.</summary>
     [Theory]
     [InlineData(false, null)]
     [InlineData(true, null)]
@@ -355,6 +378,7 @@ public sealed class NativeAgentIntegrationTests
         });
     }
 
+    /// <summary>Requires both capture modes to exclude raw exceptions and arbitrary tags from failed runs.</summary>
     [Theory]
     [InlineData(false, false, false)]
     [InlineData(false, true, false)]
@@ -392,6 +416,7 @@ public sealed class NativeAgentIntegrationTests
         });
     }
 
+    /// <summary>Checks that tool failure still permits a final answer without disclosing exception details.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -420,6 +445,7 @@ public sealed class NativeAgentIntegrationTests
         Assert.All(wire.Transport.Requests, request => Assert.DoesNotContain(Secret, Encoding.UTF8.GetString(request.Body)));
     }
 
+    /// <summary>Checks implicit scope ownership and the session summary for priced, incomplete, failed, and canceled usage.</summary>
     [Theory]
     [InlineData(false, "text", "known")]
     [InlineData(true, "text", "known")]
@@ -453,6 +479,8 @@ public sealed class NativeAgentIntegrationTests
         var provider = new CustomOpenAIClient(chat, true, new(false));
         ICustomAgent agent = harness ? new LocalCustomHarnessAgent(provider) : new LocalCustomAgent(provider);
         agent.Init(Secret, "gpt-4o-mini", Secret, [tool]);
+
+        // Exercise each wrapper overload without changing the scripted usage and tool sequence.
         async Task RunWrapper()
         {
             if (kind == "structured") await agent.RunAsync<Result>(Secret, Options(), default);
@@ -501,6 +529,7 @@ public sealed class NativeAgentIntegrationTests
         wire.AssertSafe(spans);
     }
 
+    /// <summary>Checks a nested agent invoked by a tool bills to the caller's scope without closing it early.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -555,14 +584,24 @@ public sealed class NativeAgentIntegrationTests
         "gen_ai.tool.definitions", "gen_ai.agent.id", "gen_ai.response.id", "gen_ai.tool.name", "gen_ai.tool.type",
         "gen_ai.tool.description", "gen_ai.tool.call.id", "gen_ai.tool.call.arguments", "gen_ai.tool.call.result"];
 
+    /// <summary>Returns a fixture price table for the synthetic model ID.</summary>
     private static Dictionary<string, AgentTokenPricing> Prices() => new() { [Secret] = new(2m, 5m) };
-    public sealed class Result { public string? Value { get; set; } }
+
+    /// <summary>Represents the typed field returned by the synthetic assistant response.</summary>
+    public sealed class Result
+    {
+        /// <summary>Gets or sets the marker recovered by typed response parsing.</summary>
+        public string? Value { get; set; }
+    }
+
+    /// <summary>Builds structured options with an injectable validation step and a private failure marker.</summary>
     private static StructuredAgentRunOptions Options(Action<ChatResponse>? validate = null) => new()
     {
         ChatOptions = new(), SerializerOptions = new JsonSerializerOptions(),
         ValidateResponse = validate ?? (_ => { }), InvalidResult = () => new InvalidDataException(Secret)
     };
 
+    /// <summary>Invokes the selected agent entry point and checks its fixture response.</summary>
     private static async Task Run(CustomOpenAIClient provider, string kind, bool harness, List<AITool> tools)
     {
         if (kind == "judge")
@@ -588,13 +627,23 @@ public sealed class NativeAgentIntegrationTests
         }
     }
 
+    /// <summary>Reads the name stored in the exported OTLP span.</summary>
     private static string Name(byte[] span) => Text(span, 5);
+
+    /// <summary>Reads the required exported span ID.</summary>
     private static byte[] Id(byte[] span) => Messages(span, 2).Single();
+
+    /// <summary>Reads a parent ID, using an empty array for a root span.</summary>
     private static byte[] Parent(byte[] span) => Messages(span, 4).SingleOrDefault() ?? [];
+
+    /// <summary>Decodes OTLP attributes without losing numeric or Boolean types.</summary>
     private static Dictionary<string, object> Tags(byte[] span) => Messages(span, 9).ToDictionary(
         tag => Text(tag, 1), tag => AnyValue(Messages(tag, 2).Single()));
+
+    /// <summary>Reads the operation label on a raw SDK activity, before export processing.</summary>
     private static string? Operation(Activity activity) => activity.GetTagItem("gen_ai.operation.name") as string;
 
+    /// <summary>Returns a tool-call turn or final answer with the same synthetic usage.</summary>
     private static ChatResponse Response(bool tool = false) => new(new ChatMessage(ChatRole.Assistant,
         tool ? [new FunctionCallContent(Secret, Secret, new Dictionary<string, object?> { ["input"] = Secret })]
             : [new TextContent("{\"Value\":\"" + Secret + "\",\"Criteria\":[],\"Feedback\":\"" + Secret + "\"}")]))
@@ -603,10 +652,16 @@ public sealed class NativeAgentIntegrationTests
         Usage = new() { InputTokenCount = 100, OutputTokenCount = 20, TotalTokenCount = 120 }
     };
 
+    /// <summary>Simulates provider turns while observing SDK activity context across asynchronous calls.</summary>
+    /// <param name="respond">Selects the response for the one-based call number.</param>
     internal sealed class Chat(Func<int, ChatResponse> respond) : IChatClient
     {
         public int Calls;
+
+        /// <summary>Gets the activity observed at the start of each provider call.</summary>
         public ConcurrentQueue<Activity?> Activities { get; } = new();
+
+        /// <summary>Records activity context, allocates a thread-safe call number, and invokes the script after yielding.</summary>
         public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -615,16 +670,30 @@ public sealed class NativeAgentIntegrationTests
             await Task.Yield(); // Force real overlap and async context propagation in concurrency cases.
             return respond(call);
         }
+
+        /// <summary>Rejects streaming because the telemetry controls exercise complete responses.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <summary>Provides no optional chat services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        /// <summary>Does nothing because there are no provider resources to release.</summary>
         public void Dispose() { }
     }
 
+    /// <summary>Hosts real OTLP processing with a sealed offline HTTP sink.</summary>
+    /// <param name="host">Host containing the test telemetry registration.</param>
+    /// <param name="transport">Handler that captures exporter requests in memory.</param>
     internal sealed class Wire(IHost host, CaptureHandler transport) : IDisposable
     {
+        /// <summary>Gets the host services used to inspect telemetry registration.</summary>
         public IServiceProvider Services => host.Services;
+
+        /// <summary>Gets the handler holding the final exporter posts.</summary>
         public CaptureHandler Transport { get; } = transport;
+
+        /// <summary>Starts the host with controlled tracing and capture options without external configuration.</summary>
         public static async Task<Wire> Start(bool enabled = true, bool? capture = false)
         {
             var transport = new CaptureHandler();
@@ -643,6 +712,8 @@ public sealed class NativeAgentIntegrationTests
             await host.StartAsync();
             return new Wire(host, transport);
         }
+
+        /// <summary>Flushes configured tracing and extracts spans from the captured OTLP envelopes.</summary>
         public byte[][] Flush()
         {
             var provider = host.Services.GetService<TracerProvider>();
@@ -650,6 +721,8 @@ public sealed class NativeAgentIntegrationTests
             return Transport.Requests.SelectMany(request => Messages(request.Body, 1))
                 .SelectMany(resource => Messages(resource, 2)).SelectMany(scope => Messages(scope, 2)).ToArray();
         }
+
+        /// <summary>Checks the exporter sends only approved span fields and no synthetic private data.</summary>
         public void AssertSafe(byte[][] spans)
         {
             Assert.NotEmpty(Transport.Requests);
@@ -680,13 +753,24 @@ public sealed class NativeAgentIntegrationTests
                 }
             }
         }
-        public void Dispose() { host.Dispose(); Transport.Dispose(); }
+
+        /// <summary>Disposes the exporter host before its in-memory sink.</summary>
+        public void Dispose()
+        {
+            host.Dispose();
+            Transport.Dispose();
+        }
     }
 
+    /// <summary>Observes raw native activities independently of the exporter.</summary>
     private sealed class Capture : IDisposable
     {
         private readonly ActivityListener listener;
+
+        /// <summary>Gets the queue of activities after their stop callbacks.</summary>
         public ConcurrentQueue<Activity> Stopped { get; } = new();
+
+        /// <summary>Registers a recorded listener for both the application and experimental SDK activity sources.</summary>
         public Capture()
         {
             listener = new()
@@ -698,6 +782,8 @@ public sealed class NativeAgentIntegrationTests
             };
             ActivitySource.AddActivityListener(listener);
         }
+
+        /// <summary>Detaches the raw activity listener from subsequent runs.</summary>
         public void Dispose() => listener.Dispose();
     }
 }
