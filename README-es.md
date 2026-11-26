@@ -23,6 +23,11 @@ No se necesita una clave para inspeccionar código, escenarios o resultados exis
 
 [Aplicaciones, pantallas, navegación y configuración](documentation/applications-es.md).
 
+## Guías de agentes
+
+- [Extracción y verificación semántica](documentation/extraction-verification-es.md): contratos, aclaraciones y límites.
+- [Agente de búsqueda](documentation/search-agent-es.md): herramienta, recuperación, citas y presupuestos.
+
 ## Flujo conceptual
 
 ```mermaid
@@ -36,7 +41,7 @@ flowchart LR
     S --> A[Respuesta con citas y advertencias]
 ```
 
-La aplicación controla la recuperación de búsqueda; el diagrama no implica que todos los modelos invoquen herramientas autónomamente. Las revisiones pendientes todavía no cambian los hechos efectivos.
+El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicación controla permisos, límites y validación de evidencia. El diagrama no implica que todos los agentes tengan herramientas. Las revisiones pendientes todavía no cambian los hechos efectivos.
 
 ## Organización
 

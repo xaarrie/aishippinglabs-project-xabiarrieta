@@ -25,6 +25,11 @@ You do not need an API key to read the code, inspect scenario files, or inspect 
 
 See [applications, screens, navigation and configuration](documentation/applications.md) for the main web application and the two distinct evaluation viewers.
 
+## Agent guides
+
+- [Extraction and independent semantic verification](documentation/extraction-verification.md): input/output fields, clarification, evidence and limits.
+- [Search agent](documentation/search-agent.md): model-driven read-only tool calls, PostgreSQL retrieval, citations and budgets.
+
 ## Conceptual flow
 
 ```mermaid
@@ -38,7 +43,7 @@ flowchart LR
     S --> A[Answer with citations and coverage warnings]
 ```
 
-This is a conceptual flow, not a claim that every model autonomously calls tools. Hosted search retrieval is controlled by the application. Pending review changes are not effective facts until accepted; direct extraction facts can already be effective.
+This is a conceptual flow, not a claim that every model autonomously calls tools. Hosted search exposes a read-only search tool that the model can invoke; the application enforces authorization, budgets and evidence validation. Pending review changes are not effective facts until accepted; direct extraction facts can already be effective.
 
 ## Repository map
 

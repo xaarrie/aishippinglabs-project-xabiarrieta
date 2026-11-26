@@ -84,7 +84,7 @@ flowchart TD
 
 - Document composition/upload and extraction are embedded entry workflows, not separate top-level routes: [EntryDocumentUpload.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryDocumentUpload.jsx), [EntryExtractionWizard.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryExtractionWizard.jsx).
 - Extraction and independent semantic verification produce grounded candidate information; review and clarification allow corrections. [FactReview.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx) displays review operations. Explicit acceptance is distinct from merely generating a proposal.
-- [GlobalSearch.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/GlobalSearch.jsx) and [ConversationAnswer.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/ConversationAnswer.jsx) expose grounded search/conversation. Server-controlled retrieval is not equivalent to unrestricted autonomous tool execution.
+- [GlobalSearch.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/GlobalSearch.jsx) and [ConversationAnswer.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/ConversationAnswer.jsx) expose grounded search/conversation. The model can invoke the read-only search tool; the server enforces access, budgets and evidence validation. This is not unrestricted autonomous execution.
 - Account/project CRUD is not itself evidence of an agent call. Live generation, search and embeddings can incur charges. Full backend agent contracts are a separate documentation task.
 
 ## EvaluationWeb: view and annotate judgments

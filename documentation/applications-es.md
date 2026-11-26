@@ -84,7 +84,7 @@ flowchart TD
 
 - La carga de documentos y extracción forman parte de la entrada: [EntryDocumentUpload.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryDocumentUpload.jsx) y [EntryExtractionWizard.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryExtractionWizard.jsx).
 - Extracción y verificación semántica independiente trabajan con evidencia. [FactReview.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx) muestra revisión y aclaraciones. Generar una propuesta no equivale a aceptarla.
-- [GlobalSearch.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/GlobalSearch.jsx) y [ConversationAnswer.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/ConversationAnswer.jsx) presentan consultas fundamentadas. El servidor controla la recuperación; no es ejecución autónoma ilimitada de herramientas.
+- [GlobalSearch.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/GlobalSearch.jsx) y [ConversationAnswer.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/ConversationAnswer.jsx) presentan consultas fundamentadas. El modelo puede invocar la herramienta de búsqueda de solo lectura; el servidor impone permisos, límites y validación de evidencia. No es ejecución autónoma ilimitada.
 - Gestionar usuarios/proyectos no implica una llamada a un agente. Generación, búsqueda y embeddings pueden generar costes. Los contratos completos del backend se documentan en otra tarea.
 
 ## EvaluationWeb
