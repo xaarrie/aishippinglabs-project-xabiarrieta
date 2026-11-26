@@ -14,6 +14,19 @@ using ProjectTimeline.DataAccessLogic;
 using ProjectTimeline.Database;
 using ProjectTimeline.UI.WebApi;
 
+// The runtime image includes dotnet, so its own executable can probe without curl or a shell client.
+if (args.Length == 1 && args[0] == "--health-probe")
+{
+    try
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+        using var response = await client.GetAsync("http://127.0.0.1:8080/health/ready");
+        Environment.ExitCode = response.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch { Environment.ExitCode = 1; }
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddLogfireTelemetry(builder.Configuration);
 var connection = builder.Configuration.GetConnectionString("ProjectTimeline")
@@ -100,6 +113,8 @@ using (var scope = app.Services.CreateScope())
         var password = builder.Configuration["PROJECT_TIMELINE_ADMIN_PASSWORD"];
         await DatabaseSetup.MigrateAndSeedAsync(
             db, string.IsNullOrWhiteSpace(password) ? null : PasswordService.Hash(password));
+        await DemoDataBootstrap.SeedAsync(db,
+            builder.Configuration.GetValue("PROJECT_TIMELINE_DEMO", false), CancellationToken.None);
     }
     catch
     {
@@ -108,6 +123,8 @@ using (var scope = app.Services.CreateScope())
         throw new InvalidOperationException("Database initialization failed; schema deployment is required before serving requests.");
     }
 }
+
+app.MapGet("/health/ready", ContainerReadiness.CheckAsync).AllowAnonymous();
 
 app.MapPost("/api/auth/login", async (LoginRequest request, ProjectTimelineDbContext db) =>
 {
