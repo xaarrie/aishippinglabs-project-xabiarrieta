@@ -10,6 +10,34 @@ spec.loader.exec_module(context)
 
 
 class ContextTests(unittest.TestCase):
+    def test_test_stage_copies_additional_synthetic_corpora_explicitly(self):
+        dockerfile = (context.ROOT / "Dockerfile").read_text(encoding="utf-8")
+        test_stage = dockerfile.split("FROM build AS test", 1)[1].split("FROM mcr.microsoft.com/dotnet/aspnet:", 1)[0]
+        copy_lines = [line for line in test_stage.splitlines() if line.startswith("COPY ")]
+        names = ["reconciliation_judgment_scenarios.csv", "isolated_reconciliation_scenarios.csv",
+                 "regeneration_scenarios.csv", "guided_pair_judgment_scenarios.csv"]
+        for name in names:
+            self.assertTrue(any("Evaluations/" + name in line and "./Evaluations/" in line for line in copy_lines))
+        self.assertTrue(all("*" not in line for line in copy_lines))
+
+    def test_additional_synthetic_corpora_are_exactly_allowlisted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old = context.ROOT
+            context.ROOT = Path(folder)
+            try:
+                names = ["reconciliation_judgment_scenarios.csv", "isolated_reconciliation_scenarios.csv",
+                         "regeneration_scenarios.csv", "guided_pair_judgment_scenarios.csv"]
+                for name in names + ["private.csv"]:
+                    path = context.ROOT / "Evaluations" / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("synthetic", encoding="utf-8")
+                result = context.expected().splitlines()
+                for name in names:
+                    self.assertIn("!Evaluations/" + name, result)
+                self.assertNotIn("!Evaluations/private.csv", result)
+            finally:
+                context.ROOT = old
+
     def test_only_required_files_are_listed(self):
         with tempfile.TemporaryDirectory() as folder:
             old = context.ROOT

@@ -4,6 +4,10 @@
 !Dockerfile
 !Evaluations/extraction_evaluation_scenarios.csv
 !Evaluations/fact_validation_evaluation_scenarios.csv
+!Evaluations/guided_pair_judgment_scenarios.csv
+!Evaluations/isolated_reconciliation_scenarios.csv
+!Evaluations/reconciliation_judgment_scenarios.csv
+!Evaluations/regeneration_scenarios.csv
 !Evaluations/search_facts_evaluation_scenarios.csv
 !dotnet/Directory.Build.props
 !dotnet/ProjectTimeline.sln
@@ -44,6 +48,7 @@
 !dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/StructuredAgentRunOptions.cs
 !dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/UsageTrackingChatClient.cs
 !dotnet/src/ProjectTimeline.BusinessLogic/Agents/Models/FunctionCall.cs
+!dotnet/src/ProjectTimeline.BusinessLogic/Agents/ReconciliationEvaluationProjection.cs
 !dotnet/src/ProjectTimeline.BusinessLogic/Agents/SearchEntriesAgent.cs
 !dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactCitationDiagnostics.cs
 !dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactClarificationQuestions.cs
@@ -206,6 +211,15 @@
 !dotnet/src/ProjectTimeline.FactsInitializer/ProjectTimeline.FactsInitializer.csproj
 !dotnet/src/ProjectTimeline.FactsInitializer/TimelineFactRetryRunner.cs
 !dotnet/src/ProjectTimeline.FactsInitializer/packages.lock.json
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/AdditionalCapture.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/AdditionalComparisonInput.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/AdditionalManagedRunner.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/AdditionalScenarioMapper.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/AdditionalSuiteCommand.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/GuidedPairAdapter.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/IsolatedReconciliationAdapter.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/ReconciliationAdapter.cs
+!dotnet/src/ProjectTimeline.JudgeTestRunner/Additional/RegenerationAdapter.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Facts/CapturingStructuredAgent.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Facts/EvidenceSelectorResolver.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Facts/FactAgentAttempt.cs
@@ -221,6 +235,7 @@
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Facts/FactSuitePreparation.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Program.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj
+!dotnet/src/ProjectTimeline.JudgeTestRunner/RunnerConfiguration.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Search/Calibration/Prompts/SearchResponseJudge.md
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Search/Calibration/ReadOnlyLabeledDataset.cs
 !dotnet/src/ProjectTimeline.JudgeTestRunner/Search/Calibration/SearchComparisonInput.cs
@@ -312,6 +327,13 @@
 !dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs
 !dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactSearchEmbeddingClient.cs
 !dotnet/src/ProjectTimeline.UI.WebApi/packages.lock.json
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeAdapterTests.cs
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeCliTests.cs
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeComparisonTests.cs
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeConfigurationTests.cs
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeManagedTests.cs
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeMappingTests.cs
+!dotnet/tests/ProjectTimeline.Tests/AdditionalJudgeSnapshotTests.cs
 !dotnet/tests/ProjectTimeline.Tests/AgentBudgetBoundaryTests.cs
 !dotnet/tests/ProjectTimeline.Tests/AgentCostIntegrationTests.cs
 !dotnet/tests/ProjectTimeline.Tests/AgentCostSessionTests.cs

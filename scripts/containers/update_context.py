@@ -40,6 +40,8 @@ def expected():
     ]
     fixtures = ["extraction_evaluation_scenarios.csv", "fact_validation_evaluation_scenarios.csv", "search_facts_evaluation_scenarios.csv"]
     patterns += [folder + "/" + name for folder in ["Evaluations", "evals"] for name in fixtures]
+    patterns += ["Evaluations/" + name for name in ["reconciliation_judgment_scenarios.csv",
+                 "isolated_reconciliation_scenarios.csv", "regeneration_scenarios.csv", "guided_pair_judgment_scenarios.csv"]]
     patterns += ["evals/search_facts_synthetic_scenarios.csv"]
     for pattern in patterns:
         for path in ROOT.glob(pattern):

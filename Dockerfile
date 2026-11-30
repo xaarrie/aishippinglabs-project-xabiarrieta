@@ -23,6 +23,7 @@ RUN dotnet restore dotnet/src/ProjectTimeline.UI.WebApi/ProjectTimeline.UI.WebAp
     && rm -f /out/Properties/launchSettings.json
 
 FROM build AS test
+COPY Evaluations/reconciliation_judgment_scenarios.csv Evaluations/isolated_reconciliation_scenarios.csv Evaluations/regeneration_scenarios.csv Evaluations/guided_pair_judgment_scenarios.csv ./Evaluations/
 # Synthetic configuration only: never copy developer settings to satisfy deployment tests.
 ENV PROJECT_TIMELINE_TEST_SETTINGS_DIRECTORY=/evaluations/JsonFiles \
     SYNTHETIC_PILOT_ROOT=/src
