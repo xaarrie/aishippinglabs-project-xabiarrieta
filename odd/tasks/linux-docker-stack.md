@@ -13,14 +13,20 @@ S3: "añade a las tareas documentar todo el tema de docker como arrancarlo etc..
 
 ## Tasks
 
-T1 | S1-S2 | writer | done (scoped runtime; Make and clean-host proof pending) | commits: cfff3c9, 12830f5 | Linux Compose lifecycle, readiness and opt-in safe project/primary-timeline demo seed, offline tests and bilingual operation docs. Reuse DatabaseSetup migration/role/admin helpers, preserve default bootstrap behavior and authentication permissions.
+T1 | S1-S2 | writer | done (scoped runtime and Make verified; clean physical host untested) | commits: cfff3c9, 12830f5 | Linux Compose lifecycle, readiness and opt-in safe project/primary-timeline demo seed, offline tests and bilingual operation docs. Reuse DatabaseSetup migration/role/admin helpers, preserve default bootstrap behavior and authentication permissions.
 T2 | S1-S2 | writer parallel independent | done | commit: 74d1ea6 | SDK/NuGet lock restore inputs and isolation docs; no Dockerfile edits. Confirm existing offline tests and restore flags; no dependency upgrades beyond necessary lock resolution.
-T3 | S1-S2 | parent | done (scoped integration; Make and clean-host proof pending) | implementation commit: 12830f5 | Integrate Dockerfile with locked restore, run public checks and independent security/deployment verifier; reviewable commits.
-T4 | S1-S2 | parent | done | commit: 12830f5 | Reconcile eval checkboxes and actual verification limits. Linux build/login/restart evidence is recorded; clean-host and Make proof remain pending.
+T3 | S1-S2 | parent | done (scoped integration and Make verified; clean physical host untested) | implementation commit: 12830f5 | Integrate Dockerfile with locked restore, run public checks and independent security/deployment verifier; reviewable commits.
+T4 | S1-S2 | parent | done | commit: 12830f5 | Reconcile eval checkboxes and actual verification limits. Linux build/login/restart and scoped Make evidence are recorded; clean physical-host reproduction remains untested.
 
 T5 | S3 | parent | done (documentation and link targets checked) | commit: pending | Document Docker prerequisites, configuration, startup/shutdown, testing, persistence and troubleshooting in English and Spanish, discoverable from README.md and README-es.md; distinguish verified behavior from pending checks.
 
+T6 | S1-S2 | parent | done | commit: pending | Verify GNU Make entrypoints and clean exported setup with new synthetic configuration, no private credential reads, no paid calls. Preserve isolated volumes.
+
 ## Log
+
+L8: Parent reports job-13 exit 0, overall PASS on revision 965d0d6's 491-file manifest export with fresh project and volumes: judge refusal exit 2, up/readiness/login/demo passed, bounded logs captured app and DB (intentional termination exit 1), test exit 0 (5,806 passed, 27 skipped, 0 failed), down/up preserved demo IDs and final down exit 0; volumes retained. No paid judge. Earlier job10–12 failures and corrections remain in [Make evidence](../evidence/linux-make-verification.md). Export is not a full checkout or clean physical host; paid judge success remains untested. Bilingual guides and evaluation reflect these limits.
+
+L9: continua. Reopen remaining Make/clean-setup acceptance. Winget identifies GnuWin32.Make3.81 with installer SHA256; installation job9 running. Clean export/new volumes is distinct from a clean physical host. No existing secret files or container environment credentials may be read or copied under current session boundary.
 
 L8: Verified implementation commits: c04060d (T3 nullable compilation), 8b97e51 (T1/T3 Linux artifact separator validation and bearer-only upload fix). Final docs/evidence slice includes T4/T5 and this record. Parent job6 fresh build/test exit0:5806passed27skipped0failed; job7 authorized down/up exit0, public login and unchanged demo IDs, preserved volumes and stopped containers. No push/merge. Make and clean physical-host proof remain unavailable; paid judge deliberately not run.
 
