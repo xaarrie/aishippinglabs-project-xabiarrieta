@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.2" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+    <PackageReference Include="Google.Protobuf" Version="3.33.5" />
+    <PackageReference Include="Grpc.Tools" Version="2.76.0" PrivateAssets="all" />
+    <InternalsVisibleTo Include="ProjectTimeline.Tests" />
+    <InternalsVisibleTo Include="ProjectTimeline.UI.WebApi" />
+  </ItemGroup>
+  <!-- Official opentelemetry-proto v1.9.0; license in Telemetry/Protos/LICENSE. -->
+  <ItemGroup>
+    <Protobuf Include="Telemetry/Protos/opentelemetry/proto/collector/trace/v1/trace_service.proto;Telemetry/Protos/opentelemetry/proto/trace/v1/trace.proto;Telemetry/Protos/opentelemetry/proto/resource/v1/resource.proto;Telemetry/Protos/opentelemetry/proto/common/v1/common.proto" ProtoRoot="Telemetry/Protos" GrpcServices="None" />
+  </ItemGroup>
+</Project>

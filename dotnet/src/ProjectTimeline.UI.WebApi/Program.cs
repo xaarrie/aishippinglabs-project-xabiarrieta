@@ -28,7 +28,8 @@ if (args.Length == 1 && args[0] == "--health-probe")
 }
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddLogfireTelemetry(builder.Configuration);
+LogfireDevelopmentStartup.Configure(builder.Environment.EnvironmentName);
+builder.Services.AddLogfireTelemetry(builder.Configuration, builder.Environment);
 var connection = builder.Configuration.GetConnectionString("ProjectTimeline")
     ?? "Host=localhost;Database=projecttimeline;Username=postgres";
 var jwtKey = builder.Configuration["Authentication:SigningKey"]

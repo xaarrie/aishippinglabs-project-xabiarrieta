@@ -48,8 +48,8 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.30.2",
-        "contentHash": "Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw=="
+        "resolved": "3.33.5",
+        "contentHash": "XEzLpCTosZb5I6eGSPn7rAES0VfkJkn3Cqydh0W39POdZwkdhPhOmAROTFJF9g0ardst4ulNXRm/q/iXwNu+Qw=="
       },
       "Microsoft.Agents.AI": {
         "type": "Transitive",
@@ -736,7 +736,18 @@
           "ProjectTimeline.Evaluation": "[1.0.0, )",
           "ProjectTimeline.EvaluationAgents": "[1.0.0, )",
           "ProjectTimeline.EvaluationLabeler": "[1.0.0, )",
-          "ProjectTimeline.Judges": "[1.0.0, )"
+          "ProjectTimeline.Judges": "[1.0.0, )",
+          "ProjectTimeline.Telemetry": "[1.0.0, )"
+        }
+      },
+      "projecttimeline.telemetry": {
+        "type": "Project",
+        "dependencies": {
+          "Google.Protobuf": "[3.33.5, )",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
+          "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.15.2, )",
+          "ProjectTimeline.BusinessLogic": "[1.0.0, )"
         }
       },
       "projecttimeline.ui.webapi": {
@@ -744,11 +755,9 @@
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.0, )",
           "Microsoft.AspNetCore.OData": "[9.4.1, )",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
-          "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.15.2, )",
           "ProjectTimeline.BusinessLogic": "[1.0.0, )",
-          "ProjectTimeline.Database": "[1.0.0, )"
+          "ProjectTimeline.Database": "[1.0.0, )",
+          "ProjectTimeline.Telemetry": "[1.0.0, )"
         }
       }
     }

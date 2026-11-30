@@ -19,7 +19,17 @@ Access the Logfire project associated with the token using your organization's a
 
 ## Coverage and processing
 
-The web host supplies a shared capture policy for extraction, semantic verification, review and Search Facts. Standard and harness wrappers provide run spans and automatic cost sessions; direct factory consumers such as JudgeAgent have native spans but no automatically invented wrapper span/session. Other executables need their own exporter; raw clients and streaming are not automatically accounted for. `agent.session` reports provider calls, token counts and estimated cost only when known; unknown pricing/usage is not zero and estimates are not invoices. Parent-based sampling preserves upstream decisions. Before batching/export, allowlist processors sanitize HTTP and native metadata; unsafe native events/links can cause an entire span to be dropped. Full details and offline fake-transport tests are in the [telemetry guide](../dotnet/docs/agent-telemetry-logfire.md).
+The web host supplies a shared capture policy for extraction, semantic verification, review and Search Facts. Standard and harness wrappers provide run spans and automatic cost sessions; direct factory consumers such as JudgeAgent have native spans but no automatically invented wrapper span/session. Other executables need their own exporter; raw clients and streaming are not automatically accounted for. `agent.session` reports provider calls, token counts and estimated cost only when known; unknown pricing/usage is not zero and estimates are not invoices. Outside Development, parent-based sampling preserves upstream decisions. Outside Development, allowlist processors sanitize HTTP and native metadata before batching; unsafe events or links can cause a span to be dropped. Full details and offline fake-transport tests are in the [telemetry guide](../dotnet/docs/agent-telemetry-logfire.md).
+
+### Development tracing boundary
+
+Only the web host's `Development` environment samples children of unsampled parents and retains HTTP and native span names, attributes, events, links and exception details subject to the export boundary. Startup overrides the process-wide OpenTelemetry attribute, event, link and value-length limits to `Int32.MaxValue`, including externally supplied lower values; this affects other telemetry in that Development process. Production does not change these variables.
+
+Before sending, an HTTP/protobuf schema boundary redacts configured credentials and recognized credential fields and patterns, including nested JSON. This is not a general secret detector: use **synthetic, credential-free data only**. Requests over 8 MiB, unknown protobuf fields, unsupported encoding, opaque non-UTF-8 attribute bytes and malformed configured connection strings fail closed; the host logs a generic rejection. This is not unlimited capture and is not a guarantee that unknown secrets cannot escape. Independent safety verification and live delivery remain unverified.
+
+### Standalone judge runner
+
+The [judge runner](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) has a separate opt-in provider and does not start WebApi. Set both `Logfire__Endpoint` and the write-only `Logfire__Token`; the read key is not used. Its spans cover run, suite, case and actual capture/judge phases, with a generated run ID and bounded metadata rather than test IDs or private paths. Known budget rejections can carry their measured counter, request and limit; absence of a measurement does not establish a cause. Development uses the same fail-closed serialized boundary and process-wide startup limits; use synthetic data only. Flush and disposal are best-effort, and live delivery has not been verified.
 
 ## Feedback and datasets
 

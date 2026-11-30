@@ -342,6 +342,158 @@ public sealed class NativeAgentTelemetryPrivacyTests
         fixture.AssertWireSafe();
     }
 
+    /// <summary>Requires structured synthetic content to retain useful data while suppressing credentials.</summary>
+    [Fact]
+    public async Task Development_structured_content_is_scrubbed_before_export()
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true);
+        using var native = new ActivitySource(NativeSource);
+        using (var span = native.StartActivity("chat"))
+        {
+            Assert.NotNull(span);
+            span.SetTag("gen_ai.operation.name", "chat");
+            span.SetTag("gen_ai.input.messages", "{\"message\":\"synthetic hello\",\"nested\":{\"api_key\":\"PRIVATE_NATIVE_PAYLOAD_SENTINEL\",\"text\":\"Bearer PRIVATE_NATIVE_PAYLOAD_SENTINEL\",\"value\":\"pylf_v1_dummy_offline_only\",\"connection\":\"Host=localhost;Password=PRIVATE_NATIVE_PAYLOAD_SENTINEL\"}}");
+            span.SetTag("gen_ai.output.messages", "non-json PRIVATE_NATIVE_PAYLOAD_SENTINEL");
+        }
+        var tags = Tags(Assert.Single(fixture.Flush()));
+        var content = Assert.IsType<string>(tags["gen_ai.input.messages"]);
+        Assert.Contains("synthetic hello", content);
+        Assert.DoesNotContain("pylf_v1_dummy_offline_only", content);
+        Assert.DoesNotContain("PRIVATE_NATIVE_PAYLOAD_SENTINEL", content);
+        Assert.Contains("non-json", Assert.IsType<string>(tags["gen_ai.output.messages"]));
+        fixture.AssertWireSafe();
+    }
+
+    /// <summary>Requires Development to sample children of an unsampled remote parent.</summary>
+    [Fact]
+    public async Task Development_samples_unsampled_remote_parent()
+    {
+        using var fixture = await Fixture.Start(development: true);
+        using var native = new ActivitySource(NativeSource);
+        var parent = new ActivityContext(ActivityTraceId.CreateRandom(), ActivitySpanId.CreateRandom(), ActivityTraceFlags.None, isRemote: true);
+        using (var span = native.StartActivity("chat", ActivityKind.Internal, parent))
+        {
+            Assert.NotNull(span);
+            Assert.True(span.Recorded);
+            span.SetTag("gen_ai.operation.name", "chat");
+        }
+        var exported = Assert.Single(fixture.Flush());
+        Assert.Equal(Convert.FromHexString(parent.TraceId.ToHexString()), Assert.Single(Messages(exported, 1)));
+        Assert.Equal(Convert.FromHexString(parent.SpanId.ToHexString()), Assert.Single(Messages(exported, 4)));
+    }
+
+    /// <summary>Rejects secrets hidden inside JSON encoded as a JSON string.</summary>
+    [Fact]
+    public async Task Development_json_encoded_nested_content_does_not_export_credentials()
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true);
+        using var native = new ActivitySource(NativeSource);
+        using (var span = native.StartActivity("chat"))
+        {
+            Assert.NotNull(span);
+            span.SetTag("gen_ai.input.messages", "{\"text\":\"{\\\"password\\\":\\\"PRIVATE_NATIVE_PAYLOAD_SENTINEL\\\"}\"}");
+        }
+        Assert.Single(fixture.Flush());
+        fixture.AssertWireSafe();
+    }
+
+    /// <summary>Requires configured connection string components to be removed from ordinary JSON text and keys.</summary>
+    [Fact]
+    public async Task Development_connection_string_component_does_not_export_in_text_or_property_names()
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true, connection: "Host=localhost;Username=synthetic;Password=" + Secret);
+        using var native = new ActivitySource(NativeSource);
+        using (var span = native.StartActivity("chat"))
+        {
+            Assert.NotNull(span);
+            span.SetTag("gen_ai.input.messages", "{\"text\":\"synthetic " + Secret + "\",\"" + Secret + "\":\"value\"}");
+        }
+        Assert.Single(fixture.Flush());
+        fixture.AssertWireSafe();
+    }
+
+    /// <summary>Requires resource service name not to contain a configured credential.</summary>
+    [Fact]
+    public async Task Development_resource_service_name_does_not_export_configured_secret()
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true, connection: "Host=localhost;Password=" + Secret, serviceName: "web-" + Secret);
+        using var native = new ActivitySource(NativeSource);
+        using (var span = native.StartActivity("chat")) Assert.NotNull(span);
+        Assert.Single(fixture.Flush());
+        fixture.AssertWireSafe();
+    }
+
+    /// <summary>Malformed configured connection strings disable Development content admission.</summary>
+    [Fact]
+    public async Task Development_malformed_connection_string_disables_content_and_resource_name()
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true, connection: "Password=\"" + Secret, serviceName: "web-" + Secret);
+        using var native = new ActivitySource(NativeSource);
+        using (var span = native.StartActivity("chat"))
+        {
+            Assert.NotNull(span);
+            span.SetTag("gen_ai.input.messages", "{\"text\":\"" + Secret + "\"}");
+        }
+        Assert.Empty(fixture.Flush());
+        Assert.Empty(fixture.Transport.Requests);
+    }
+
+    /// <summary>Production continues exporting the existing opt-in native string content unchanged.</summary>
+    [Fact]
+    public async Task Production_content_policy_is_unchanged()
+    {
+        using var fixture = await Fixture.Start(capture: true);
+        using var native = new ActivitySource(NativeSource);
+        using (var span = native.StartActivity("chat"))
+        {
+            Assert.NotNull(span);
+            span.SetTag("gen_ai.input.messages", "synthetic free text");
+        }
+        Assert.Equal("synthetic free text", Tags(Assert.Single(fixture.Flush()))["gen_ai.input.messages"]);
+    }
+
+    /// <summary>Retains synthetic content that the old Development subset omitted.</summary>
+    [Fact]
+    public async Task Development_retains_synthetic_content()
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true);
+        using var native = new ActivitySource(NativeSource);
+        var expected = new[] { "\"scalar\"", "{broken", "[\"" + new string('x', 32768) + "\"]", new string('[', 13) + "0" + new string(']', 13) };
+        foreach (var content in expected)
+        {
+            using var span = native.StartActivity("chat");
+            Assert.NotNull(span);
+            span.SetTag("gen_ai.input.messages", content);
+        }
+        var spans = fixture.Flush();
+        Assert.Equal(4, spans.Length);
+        Assert.Equal(expected, spans.Select(span => Assert.IsType<string>(Tags(span)["gen_ai.input.messages"])));
+    }
+
+    /// <summary>Development exports events and links while sanitizing configured credentials.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Development_retains_spans_with_immutable_metadata(bool addEvent)
+    {
+        using var fixture = await Fixture.Start(capture: true, development: true);
+        using var native = new ActivitySource(NativeSource);
+        using var wrapper = new ActivitySource(AgentTelemetry.SourceName);
+        using (var parent = wrapper.StartActivity("agent.run"))
+        using (var span = native.StartActivity("chat"))
+        {
+            Assert.NotNull(parent);
+            Assert.NotNull(span);
+            if (addEvent) span.AddEvent(new ActivityEvent(Secret));
+            else span.AddLink(new ActivityLink(default, new ActivityTagsCollection { ["payload"] = Secret }));
+        }
+        var spans = fixture.Flush();
+        Assert.Equal(2, spans.Length);
+        var child = Assert.Single(spans, item => Text(item, 5) == "chat");
+        Assert.Single(Messages(child, addEvent ? 11 : 13));
+        fixture.AssertWireSafe();
+    }
+
     /// <summary>Reads the exported tags while preserving OTLP value types for assertions.</summary>
     private static Dictionary<string, object> Tags(byte[] span) => Messages(span, 9).ToDictionary(
         tag => Text(tag, 1), tag => AnyValue(Assert.Single(Messages(tag, 2))));
@@ -365,20 +517,24 @@ public sealed class NativeAgentTelemetryPrivacyTests
         public CaptureHandler Transport { get; } = transport;
 
         /// <summary>Starts the host with optional tracing and agent-content settings and no network fallback.</summary>
-        public static async Task<Fixture> Start(bool enabled = true, bool capture = false)
+        public static async Task<Fixture> Start(bool enabled = true, bool capture = false, bool development = false, string? connection = null, string? serviceName = null)
         {
             var transport = new CaptureHandler();
-            var host = new HostBuilder().ConfigureServices(services =>
+            var host = new HostBuilder().UseEnvironment(development ? Environments.Development : Environments.Production).ConfigureServices((context, services) =>
             {
                 services.AddLogfireTelemetry(new ConfigurationBuilder().AddInMemoryCollection(enabled
                     ? new Dictionary<string, string?>
                     {
                         ["Logfire:Endpoint"] = "https://logfire-eu.pydantic.dev/v1/traces",
                         ["Logfire:Token"] = "pylf_v1_dummy_offline_only",
-                        ["Logfire:CaptureAgentContent"] = capture.ToString()
-                    } : []).Build());
-                // Reuse the existing sealed in-memory HTTP transport; there is no network fallback.
-                services.PostConfigureAll<OtlpExporterOptions>(options => options.HttpClientFactory =
+                        ["Logfire:CaptureAgentContent"] = capture.ToString(),
+                        ["Authentication:SigningKey"] = development ? Secret : null,
+                        ["ConnectionStrings:ProjectTimeline"] = connection,
+                        ["Logfire:ServiceName"] = serviceName
+                    } : []).Build(), context.HostingEnvironment);
+                // Development always wraps the selected test transport; Production uses exporter options.
+                if (development) services.AddSingleton(new LogfireDevelopmentTransport(() => transport));
+                else services.PostConfigureAll<OtlpExporterOptions>(options => options.HttpClientFactory =
                     () => new HttpClient(transport, disposeHandler: false));
             }).Build();
             await host.StartAsync();
