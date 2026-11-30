@@ -1889,7 +1889,7 @@ public sealed class TimelineFactGuidedToolConversationTests(ITestOutputHelper lo
                 Assert.Equal(original.SourceQuote, output.Addition.SourceQuote);
                 Assert.Equal("NativeModel", output.Addition.SourceKind);
                 Assert.Equal(original.Origins.ToArray(), output.Evidence.NativeOrigins!.ToArray());
-                Assert.Throws<NotSupportedException>(() => ((IList<TimelineFactGuidedWireOrigin>)output.Evidence.NativeOrigins).Clear());
+                Assert.Throws<NotSupportedException>(() => ((IList<TimelineFactGuidedWireOrigin>)output.Evidence.NativeOrigins!).Clear());
                 Assert.Null(output.Evidence.ExistingProvenance);
                 Assert.Empty(output.Evidence.OriginalOrigins);
                 Assert.Empty(output.Evidence.ImportedOrigins);

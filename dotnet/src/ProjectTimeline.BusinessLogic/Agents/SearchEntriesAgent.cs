@@ -327,9 +327,9 @@ public sealed class SearchEntriesAgent(
                 : result.CitedContextEvidenceIds.Any(id => !ledger.Contexts.Any(c => c.EvidenceId == id)) ? TimelineFactSynthesisFailureReason.UnknownContextCitation : null;
             if (rejection.HasValue) throw new TimelineFactInformationSynthesisException(rejection.Value);
             content = result!.Content;
-            citations = result.CitedFactIds.Select(id => ledger.Facts.Single(f => f.Id == id))
+            citations = result.CitedFactIds!.Select(id => ledger.Facts.Single(f => f.Id == id))
                 .Select(f => new TimelineFactInformationCitation(f.Id, f.EntryId, f.EntryNumber, f.CreationReviewId, f.ExtractionJobId)).ToArray();
-            contextCitations = result.CitedContextEvidenceIds.Select(id => ledger.Contexts.Single(c => c.EvidenceId == id))
+            contextCitations = result.CitedContextEvidenceIds!.Select(id => ledger.Contexts.Single(c => c.EvidenceId == id))
                 .Select(c => new TimelineFactInformationContextCitation(c.EvidenceId, c.EntryId, c.EntryNumber,
                     c.AnchorFactIds, c.SourceFingerprint, c.EvidenceKind)).ToArray();
         }

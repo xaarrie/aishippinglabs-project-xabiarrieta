@@ -22,7 +22,7 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
     public class JudgeAgent : IJudgeAgent
     {
         /// <summary>Instructions supplied when configuring the underlying judge.</summary>
-        public string JudgeInstructions { get; set; }
+        public string JudgeInstructions { get; set; } = null!;
 
         /// <summary>Stores the factory and initializes the prompt evidence to empty values.</summary>
         public JudgeAgent(ICustomAgentClient _provider)
@@ -113,7 +113,7 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
     {
         /// <summary>Requirement evaluated by the judge.</summary>
         [Description("The specific requirement or rule that the agent is being evaluated against.")]
-        public string CriterionDescription { get; set; }
+        public string CriterionDescription { get; set; } = null!;
 
         /// <summary>Whether the response and actions satisfied the requirement.</summary>
         [Description("Indicates whether the agent's response and actions successfully satisfied this requirement.")]
@@ -121,7 +121,7 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
 
         /// <summary>Evidence-based explanation of the outcome.</summary>
         [Description("A clear explanation of why the agent passed or failed, referencing specific evidence from the agent's output or tool calls.")]
-        public string Judgement { get; set; }
+        public string Judgement { get; set; } = null!;
     }
 
     /// <summary>Structured evaluation report returned by the judge.</summary>
@@ -134,6 +134,6 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
 
         /// <summary>Overall assessment across the criteria.</summary>
         [Description("A holistic summary of the agent's performance, providing overall context and identifying key strengths or failures.")]
-        public string Feedback { get; set; }
+        public string Feedback { get; set; } = null!;
     }
 }

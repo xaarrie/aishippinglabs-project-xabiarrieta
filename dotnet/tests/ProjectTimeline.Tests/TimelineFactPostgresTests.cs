@@ -903,7 +903,7 @@ public sealed class TimelineFactPostgresTests(ITestOutputHelper output)
             if (CompletedSaves != failAfterSave) return result;
             Fired = true;
             if (sqlState is null) throw new InjectedFailure();
-            try { await RaiseSqlFailureAsync(db.Database.GetDbConnection(), db.Database.CurrentTransaction.GetDbTransaction(), sqlState, ct); }
+            try { await RaiseSqlFailureAsync(db.Database.GetDbConnection(), db.Database.CurrentTransaction!.GetDbTransaction(), sqlState, ct); }
             catch (PostgresException ex) { ObservedSqlState = ex.SqlState; throw; }
             throw new XunitException("Expected SQL failure probe did not fail.");
         }

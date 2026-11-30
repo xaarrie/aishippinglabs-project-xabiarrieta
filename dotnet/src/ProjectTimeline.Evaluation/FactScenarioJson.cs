@@ -248,7 +248,7 @@ public static class FactScenarioJson
         Require(text is not null && text.Length <= maximum && (allowEmpty || !string.IsNullOrWhiteSpace(text)), "Null, empty or oversized text.");
 
     /// <summary>Reports a failed scenario validation rule as a format error.</summary>
-    private static void Require(bool condition, string message)
+    private static void Require([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)
     {
         if (!condition)
             throw new FormatException(message);

@@ -116,7 +116,7 @@ public sealed class TimelineFactReviewEvidenceTests
         });
         var independentlyDelivered = Assert.Single(await tools.CreateConversation().fetch_fact_contexts([fact.Id]));
         Assert.Equal(initial.Passages.Select(x => x.Id), independentlyDelivered.Passages!.Select(x => x.Id));
-        Assert.All(independentlyDelivered.Passages, x => Assert.NotNull(x.Text));
+        Assert.All(independentlyDelivered.Passages!, x => Assert.NotNull(x.Text));
     }
 
     /// <summary>Checks that source and catalogue bounds produce conflicts instead of returning misleading evidence.</summary>
@@ -204,7 +204,7 @@ public sealed class TimelineFactReviewEvidenceTests
         Assert.Equal("", context.Fact.ClarificationEvidence);
         Assert.Equal(context.ContextId, context.Fact.ClarificationEvidenceReference);
         Assert.Contains(quote, string.Concat(answerPassages.OrderBy(x => x.Start).Select(x => x.Text)));
-        Assert.DoesNotContain(context.Passages, x => x.Text?.Contains("Who owns this?", StringComparison.Ordinal) == true);
+        Assert.DoesNotContain(context.Passages!, x => x.Text?.Contains("Who owns this?", StringComparison.Ordinal) == true);
     }
 
     /// <summary>Builds an over-limit set of genuine hits and checks that both reply paths fail rather than truncate results.</summary>
@@ -361,7 +361,7 @@ public sealed class TimelineFactReviewEvidenceTests
         var complete = Assert.Single(await tools.fetch_fact_contexts([fact.Id]));
         Assert.Equal("Complete", complete.Scope); Assert.Empty(complete.Content); Assert.Empty(complete.Title);
         Assert.All(complete.Passages!.Where(x => x.Field == "Content"), x => Assert.Null(x.Text));
-        Assert.Equal(f.Entry.Title, Assert.Single(complete.Passages, x => x.Field == "Title").Text);
+        Assert.Equal(f.Entry.Title, Assert.Single(complete.Passages!, x => x.Field == "Title").Text);
         tools.ThrowIfFailed();
     }
 
