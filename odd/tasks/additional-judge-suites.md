@@ -1,0 +1,23 @@
+# Additional managed judge suites
+Connect four existing scenario corpora to their production targets and paired Human/LLM evaluation.
+Risk: items 1/2/3/4 (stored evaluations, credential boundaries, shared CLI/storage contracts, worker leases). Preserve existing historical data and unrelated edits.
+
+## Specs
+S1: "conectalos entonces a los jueces correspondientes y despues lanzas una sesion para cada escenario para validación humana y otra para la validacion del llm"
+S2: "la api key y connection string es la misma que la de la web, pero vamos a ver, que escenarios hay asociados a que jueces?"
+Scope: existing reconciliation_judgment, isolated_reconciliation, regeneration and guided_pair_judgment CSVs (three cases each). One captured response per case, unrated Human and LLM-rated paired outputs compatible with the existing viewer. Fresh runs only; preserve original CSVs and historical ratings. The program may load web configuration, but no agent may read, print or copy private credentials. Existing extraction/validation/search behavior must remain unchanged. Search execution requires an established authorized scope, not invented IDs.
+
+## Tasks
+T1 | S1 | worker | done | commits: 109dd5a, 5aec918, b38c1d2, 92570b3, c46c7eb | Integrate typed adapters, managed suite registration/CLI, paired capture/judging and offline regression tests; update help/docs.
+T2 | S1-S2 | parent/worker | done (Linux) | commit: 7064063 | Establish safe program-side configuration loading and independent security/storage/compatibility verification.
+T3 | S1-S2 | parent | done | evidence: Evaluations/additional-judges-20261130-131730/ | Execute fresh authorized runs after preflight, report exact captured/judged/failure counts and viewer paths; Human remains unrated.
+
+## Log
+
+L5: Final job24 exit0 after user-authorized Docker Desktop restart fixed general Windows bind hang (job23 bind probe passed). Fresh run additional-judges-20261130-131730: all4suites exit0, each Published6/TechnicalGaps0. Parent independently parsed roles: each3Human unrated,3LLM rated,6comparison; paired Input/Response exactly equal. LLM results reconciliation2Good1Bad,isolated3Good,regeneration2Good1Bad,guided2Good1Bad. No historical reruns or automatic Human ratings. New results retained locally, not committed/published. Code commits listed above; slices keep tests with behavior (adapter548changedlines,comparison453,managed409,CLI462) over approximate400 target for cohesive units; review separately, never publish entire historically divergent branch. No push/merge. Windows atomic test failures remain unresolved; Linux full5860pass27skip and finalconfig27pass. Earlier missing-key/pre-container timeouts generated no results; final paid run succeeded once.
+
+L4: Job17 Linux loader27tests passed. Job18 fresh run additional-judges-20261130-125438 timed out before container creation/results; no provider execution evidence. Job19 image-only dotnet --version passed10.0.404, readonly Evaluations bind timed out30s: blocker isolated to Windows host bind. Job20 tests normalized forward-slash source path without private config. No live run completed or Human labels generated. Implementation remains uncommitted, existing unrelated edits preserved.
+
+L3: Four-suite integration implemented; Linux full5860pass27skip0fail, focused104pass; independent69checks and33dispatcher differential passed (only intended usage differences). Windows LabelStore/EvaluationTestRun atomic replacement failures remain separate. Job16 config preflight missing key with ordinary web appsettings, no calls/artifacts. User suggested "mira en el appsettings normal" and "o en el launsettings". Program-only loader now supports sole launch profile with OPENAI_API_KEY; ambiguity rejected, no agent secret reads. Synthetic RED9fail18pass then27pass; independent security static no blockers. Linux job17 build/focused pending. No paid calls yet. Uncommitted implementation and unrelated prior edits preserved.
+L1: conectalos entonces a los jueces correspondientes y despues lanzas una sesion para cada escenario para validación humana y otra para la validacion del llm
+L2: Existing CLI only extraction/validation/search. New four corpora have three scenarios each; isolated search uses synthetic fixture, guided pair needs explicit bound view. Environment variable names OPENAI_API_KEY and ConnectionStrings__ProjectTimeline absent in parent process; do not open secret config. User says same config as web. Prior unrelated evaluation documentation and21synthetic rehearsal deletions remain uncommitted and must not be staged with this feature. Context-backstop routes implementation to bounded worker.
