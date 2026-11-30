@@ -1,46 +1,69 @@
-# Linux Compose stack
+# Run the Linux Compose stack
 
-[Español](containers-es.md)
+[Español](containers-es.md) · [Bootstrap and readiness](demo-readiness.md)
 
-Requires Docker Engine/Desktop in Linux-container mode, Docker Compose v2 with `up --wait`, and GNU Make (or use the equivalent `docker compose --env-file "$ENV_FILE"` commands). All Compose services explicitly use `linux/amd64`; an ARM host needs compatible emulation.
-
-Prepared for validation, not yet proven: Docker was unavailable on the authoring host. Use an isolated database and host. No backup is restored automatically.
+Use an isolated development host and database. Docker Engine/Desktop must run Linux containers with Compose v2 supporting `up --wait`. Services target `linux/amd64`; ARM needs compatible emulation. GNU Make is optional. No backup is restored automatically.
 
 ## Quick path
 
-1. Copy `installation/container.env.example` **outside the repository**, restrict its permissions, and replace all placeholders. The two database passwords must match. Quote special characters in the Npgsql connection string according to its syntax; do not put credentials in command lines or Git.
-2. Set `ENV_FILE` to the absolute path of that private file. Set `PROJECT_TIMELINE_DEMO=true` in it only if synthetic data is wanted.
-3. Run `make up`; check `make logs` and the container health status. Browse `http://localhost:8080` (or the configured `APP_PORT`). The first empty database creates the existing bootstrap administrator described in [installation](README.md), using your password.
-4. Log in and read the synthetic project and its MAIN timeline through the UI or authenticated `/api/projects`. The timeline intentionally has no entries or facts; the seed creates no extraction jobs. This read does not call a model. With demo disabled no example project is created.
+1. Copy `installation/container.env.example` to a private location **outside the repository**, restrict access using your OS permissions, and edit the placeholders privately. Never put secrets in commands, logs or Git. Use strong random secrets. `CONNECTION_STRING` must use `Host=db;Database=projecttimeline;Username=projecttimeline` and the same password as `POSTGRES_PASSWORD`. Both Compose environment-file and Npgsql connection-string quoting rules apply. Set `RECOVERY_BASE_URL` to the local URL with the chosen `APP_PORT`.
+2. Set `ENV_FILE` to the absolute private file path. In PowerShell, for example: `$env:ENV_FILE = 'C:\path\outside\repo\container.env'`. In a POSIX shell export `ENV_FILE` with your private path. Set `PROJECT_TIMELINE_DEMO=true` in the file only if you want synthetic data.
+3. From the repository root run `make up`, then `make logs`. Check `docker compose --env-file "$ENV_FILE" ps` and visit `http://localhost:8080/health/ready` (adjust for `APP_PORT`): 200 `ready` means the initialized app can reach the database; 503 means it cannot. Health alone does not prove login.
+4. Open `http://localhost:8080` (or your port), and log in with the bootstrap administrator identity defined in [DatabaseSetup.cs](../dotnet/src/ProjectTimeline.Database/DatabaseSetup.cs) and the private `ADMIN_PASSWORD`. This account is created only when the user table is empty; existing accounts are not reset. With demo enabled, inspect `SYNTHETIC-DEMO` and its primary `MAIN` timeline in the UI or authenticated `/api/projects`: the seed creates no entries, facts or provider jobs. Demo reads do not call a model.
 
-`make down` stops the stack without removing volumes. `make up` builds and starts it again. `make test` builds an SDK test image with locked package restoration, then runs the complete non-live .NET suite without networking or forwarded model/database credentials. Image construction needs registry/package network access; test execution does not. Synthetic evaluation settings exist only in the test stage and are asserted through `PROJECT_TIMELINE_TEST_SETTINGS_DIRECTORY`; developer settings are never copied. `make logs` follows app/database logs. Each command requires `ENV_FILE=/absolute/private/path` as an environment variable or Make argument.
+## Lifecycle and offline tests
 
-## Safety and persistence
+`make down` stops the stack without deleting volumes. `make logs` follows app and database logs. `make test` builds an SDK image with locked restore and runs non-live tests without network or forwarded model/database credentials. Building needs registry/package access. The test stage uses synthetic settings, not developer settings; it builds in **Debug**, and `dotnet test --no-build --no-restore` uses that build with `Category!=LiveModel`. Skipped gated tests are not evidence of live behavior. All Make targets require `ENV_FILE` as an environment variable or Make argument.
 
-The database has no published port; only the app is published, bound to loopback. The image runs as non-root. Named volumes persist database files, attachments and recovery outbox separately; existing mounts must be writable by the image user. Back up all three consistently: database backups do not include attachments. Recovery files contain sensitive reset links; restrict host access and retention. No target removes volumes. Do not use this development Compose setup as a production security configuration without reviewing exposure, secret handling and backups.
+### Without Make, including Windows
 
-Startup runs existing schema migrations and administrator/role initialization. Demo requires the original bootstrap email to belong to an active administrator. It never changes existing users; if the `SYNTHETIC-DEMO` project code already exists, it leaves that project untouched. Creation uses the normal project service, which creates the project, creator membership and primary timeline in one relational transaction. No entry or extraction job is created. Compose forces background fact processing off; no model is invoked for the demo. Run one application initializer at a time; this development setup does not orchestrate concurrent migrations/replicas.
+From the repository root, after setting `ENV_FILE`, these PowerShell commands match the lifecycle targets. In a POSIX shell use `"$ENV_FILE"` instead of `$env:ENV_FILE`.
 
-See [bootstrap and readiness details](demo-readiness.md) for the opt-in and tested boundaries.
+```powershell
+docker compose --env-file $env:ENV_FILE up --build --wait --wait-timeout 180 app
+docker compose --env-file $env:ENV_FILE ps
+docker compose --env-file $env:ENV_FILE logs --tail=100 -f app db
+docker compose --env-file $env:ENV_FILE run --rm --build --no-deps test
+docker compose --env-file $env:ENV_FILE down
+```
 
-`/health/ready` returns 200 only when the initialized application can reach the database, otherwise 503. The health probe uses the app executable, not curl. It does not prove login or end-to-end functionality.
+Stop following logs with Ctrl+C. These exact command forms have not all been independently exercised.
 
-## Paid judge (explicit consent)
+## Persistence and safety
 
-`make judge` refuses without `PAID_JUDGE=yes`. Only after approving costs, set `OPENAI_API_KEY` privately in the shell and supply `JUDGE_SUITE` (`extraction` or `validation`), a fresh `JUDGE_TEST_ID`, and absolute external `JUDGE_ROOT` containing the required scenario CSVs. For example: `make judge PAID_JUDGE=yes JUDGE_SUITE=extraction JUDGE_TEST_ID=my-new-run JUDGE_ROOT=/absolute/private/evaluations`. The runner writes results there and may incur costs; it is never invoked by up or test. Search needs additional authorized database scope and is not supported by this shortcut; see [judge documentation](../documentation/agent-testing.md).
+The database has no published port; the app binds to host loopback. The app runs as non-root. Named volumes `database`, `artifacts` and `recovery` preserve database files, attachments and recovery outbox separately. Back them up consistently: a database backup does not include attachment bytes. Recovery files contain sensitive links; restrict access and retention. Existing mounts must be writable by the image user. Do not remove volumes if you need the data. Review exposure, secrets and backups before production use.
 
-SDK and NuGet locking: see [dependency isolation](dependencies.md). The SDK image version matches `global.json`; npm uses `npm ci`. Mutable image tags are not digest-pinned, so bit-identical rebuilds are not promised.
+Startup applies migrations and existing role/admin bootstrap. Demo requires the bootstrap identity to belong to an active administrator and leaves an existing project with that code untouched. The normal project service creates the project, creator membership and primary timeline transactionally. Compose disables background fact processing. Run only one initializer at a time: concurrent migration/replica coordination is not provided. See [readiness details](demo-readiness.md).
 
-## Maintain the build context
+## Paid judge: explicit consent
 
-`.dockerignore` is a generated inventory of literal file exceptions, not directory-wide exceptions. Docker trims trailing slashes, so broad directory negations would expose unintended files. After adding build inputs, developers run `python scripts/containers/update_context.py` and review its diff; `--check` detects drift and `python scripts/containers/test_context.py` checks privacy examples. Python is only a development helper; an existing checkout builds with container tools alone. Regeneration is deliberate, never part of `make up`.
+`make judge` rejects execution without `PAID_JUDGE=yes`. Only after approving costs, set `OPENAI_API_KEY` privately in the shell, and provide `JUDGE_SUITE` (`extraction` or `validation`), a fresh `JUDGE_TEST_ID`, and an absolute external writable `JUDGE_ROOT` with required CSVs. Example with non-secret placeholders: `make judge PAID_JUDGE=yes JUDGE_SUITE=extraction JUDGE_TEST_ID=my-new-run JUDGE_ROOT=/absolute/private/evaluations`. Results are written there and model calls may incur charges. Up and test never invoke it. Search requires separately authorized database scope and is not supported by this shortcut; see [judge documentation](../documentation/agent-testing.md).
 
-The synthetic offline pilot uses `SYNTHETIC_PILOT_ROOT=/src` in the test image and canonical LF bytes enforced by `.gitattributes`; its pinned SHA-256 is unchanged. A full local offline suite must also set that root to the checkout path.
+Without Make, after approving costs and privately setting those inputs, the equivalent PowerShell commands below **do not enforce Make's consent or input guards**. Validate the suite, fresh ID, absolute external root and key yourself; do not put the key value in the command:
+
+```powershell
+docker compose --env-file $env:ENV_FILE build judge
+docker compose --env-file $env:ENV_FILE run --rm --no-deps -e OPENAI_API_KEY -v "${env:JUDGE_ROOT}:/evaluations" judge run --no-build --no-restore --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- $env:JUDGE_SUITE --test-id $env:JUDGE_TEST_ID --evaluations-root /evaluations
+```
+
+## Troubleshooting
+
+- Compose rejects configuration: check the private path, required values, matching database passwords and quoting. Do not share the file or rendered configuration.
+- Startup times out or readiness is 503: inspect `ps`, logs, database health, `Host=db`, writable mounts and port conflicts. Logs may contain sensitive information; review before sharing.
+- Login fails: bootstrap applies only to an empty user table. Check the identity in source and use the appropriate existing account or recovery workflow.
+- Demo missing: enable it before startup and ensure the bootstrap administrator is active. An existing project with the demo code is untouched; avoid concurrent initializers.
+- Build/restore fails: check network, Docker Linux mode and amd64 emulation on ARM. Test execution itself is offline.
+
+## Build context and dependencies
+
+See [dependency isolation](dependencies.md): SDK aligned with `global.json`, locked NuGet restore and `npm ci`. Mutable image tags are not digest-pinned. `.dockerignore` is a generated inventory of literal file exceptions, not directory-wide exceptions. After adding build inputs, run `python scripts/containers/update_context.py` and review the diff; `--check` detects drift and `python scripts/containers/test_context.py` checks privacy examples. Python is a development helper, not required for an existing checkout's container build. The test image sets `SYNTHETIC_PILOT_ROOT=/src`; a local full offline suite must set it to the checkout path. `.gitattributes` preserves the synthetic corpus's canonical LF bytes and pinned hash.
 
 ## Observed checks
 
-Local locked restore passed for all 14 projects; focused bootstrap/configuration checks passed. The full non-live suite recorded 5,799 passed, 27 skipped and one Windows sharing violation (`IOException` native code 32, reported as `labels-writer-active`) in the unchanged labeler migration test. That suite is **not green**; no retry, exclusion or weakened lock was used to conceal the failure. PostgreSQL/live gated cases remain skipped. Static checks and review do not establish Linux/container runtime behavior.
+The [isolated runtime evidence](../odd/evidence/linux-docker-runtime-20261129.md) records Linux amd64 build, readiness, login and demo/MAIN persistence across restarts; a separate empty database with demo disabled had no projects. Synthetic TXT, DOCX and PDF imports were converted. Public document-original and legacy attachment uploads/downloads returned matching bytes after app recreation; the post-fix legacy route superseded an earlier HTTP 500. Recovery requests created an outbox file that remained after recreation, but its content and password reset were not tested. A stale demoted administrator bearer received 403, and an inactive bearer 401; rejected uploads did not increase the artifact count. The attachment test created a synthetic entry and a pending extraction job, with processing disabled; no model or paid call was made. These are scoped observations, not complete acceptance.
+
+The parent confirmed a fresh build and offline suite job-6: exit 0, 5,806 passed, 27 skipped and zero failed. An earlier run had a Windows sharing violation. A fresh Compose project initialized a new database and passed readiness, login and demo reads; its initial lifecycle harness stalled after startup, so its command exit was not captured. The parent subsequently observed `down` and `up --no-build --wait` succeed, with the same demo IDs; volumes were retained. A combined `up --build --wait` also succeeded on the earlier retained project.
 
 ## Evidence still required
 
-On a container-capable host, verify build, readiness, login, sample reads, restart persistence, attachments and Linux conversion, plus secret exclusion from the image. Record commands and outcomes before marking IMP-02/03 complete. No real container execution or paid call is claimed here.
+Recovery file contents and password reset, comprehensive image secret-content/layer audit, concurrent initialization, and reproduction on a clean physical host remain unverified. The initial fresh-project `up --build --wait` exit was not captured; combined startup passed against retained volumes. Image inspection covered filenames and selected history metadata, not all layer contents. GNU Make was unavailable and no paid judge was run.

@@ -19,6 +19,10 @@ No se necesita una clave para inspeccionar código, escenarios o resultados exis
 - [Monitorización](dotnet/docs/agent-telemetry-logfire.md).
 - [Escenarios](Evaluations/).
 
+## Ejecutar con Docker
+
+Para iniciar localmente la aplicación y PostgreSQL en contenedores Linux, seguí la [guía de instalación y operación con Docker](installation/containers-es.md): configuración privada, arranque, salud, demo, pruebas y diagnóstico. Incluye comandos Compose directos para Windows sin Make y los límites de la verificación realizada.
+
 ## Guía de aplicaciones
 
 [Aplicaciones, pantallas, navegación y configuración](documentation/applications-es.md).

@@ -21,6 +21,10 @@ You do not need an API key to read the code, inspect scenario files, or inspect 
 | How is agent telemetry exported? | [Agent monitoring](dotnet/docs/agent-telemetry-logfire.md) |
 | Where are scenarios? | [Evaluation datasets](Evaluations/) |
 
+## Run with Docker
+
+Run the Linux application and PostgreSQL stack locally: follow the [Docker installation and operations guide](installation/containers.md) for private configuration, startup, health, demo, tests and troubleshooting. It includes direct Compose commands for Windows without Make and the limits of the observed runtime checks.
+
 ## Application guide
 
 See [applications, screens, navigation and configuration](documentation/applications.md) for the main web application and the two distinct evaluation viewers.

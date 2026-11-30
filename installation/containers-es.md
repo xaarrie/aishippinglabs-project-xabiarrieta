@@ -1,46 +1,69 @@
-# Stack Compose para Linux
+# Ejecutar el stack Compose Linux
 
-[English](containers.md)
+[English](containers.md) · [Inicialización y disponibilidad](demo-readiness-es.md)
 
-Requiere Docker en modo contenedores Linux, Compose v2 con `up --wait` y GNU Make (o los comandos equivalentes `docker compose --env-file "$ENV_FILE"`). Todos los servicios declaran `linux/amd64`; en ARM se necesita emulación compatible.
-
-Preparado para validar, no demostrado: Docker no estaba disponible en el equipo de preparación. Usá una base y un host aislados. No se restaura ningún backup automáticamente.
+Usá un host y base de desarrollo aislados. Docker Engine/Desktop debe ejecutar contenedores Linux con Compose v2 compatible con `up --wait`. Los servicios usan `linux/amd64`; ARM necesita emulación compatible. GNU Make es opcional. No se restaura ningún backup automáticamente.
 
 ## Inicio rápido
 
-1. Copiá `installation/container.env.example` **fuera del repositorio**, restringí sus permisos y reemplazá los valores de ejemplo. Las dos contraseñas de base deben coincidir. Escapá caracteres especiales según la sintaxis de Npgsql; no pongas secretos en comandos ni en Git.
-2. Definí `ENV_FILE` con la ruta absoluta al archivo privado. Activá `PROJECT_TIMELINE_DEMO=true` en ese archivo solo si querés datos sintéticos.
-3. Ejecutá `make up`; revisá `make logs` y el estado de salud. Abrí `http://localhost:8080` o el puerto configurado. La primera base vacía crea el administrador inicial existente, descrito en [instalación](README-es.md), con tu contraseña.
-4. Iniciá sesión y consultá el proyecto sintético y su timeline MAIN desde la interfaz o con `/api/projects` autenticado. La timeline queda vacía: no se crean entradas, hechos ni trabajos de extracción. Esa lectura no llama modelos. Sin la opción demo no se crea el proyecto.
+1. Copiá `installation/container.env.example` a una ubicación privada **fuera del repositorio**, restringí el acceso con permisos del sistema y editá los valores en privado. No pongas secretos en comandos, logs ni Git. Generá secretos robustos. `CONNECTION_STRING` debe usar `Host=db;Database=projecttimeline;Username=projecttimeline` y la misma contraseña que `POSTGRES_PASSWORD`. Aplican las reglas de comillas tanto del archivo Compose como de Npgsql. Ajustá `RECOVERY_BASE_URL` a la URL local con el `APP_PORT` elegido.
+2. Definí `ENV_FILE` con la ruta absoluta del archivo privado. En PowerShell, por ejemplo: `$env:ENV_FILE = 'C:\path\outside\repo\container.env'`. En un shell POSIX exportá `ENV_FILE` con tu ruta privada. Activá `PROJECT_TIMELINE_DEMO=true` en el archivo solo si querés datos sintéticos.
+3. Desde la raíz ejecutá `make up` y luego `make logs`. Revisá `docker compose --env-file "$ENV_FILE" ps` y abrí `http://localhost:8080/health/ready` (ajustá el puerto): 200 `ready` significa que la aplicación inicializada alcanza la base; 503 indica que no. Salud no demuestra login.
+4. Abrí `http://localhost:8080` (o tu puerto) e iniciá sesión con la identidad inicial definida en [DatabaseSetup.cs](../dotnet/src/ProjectTimeline.Database/DatabaseSetup.cs) y el `ADMIN_PASSWORD` privado. Solo se crea esa cuenta si la tabla de usuarios está vacía; no se restablecen cuentas existentes. Con demo activada, consultá `SYNTHETIC-DEMO` y su timeline primaria `MAIN` en la interfaz o en `/api/projects` autenticado: la inicialización no crea entradas, hechos ni trabajos de proveedores. La lectura no llama modelos.
 
-`make down` detiene el stack sin borrar volúmenes; `make up` lo reconstruye e inicia. `make test` construye una imagen SDK de pruebas con restauración bloqueada y ejecuta toda la suite no live sin red ni credenciales de modelos/base. La construcción necesita acceso a registros/paquetes; la ejecución de tests no. La etapa de pruebas usa configuración sintética verificada mediante `PROJECT_TIMELINE_TEST_SETTINGS_DIRECTORY`, nunca configuración privada del desarrollador. `make logs` sigue los logs de aplicación y base. Todos requieren `ENV_FILE=/ruta/absoluta/privada` como variable de entorno o argumento de Make.
+## Ciclo de vida y pruebas offline
 
-## Seguridad y persistencia
+`make down` detiene el stack sin borrar volúmenes. `make logs` sigue los logs de aplicación y base. `make test` construye una imagen SDK con restore bloqueado y ejecuta tests no live sin red ni credenciales de modelos/base. La construcción necesita acceso a registros y paquetes. La etapa de pruebas usa configuración sintética, no ajustes privados del desarrollador; compila en **Debug** y `dotnet test --no-build --no-restore` usa esa compilación con `Category!=LiveModel`. Los tests omitidos no prueban funcionalidad live. Todos los targets requieren `ENV_FILE` como variable de entorno o argumento de Make.
 
-La base no publica puertos; la aplicación solo escucha en loopback del host. El proceso no es root. Volúmenes separados conservan base, adjuntos y buzón de recuperación; los montajes existentes deben permitir escritura al usuario de la imagen. Respaldá los tres de forma coherente: el backup de base no incluye adjuntos. Los archivos de recuperación contienen enlaces sensibles: restringí acceso y retención. Ningún target borra volúmenes. Este Compose de desarrollo requiere revisión de exposición, secretos y backups antes de producción.
+### Sin Make, también en Windows
 
-Al iniciar se ejecutan las migraciones y el bootstrap existentes. La demo requiere que el correo del administrador inicial pertenezca a un usuario Admin activo. No modifica usuarios y, si ya existe el código `SYNTHETIC-DEMO`, no modifica ese proyecto. Usa el servicio normal de proyecto, que crea proyecto, membresía de creador y timeline primaria en una transacción relacional. No crea entradas ni trabajos de extracción. Compose desactiva el procesamiento en segundo plano; la demo no invoca modelos. Iniciá una sola instancia a la vez: este entorno de desarrollo no coordina migraciones ni réplicas concurrentes.
+Desde la raíz, con `ENV_FILE` definido, estos comandos PowerShell equivalen a los targets. En un shell POSIX usá `"$ENV_FILE"` en lugar de `$env:ENV_FILE`.
 
-Consultá los [detalles de bootstrap y readiness](demo-readiness-es.md) para las condiciones y límites probados.
+```powershell
+docker compose --env-file $env:ENV_FILE up --build --wait --wait-timeout 180 app
+docker compose --env-file $env:ENV_FILE ps
+docker compose --env-file $env:ENV_FILE logs --tail=100 -f app db
+docker compose --env-file $env:ENV_FILE run --rm --build --no-deps test
+docker compose --env-file $env:ENV_FILE down
+```
 
-`/health/ready` devuelve 200 si la aplicación inicializada alcanza la base y 503 en caso contrario. La sonda usa el ejecutable de la aplicación, sin curl. No demuestra el login ni el flujo completo.
+Salí de los logs con Ctrl+C. No se verificaron independientemente todos estos comandos exactamente en esta forma.
 
-## Juez pago (consentimiento explícito)
+## Persistencia y seguridad
 
-`make judge` rechaza la ejecución sin `PAID_JUDGE=yes`. Solo tras aprobar el costo, definí `OPENAI_API_KEY` privadamente en el shell y proporcioná `JUDGE_SUITE` (`extraction` o `validation`), `JUDGE_TEST_ID` nuevo y `JUDGE_ROOT` absoluto y externo con los CSV requeridos. Ejemplo: `make judge PAID_JUDGE=yes JUDGE_SUITE=extraction JUDGE_TEST_ID=my-new-run JUDGE_ROOT=/ruta/absoluta/privada/evaluations`. El runner escribe resultados allí y puede generar costos; up y test nunca lo invocan. Search necesita alcance de base autorizado y no está soportado por este atajo; consultá [la guía](../documentation/agent-testing.md).
+La base no publica puertos; la aplicación escucha solo en loopback del host y no es root. Los volúmenes `database`, `artifacts` y `recovery` conservan por separado base, adjuntos y buzón de recuperación. Respaldalos de forma coherente: un backup de base no incluye bytes de adjuntos. Los archivos de recuperación contienen enlaces sensibles; restringí acceso y retención. Los montajes existentes deben permitir escritura al usuario de la imagen. No borres volúmenes si necesitás los datos. Revisá exposición, secretos y backups antes de usar en producción.
 
-Consultá el [aislamiento de dependencias](dependencies-es.md): imagen SDK alineada con `global.json`, locks NuGet y `npm ci`. Las imágenes no están fijadas por digest; no se promete identidad binaria.
+El inicio aplica migraciones e inicialización de roles y administrador existentes. La demo requiere que la identidad inicial pertenezca a un administrador activo y deja intacto cualquier proyecto existente con ese código. El servicio normal crea proyecto, membresía y timeline primaria en una transacción. Compose desactiva el procesamiento de hechos en segundo plano. Iniciá solo un inicializador a la vez: no se coordinan migraciones ni réplicas concurrentes. Consultá [detalles de disponibilidad](demo-readiness-es.md).
 
-## Mantener el contexto
+## Juez pago: consentimiento explícito
 
-`.dockerignore` contiene excepciones de archivos literales generadas, no directorios completos: Docker elimina las barras finales y las excepciones amplias podrían incluir archivos privados. Al agregar archivos de construcción, ejecutá `python scripts/containers/update_context.py` y revisá el diff. `--check` detecta desactualización; `python scripts/containers/test_context.py` comprueba ejemplos de privacidad. Python es una ayuda de desarrollo: un checkout preparado se construye solo con herramientas de contenedores. `make up` no regenera la lista automáticamente.
+`make judge` rechaza la ejecución sin `PAID_JUDGE=yes`. Solo tras aprobar el costo, definí `OPENAI_API_KEY` privadamente en el shell y proporcioná `JUDGE_SUITE` (`extraction` o `validation`), un `JUDGE_TEST_ID` nuevo y `JUDGE_ROOT` absoluto, externo y escribible con los CSV requeridos. Ejemplo con valores no secretos: `make judge PAID_JUDGE=yes JUDGE_SUITE=extraction JUDGE_TEST_ID=my-new-run JUDGE_ROOT=/ruta/absoluta/privada/evaluations`. Se escriben resultados allí y las llamadas pueden generar costes. Up y test nunca lo invocan. Search requiere alcance de base autorizado por separado y no está soportado por este atajo; consultá la [guía de jueces](../documentation/agent-testing-es.md).
 
-La imagen de pruebas define `SYNTHETIC_PILOT_ROOT=/src`; `.gitattributes` conserva LF en el corpus sintético y su SHA-256 original no cambia. Para ejecutar toda la suite offline local, definí también esa variable con la ruta del checkout.
+Sin Make, tras aprobar el costo y definir los mismos parámetros en privado, estos comandos PowerShell **no aplican las validaciones de consentimiento ni de entrada de Make**. Comprobá suite, ID nuevo, raíz absoluta externa y clave antes de ejecutarlos; no incluyas el valor de la clave en el comando:
+
+```powershell
+docker compose --env-file $env:ENV_FILE build judge
+docker compose --env-file $env:ENV_FILE run --rm --no-deps -e OPENAI_API_KEY -v "${env:JUDGE_ROOT}:/evaluations" judge run --no-build --no-restore --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- $env:JUDGE_SUITE --test-id $env:JUDGE_TEST_ID --evaluations-root /evaluations
+```
+
+## Diagnóstico
+
+- Compose rechaza la configuración: comprobá ruta privada, valores requeridos, contraseñas de base y comillas. No compartas el archivo ni la configuración renderizada.
+- El inicio agota el tiempo o readiness responde 503: revisá `ps`, logs, salud de la base, `Host=db`, permisos de escritura y conflictos de puerto. Revisá los logs antes de compartirlos: pueden contener información sensible.
+- Falla el login: la contraseña inicial solo se aplica a una tabla de usuarios vacía. Revisá la identidad en el código y usá la cuenta existente o recuperación.
+- Falta la demo: activala antes de iniciar y verificá que el administrador inicial esté activo. Un proyecto existente con ese código no se modifica; evitá inicializadores simultáneos.
+- Falla build/restore: comprobá red, modo Linux de Docker y emulación amd64 en ARM. La ejecución de tests es offline.
+
+## Contexto y dependencias
+
+Consultá el [aislamiento de dependencias](dependencies-es.md): SDK alineado con `global.json`, restore NuGet bloqueado y `npm ci`. Las imágenes no están fijadas por digest. `.dockerignore` contiene una lista generada de archivos literales, no excepciones de directorios completos. Al agregar entradas de build, ejecutá `python scripts/containers/update_context.py` y revisá el diff; `--check` detecta desactualización y `python scripts/containers/test_context.py` comprueba ejemplos de privacidad. Python es una ayuda de desarrollo, no es necesario para construir un checkout preparado. La imagen de pruebas define `SYNTHETIC_PILOT_ROOT=/src`; para una suite offline local definilo con la ruta del checkout. `.gitattributes` conserva los bytes LF canónicos y el hash fijado del corpus sintético.
 
 ## Comprobaciones observadas
 
-Pasó la restauración bloqueada local de los 14 proyectos y las pruebas focalizadas de bootstrap/configuración. La suite no live registró 5.799 aprobadas, 27 omitidas y un conflicto de acceso compartido Windows (`IOException`, código nativo 32, informado como `labels-writer-active`) en una prueba de migración del etiquetador sin modificar. La suite **no está aprobada**: no se ocultó el fallo mediante reintentos, exclusiones ni debilitando el bloqueo. Los casos PostgreSQL/live sujetos a habilitación explícita siguen omitidos. Las comprobaciones y revisión estáticas no prueban el funcionamiento Linux/contenedores.
+La [evidencia aislada](../odd/evidence/linux-docker-runtime-20261129.md) registra build Linux amd64, readiness, login y persistencia de demo/MAIN tras reinicios; una base vacía separada sin demo no tenía proyectos. Se convirtieron archivos sintéticos TXT, DOCX y PDF. Las rutas públicas de documento original y adjunto legacy subieron y descargaron bytes idénticos tras recrear la app; la prueba posterior a la corrección sustituye un HTTP 500 anterior. Una solicitud de recuperación creó un archivo de salida que persistió tras recrear la app, sin comprobar su contenido ni restablecer contraseña. Un token de administrador degradado recibió 403 y uno inactivo 401; los rechazos no aumentaron el número de adjuntos. La prueba creó una entrada sintética y un trabajo de extracción pendiente con procesamiento desactivado; no hubo llamadas pagas ni a modelos. Son observaciones acotadas, no aceptación completa.
+
+El padre confirmó build reciente y suite offline job-6: código 0, 5.806 aprobadas, 27 omitidas y cero fallos. Una ejecución anterior tuvo un fallo Windows de acceso compartido. Un proyecto Compose nuevo inicializó una base vacía y pasó readiness, login y consultas de demo; su harness inicial quedó bloqueado después del arranque, sin registrar el código del comando. Después el padre observó `down` y `up --no-build --wait` exitosos, con los mismos IDs de demo y volúmenes conservados. Un `up --build --wait` combinado también pasó en el proyecto anterior con volúmenes conservados.
 
 ## Evidencia pendiente
 
-En un host con contenedores, verificá build, readiness, login, lecturas, persistencia tras reinicio, adjuntos y conversión Linux, además de exclusión de secretos de la imagen. Registrá comandos y resultados antes de cerrar IMP-02/03. No se afirma ninguna ejecución real de contenedores ni llamada paga.
+Siguen sin verificar el contenido del archivo de recuperación y el restablecimiento de contraseña, la auditoría integral de secretos/contenido/capas de la imagen, la inicialización concurrente y la reproducción en un host físico limpio. No se registró el código de salida del `up --build --wait` inicial del proyecto nuevo; el arranque combinado pasó con volúmenes conservados. La inspección abarcó nombres de archivos y metadatos seleccionados del historial, no el contenido completo de capas. GNU Make no estaba disponible y no se ejecutó el juez pago.
