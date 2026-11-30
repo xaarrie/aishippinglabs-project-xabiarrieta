@@ -68,13 +68,10 @@ public sealed record TimelineFactReviewOptions
     /// <summary>Reports the serializer size limit as review budget exhaustion at evidence boundaries.</summary>
     internal int RequireBudgetBytes<T>(T value, int maximum)
     {
-        try
-        {
-            return RequireBytes(value, maximum);
-        }
-        catch (TimelineFactConflictException)
-        {
-            throw new TimelineFactBudgetExceededException();
-        }
+        var bytes = Math.Max(JsonSerializer.SerializeToUtf8Bytes(value).Length,
+            JsonSerializer.SerializeToUtf8Bytes(value, JsonSerializerOptions.Web).Length);
+        if (bytes > maximum)
+            throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewSerializedBytes, 0, bytes, maximum).Reject();
+        return bytes;
     }
 }

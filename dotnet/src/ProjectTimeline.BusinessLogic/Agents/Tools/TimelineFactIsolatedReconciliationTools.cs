@@ -46,7 +46,7 @@ internal sealed class TimelineFactIsolatedReconciliationTools(ProjectTimelineDbC
         {
             if (++attempts > MaxAttempts)
             {
-                failure ??= new TimelineFactBudgetExceededException();
+                failure ??= new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.IsolatedSearchAttempts, attempts - 1, 1, MaxAttempts).Reject();
                 return JsonSerializer.SerializeToElement(new { status = "BudgetExceeded" });
             }
             if (string.IsNullOrWhiteSpace(query) || query.Length > 300 || limit < 1 || TimelineFactSearch.Terms(query).Length == 0)
@@ -76,7 +76,12 @@ internal sealed class TimelineFactIsolatedReconciliationTools(ProjectTimelineDbC
             }) }, TimelineFactStructuredResponse.Json);
             var size = result.GetRawText().Length;
             if (size > limits.MaxTotalSerializedToolEvidenceChars - emittedChars)
-                throw new TimelineFactBudgetExceededException();
+            {
+                var diagnostic = new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.IsolatedOutputChars,
+                    emittedChars, size, limits.MaxTotalSerializedToolEvidenceChars);
+                // Keep the original first failure authoritative without emitting a second event.
+                throw failure is null ? diagnostic.Reject() : new TimelineFactBudgetExceededException(diagnostic);
+            }
 
             // Commit to the allowlist only after checking the full serialized reply size.
             foreach (var pair in pending)

@@ -260,7 +260,9 @@ internal sealed class TimelineFactReviewBatchPlanner(TimelineFactReviewSnapshot 
         - TimelineFactReviewOptions.ContinuationReserveUnits;
 
     /// <summary>Creates the budget failure used when a candidate group cannot fit on its own.</summary>
-    private static TimelineFactBudgetExceededException Oversized(long cost) => new();
+    internal static TimelineFactBudgetExceededException Oversized(long cost) =>
+        new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewInputEstimate, 0, cost,
+            TimelineFactReviewOptions.AvailableInputTokens - TimelineFactReviewOptions.ContinuationReserveUnits).Reject();
 
     /// <summary>Derives a bounded lexical seed query from candidate claims and keys, or from the source if none exist.</summary>
     private string Seed(IReadOnlyList<TimelineFactReviewCandidate> candidates)

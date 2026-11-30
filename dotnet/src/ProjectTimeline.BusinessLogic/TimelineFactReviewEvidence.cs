@@ -64,7 +64,8 @@ public sealed class TimelineFactReviewEvidence
     /// <summary>Charges search attempts against the shared search allowance.</summary>
     internal void CountSearches(int count)
     {
-        if (count > 4 - searches) throw new TimelineFactBudgetExceededException();
+        if (count > 4 - searches)
+            throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewSearchAttempts, searches, count, 4).Reject();
         searches += count;
     }
 
@@ -122,7 +123,8 @@ public sealed class TimelineFactReviewEvidence
     /// <summary>Rejects a read count that exceeds the remaining shared allowance.</summary>
     internal void RequireBudget(int count)
     {
-        if (count > RemainingReads) throw new TimelineFactBudgetExceededException();
+        if (count > RemainingReads)
+            throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewReads, reads, count, TimelineFactReviewTools.MaximumCalls).Reject();
     }
 
     /// <summary>Charges one tool read after checking the operation-wide allowance.</summary>
@@ -285,7 +287,8 @@ public sealed class TimelineFactReviewEvidence
             : Options.RequireBytes(value, Options.MaximumCatalogueBytes);
         if ((long)catalogueBytes + bytes > Options.MaximumCatalogueBytes)
         {
-            if (reviewBudget) throw new TimelineFactBudgetExceededException();
+            if (reviewBudget) throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewCatalogueBytes,
+                catalogueBytes, bytes, Options.MaximumCatalogueBytes).Reject();
             throw new TimelineFactConflictException("Historical passage catalogue exceeds byte bounds.");
         }
         catalogueBytes += bytes;

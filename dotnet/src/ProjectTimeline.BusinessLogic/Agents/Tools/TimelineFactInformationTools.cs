@@ -74,6 +74,8 @@ public sealed class TimelineFactInformationTools : IDisposable
     private Phase phase;
     private TimelineFactResearchException? fatalToolError;
 
+    internal TimelineFactBudgetDiagnostic? BudgetFailureDiagnostic => fatalToolError is null ? null : TimelineFactBudgetDiagnostic.For(fatalToolError);
+
     /// <summary>Signals the SDK loop to stop after a fatal tool failure.</summary>
     internal CancellationToken LoopStopToken => loopStop.Token;
 
@@ -267,18 +269,31 @@ public sealed class TimelineFactInformationTools : IDisposable
             return new(partial ? "Partial" : "Available", groups, null, partial, selectedContexts, omitted,
                 embeddingClient is null ? null : retrievalWarnings.Order().ToArray());
         }
-        if (!Fits(Envelope())) { exhausted = true; return EmitBudgetControl(); }
+        TimelineFactBudgetDiagnostic? rejection = null;
+        bool FitsStandalone()
+        {
+            var length = SerializeEvidence(Envelope()).GetRawText().Length;
+            if (length <= Options.MaxTotalSerializedToolEvidenceChars - returnedChars) return true;
+            rejection ??= new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.StandaloneOutputChars,
+                returnedChars, length, Options.MaxTotalSerializedToolEvidenceChars);
+            return false;
+        }
+        if (!FitsStandalone()) { exhausted = true; return EmitBudgetControl(rejection); }
         await ValidateFactsAsync(hits.Take(hitLimit), ct);
         foreach (var hit in hits.Take(hitLimit))
         {
             if (facts.TryGetValue(hit.Id, out var prior) && prior != hit)
                 throw new TimelineFactResearchException("EvidenceChanged");
             if (!facts.ContainsKey(hit.Id) && facts.Count + selected.Count(x => !facts.ContainsKey(x.Id)) >= Options.MaxDistinctFacts)
-            { clipped = true; exhausted = true; continue; }
+            {
+                rejection ??= new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.StandaloneDistinctFacts,
+                    facts.Count + selected.Count(x => !facts.ContainsKey(x.Id)), 1, Options.MaxDistinctFacts);
+                clipped = true; exhausted = true; continue;
+            }
             selected.Add(hit);
             groups[0] = new(query, selected.ToImmutableArray(), clipped);
             if (!omitted.Contains(hit.EntryId)) omitted.Add(hit.EntryId);
-            if (!Fits(Envelope()))
+            if (!FitsStandalone())
             {
                 selected.RemoveAt(selected.Count - 1);
                 if (!selected.Any(x => x.EntryId == hit.EntryId)) omitted.Remove(hit.EntryId);
@@ -302,7 +317,7 @@ public sealed class TimelineFactInformationTools : IDisposable
                 entry.AuthorId, anchorIds, anchors[0].SourceFingerprint, text[..length], length < text.Length);
             omitted.Remove(entryId);
             selectedContexts.Add(Context(text.Length));
-            if (!Fits(Envelope()) && !existing)
+            if (!FitsStandalone() && !existing)
             {
                 // Find the longest prefix that fits the full serialized envelope, including JSON escaping.
                 var low = 0;
@@ -315,11 +330,11 @@ public sealed class TimelineFactInformationTools : IDisposable
                 }
                 selectedContexts[^1] = Context(low);
             }
-            if ((!existing && selectedContexts[^1].Text.Length == 0) || !Fits(Envelope()))
+            if ((!existing && selectedContexts[^1].Text.Length == 0) || !FitsStandalone())
             { selectedContexts.RemoveAt(selectedContexts.Count - 1); omitted.Add(entryId); }
         }
-        if (!Fits(Envelope()) || exhausted || omitted.Count > 0 || selectedContexts.Any(x => x.Truncated))
-            return EmitBudgetControl();
+        if (!FitsStandalone() || exhausted || omitted.Count > 0 || selectedContexts.Any(x => x.Truncated))
+            return EmitBudgetControl(rejection ?? new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.StandaloneEvidenceUnknown, null, null, null));
         await CheckAsync(ct);
         var payload = Emit(Envelope());
 
@@ -510,9 +525,17 @@ public sealed class TimelineFactInformationTools : IDisposable
     }
 
     /// <summary>Records a terminal budget failure and emits a control-only reply if its own size fits.</summary>
-    private JsonElement EmitBudgetControl()
+    private JsonElement EmitBudgetControl(TimelineFactBudgetDiagnostic? diagnostic = null)
     {
-        fatalToolError ??= new TimelineFactResearchException("BudgetExceeded");
+        if (fatalToolError is null)
+        {
+            fatalToolError = new TimelineFactResearchException("BudgetExceeded");
+            if (diagnostic is not null)
+            {
+                diagnostic.Attach(fatalToolError);
+                diagnostic.Emit();
+            }
+        }
         standaloneControlEmitted = true;
         try { return EmitPayload(JsonSerializer.SerializeToElement(new { Status = "BudgetExceeded" }), evidence: false); }
         catch (TimelineFactResearchException) { throw fatalToolError; }
@@ -550,7 +573,8 @@ public sealed class TimelineFactInformationTools : IDisposable
                 if (attempt > Math.Min(4, Options.MaxToolCalls))
                 {
                     exhausted = true;
-                    return EmitBudgetControl();
+                    return EmitBudgetControl(new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.StandaloneSearchAttempts,
+                        attempt - 1, 1, Math.Min(4, Options.MaxToolCalls)));
                 }
                 standaloneCoreEntered = false;
                 binding = true;

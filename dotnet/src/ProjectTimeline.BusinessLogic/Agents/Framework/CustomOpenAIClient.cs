@@ -449,7 +449,8 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                                     throw new TimelineFactProviderException("InvalidResponse", "ResponseEnvelope");
                             }
                             if (contents.Count > maxRawToolCalls - admittedIds.Count)
-                                throw new TimelineFactBudgetExceededException();
+                                throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.RawToolCalls,
+                                    admittedIds.Count, contents.Count, maxRawToolCalls).Reject();
                             admittedIds.UnionWith(pending); // Debit the entire batch before SDK argument binding.
                         }
                         validate?.Invoke(response);

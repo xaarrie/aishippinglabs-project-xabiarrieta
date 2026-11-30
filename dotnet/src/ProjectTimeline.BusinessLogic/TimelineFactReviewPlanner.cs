@@ -46,7 +46,7 @@ public sealed class TimelineFactReviewPlanner(ProjectTimelineDbContext db, Timel
         }
         catch (AgentInputBudgetException error) when (error.Reason == AgentInputBudgetReason.InputLimit)
         {
-            throw new TimelineFactBudgetExceededException();
+            throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewInputLimitUnknown, null, null, null).Reject();
         }
     }
 
@@ -81,7 +81,7 @@ public sealed class TimelineFactReviewPlanner(ProjectTimelineDbContext db, Timel
             var request = TimelineFactOptimizationAgent.Prepare(batch.Envelope, batch.Conversation);
             var input = await TimelineFactOptimizationAgent.MeasureAsync(request, counter, token);
             if (!TimelineFactReviewBatchPlanner.Fits(input))
-                throw new TimelineFactBudgetExceededException();
+                throw TimelineFactReviewBatchPlanner.Oversized(input);
             batch.Conversation.SetContinuationAllowance(input);
             counter.Conversation = batch.Conversation;
             TimelineFactReviewResult result;

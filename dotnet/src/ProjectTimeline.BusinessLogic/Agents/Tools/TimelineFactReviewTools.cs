@@ -204,6 +204,7 @@ public sealed class TimelineFactReviewTools
     {
         if (passageStart < 0 || passageStart > currentPassages.Count || passageCount < 1 || passageCount > operation.Options.MaximumExpansionPassages)
             throw new ArgumentOutOfRangeException(nameof(passageStart));
+        int? rejectedBytes = null;
         for (var count = Math.Min(passageCount, currentPassages.Count - passageStart); count >= 0; count--)
         {
             var selected = currentPassages.Skip(passageStart).Take(count).ToArray();
@@ -220,13 +221,14 @@ public sealed class TimelineFactReviewTools
             }
             catch (TimelineFactConflictException)
             {
+                rejectedBytes = operation.Options.RequireBytes(reply, int.MaxValue);
                 continue;
             }
             BoundReply(reply);
             deliveredCurrent.UnionWith(pending);
             return Task.FromResult<object>(reply);
         }
-        throw new TimelineFactBudgetExceededException();
+        throw new TimelineFactBudgetDiagnostic(TimelineFactBudgetKind.ReviewExpansionBytes, 0, rejectedBytes, ReplyBytes).Reject();
     });
 
     /// <summary>Builds complete initial historical contexts while avoiding repeated literal passages.</summary>
