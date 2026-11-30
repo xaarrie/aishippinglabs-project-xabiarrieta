@@ -29,6 +29,18 @@ docker compose --env-file $env:ENV_FILE down
 
 Salí de los logs con Ctrl+C. No se verificaron independientemente todos estos comandos exactamente en esta forma.
 
+## Verificar Make en una exportación aislada
+
+El [verificador](../scripts/containers/verify_make.py) requiere Python, Git, GNU Make y Docker en modo contenedores Linux con Compose. Desde la raíz consultá las opciones con `python scripts/containers/verify_make.py --help`. Indicá un **directorio existente y vacío dentro del directorio temporal del sistema**; se conserva para inspección. `--revision` es opcional, por defecto `HEAD`, y se resuelve una sola vez a un commit; se exportan únicamente los archivos del manifiesto Docker y auxiliares necesarios, no un checkout completo ni un host físico limpio. No incluye cambios sin commit. `--prepare-only` exporta sin ejecutar Make ni Docker.
+
+Por ejemplo, tras crear un directorio vacío en la ruta temporal indicada, PowerShell de Windows puede usar el ejecutable GNU Make instalado por separado (ajustá las rutas a tu sistema):
+
+```powershell
+python scripts/containers/verify_make.py --work-dir "$env:TEMP\timeline-make-check" --make-path 'C:\Program Files (x86)\GnuWin32\bin\make.exe'
+```
+
+El verificador crea un proyecto Compose único y genera credenciales sintéticas en memoria sin leer configuración privada del proyecto; conserva volúmenes y escribe logs separados de stdout/stderr redactados y un archivo de resultado en el directorio de trabajo. Revisá los logs antes de compartirlos. Solo prueba el **rechazo** del juez pago, nunca una llamada paga. Sus [tests unitarios offline](../scripts/containers/test_verify_make.py) aceptan `--help` y no llaman Docker. El padre informa que [job-13 pasó](../odd/evidence/linux-make-verification.md) sobre una exportación de 491 archivos del manifiesto y volúmenes nuevos: up, readiness/login/demo público, logs acotados, tests offline y persistencia tras down/up. Pasó el rechazo del juez; no se probó ejecución paga.
+
 ## Persistencia y seguridad
 
 La base no publica puertos; la aplicación escucha solo en loopback del host y no es root. Los volúmenes `database`, `artifacts` y `recovery` conservan por separado base, adjuntos y buzón de recuperación. Respaldalos de forma coherente: un backup de base no incluye bytes de adjuntos. Los archivos de recuperación contienen enlaces sensibles; restringí acceso y retención. Los montajes existentes deben permitir escritura al usuario de la imagen. No borres volúmenes si necesitás los datos. Revisá exposición, secretos y backups antes de usar en producción.
@@ -66,4 +78,4 @@ El padre confirmó build reciente y suite offline job-6: código 0, 5.806 aproba
 
 ## Evidencia pendiente
 
-Siguen sin verificar el contenido del archivo de recuperación y el restablecimiento de contraseña, la auditoría integral de secretos/contenido/capas de la imagen, la inicialización concurrente y la reproducción en un host físico limpio. No se registró el código de salida del `up --build --wait` inicial del proyecto nuevo; el arranque combinado pasó con volúmenes conservados. La inspección abarcó nombres de archivos y metadatos seleccionados del historial, no el contenido completo de capas. GNU Make no estaba disponible y no se ejecutó el juez pago.
+Siguen sin verificar el contenido del archivo de recuperación y el restablecimiento de contraseña, la auditoría integral de secretos/contenido/capas de la imagen, la inicialización concurrente y la reproducción en un host físico limpio. No se registró el código de salida del `up --build --wait` inicial del proyecto nuevo; el arranque combinado pasó con volúmenes conservados. La inspección abarcó nombres de archivos y metadatos seleccionados del historial, no el contenido completo de capas. La verificación con GNU Make 3.81 pasó sobre una exportación del manifiesto y volúmenes nuevos; no fue un host físico limpio ni un checkout completo. No se ejecutó el juez pago.

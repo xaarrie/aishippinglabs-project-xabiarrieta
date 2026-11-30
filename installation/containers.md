@@ -29,6 +29,18 @@ docker compose --env-file $env:ENV_FILE down
 
 Stop following logs with Ctrl+C. These exact command forms have not all been independently exercised.
 
+## Verify Make in an isolated export
+
+The [verification helper](../scripts/containers/verify_make.py) requires Python, Git, GNU Make and Docker in Linux-container mode with Compose. From the repository root, inspect its options with `python scripts/containers/verify_make.py --help`. Supply an **existing empty directory below the OS temporary directory**; it is retained for inspection. The optional `--revision` defaults to `HEAD` and is resolved once to a commit; only the Docker manifest inputs and required helper files are exported, not a full checkout or a clean physical host. Uncommitted changes are not included. `--prepare-only` exports without invoking Make or Docker.
+
+For example, after creating an empty directory at the indicated temporary path, Windows PowerShell can use the separately installed GNU Make executable (adjust the paths for your system):
+
+```powershell
+python scripts/containers/verify_make.py --work-dir "$env:TEMP\timeline-make-check" --make-path 'C:\Program Files (x86)\GnuWin32\bin\make.exe'
+```
+
+The helper creates a unique Compose project and generates synthetic credentials in memory instead of reading private project configuration; it retains volumes and writes separate redacted stdout/stderr logs and a result file in the work directory. Review logs before sharing. It tests only the paid-judge **refusal** guard, never a paid call. Its [offline unit tests](../scripts/containers/test_verify_make.py) accept `--help`; they do not call Docker. The parent reports [job-13 passed](../odd/evidence/linux-make-verification.md) against a 491-file manifest export and fresh volumes: up, public readiness/login/demo, bounded logs, offline test and down/up persistence passed. The judge refusal guard passed; paid execution was not tested.
+
 ## Persistence and safety
 
 The database has no published port; the app binds to host loopback. The app runs as non-root. Named volumes `database`, `artifacts` and `recovery` preserve database files, attachments and recovery outbox separately. Back them up consistently: a database backup does not include attachment bytes. Recovery files contain sensitive links; restrict access and retention. Existing mounts must be writable by the image user. Do not remove volumes if you need the data. Review exposure, secrets and backups before production use.
@@ -66,4 +78,4 @@ The parent confirmed a fresh build and offline suite job-6: exit 0, 5,806 passed
 
 ## Evidence still required
 
-Recovery file contents and password reset, comprehensive image secret-content/layer audit, concurrent initialization, and reproduction on a clean physical host remain unverified. The initial fresh-project `up --build --wait` exit was not captured; combined startup passed against retained volumes. Image inspection covered filenames and selected history metadata, not all layer contents. GNU Make was unavailable and no paid judge was run.
+Recovery file contents and password reset, comprehensive image secret-content/layer audit, concurrent initialization, and reproduction on a clean physical host remain unverified. The initial fresh-project `up --build --wait` exit was not captured; combined startup passed against retained volumes. Image inspection covered filenames and selected history metadata, not all layer contents. GNU Make 3.81 verification passed on a manifest-only export and fresh volumes; it was not a clean physical host or full checkout. No paid judge was run.
