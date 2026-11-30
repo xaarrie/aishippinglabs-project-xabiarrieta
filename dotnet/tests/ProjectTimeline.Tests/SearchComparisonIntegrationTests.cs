@@ -132,7 +132,8 @@ public sealed class SearchComparisonIntegrationTests
         await File.WriteAllTextAsync(canonical, EvaluationJsonl.SerializeFile([oldLlm]));
         var backend = new Backend();
         using var output = new StringWriter();
-        Assert.Equal(0, await Evaluator.ExecuteAsync(Args(csv, legacy, canonical), EnvironmentValue, output, (_, _) => backend));
+        var exitCode = await Evaluator.ExecuteAsync(Args(csv, legacy, canonical), EnvironmentValue, output, (_, _) => backend);
+        Assert.True(exitCode == 0, $"Expected exit 0, got {exitCode}. Synthetic evaluator output: {output}");
         Assert.Equal(2, backend.Calls);
         Assert.Equal(text, await File.ReadAllTextAsync(csv));
         var entries = (await new EvaluationFileStore(canonical).ReadAsync()).Entries;

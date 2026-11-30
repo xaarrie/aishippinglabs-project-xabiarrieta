@@ -2,6 +2,7 @@
   <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject><UserSecretsId>ProjectTimeline.Tests-e1899e37-47c2-4d29-9aca-d7e656777469</UserSecretsId></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\DocumentConversion\DocumentConversion.csproj" />
+    <ProjectReference Include="..\..\src\ProjectTimeline.LogfireTraceDownloader\ProjectTimeline.LogfireTraceDownloader.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj" />
     <ProjectReference Include="..\..\src\ProjectTimeline.EvaluationWeb\ProjectTimeline.EvaluationWeb.csproj" />

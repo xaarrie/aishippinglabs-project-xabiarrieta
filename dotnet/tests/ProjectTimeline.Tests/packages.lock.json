@@ -740,6 +740,9 @@
           "ProjectTimeline.Telemetry": "[1.0.0, )"
         }
       },
+      "projecttimeline.logfiretracedownloader": {
+        "type": "Project"
+      },
       "projecttimeline.telemetry": {
         "type": "Project",
         "dependencies": {
