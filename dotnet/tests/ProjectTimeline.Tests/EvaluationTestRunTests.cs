@@ -28,7 +28,7 @@ public sealed class EvaluationTestRunTests
         var root = Root();
         var first = await EvaluationTestRun.OpenAsync(root, "release-1", "search");
         Assert.Equal(Path.Combine(root, "release-1", "search"), first.DirectoryPath);
-        Assert.Equal(3, Directory.GetFiles(Path.Combine(root, "release-1"), "*.csv").Length);
+        Assert.Equal(EvaluationTestRun.CorpusFiles.Count, Directory.GetFiles(Path.Combine(root, "release-1"), "*.csv").Length);
         File.WriteAllText(Path.Combine(root, EvaluationTestRun.CorpusFiles["search"]), "changed");
         var reopened = await EvaluationTestRun.OpenAsync(root, "release-1", "search");
         Assert.Contains("Original", await File.ReadAllTextAsync(reopened.CsvPath));

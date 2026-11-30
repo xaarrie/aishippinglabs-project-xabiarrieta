@@ -22,8 +22,14 @@ public sealed class EvaluationTestRun
         {
             ["search"] = "search_facts_evaluation_scenarios.csv",
             ["extraction"] = "extraction_evaluation_scenarios.csv",
-            ["verification"] = "fact_validation_evaluation_scenarios.csv"
+            ["verification"] = "fact_validation_evaluation_scenarios.csv",
+            ["reconciliation"] = "reconciliation_judgment_scenarios.csv",
+            ["isolated-reconciliation"] = "isolated_reconciliation_scenarios.csv",
+            ["regeneration"] = "regeneration_scenarios.csv",
+            ["guided-pair"] = "guided_pair_judgment_scenarios.csv"
         });
+
+    private static readonly string[] RequiredSuites = ["search", "extraction", "verification"];
 
     /// <summary>Gets the directory for this suite within the test snapshot.</summary>
     public string DirectoryPath { get; }
@@ -71,12 +77,16 @@ public sealed class EvaluationTestRun
         EnsureOrdinaryPath(test);
         if (!Directory.Exists(test))
         {
+            // Optional suites are included only when their source exists at initialization.
+            var included = CorpusFiles.Where(item => RequiredSuites.Contains(item.Key) || File.Exists(Path.Combine(root, item.Value))).ToArray();
+            if (!included.Any(item => item.Key == suite))
+                throw new InvalidDataException("Selected suite is absent from the CSV snapshot.");
             // Publish the whole snapshot by directory rename; never expose a partially copied corpus.
             var temporary = Path.Combine(root, "." + testId + "." + Guid.NewGuid().ToString("N") + ".tmp");
             Directory.CreateDirectory(temporary);
             try
             {
-                foreach (var name in CorpusFiles.Values)
+                foreach (var name in included.Select(item => item.Value))
                 {
                     var source = Path.Combine(root, name);
                     EnsureOrdinaryPath(source);
@@ -86,11 +96,11 @@ public sealed class EvaluationTestRun
 
                 // Record hashes from the copied bytes that the test will actually use.
                 var hashes = new Dictionary<string, string>();
-                foreach (var name in CorpusFiles.Values)
+                foreach (var name in included.Select(item => item.Value))
                     hashes[name] = Convert.ToHexString(SHA256.HashData(
                         await File.ReadAllBytesAsync(Path.Combine(temporary, name), cancellationToken)));
 
-                foreach (var item in CorpusFiles)
+                foreach (var item in included)
                 {
                     var initial = new EvaluationTestRun(Path.Combine(temporary, item.Key), item.Key);
                     Directory.CreateDirectory(initial.DirectoryPath);
@@ -121,7 +131,7 @@ public sealed class EvaluationTestRun
         }
 
         EnsureOrdinaryPath(test);
-        foreach (var name in CorpusFiles.Values)
+        foreach (var name in RequiredSuites.Select(key => CorpusFiles[key]).Append(CorpusFiles[suite]).Distinct())
         {
             var frozen = Path.Combine(test, name);
             EnsureOrdinaryPath(frozen);
@@ -332,11 +342,24 @@ public sealed class EvaluationTestRun
         if (log["Format"]?.GetValue<string>() != Format || log["Suite"]?.GetValue<string>() != suite)
             throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
 
+        var corpora = log["Corpora"] as JsonObject ?? throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
+        foreach (var required in RequiredSuites.Select(key => CorpusFiles[key]).Append(CorpusFiles[suite]))
+            if (!corpora.ContainsKey(required))
+                throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
         foreach (var name in CorpusFiles.Values)
         {
             var frozen = Path.Combine(Path.GetDirectoryName(DirectoryPath)!, name);
             EnsureOrdinaryPath(frozen);
-            if (log["Corpora"]?[name]?.GetValue<string>() != Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(frozen, ct))))
+            if (File.Exists(frozen) && !corpora.ContainsKey(name))
+                throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
+        }
+        foreach (var item in corpora)
+        {
+            if (!CorpusFiles.Values.Contains(item.Key))
+                throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
+            var frozen = Path.Combine(Path.GetDirectoryName(DirectoryPath)!, item.Key);
+            EnsureOrdinaryPath(frozen);
+            if (!File.Exists(frozen) || item.Value?.GetValue<string>() != Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(frozen, ct))))
                 throw new InvalidDataException("Frozen CSV changed; no results were replaced.");
         }
 
