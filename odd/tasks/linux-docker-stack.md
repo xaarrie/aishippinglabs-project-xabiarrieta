@@ -24,6 +24,8 @@ T6 | S1-S2 | parent | done | commit: pending | Verify GNU Make entrypoints and c
 
 ## Log
 
+L11: T6 implementation/docs commit554a2a4 (462 additions/2 deletions: one cohesive verification helper with its tests and bilingual usage; kept together rather than split tests), acceptance evidence commit7d0dc80. Final parent focused Python check9passed; independent security/environment review no blockers. No push/merge. IMP04 paid execution remains intentionally unverified. Publishing must select these bounded slices, not the branch's unrelated historical divergence.
+
 L8: Parent reports job-13 exit 0, overall PASS on revision 965d0d6's 491-file manifest export with fresh project and volumes: judge refusal exit 2, up/readiness/login/demo passed, bounded logs captured app and DB (intentional termination exit 1), test exit 0 (5,806 passed, 27 skipped, 0 failed), down/up preserved demo IDs and final down exit 0; volumes retained. No paid judge. Earlier job10–12 failures and corrections remain in [Make evidence](../evidence/linux-make-verification.md). Export is not a full checkout or clean physical host; paid judge success remains untested. Bilingual guides and evaluation reflect these limits.
 
 L9: continua. Reopen remaining Make/clean-setup acceptance. Winget identifies GnuWin32.Make3.81 with installer SHA256; installation job9 running. Clean export/new volumes is distinct from a clean physical host. No existing secret files or container environment credentials may be read or copied under current session boundary.
