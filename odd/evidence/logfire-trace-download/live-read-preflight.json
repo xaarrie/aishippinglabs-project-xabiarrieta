@@ -1,0 +1,9 @@
+{
+  "purpose": "Read-only authentication preflight with random trace id and five-minute window",
+  "trace_id": "1c6fd6e9413844bbb653fda2c1de0a6a",
+  "since": "2026-11-30T21:25:02.671296+00:00",
+  "exit": 3,
+  "stdout": "",
+  "stderr": "Trace not found in the selected window.\n",
+  "output_created": false
+}

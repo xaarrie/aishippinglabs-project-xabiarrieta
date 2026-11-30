@@ -1,0 +1,30 @@
+[
+  {
+    "args": [
+      "--help"
+    ],
+    "exit": 0,
+    "stdout": "LogfireTraceDownloader --trace-id <32-hex-characters> --output <new-file.json> [--config-file <path>] [--region eu|us] [--since <ISO-8601>]\nUse LOGFIRE_READ_TOKEN or Logfire__ReadToken, or an explicit configuration file. Never pass tokens as arguments.\nOne query; limits: fewer than 10000 records, 16 MiB response. Existing files are never overwritten.\nExit: 0 success/help, 2 failure, 3 not found, 130 cancellation.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--trace-id",
+      "invalid"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "Trace download failed; check arguments, configuration, access and output location.\n"
+  },
+  {
+    "args": [
+      "--trace-id",
+      "11111111111111111111111111111111",
+      "--output",
+      "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\.verification-artifacts\\trace-download-zqhvjrpe\\offline-no-output.json"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "Trace download failed; check arguments, configuration, access and output location.\n"
+  }
+]

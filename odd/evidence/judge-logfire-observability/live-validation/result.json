@@ -1,0 +1,23 @@
+{
+  "trace_id": "922091b367230ddb3e7a7109191dd28d",
+  "trace_path": "Evaluations/logfire-live-20261130-213054/trace.json",
+  "record_count": 13,
+  "single_root": true,
+  "parent_links_valid": true,
+  "model_spans": 2,
+  "phases": [
+    {
+      "judge.phase": "capture"
+    },
+    {
+      "judge.phase": "judge"
+    }
+  ],
+  "comparison_rows": 2,
+  "input_response_identical": true,
+  "human_rating": null,
+  "llm_rating": "Good",
+  "runner_exit": 0,
+  "downloader_exit": 0,
+  "automatic_reruns": 0
+}

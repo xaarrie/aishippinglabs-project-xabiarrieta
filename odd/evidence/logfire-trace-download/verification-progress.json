@@ -1,0 +1,16 @@
+{
+  "status": "verified_including_live_trace_download",
+  "focused_downloader": {"passed":54,"failed":0,"skipped":0,"log":"dotnet/.verification-artifacts/trace-download-zqhvjrpe/escaped-green.log"},
+  "static_review": {"task":"mx3s4kbs-38-4o08","outcome":"no outstanding scoped findings","independent_runtime_executions":0},
+  "authenticated_read_preflight": "live-read-preflight.json",
+  "full_suite_attempts": [
+    {"job":"job-56","passed":5990,"failed":1,"skipped":49,"failure":"LabelStore.Save: save-failed; underlying I/O operation not exposed"},
+    {"job":"job-62","passed":5992,"failed":2,"skipped":49,"failures":["LabelStore constructor: labels-writer-active; does not establish an active writer","SearchComparisonIntegrationTests synthetic input {}: expected exit0, actual2"]}
+  ],
+  "diagnostic_focused": {"job":"job-66","passed":164,"failed":0,"skipped":0,"scope":"EvaluationLabelerTests, SearchComparisonIntegrationTests, LogfireTraceDownload tests"},
+  "final_diagnostic_full_suite": {"job":"job-67","passed":5994,"failed":0,"skipped":49,"note":"Earlier intermittent failures did not recur; no underlying storage fix claimed."},
+  "pending": [],
+  "live_download": {"exit":0,"records":13,"trace_id":"922091b367230ddb3e7a7109191dd28d","evidence":"../judge-logfire-observability/live-validation/result.json"},
+  "limitations": ["Windows Ctrl+C signal delivery not end-to-end verified", "credential sanitation covers configured token and recognized patterns/JSON escaping, not universal secret detection", "no underlying LabelStore fix claimed"],
+  "paid_case_invocations":1
+}
