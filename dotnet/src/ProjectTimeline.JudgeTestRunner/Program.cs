@@ -1,4 +1,5 @@
 using ProjectTimeline.FactsEvaluator;
+using ProjectTimeline.JudgeTestRunner.Additional;
 using ProjectTimeline.SearchFactsJudge;
 
 namespace ProjectTimeline.JudgeTestRunner;
@@ -9,11 +10,11 @@ public static class JudgeTestRunnerCommand
     /// <summary>Offline help for the managed-suite CLI.</summary>
     public const string Usage = """
         JudgeTestRunner: judge one managed CSV scenario suite.
-        extraction|validation|search --test-id <id> [--evaluations-root <directory>]
+        extraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]
         Search additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.
         Root defaults to ./Evaluations. Search reuses captured answers, captures missing answers
         using the authorized read-only scope, then judges them.
-        Set OPENAI_API_KEY and, for pending searches, ConnectionStrings__ProjectTimeline in the launching environment.
+        Use environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.
         No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.
         --help is offline. Legacy search-evaluate and search-judge commands are not supported.
         """;
@@ -31,19 +32,26 @@ public static class JudgeTestRunnerCommand
         Console.CancelKeyPress += handler;
         try
         {
-            return await RunAsync(
-                args,
-                Console.Out,
-                Console.Error,
-                (a, o, e, ct) => FactEvaluatorCommand.ExecuteAsync(a, o, e, ct: ct),
-                (a, o, e, ct) => SearchJudgeConsole.RunManagedSuiteAsync(a, o, e, ct),
-                cancellation.Token);
+            return await RunConfiguredAsync(
+                args, Console.Out, Console.Error,
+                (a, o, e, lookup, ct) => FactEvaluatorCommand.ExecuteAsync(a, o, e, readEnvironment: lookup, ct: ct),
+                (a, o, e, lookup, ct) => SearchJudgeConsole.RunManagedSuiteAsync(a, o, e, ct, lookup),
+                (a, o, e, lookup, ct) => AdditionalSuiteCommand.DispatchAsync(a, o, e, ct, lookup),
+                ct: cancellation.Token);
         }
         finally
         {
             Console.CancelKeyPress -= handler;
         }
     }
+
+    /// <summary>Dispatches with an explicit configuration lookup.</summary>
+    public static Task<int> RunConfiguredAsync(string[] args, TextWriter output, TextWriter error,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> fact,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> search,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> additional,
+        Func<string, string?>? environment = null, CancellationToken ct = default)
+        => RunCoreAsync(args, output, error, fact, search, additional, environment ?? Environment.GetEnvironmentVariable, ct);
 
     /// <summary>Handles offline help, validates options, and invokes the selected runner.</summary>
     public static async Task<int> RunAsync(
@@ -52,7 +60,25 @@ public static class JudgeTestRunnerCommand
         TextWriter error,
         Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> fact,
         Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> search,
-        CancellationToken ct = default)
+        CancellationToken ct = default) =>
+        await RunAsync(args, output, error, fact, search, (a, o, e, c) => AdditionalSuiteCommand.DispatchAsync(a, o, e, c), ct);
+
+    /// <summary>Dispatches additional suites through an injectable runner.</summary>
+    public static async Task<int> RunAsync(
+        string[] args, TextWriter output, TextWriter error,
+        Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> fact,
+        Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> search,
+        Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> additional,
+        CancellationToken ct = default) =>
+        await RunCoreAsync(args, output, error,
+            (a, o, e, _, c) => fact(a, o, e, c), (a, o, e, _, c) => search(a, o, e, c),
+            (a, o, e, _, c) => additional(a, o, e, c), Environment.GetEnvironmentVariable, ct);
+
+    private static async Task<int> RunCoreAsync(string[] args, TextWriter output, TextWriter error,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> fact,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> search,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> additional,
+        Func<string, string?> environment, CancellationToken ct)
     {
         if (args is ["--help"])
         {
@@ -61,10 +87,11 @@ public static class JudgeTestRunnerCommand
         }
 
         string[] command;
-        Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> call;
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> call;
+        string? configFile = null;
         try
         {
-            if (args.Length == 0 || args[0] is not ("extraction" or "validation" or "search")) throw new ArgumentException();
+            if (args.Length == 0 || args[0] is not ("extraction" or "validation" or "search" or "reconciliation" or "isolated-reconciliation" or "regeneration" or "guided-pair")) throw new ArgumentException();
             var selection = args[0];
             var options = args[1..];
             var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -72,8 +99,8 @@ public static class JudgeTestRunnerCommand
             // Accept only unique option/value pairs permitted for this command.
             for (var i = 0; i < options.Length; i += 2)
             {
-                if (options[i] is not ("--test-id" or "--evaluations-root" or "--actor-id" or "--timeline-id" or "--expected-project-id")
-                    || (selection != "search" && options[i] is not ("--test-id" or "--evaluations-root"))
+                if (options[i] is not ("--test-id" or "--evaluations-root" or "--config-file" or "--actor-id" or "--timeline-id" or "--expected-project-id")
+                    || (selection != "search" && options[i] is not ("--test-id" or "--evaluations-root" or "--config-file"))
                     || i + 1 >= options.Length
                     || string.IsNullOrWhiteSpace(options[i + 1])
                     || options[i + 1].StartsWith("--", StringComparison.Ordinal)
@@ -81,6 +108,8 @@ public static class JudgeTestRunnerCommand
                     throw new ArgumentException();
             }
 
+            values.TryGetValue("--config-file", out configFile);
+            var runnerOptions = options.Chunk(2).Where(pair => pair[0] != "--config-file").SelectMany(pair => pair).ToArray();
             if (!values.TryGetValue("--test-id", out var id)) throw new ArgumentException();
             var common = new List<string> { "--test-id", id };
             if (values.TryGetValue("--evaluations-root", out var root)) common.AddRange(["--evaluations-root", root]);
@@ -90,15 +119,20 @@ public static class JudgeTestRunnerCommand
             FactEvaluatorCommand.Parse(factCommand);
             if (selection == "search")
             {
-                var scope = SearchManagedCommand.Parse(options, null);
+                var scope = SearchManagedCommand.Parse(runnerOptions, null);
                 if (scope.ActorId == Guid.Empty || scope.TimelineId == Guid.Empty || scope.ProjectId == Guid.Empty) throw new ArgumentException();
-                command = options;
+                command = runnerOptions;
                 call = search;
             }
-            else
+            else if (selection is "extraction" or "validation")
             {
                 command = factCommand;
                 call = fact;
+            }
+            else
+            {
+                command = [selection, .. common];
+                call = additional;
             }
         }
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
@@ -110,7 +144,17 @@ public static class JudgeTestRunnerCommand
         try
         {
             ct.ThrowIfCancellationRequested();
-            return await call(command, output, error, ct);
+            Func<string, string?> lookup = environment;
+            if (configFile is not null)
+            {
+                try { lookup = RunnerConfiguration.Load(configFile, environment); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException or NotSupportedException or System.Security.SecurityException)
+                {
+                    await error.WriteLineAsync("Invalid configuration file.");
+                    return 2;
+                }
+            }
+            return await call(command, output, error, lookup, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

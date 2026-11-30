@@ -6,7 +6,25 @@ From the repository root, inspect help offline:
 dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- --help
 ```
 
-Choose exactly one managed CSV scenario suite per invocation. Set `OPENAI_API_KEY` in the launching process. Extraction and validation need no search scope or database. For search, replace the illustrative IDs with your authorized scope; if answers are missing, set `ConnectionStrings__ProjectTimeline` to an authorized read-only database connection. Obtain an authorized scope through your database administrator. Never put credentials in arguments.
+Choose one suite and a fresh test ID. The runner captures one response per case, creates an unrated Human entry for **manual** review, and judges that same captured response for the LLM entry. It never performs the Human rating for you.
+
+| Suite | Scenario CSV under `Evaluations/` |
+| --- | --- |
+| `extraction` | `extraction_evaluation_scenarios.csv` |
+| `validation` | `fact_validation_evaluation_scenarios.csv` |
+| `search` | `search_facts_evaluation_scenarios.csv` |
+| `reconciliation` | `reconciliation_judgment_scenarios.csv` |
+| `isolated-reconciliation` | `isolated_reconciliation_scenarios.csv` |
+| `regeneration` | `regeneration_scenarios.csv` |
+| `guided-pair` | `guided_pair_judgment_scenarios.csv` |
+
+Set `OPENAI_API_KEY` in the launching environment, or pass `--config-file <path-to-web-config.json>` to explicitly load the same JSON configuration as the web application. The file can supply `OPENAI_API_KEY` and nested `ConnectionStrings:ProjectTimeline`; environment variables take precedence, with the latter mapped to `ConnectionStrings__ProjectTimeline`. Alternatively, pass an explicit `launchSettings.json`: the application selects the sole profile whose `environmentVariables` contains `OPENAI_API_KEY`, and reads `ConnectionStrings__ProjectTimeline` from that same profile if present. Multiple profiles containing the key are rejected as ambiguous, even when their values match; no profile is chosen. With no such profile, the key remains missing unless supplied by the environment. Only the application reads the file. Never put credential values in arguments or output. For example:
+
+```sh
+dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- reconciliation --test-id example --config-file "<path-to-web-config.json>"
+```
+
+Extraction and validation need no search scope or database. For search, replace the illustrative IDs with your authorized scope; missing answers require an authorized read-only database connection. Obtain an authorized scope through your database administrator.
 
 ```sh
 # Evaluations/extraction_evaluation_scenarios.csv

@@ -14,11 +14,11 @@ public static class SearchJudgeConsole
     private sealed class ManagedPreflightException(string message) : Exception(message) { }
 
     /// <summary>Runs only the managed mode from the unified entry point; legacy APIs remain separate.</summary>
-    public static async Task<int> RunManagedSuiteAsync(string[] args, TextWriter output, TextWriter error, CancellationToken ct = default)
+    public static async Task<int> RunManagedSuiteAsync(string[] args, TextWriter output, TextWriter error, CancellationToken ct = default, Func<string, string?>? environment = null)
     {
         try
         {
-            return await RunManagedAsync(args, output, error, null, ct, null, null, null, null, null);
+            return await RunManagedAsync(args, output, error, environment is null ? null : () => environment("OPENAI_API_KEY"), ct, null, null, environment, null, null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
