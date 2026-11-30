@@ -5,8 +5,16 @@ using ProjectTimeline.DataAccessLogic;
 
 namespace ProjectTimeline.BusinessLogic.Agents.Tools;
 
+internal interface IIsolatedReconciliationSearch
+{
+    int MaxAttempts { get; }
+    IReadOnlySet<Guid> Ids { get; }
+    AIFunction Function { get; }
+    void RequireSuccess();
+}
+
 /// <summary>Bounds evidence retrieval for one reconciliation operation. Only emitted facts become selectable.</summary>
-internal sealed class TimelineFactIsolatedReconciliationTools(ProjectTimelineDbContext db, TimelineFactSearch search)
+internal sealed class TimelineFactIsolatedReconciliationTools(ProjectTimelineDbContext db, TimelineFactSearch search) : IIsolatedReconciliationSearch
 {
     private readonly TimelineFactResearchOptions limits = new();
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -108,6 +116,11 @@ internal sealed class TimelineFactIsolatedReconciliationTools(ProjectTimelineDbC
         if (failure is not null) throw failure;
         if (successful == 0) throw new TimelineFactProviderException("InvalidResponse", "SearchRequired");
     }
+
+    int IIsolatedReconciliationSearch.MaxAttempts => MaxAttempts;
+    IReadOnlySet<Guid> IIsolatedReconciliationSearch.Ids => Ids;
+    AIFunction IIsolatedReconciliationSearch.Function => Function;
+    void IIsolatedReconciliationSearch.RequireSuccess() => RequireSuccess();
 
     /// <summary>Creates the conflict reported when reconciliation evidence is no longer current.</summary>
     private static TimelineFactConflictException Changed() => new("Reconciliation evidence changed; refresh.");

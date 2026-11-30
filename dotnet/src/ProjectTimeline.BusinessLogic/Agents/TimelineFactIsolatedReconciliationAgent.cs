@@ -33,11 +33,13 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
         string title,
         string content,
         string explanation,
-        CancellationToken ct)
+        CancellationToken ct,
+        Action<RegenerationRequest>? captureRequest = null)
     {
         var request = new RegenerationRequest(Guid.NewGuid().ToString("D"), Map(candidate), explanation, new(title, content));
         // Enforce the shared serialized input limit before entering the provider boundary.
         _ = TimelineFactStructuredResponse.SerializeInput(request);
+        captureRequest?.Invoke(request);
         return await TimelineFactProviderCall.RunAsync(async token =>
         {
             using var budget = AgentExecutionBudget.Start(new(1, TimelineFactReviewOptions.OutputTokens, TimeSpan.FromSeconds(90))
@@ -56,11 +58,13 @@ internal sealed class TimelineFactIsolatedReconciliationAgent(CustomOpenAIClient
     internal async Task<Decision> ReconcileAsync(
         Fact candidate,
         bool clarification,
-        TimelineFactIsolatedReconciliationTools tools,
-        CancellationToken ct)
+        IIsolatedReconciliationSearch tools,
+        CancellationToken ct,
+        Action<IsolatedRequest>? captureRequest = null)
     {
         var request = new IsolatedRequest(Guid.NewGuid().ToString("D"), Map(candidate), clarification);
         _ = TimelineFactStructuredResponse.SerializeInput(request);
+        captureRequest?.Invoke(request);
         return await TimelineFactProviderCall.RunAsync(async token =>
         {
             var limits = new TimelineFactResearchOptions();
