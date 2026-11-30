@@ -75,6 +75,7 @@ public static class AdditionalManagedRunner
         var published = 0;
         foreach (var row in rows)
         {
+            using var caseActivity = RunnerTelemetry.Case(row.Number);
             ct.ThrowIfCancellationRequested();
             snapshot = await run.ReadAsync(ct);
             var human = snapshot.Entries.SingleOrDefault(e => e.Number == row.Number && e.JudgeType == JudgeType.Human);
@@ -94,6 +95,7 @@ public static class AdditionalManagedRunner
                 else
                 {
                     await run.WriteLogSectionAsync(targetKey, new Phase("Started"), ct);
+                    using var captureActivity = RunnerTelemetry.Phase("capture");
                     try
                     {
                         evidence = await target(row, ct);
@@ -105,10 +107,12 @@ public static class AdditionalManagedRunner
                         await run.WriteLogSectionAsync(targetKey, new Phase("Ready", EvaluationJsonl.Serialize(human), encoded), CancellationToken.None);
                         await run.PublishCaseWithEvidenceAsync(human, encoded, ct);
                         published++;
+                        captureActivity?.SetTag("judge.outcome", "success");
                     }
-                    catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested) { captureActivity?.SetTag("judge.outcome", "cancelled"); throw; }
                     catch (Exception)
                     {
+                        captureActivity?.SetTag("judge.outcome", "failure");
                         var existing = await run.ReadLogSectionAsync<Phase>(targetKey, CancellationToken.None);
                         if (existing?.State != "Ready") await run.WriteLogSectionAsync(targetKey, new Phase("Failed"), CancellationToken.None);
                         failures++;
@@ -141,6 +145,7 @@ public static class AdditionalManagedRunner
             }
             if (phase is not null) { failures++; continue; }
             await run.WriteLogSectionAsync(judgeKey, new Phase("Started"), ct);
+            using var judgeActivity = RunnerTelemetry.Phase("judge");
             try
             {
                 var rating = await judge(evidence!, ct);
@@ -151,16 +156,19 @@ public static class AdditionalManagedRunner
                 await run.WriteLogSectionAsync(judgeKey, new Phase("Ready", EvaluationJsonl.Serialize(llm)), CancellationToken.None);
                 await run.PublishCaseAsync(llm, ct);
                 published++;
+                judgeActivity?.SetTag("judge.outcome", "success");
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { judgeActivity?.SetTag("judge.outcome", "cancelled"); throw; }
             catch (Exception)
             {
+                judgeActivity?.SetTag("judge.outcome", "failure");
                 var existing = await run.ReadLogSectionAsync<Phase>(judgeKey, CancellationToken.None);
                 if (existing?.State != "Ready") await run.WriteLogSectionAsync(judgeKey, new Phase("Failed"), CancellationToken.None);
                 failures++;
                 await error.WriteLineAsync($"Technical gap: Number={row.Number}, Code=JudgeFailure.");
             }
         }
+        RunnerTelemetry.Summary(published, failures);
         await output.WriteLineAsync($"Published={published}; TechnicalGaps={failures}; Log={run.LogPath}.");
         return failures == 0 ? 0 : 2;
     }

@@ -150,12 +150,67 @@ public sealed class AdditionalJudgeConfigurationTests
     }
 
     [Fact]
+    public async Task ExplicitLogfireSettingsRespectEnvironmentPrecedence()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, "synthetic.json");
+            await File.WriteAllTextAsync(file, "{\"Logfire\":{\"Endpoint\":\"https://logfire-eu.pydantic.dev/v1/traces\",\"Token\":\"synthetic-file-token\",\"ServiceName\":\"synthetic-service\"}}");
+            var output = new StringWriter(); var error = new StringWriter(); var calls = 0;
+            Task<int> Run(string[] _, TextWriter __, TextWriter ___, Func<string, string?> lookup, CancellationToken ____)
+            {
+                calls++;
+                Assert.Equal("https://logfire-eu.pydantic.dev/v1/traces", lookup("Logfire__Endpoint"));
+                Assert.Equal("synthetic-env-token", lookup("Logfire__Token"));
+                Assert.Equal("synthetic-service", lookup("Logfire__ServiceName"));
+                return Task.FromResult(0);
+            }
+            Assert.Equal(0, await JudgeTestRunnerCommand.RunConfiguredAsync(["extraction", "--test-id", "test", "--config-file", file], output, error, Run, Run, Run,
+                name => name == "Logfire__Token" ? "synthetic-env-token" : null));
+            Assert.Equal(1, calls); Assert.Equal("", output.ToString()); Assert.Equal("", error.ToString());
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public async Task SelectedProfileSuppliesOnlyAllowlistedLogfireSettings()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, "synthetic.json");
+            await File.WriteAllTextAsync(file, "{\"profiles\":{\"local\":{\"environmentVariables\":{\"OPENAI_API_KEY\":\"dummy\",\"Logfire__Endpoint\":\"https://logfire-eu.pydantic.dev/v1/traces\",\"Logfire__Token\":\"file-token\",\"Logfire__ServiceName\":\"file-service\",\"Logfire__ReadKey\":\"do-not-use\"}}}}");
+            var output = new StringWriter(); var error = new StringWriter();
+            Task<int> Run(string[] _, TextWriter __, TextWriter ___, Func<string, string?> lookup, CancellationToken ____)
+            {
+                Assert.Equal("https://logfire-eu.pydantic.dev/v1/traces", lookup("Logfire__Endpoint"));
+                Assert.Equal("environment-token", lookup("Logfire__Token"));
+                Assert.Equal("file-service", lookup("Logfire__ServiceName"));
+                Assert.Null(lookup("Logfire__ReadKey"));
+                return Task.FromResult(0);
+            }
+            Assert.Equal(0, await JudgeTestRunnerCommand.RunConfiguredAsync(["extraction", "--test-id", "test", "--config-file", file], output, error, Run, Run, Run,
+                name => name switch { "Logfire__Token" => "environment-token", "DOTNET_ENVIRONMENT" => "Development", _ => null },
+                telemetryTransport: () => new SyntheticSink()));
+            Assert.Equal("", output.ToString()); Assert.Equal("", error.ToString());
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    private sealed class SyntheticSink : HttpMessageHandler
+    {
+        protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) => new(System.Net.HttpStatusCode.OK);
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK));
+    }
+
+    [Fact]
     public async Task WithoutFileUsesEnvironmentOnly()
     {
         Task<int> Run(string[] _, TextWriter __, TextWriter ___, Func<string, string?> lookup, CancellationToken ____)
         { Assert.Equal("synthetic-env", lookup("OPENAI_API_KEY")); return Task.FromResult(0); }
         var output = new StringWriter(); var error = new StringWriter();
-        Assert.Equal(0, await JudgeTestRunnerCommand.RunConfiguredAsync(["validation", "--test-id", "test"], output, error, Run, Run, Run, _ => "synthetic-env"));
+        Assert.Equal(0, await JudgeTestRunnerCommand.RunConfiguredAsync(["validation", "--test-id", "test"], output, error, Run, Run, Run, name => name == "OPENAI_API_KEY" ? "synthetic-env" : null));
         Assert.Equal("", output.ToString()); Assert.Equal("", error.ToString());
     }
 }

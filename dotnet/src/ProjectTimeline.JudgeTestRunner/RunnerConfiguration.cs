@@ -11,6 +11,8 @@ internal static class RunnerConfiguration
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object) throw new JsonException();
         string? key = null, connection = null, profileKey = null, profileConnection = null;
+        var logfire = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var profileLogfire = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var property in root.EnumerateObject())
         {
@@ -19,7 +21,20 @@ internal static class RunnerConfiguration
                 key = ReadString(property.Value);
             else if (property.Name.Equals("profiles", StringComparison.OrdinalIgnoreCase))
             {
-                (profileKey, profileConnection) = ReadProfiles(property.Value);
+                (profileKey, profileConnection, profileLogfire) = ReadProfiles(property.Value);
+            }
+            else if (property.Name.Equals("Logfire", StringComparison.OrdinalIgnoreCase))
+            {
+                if (property.Value.ValueKind != JsonValueKind.Object) throw new JsonException();
+                var children = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var child in property.Value.EnumerateObject())
+                {
+                    if (!children.Add(child.Name)) throw new JsonException();
+                    if (child.Name.Equals("Endpoint", StringComparison.OrdinalIgnoreCase) ||
+                        child.Name.Equals("Token", StringComparison.OrdinalIgnoreCase) ||
+                        child.Name.Equals("ServiceName", StringComparison.OrdinalIgnoreCase))
+                        logfire["Logfire__" + child.Name] = ReadString(child.Value);
+                }
             }
             else if (property.Name.Equals("ConnectionStrings", StringComparison.OrdinalIgnoreCase))
             {
@@ -39,15 +54,16 @@ internal static class RunnerConfiguration
         {
             "OPENAI_API_KEY" => key,
             "ConnectionStrings__ProjectTimeline" => connection,
-            _ => null
+            _ => logfire.GetValueOrDefault(name) ?? profileLogfire.GetValueOrDefault(name)
         });
     }
 
-    private static (string? Key, string? Connection) ReadProfiles(JsonElement profiles)
+    private static (string? Key, string? Connection, Dictionary<string, string?> Logfire) ReadProfiles(JsonElement profiles)
     {
         if (profiles.ValueKind != JsonValueKind.Object) throw new JsonException();
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string? selectedKey = null, selectedConnection = null;
+        var selectedLogfire = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var selected = false;
         foreach (var profile in profiles.EnumerateObject())
         {
@@ -60,6 +76,7 @@ internal static class RunnerConfiguration
                 if (field.Value.ValueKind != JsonValueKind.Object) throw new JsonException();
                 var variables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 string? key = null, connection = null;
+                var profileLogfire = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
                 var hasKey = false;
                 foreach (var variable in field.Value.EnumerateObject())
                 {
@@ -71,15 +88,24 @@ internal static class RunnerConfiguration
                     }
                     else if (variable.Name.Equals("ConnectionStrings__ProjectTimeline", StringComparison.OrdinalIgnoreCase))
                         connection = ReadProfileString(variable.Value);
+                    else if (variable.Name.Equals("Logfire__Endpoint", StringComparison.OrdinalIgnoreCase) ||
+                             variable.Name.Equals("Logfire__Token", StringComparison.OrdinalIgnoreCase) ||
+                             variable.Name.Equals("Logfire__ServiceName", StringComparison.OrdinalIgnoreCase) ||
+                             variable.Name.Equals("LOGFIRE_TOKEN", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var name = variable.Name.Equals("LOGFIRE_TOKEN", StringComparison.OrdinalIgnoreCase) ? "Logfire__Token" : variable.Name;
+                        if (!profileLogfire.TryAdd(name, ReadProfileString(variable.Value))) throw new JsonException();
+                    }
                 }
                 if (!hasKey) continue;
                 if (selected) throw new JsonException();
                 selected = true;
                 selectedKey = key;
                 selectedConnection = connection;
+                selectedLogfire = profileLogfire;
             }
         }
-        return (selectedKey, selectedConnection);
+        return (selectedKey, selectedConnection, selectedLogfire);
     }
 
     private static string ReadProfileString(JsonElement element) =>

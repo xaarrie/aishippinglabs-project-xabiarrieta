@@ -15,7 +15,8 @@ public static class JudgeTestRunnerCommand
         Root defaults to ./Evaluations. Search reuses captured answers, captures missing answers
         using the authorized read-only scope, then judges them.
         Use environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.
-        No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.
+        Optional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.
+        Logfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.
         --help is offline. Legacy search-evaluate and search-judge commands are not supported.
         """;
 
@@ -50,8 +51,8 @@ public static class JudgeTestRunnerCommand
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> fact,
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> search,
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> additional,
-        Func<string, string?>? environment = null, CancellationToken ct = default)
-        => RunCoreAsync(args, output, error, fact, search, additional, environment ?? Environment.GetEnvironmentVariable, ct);
+        Func<string, string?>? environment = null, CancellationToken ct = default, Func<HttpMessageHandler>? telemetryTransport = null)
+        => RunCoreAsync(args, output, error, fact, search, additional, environment ?? Environment.GetEnvironmentVariable, ct, telemetryTransport);
 
     /// <summary>Handles offline help, validates options, and invokes the selected runner.</summary>
     public static async Task<int> RunAsync(
@@ -78,7 +79,7 @@ public static class JudgeTestRunnerCommand
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> fact,
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> search,
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> additional,
-        Func<string, string?> environment, CancellationToken ct)
+        Func<string, string?> environment, CancellationToken ct, Func<HttpMessageHandler>? telemetryTransport = null)
     {
         if (args is ["--help"])
         {
@@ -154,7 +155,26 @@ public static class JudgeTestRunnerCommand
                     return 2;
                 }
             }
-            return await call(command, output, error, lookup, ct);
+            using var telemetry = RunnerTelemetry.Start(lookup, telemetryTransport);
+            using var root = RunnerTelemetry.Run();
+            using var suite = RunnerTelemetry.Suite(args[0]);
+            try
+            {
+                var result = await call(command, output, error, lookup, ct);
+                suite?.SetTag("judge.outcome", result == 0 ? "success" : "failure");
+                root?.SetTag("judge.outcome", result == 0 ? "success" : "failure");
+                return result;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                suite?.SetTag("judge.outcome", "cancelled"); root?.SetTag("judge.outcome", "cancelled");
+                throw;
+            }
+            catch
+            {
+                suite?.SetTag("judge.outcome", "failure"); root?.SetTag("judge.outcome", "failure");
+                throw;
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

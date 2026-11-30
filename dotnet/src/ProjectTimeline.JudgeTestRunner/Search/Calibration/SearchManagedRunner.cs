@@ -4,6 +4,7 @@ using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents.AgentModels;
 using ProjectTimeline.Evaluation;
 using ProjectTimeline.EvaluationAgents;
+using ProjectTimeline.JudgeTestRunner;
 using ProjectTimeline.SearchFactsEvaluator;
 
 namespace ProjectTimeline.SearchFactsJudge;
@@ -141,6 +142,7 @@ public static class SearchManagedRunner
         var published = 0;
         foreach (var scenario in scenarios)
         {
+            using var caseActivity = RunnerTelemetry.Case(scenario.Number);
             ct.ThrowIfCancellationRequested();
             var entries = (await run.ReadAsync(ct)).Entries;
             var prior = entries.SingleOrDefault(e => e.Number == scenario.Number && e.JudgeType == role);
@@ -170,17 +172,21 @@ public static class SearchManagedRunner
             {
                 // Record the attempt before calling the provider so interruption cannot trigger a replay.
                 await run.WriteLogSectionAsync(captureKey, new CapturePhase("Started"), ct);
+                using var captureActivity = RunnerTelemetry.Phase("capture");
                 try
                 {
                     var answer = await capture(scenario, ct);
                     response = JsonSerializer.SerializeToElement(answer);
+                    captureActivity?.SetTag("judge.outcome", "success");
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
+                    captureActivity?.SetTag("judge.outcome", "cancelled");
                     throw;
                 }
                 catch (Exception ex)
                 {
+                    captureActivity?.SetTag("judge.outcome", "failure");
                     // Provider.Code is a closed vocabulary established by its constructor, never exception text.
                     var failureCode = ex is TimelineFactProviderException provider ? provider.Code : "CaptureFailed";
                     await run.WriteLogSectionAsync(captureKey, new CapturePhase("Failed", FailureCode: failureCode), CancellationToken.None);
@@ -209,6 +215,7 @@ public static class SearchManagedRunner
             {
                 var input = SearchComparisonInput.FromHuman(target);
                 await run.WriteLogSectionAsync(judgeKey, new JudgePhase("Started"), ct);
+                using var judgeActivity = RunnerTelemetry.Phase("judge");
                 try
                 {
                     var result = await judge(input, ct);
@@ -217,13 +224,16 @@ public static class SearchManagedRunner
                         throw new ComparisonJudgeException("ResponseSchema");
 
                     judged = new JudgePhase("Completed", result.Rating, result.Explanation);
+                    judgeActivity?.SetTag("judge.outcome", "success");
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
+                    judgeActivity?.SetTag("judge.outcome", "cancelled");
                     throw;
                 }
                 catch (Exception)
                 {
+                    judgeActivity?.SetTag("judge.outcome", "failure");
                     await run.WriteLogSectionAsync(judgeKey, new JudgePhase("Failed"), CancellationToken.None);
                     failures.Add(new(scenario.Number, "judge", "JudgeFailed"));
                     continue;
@@ -242,6 +252,7 @@ public static class SearchManagedRunner
                 target.Response, target.Input), ct);
             published++;
         }
+        RunnerTelemetry.Summary(published, failures.Count);
         return new(published, failures.AsReadOnly());
     }
 }

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using ProjectTimeline.Evaluation;
 using ProjectTimeline.EvaluationAgents;
+using ProjectTimeline.JudgeTestRunner;
 
 namespace ProjectTimeline.FactsEvaluator;
 
@@ -78,6 +79,7 @@ public static class FactManagedRunner
         {
             foreach (var original in rows)
             {
+                using var caseActivity = RunnerTelemetry.Case(original.Metadata.Number);
                 ct.ThrowIfCancellationRequested();
                 snapshot = await run.ReadAsync(ct);
                 var human = snapshot.Entries.SingleOrDefault(e => e.Number == original.Metadata.Number && e.JudgeType == JudgeType.Human);
@@ -129,6 +131,7 @@ public static class FactManagedRunner
                         var capture = new FactAttemptCapture();
                         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
                         lifetime.CancelAfter(TimeSpan.FromSeconds(command.TimeoutSeconds));
+                        using var captureActivity = RunnerTelemetry.Phase("capture");
                         try
                         {
                             if (command.IsValidation)
@@ -142,9 +145,11 @@ public static class FactManagedRunner
                                 var attempt = await agents.ExtractAsync(fixture, capture, lifetime.Token);
                                 human = await Record(row, attempt, attempt.Outcome is { } v ? FactOutcomeSnapshot.FromExtraction(v) : null, false, targetKey);
                             }
+                            captureActivity?.SetTag("judge.outcome", human is null ? "failure" : "success");
                         }
                         catch (OperationCanceledException)
                         {
+                            captureActivity?.SetTag("judge.outcome", ct.IsCancellationRequested ? "cancelled" : "failure");
                             // Cancellation must not erase a checkpoint that can still be published later.
                             var durable = await run.ReadLogSectionAsync<Phase>(targetKey, CancellationToken.None);
                             if (durable?.State == "Ready")
@@ -165,6 +170,7 @@ public static class FactManagedRunner
                         }
                         catch (Exception)
                         {
+                            captureActivity?.SetTag("judge.outcome", "failure");
                             var current = await run.ReadLogSectionAsync<Phase>(targetKey, CancellationToken.None);
                             if (current?.State != "Ready")
                             {
@@ -216,6 +222,7 @@ public static class FactManagedRunner
                 judge ??= judgeFactory is null ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds))
                     : judgeFactory(Key(), command.Model, command.TimeoutSeconds);
                 await run.WriteLogSectionAsync(judgeKey, new Phase("Started"), ct);
+                using var judgeActivity = RunnerTelemetry.Phase("judge");
                 try
                 {
                     var result = await judge.JudgeAsync(input.Payload, ct);
@@ -227,18 +234,22 @@ public static class FactManagedRunner
                     await run.WriteLogSectionAsync(judgeKey, new Phase("Ready", EvaluationJsonl.Serialize(entry)), CancellationToken.None);
                     await run.PublishCaseAsync(entry, ct);
                     added++;
+                    judgeActivity?.SetTag("judge.outcome", "success");
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
+                    judgeActivity?.SetTag("judge.outcome", "cancelled");
                     throw;
                 }
                 catch (ComparisonJudgeException ex)
                 {
+                    judgeActivity?.SetTag("judge.outcome", "failure");
                     await run.WriteLogSectionAsync(judgeKey, new Phase(ex.ReasonCode), CancellationToken.None);
                     failures++;
                     await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code={ex.ReasonCode}.");
                 }
             }
+            RunnerTelemetry.Summary(added, failures);
             await output.WriteLineAsync($"Published={added}; TechnicalGaps={failures}; Log={run.LogPath}.");
             return failures == 0 ? 0 : 2;
         }
