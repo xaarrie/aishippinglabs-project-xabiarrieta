@@ -10,8 +10,104 @@ using System.Text.Json;
 using System.Text;
 using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.BusinessLogic.Agents.Tools;
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 
 namespace ProjectTimeline.Tests;
+
+/// <summary>Exercises the production legacy upload route over a bearer-only HTTP host.</summary>
+public sealed class LegacyArtifactUploadTests
+{
+    /// <summary>Requires a bearer header and project write permission, then preserves upload metadata and bytes.</summary>
+    [Fact]
+    public async Task Bearer_upload_rejects_anonymous_cookie_and_foreign_project_then_stores_original()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "legacy-artifact-tests", Guid.NewGuid().ToString("N"));
+        var options = new DbContextOptionsBuilder<ProjectTimelineDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new ProjectTimelineDbContext(options);
+        var owner = new User { Email = "owner@example.test", DisplayName = "Owner" };
+        var stranger = new User { Email = "stranger@example.test", DisplayName = "Stranger" };
+        var project = new Project { Code = "P", Name = "Project", Owner = owner, OwnerId = owner.Id };
+        var timeline = new Timeline { Code = "T", Name = "Timeline", Project = project, ProjectId = project.Id };
+        var entry = new TimelineEntry { Timeline = timeline, TimelineId = timeline.Id, Author = owner, AuthorId = owner.Id, EntryNumber = 1, Title = "Entry", Content = "Synthetic" };
+        db.AddRange(entry, stranger);
+        await db.SaveChangesAsync();
+        const string key = "synthetic-test-signing-key-at-least-32-bytes";
+        string Token(User u) => new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+            claims: [new Claim(ClaimTypes.NameIdentifier, u.Id.ToString())], expires: DateTime.UtcNow.AddMinutes(5),
+            signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha256)));
+        var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+        builder.WebHost.UseTestServer();
+        builder.Services.AddRouting();
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false, ValidateAudience = false, ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+            NameClaimType = ClaimTypes.NameIdentifier, RoleClaimType = ClaimTypes.Role, ValidateLifetime = true
+        });
+        builder.Services.AddAuthorization();
+        builder.Services.AddScoped(_ => new ProjectTimelineDbContext(options));
+        builder.Services.AddScoped<ProjectAuthorization>();
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ArtifactStorage:BasePath"] = root }).Build();
+        builder.Services.AddSingleton(new ArtifactStorage(config));
+        await using var app = builder.Build();
+        app.UseRouting(); app.UseAuthentication(); app.UseAuthorization();
+        LegacyArtifactUploadEndpoints.MapLegacyArtifactUpload(app);
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+        var bytes = Encoding.UTF8.GetBytes("# synthetic attachment\n");
+        async Task<HttpResponseMessage> Upload(string? bearer = null, string? cookie = null)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/entries/{entry.Id}/artifacts");
+            if (bearer is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+            if (cookie is not null) request.Headers.Add("Cookie", $"token={cookie}; .AspNetCore.Cookies={cookie}");
+            var form = new MultipartFormDataContent();
+            var content = new ByteArrayContent(bytes); content.Headers.ContentType = new MediaTypeHeaderValue("text/markdown");
+            form.Add(content, "file", "proof.md"); request.Content = form;
+            return await client.SendAsync(request);
+        }
+        async Task AssertNoWrites()
+        {
+            db.ChangeTracker.Clear();
+            Assert.Empty(await db.TimelineArtifacts.ToArrayAsync());
+            Assert.False(Directory.Exists(root) && Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Any());
+        }
+        try
+        {
+            using (var anonymous = await Upload()) Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+            await AssertNoWrites();
+            using (var cookie = await Upload(cookie: Token(owner))) Assert.Equal(HttpStatusCode.Unauthorized, cookie.StatusCode);
+            await AssertNoWrites();
+            using (var forbidden = await Upload(Token(stranger))) Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+            await AssertNoWrites();
+            using var valid = await Upload(Token(owner));
+            Assert.Equal(HttpStatusCode.OK, valid.StatusCode);
+            var summary = await valid.Content.ReadFromJsonAsync<ArtifactSummaryDto>();
+            Assert.NotNull(summary);
+            Assert.Equal("proof.md", summary.FileName);
+            Assert.Equal("text/markdown", summary.ContentType);
+            Assert.Equal(bytes.Length, summary.Length);
+            db.ChangeTracker.Clear();
+            var saved = Assert.Single(await db.TimelineArtifacts.ToArrayAsync());
+            Assert.Equal(summary.Id, saved.Id);
+            Assert.Equal(entry.Id, saved.EntryId);
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(Path.Combine(root, "P", "T", "1", saved.RelativePath)));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+}
+
 /// <summary>Checks business rules for entries, artifacts, password recovery, and project authorization.</summary>
 public sealed class BusinessTests
 {
@@ -95,6 +191,56 @@ public sealed class BusinessTests
         Assert.Throws<ArgumentException>(() => storage.GetSafePath("P1", "T1", 1, "..\\secret.txt"));
         Assert.Throws<ArgumentException>(() => storage.GetSafePath("P1", "T1", 1, "nested/secret.txt"));
         Assert.EndsWith(Path.Combine("P1", "T1", "1", "safe.txt"), storage.GetSafePath("P1", "T1", 1, "safe.txt"));
+    }
+
+    /// <summary>Rejects either platform's path separator before reading or writing an upload.</summary>
+    [Theory]
+    [InlineData("nested/secret.pdf")]
+    [InlineData("nested\\secret.pdf")]
+    [InlineData("../secret.pdf")]
+    [InlineData("..\\secret.pdf")]
+    public async Task Artifact_storage_rejects_both_separator_styles_without_writing(string name)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "timeline-artifacts-tests", Guid.NewGuid().ToString("N"));
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ArtifactStorage:BasePath"] = root }).Build();
+        var storage = new ArtifactStorage(configuration);
+        using var content = new MemoryStream(Encoding.ASCII.GetBytes("%PDF-1.7"));
+        try
+        {
+            Assert.Equal("Unsafe file name.", Assert.Throws<ArgumentException>(() => storage.GetSafePath("P1", "T1", 1, name)).Message);
+            Assert.Equal("Unsafe file name.", Assert.Throws<ArgumentException>(() => storage.Delete("P1", "T1", 1, name)).Message);
+            var error = await Assert.ThrowsAsync<ArgumentException>(() => storage.SaveAsync("P1", "T1", 1, name, "application/pdf", content.Length, content, default));
+            Assert.Equal("Unsafe file name.", error.Message);
+            Assert.Equal(0, content.Position);
+            Assert.False(Directory.Exists(root));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>Preserves ordinary upload, lookup and deletion of a safe filename.</summary>
+    [Fact]
+    public async Task Artifact_storage_saves_and_deletes_safe_names()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "timeline-artifacts-tests", Guid.NewGuid().ToString("N"));
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ArtifactStorage:BasePath"] = root }).Build();
+        var storage = new ArtifactStorage(configuration);
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7");
+        try
+        {
+            using var content = new MemoryStream(bytes);
+            var name = await storage.SaveAsync("P1", "T1", 1, "safe-name.pdf", "application/pdf", bytes.Length, content, default);
+            var path = storage.GetSafePath("P1", "T1", 1, name);
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(path));
+            storage.Delete("P1", "T1", 1, name);
+            Assert.False(File.Exists(path));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
     }
 
     /// <summary>Checks sequential entry numbers, a recorded creation time, and password verification.</summary>

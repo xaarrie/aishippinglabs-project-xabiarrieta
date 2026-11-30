@@ -651,52 +651,7 @@ app.MapPost("/api/timelines/{id:guid}/snapshots", async (
     }
 }).RequireAuthorization();
 
-app.MapPost("/api/entries/{id:guid}/artifacts", async (
-    Guid id, IFormFile? file, ClaimsPrincipal p, ProjectTimelineDbContext db, ArtifactStorage storage,
-    ProjectAuthorization authorization, CancellationToken ct) =>
-{
-    var e = await db.TimelineEntries.Include(x => x.Timeline).ThenInclude(x => x.Project)
-        .SingleOrDefaultAsync(x => x.Id == id, ct);
-    if (e is null)
-        return Results.NotFound();
-    if (!await authorization.CanWriteAsync(e.Timeline.ProjectId, UserId(p), IsAdmin(p), ct))
-        return Results.Forbid();
-    if (file is null)
-        return Results.BadRequest(new { error = "A non-empty artifact file is required." });
-
-    string? storageName = null;
-    try
-    {
-        // Save bytes first, then persist the returned storage name with normalized metadata.
-        await using var input = file.OpenReadStream();
-        storageName = await storage.SaveAsync(
-            e.Timeline.Project.Code, e.Timeline.Code, e.EntryNumber, file.FileName, file.ContentType, file.Length, input, ct);
-        var a = new TimelineArtifact
-        {
-            EntryId = id,
-            FileName = Path.GetFileName(file.FileName),
-            RelativePath = storageName,
-            ContentType = file.ContentType.Split(';', 2)[0].Trim().ToLowerInvariant(),
-            Length = file.Length
-        };
-        db.TimelineArtifacts.Add(a);
-        await db.SaveChangesAsync(ct);
-        return Results.Ok(ApiMappers.ToSummary(a));
-    }
-    catch (ArgumentException ex)
-    {
-        // If storage succeeded but a later step failed, clean up the saved bytes before replying.
-        if (storageName is not null)
-            storage.Delete(e.Timeline.Project.Code, e.Timeline.Code, e.EntryNumber, storageName);
-        return Results.BadRequest(new { error = ex.Message });
-    }
-    catch
-    {
-        if (storageName is not null)
-            storage.Delete(e.Timeline.Project.Code, e.Timeline.Code, e.EntryNumber, storageName);
-        throw;
-    }
-}).RequireAuthorization();
+LegacyArtifactUploadEndpoints.MapLegacyArtifactUpload(app);
 
 app.MapGet("/api/entries/{id:guid}/artifacts", async (
     Guid id, ClaimsPrincipal p, ProjectTimelineDbContext db, ProjectAuthorization authorization) =>
@@ -840,3 +795,61 @@ static async Task<IResult> RagNotImplementedAsync(
 
 /// <summary>Exposes the Web API entry point as a named type for host integration tests.</summary>
 public partial class Program { }
+
+/// <summary>Registers the legacy artifact upload endpoint.</summary>
+public static class LegacyArtifactUploadEndpoints
+{
+    /// <summary>Registers the legacy authenticated artifact upload route.</summary>
+    public static void MapLegacyArtifactUpload(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/entries/{id:guid}/artifacts", async (
+            Guid id, IFormFile? file, ClaimsPrincipal p, ProjectTimelineDbContext db, ArtifactStorage storage,
+            ProjectAuthorization authorization, CancellationToken ct) =>
+        {
+            var e = await db.TimelineEntries.Include(x => x.Timeline).ThenInclude(x => x.Project)
+                .SingleOrDefaultAsync(x => x.Id == id, ct);
+            if (e is null)
+                return Results.NotFound();
+            if (!await authorization.CanWriteAsync(e.Timeline.ProjectId, Guid.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!), p.IsInRole("Admin"), ct))
+                return Results.Forbid();
+            if (file is null)
+                return Results.BadRequest(new { error = "A non-empty artifact file is required." });
+
+            string? storageName = null;
+            try
+            {
+                // Save bytes first, then persist the returned storage name with normalized metadata.
+                await using var input = file.OpenReadStream();
+                storageName = await storage.SaveAsync(
+                    e.Timeline.Project.Code, e.Timeline.Code, e.EntryNumber, file.FileName, file.ContentType, file.Length, input, ct);
+                var a = new TimelineArtifact
+                {
+                    EntryId = id,
+                    FileName = Path.GetFileName(file.FileName),
+                    RelativePath = storageName,
+                    ContentType = file.ContentType.Split(';', 2)[0].Trim().ToLowerInvariant(),
+                    Length = file.Length
+                };
+                db.TimelineArtifacts.Add(a);
+                await db.SaveChangesAsync(ct);
+                return Results.Ok(ApiMappers.ToSummary(a));
+            }
+            catch (ArgumentException ex)
+            {
+                // If storage succeeded but a later step failed, clean up the saved bytes before replying.
+                if (storageName is not null)
+                    storage.Delete(e.Timeline.Project.Code, e.Timeline.Code, e.EntryNumber, storageName);
+                return Results.BadRequest(new { error = ex.Message });
+            }
+            catch
+            {
+                if (storageName is not null)
+                    storage.Delete(e.Timeline.Project.Code, e.Timeline.Code, e.EntryNumber, storageName);
+                throw;
+            }
+        // Only an explicit bearer header authenticates this route; ambient cookies must never
+        // authorize it, including if another authentication scheme is registered later.
+        }).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme })
+            .DisableAntiforgery();
+    }
+}

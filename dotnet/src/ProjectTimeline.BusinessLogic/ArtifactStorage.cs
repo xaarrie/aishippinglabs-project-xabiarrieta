@@ -17,7 +17,7 @@ public sealed class ArtifactStorage(IConfiguration configuration)
     public string GetSafePath(string projectCode, string timelineCode, int entryNumber, string storageName)
     {
         var safeName = Path.GetFileName(storageName);
-        if (safeName != storageName || string.IsNullOrWhiteSpace(safeName))
+        if (safeName != storageName || string.IsNullOrWhiteSpace(safeName) || storageName.Contains('\\') || storageName.Contains('/'))
             throw new ArgumentException("Unsafe file name.");
 
         foreach (var segment in new[] { projectCode, timelineCode })
@@ -50,7 +50,7 @@ public sealed class ArtifactStorage(IConfiguration configuration)
             throw new ArgumentException($"The artifact exceeds the configured maximum of {MaxBytes} bytes.");
 
         var name = Path.GetFileName(originalName);
-        if (name != originalName || string.IsNullOrWhiteSpace(name))
+        if (name != originalName || string.IsNullOrWhiteSpace(name) || originalName.Contains('\\') || originalName.Contains('/'))
             throw new ArgumentException("Unsafe file name.");
 
         var extension = Path.GetExtension(name).ToLowerInvariant();
