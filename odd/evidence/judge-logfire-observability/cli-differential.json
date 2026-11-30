@@ -1,0 +1,180 @@
+[
+  {
+    "args": [
+      "--help"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 0,
+      "stdout": "JudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "stderr": ""
+    },
+    "current": {
+      "exit": 0,
+      "stdout": "JudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "stderr": ""
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "unknown-command"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "extraction",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "verification",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "search",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "reconciliation",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "isolated-reconciliation",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "regeneration",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "guided-pair",
+      "--unknown-option"
+    ],
+    "equal": false,
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "only_authorized_help_delta": true
+  },
+  {
+    "args": [
+      "validation",
+      "--unknown-option"
+    ],
+    "baseline": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nNo secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "current": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n"
+    },
+    "equal": false,
+    "only_authorized_help_delta": true
+  }
+]

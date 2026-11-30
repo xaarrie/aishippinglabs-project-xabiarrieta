@@ -1,0 +1,366 @@
+{
+  "counters": {
+    "total": "5907",
+    "executed": "5858",
+    "passed": "5772",
+    "failed": "86",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  },
+  "failures": [
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonCsvTests.ExistingSearchFileReadsAllFiftyScenariosWithoutChangingItsBytes",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Human_mode_never_judges_and_reopening_preserves_web_annotation",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineSdkSearchProbe(toolTurn: True, variant: \"minimal\")",
+      "message": "System.InvalidOperationException : SYNTHETIC_PILOT_ROOT is required."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.CapturesAndJudgesOnceAndResumes(suite: \"reconciliation\", failJudge: False)",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Llm_first_then_Human_reuses_answers_and_keeps_annotations",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"Timeout\", expected: \"Timeout\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Legacy_judge_rejects_managed_destination_before_key_access",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.SourceOneRecordsExclusionsAndSanitizedCoordinatesWithoutReadingExcludedMaterial",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Failed_capture_is_not_replayed_by_the_other_role(first: LLM, second: Human)",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Unscoped_durable_capture_cannot_acquire_a_new_scope(phaseKey: \"search-target-1\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.BothSidesOfEveryAlternativeHaveOwnPositiveAndSwappedNegativeWithSameSource",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.HostedUiTests.Shared_primitives_keep_field_feedback_and_semantic_control_contracts",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Managed_cli_prompts_for_test_id_and_executes_with_injected_backend_and_judge",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.AbsentFrozenSuiteDoesNotCallProvidersOrMutateRun",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.AllSuppliedSpecsAreCoveredIndependentlyWithoutSourceMerging(validation: True)",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Test_scope_cannot_change_even_when_all_responses_exist",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeComparisonTests.CapturesCorpusAndCallsComparisonOffline(suite: \"regeneration\", file: \"regeneration_scenarios.csv\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeMappingTests.CorpusRowsMapToProductionRequests(suite: \"guided-pair\", file: \"guided_pair_judgment_scenarios.csv\", type: \"GuidedPairRequest\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.CapturesAndJudgesOnceAndResumes(suite: \"regeneration\", failJudge: False)",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineSdkSearchProbe(toolTurn: True, variant: \"reasoning\")",
+      "message": "System.InvalidOperationException : SYNTHETIC_PILOT_ROOT is required."
+    },
+    {
+      "test": "ProjectTimeline.Tests.HostedUiTests.Shell_navigation_guards_hidden_and_modal_focus_lifecycle",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Existing_unrated_llm_is_reported_as_a_gap_without_replacement_or_paid_replay",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.TypedAnnotationChangesOnlyPermittedFields",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.All_fifty_are_published_incrementally_and_completed_work_is_not_replayed(role: Human)",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.QuantitiesDatesActorsNegationMetadataAndQuotesAreRealMutantsNotAllPassLabels",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationLabelerHttpTests.BuiltDllServesRazorAndEmbeddedAssetsFromRepositoryRoot",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.HostedUiTests.Register_and_account_states_preserve_explicit_loading_retry_and_submission_boundaries",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeMappingTests.CorpusRowsMapToProductionRequests(suite: \"regeneration\", file: \"regeneration_scenarios.csv\", type: \"RegenerationRequest\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.ExternalEditsAndSimultaneousWritersCannotSilentlyOverwrite",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactScenarioMaterializerTests.Every_seed_materializes_with_real_bound_inputs_and_feedback",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.ProductionEnumsAndEvidenceWindowsAgreeWithSeedContractWithoutCoreDependencies",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeMappingTests.CorpusRowsMapToProductionRequests(suite: \"isolated-reconciliation\", file: \"isolated_reconciliation_scenarios.csv\", type: \"IsolatedRequest\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.LegacyEntryReviewRemovalTests.Retired_types_and_production_registration_hooks_are_absent",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeComparisonTests.CapturesCorpusAndCallsComparisonOffline(suite: \"guided-pair\", file: \"guided_pair_judgment_scenarios.csv\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.TimelineFactApiTests.Browser_fixture_candidates_and_invalidation_replay_real_generation_planner_and_acceptance(version: \"initial\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AgentTraceContentTests.Production_search_and_review_composition_passes_the_host_policy_without_starting_database_or_reading_credentials",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"BudgetExceeded\", expected: \"BudgetExceeded\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.SavedAnswersBindUsingActualConstructorsAndQuestionsAreNotEvidenceSpans",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Missing_backend_configuration_is_actionable_and_never_attempts_a_scenario",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.MixedDuplicateInvalidAndStaleWritesLeaveSourceBytesUnchanged",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineSdkSearchProbe(toolTurn: True, variant: \"metadata\")",
+      "message": "System.InvalidOperationException : SYNTHETIC_PILOT_ROOT is required."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineSdkSearchProbe(toolTurn: True, variant: \"annotations\")",
+      "message": "System.InvalidOperationException : SYNTHETIC_PILOT_ROOT is required."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"PRIVATE_SENTINEL\", expected: \"Unavailable\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeAdapterTests.GuidedPairRejectsUnboundAuthoredIdsBeforeTransport",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeComparisonTests.CapturesCorpusAndCallsComparisonOffline(suite: \"isolated-reconciliation\", file: \"isolated_reconciliation_scenarios.csv\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeMappingTests.CorpusRowsMapToProductionRequests(suite: \"reconciliation\", file: \"reconciliation_judgment_scenarios.csv\", type: \"ReconciliationRequest\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.RoleReplacementResetsHumanAndPreservesLlmAndEmptyBatchOnlyRemovesSelectedRole",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeAdapterTests.RegenerationCorpusAdmitsGroundedAndRejectsProposedInventedQuote",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.EveryConventionalRowParsesIntoTypedInputAndVersionedRubric(validation: True)",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.TimelineFactApiTests.Browser_fixture_candidates_and_invalidation_replay_real_generation_planner_and_acceptance(version: \"updated\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.PrecancelledWritesDoNotCreateASourceOrTempFile",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.SourceOneMultiplicityIsPermissionNotAnInventedMinimum(validation: False)",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineFixturePreflight",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.DescriptiveTitleCanSupportFactsAndEmptyBodyDoesNotForceEmptyExtraction",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Managed_filesystem_failure_reports_safe_diagnostics_without_private_path",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeAdapterTests.ReconciliationCorpusUsesRealAgentAndAdmitsBoundResponses",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.MissingAndEmptyFilesHaveDifferentVersionsAndMalformedFilesAreNeverReplaced",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.CapturesAndJudgesOnceAndResumes(suite: \"guided-pair\", failJudge: False)",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.EveryConventionalRowParsesIntoTypedInputAndVersionedRubric(validation: False)",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Failed_capture_is_not_replayed_by_the_other_role(first: Human, second: LLM)",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.EvaluationComparisonLibraryTests.CooperativeLockWaitIsCancellableWithoutChangingSource",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Unscoped_durable_capture_cannot_acquire_a_new_scope(phaseKey: \"search-Human-1-capture\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.HostedUiTests.Register_actions_use_native_disclosure_and_restore_focus_without_full_width_growth",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeAdapterTests.IsolatedCorpusUsesOnlySyntheticSearchEvidence",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"generic\", expected: \"CaptureFailed\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineSdkSearchProbe(toolTurn: False, variant: \"minimal\")",
+      "message": "System.InvalidOperationException : SYNTHETIC_PILOT_ROOT is required."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Failed_judgment_does_not_replay_paid_work_and_preserves_completed_labels",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.HostedUiTests.Workspace_composition_keeps_safe_content_explicit_requests_and_extraction_review_source_boundaries",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.CapturesAndJudgesOnceAndResumes(suite: \"reconciliation\", failJudge: True)",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.All_fifty_are_published_incrementally_and_completed_work_is_not_replayed(role: LLM)",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"Unavailable\", expected: \"Unavailable\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Ineligible_failed_case_does_not_require_key_or_block_durable_publication",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"RateLimited\", expected: \"RateLimited\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchComparisonIntegrationTests.Common_input_accepts_the_unchanged_legacy_fifty_row_csv_and_cross_checks_metadata",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.SourceOneMultiplicityIsPermissionNotAnInventedMinimum(validation: True)",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Capture_failure_preserves_safe_provider_code(code: \"InvalidResponse\", expected: \"InvalidResponse\")",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.SyntheticSearchPilotTests.OfflineSdkSearchProbe(toolTurn: True, variant: \"tool-extra\")",
+      "message": "System.InvalidOperationException : SYNTHETIC_PILOT_ROOT is required."
+    },
+    {
+      "test": "ProjectTimeline.Tests.HostedUiTests.Hosted_asset_contains_required_workflow_labels",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeAdapterTests.GuidedPairCorpusUsesBoundProductionView",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Credential_preflight_is_serialized_with_worker_execution(anotherWorker: True)",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.FailedAttemptsAreNotRepeated",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AsyncSelectorPreselectionTests.Shared_selector_controls_value_and_reapplies_it_when_async_options_arrive",
+      "message": "System.IO.DirectoryNotFoundException : Repository root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeManagedTests.CapturesAndJudgesOnceAndResumes(suite: \"isolated-reconciliation\", failJudge: False)",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.SearchTestRunTests.Credential_preflight_is_serialized_with_worker_execution(anotherWorker: False)",
+      "message": "Assert.NotNull() Failure: Value is null"
+    },
+    {
+      "test": "ProjectTimeline.Tests.FactEvaluationDatasetTests.AllSuppliedSpecsAreCoveredIndependentlyWithoutSourceMerging(validation: False)",
+      "message": "System.InvalidOperationException : Repository fixture root was not found."
+    },
+    {
+      "test": "ProjectTimeline.Tests.AdditionalJudgeComparisonTests.CapturesCorpusAndCallsComparisonOffline(suite: \"reconciliation\", file: \"reconciliation_judgment_scenarios.csv\")",
+      "message": "System.IO.FileNotFoundException : Synthetic evaluation corpus was not found."
+    }
+  ]
+}
