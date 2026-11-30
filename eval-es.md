@@ -12,7 +12,7 @@ Los [hallazgos históricos](Evaluations/JsonFiles/agent-judgments-20261114T11175
 | Extracción | 30 | 29 | 23 / 6 | 1 hueco técnico |
 | Verificación | 53 | 45 | 27 / 18 | 6 huecos técnicos, 2 NoModel |
 
-Son recuentos condicionados a respuestas capturadas, no exactitud. Las 74 entradas Human estaban sin calificar según ese informe; no se establece acuerdo humano. Juez y agente comparten modelo y existen errores documentados del juez. Los [resultados e informes de origen](Evaluations/JsonFiles/agent-judgments-20261114T111753Z/) conservan la procedencia por caso. El enriquecimiento posterior de Input reconstruyó contexto CSV sin repetir modelos; véase [trazabilidad](dotnet/docs/evaluation-comparison.md). Los comandos históricos no son la CLI actual. La [ejecución solicitada](documentation/search-run-es.md) terminó con código 2: 13 capturas Human, 12 juicios LLM Good y nueve capturas fallidas hasta el caso 22. Es parcial, no un benchmark exitoso.
+Son recuentos condicionados a respuestas capturadas, no exactitud. El informe describía 74 entradas Human sin calificar en aquel momento; los archivos actuales contienen calificaciones Human de autoría declarada y [acuerdo cualificado](documentation/evaluation-evidence-es.md). Juez y agente comparten modelo y existen errores documentados del juez. Los [resultados e informes de origen](Evaluations/JsonFiles/agent-judgments-20261114T111753Z/) conservan la procedencia por caso. El enriquecimiento posterior de Input reconstruyó contexto CSV sin repetir modelos; véase [trazabilidad](dotnet/docs/evaluation-comparison.md). Los comandos históricos no son la CLI actual. La [ejecución solicitada](documentation/search-run-es.md) terminó con código 2: 13 capturas Human, 12 juicios LLM Good y nueve capturas fallidas hasta el caso 22. Es parcial, no un benchmark exitoso.
 
 Las semillas de hechos se generan determinísticamente a partir de especificaciones saneadas, variantes contradictorias y casos sintéticos; las exclusiones y hashes están en el [registro de cobertura](evals/fact_evaluation_coverage.md). La generación no demuestra por sí sola verdad de referencia totalmente manual ni etiquetas humanas independientes. El piloto sintético de búsqueda (`evals/runs/synthetic-search-pilot/pilot-20261122-03/completed.json`, solo local) registra 8 búsquedas completadas, 8 intentos de juez, 8 Human sin calificar y 8 LLM calificados; no demuestra acuerdo humano ni calidad representativa en producción. Los hallazgos y JSONL históricos de hechos enlazados están versionados. El resumen del piloto sintético es actualmente **local y no versionado**, por lo que el enlace no funcionará en un clon limpio salvo que se añada o distribuya el artefacto; no debe considerarse evidencia accesible desde el clon.
 
@@ -34,7 +34,7 @@ Las semillas de hechos se generan determinísticamente a partir de especificacio
 | Bonificación | Máx. | Evidencia / laguna |
 |---|---:|---|
 | Verdad de referencia manual | 2 | **No demostrado**: semillas diseñadas/derivadas incluyen casos sintéticos; falta confirmar procedencia manual independiente de toda la referencia. |
-| Evaluación manual | 2 | **No demostrado**: los Human históricos estaban sin calificar; la capacidad del visor no es evaluación completada. |
+| Evaluación manual | 2 | **Parcial, puntuación sin decidir**: hay calificaciones Human de autoría declarada y acuerdo documentados, pero faltan los motivos de los desacuerdos y la publicación. [Evidencia](documentation/evaluation-evidence-es.md). |
 | Feedback de usuarios | 1 | **1 candidato**: existen mecanismos de feedback; verificar recogida desplegada y documentación. [Monitorización](documentation/monitoring-es.md). |
 | Convertir automáticamente logs en referencia y evaluar | 2 | **No demostrado**: no hay canalización completa acreditada. |
 | Contenedores para todas las dependencias | 1 | **1 candidato**: build en contenedores y stack Linux de aplicación/pgvector ejecutados desde una exportación limpia del manifiesto sin SDK en el host; los servicios de modelos siguen siendo externos. [Evidencia](odd/evidence/linux-make-verification.md). |
@@ -43,13 +43,13 @@ Las semillas de hechos se generan determinísticamente a partir de especificacio
 | Gestión de dependencias/entorno virtual | 1 | **1 candidato**: [proyecto uv](pyproject.toml) y [lock](uv.lock); la aplicación principal es .NET. |
 | CI/CD de pruebas/evaluación/despliegue | 2 | **No demostrado**: no se verificó ninguna canalización. |
 
-Prioridades: reproducir desde cero y resolver acceso a cuentas restauradas; documentar referencia humana independiente y anotar capturas; verificar acceso al panel y privacidad; demostrar comparación de recuperación y ajuste si se aspira a más puntos; diagnosticar el fallo parcial de búsqueda antes de nuevas llamadas pagas. El README enlaza estos resultados.
+Prioridades: reproducir desde cero y resolver acceso a cuentas restauradas; documentar referencia humana independiente y explicar los desacuerdos de las capturas; verificar acceso al panel y privacidad; demostrar comparación de recuperación y ajuste si se aspira a más puntos; diagnosticar el fallo parcial de búsqueda antes de nuevas llamadas pagas. El README enlaza estos resultados.
 
 ## Resultados sin clave API
 
 La ejecución solicitada generó **13 respuestas Human y 12 juicios LLM**, pero terminó con **código 2** y está incompleta. Los 12 juicios registrados son Good; **no constituyen una medida de precisión**. No hay etiquetas humanas todavía. La [guía de ejecución](documentation/search-run-es.md) explica cómo abrir la comparación.
 
-Resultados históricos: extracción 23 Good/6 Bad entre 29 capturas; verificación 27 Good/18 Bad entre 45 capturas. Son juicios de modelo, no acuerdo humano ni precisión del corpus completo. Consultá [procedencia y exclusiones](eval-es.md).
+Resultados históricos: extracción 23 Good/6 Bad entre 29 capturas; verificación 27 Good/18 Bad entre 45 capturas. Son juicios de modelo, no precisión del corpus completo. Para las calificaciones Human posteriores de autoría declarada y los límites del acuerdo, consultá la [evidencia](documentation/evaluation-evidence-es.md).
 
 El backup se restauró en una base nueva del host existente: **11 entradas y 134 hechos**. No se verificó instalación completa en máquina limpia ni acceso de un nuevo revisor a las cuentas restauradas. Los adjuntos están fuera del archivo de base.
 
@@ -87,11 +87,11 @@ Implementación Docker: disponibles el [stack Linux](installation/containers-es.
 ### Prioridad 2 — Evidencia de evaluación humana
 
 - [ ] **IMP-07 — Ground truth elaborado manualmente (+2).** Dataset versionado con preguntas, respuestas esperadas, fuentes, casos sin evidencia y procedencia de autoría. **Cierre:** expectativas revisadas por una persona y trazables, no respuestas LLM presentadas como verdad.
-- [ ] **IMP-08 — Evaluación manual completada (+2).** Valorar capturas en el visor y explicar errores/desacuerdos con el juez. **Cierre:** etiquetas Human guardadas, cobertura y métricas publicadas con sus limitaciones; disponer del visor por sí solo no cuenta.
+- [ ] **IMP-08 — Evaluación manual completada (+2; parcial).** Las calificaciones Human de autoría declarada y métricas cualificadas están [documentadas](documentation/evaluation-evidence-es.md); faltan los motivos Human de los dos desacuerdos y la publicación. **Cierre:** etiquetas Human guardadas, cobertura y métricas publicadas con sus limitaciones y errores/desacuerdos explicados; disponer del visor por sí solo no cuenta.
 
 ### Prioridad 3 — Monitorización y mejora continua
 
 - [ ] **IMP-09 — Feedback de respuestas verificable (+1).** Relacionar pregunta, respuesta, ejecución, valoración y comentario. **Cierre:** demostrar recogida y consulta; distinguir este feedback de aclaraciones de hechos. No sumar otra vez un bono ya concedido.
 - [ ] **IMP-10 — Convertir logs en casos evaluables (+2).** Exportar ejecuciones seleccionadas, filtrar/anonimizar y generar casos candidatos para revisión humana y ejecución posterior. **Cierre:** flujo extremo a extremo reproducible desde logs hasta dataset versionado y resultados, sin convertir automáticamente la respuesta del agente en ground truth.
 
-**Orden y dependencias:** IMP-01 antes de nuevas evaluaciones; IMP-02 antes de IMP-03; IMP-07 antes de medir acuerdo humano con IMP-08; IMP-09 aporta selección útil a IMP-10. La rúbrica permite hasta 14 puntos de bonificación; esta lista no representa 14 puntos adicionales a los ya candidatos.
+**Orden y dependencias:** IMP-01 antes de nuevas evaluaciones; IMP-02 antes de IMP-03; IMP-07 sigue siendo necesario para referencia independiente, no para el acuerdo cualificado entre capturas documentado en IMP-08; IMP-09 aporta selección útil a IMP-10. La rúbrica permite hasta 14 puntos de bonificación; esta lista no representa 14 puntos adicionales a los ya candidatos.

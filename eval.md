@@ -12,7 +12,7 @@ This is an evidence-based **estimate, not the reviewers' award**. The rubric's e
 | Extraction | 30 | 29 | 23 / 6 | 1 technical gap |
 | Verification | 53 | 45 | 27 / 18 | 6 technical gaps, 2 NoModel |
 
-These are conditional counts on captured answers, not accuracy. The 74 Human entries were unrated in that report, so no human agreement is established; judge and target share a model and documented judge errors exist. The [results and source reports](Evaluations/JsonFiles/agent-judgments-20261114T111753Z/) preserve case-level provenance. Later Input enrichment reconstructed CSV context without rerunning models; see [lineage](dotnet/docs/evaluation-comparison.md). The historical commands are not the current CLI. The requested [search run](documentation/search-run.md) exited 2: 13 Human captures, 12 LLM Good judgments, nine failed captures through case 22. It is partial, not a successful benchmark.
+These are conditional counts on captured answers, not accuracy. The report described 74 Human entries as unrated at that time; the current files contain owner-declared Human ratings and [qualified agreement](documentation/evaluation-evidence.md); judge and target share a model and documented judge errors exist. The [results and source reports](Evaluations/JsonFiles/agent-judgments-20261114T111753Z/) preserve case-level provenance. Later Input enrichment reconstructed CSV context without rerunning models; see [lineage](dotnet/docs/evaluation-comparison.md). The historical commands are not the current CLI. The requested [search run](documentation/search-run.md) exited 2: 13 Human captures, 12 LLM Good judgments, nine failed captures through case 22. It is partial, not a successful benchmark.
 
 Fact seeds are generated deterministically from sanitized project specifications, contradiction variants and synthetic edge cases, with exclusion ranges and hashes in the [coverage ledger](evals/fact_evaluation_coverage.md); generation alone does not prove a wholly hand-crafted ground truth or independent human labels. The synthetic search pilot (`evals/runs/synthetic-search-pilot/pilot-20261122-03/completed.json`, local-only) records 8 searches completed, 8 judge attempts, 8 unrated Human and 8 rated LLM; it is not human agreement or representative production quality. The fact-run findings and JSONL linked above are tracked repository artifacts. The synthetic pilot summary is currently **local and untracked**, so its link will not resolve in a fresh clone unless that artifact is explicitly added or provided separately; do not rely on it as clone-accessible evidence.
 
@@ -34,7 +34,7 @@ Fact seeds are generated deterministically from sanitized project specifications
 | Bonus | Max | Evidence / gap |
 |---|---:|---|
 | Hand-crafted ground truth | 2 | **Unproven**: deterministic authored/derived seeds include synthetic cases, but independent hand-label provenance for all claimed truth needs confirmation. |
-| Manual evaluation | 2 | **Unproven**: historical Human ratings were empty; viewer capability alone is not completed evaluation. |
+| Manual evaluation | 2 | **Partial, award undecided**: owner-declared Human ratings and agreement are documented, but disagreement reasons and publication remain outstanding. [Evidence](documentation/evaluation-evidence.md). |
 | User feedback | 1 | **1 candidate**: application feedback paths exist; verify deployed collection and documentation. [Monitoring](documentation/monitoring.md). |
 | Automatically convert logs to ground truth and evaluate | 2 | **Unproven**: no end-to-end pipeline established. |
 | Containerization for all dependencies | 1 | **1 candidate**: container builds and the Linux app/pgvector stack ran from a clean manifest export without a host SDK; external model services remain external. [Evidence](odd/evidence/linux-make-verification.md). |
@@ -43,13 +43,13 @@ Fact seeds are generated deterministically from sanitized project specifications
 | Dependency management/virtual environment | 1 | **1 candidate**: [uv project](pyproject.toml) and [lock](uv.lock); primary application is .NET. |
 | CI/CD tests/evaluations/deployment | 2 | **Unproven**: no verified pipeline evidence. |
 
-Priority gaps: complete clean-machine reproduction and restored-account handoff; document independent human ground truth and annotate existing captures; verify deployed dashboard access and privacy; demonstrate retrieval comparison and tuning if claiming higher marks; diagnose the partial search run before further paid execution. The root README links these findings.
+Priority gaps: complete clean-machine reproduction and restored-account handoff; document independent human ground truth and explain existing rating disagreements; verify deployed dashboard access and privacy; demonstrate retrieval comparison and tuning if claiming higher marks; diagnose the partial search run before further paid execution. The root README links these findings.
 
 ## Results available without an API key
 
 The requested search run generated **13 Human answers and 12 LLM judgments**, but exited **2** and is incomplete. All 12 recorded judgments are Good; this is **not an accuracy estimate**. Human labels remain unset. Open the linked comparison file using the evaluation viewer; see [exact instructions](documentation/search-run.md).
 
-Historical extraction: 23 Good / 6 Bad among 29 captured cases. Historical verification: 27 Good / 18 Bad among 45 captured cases. These are model judgments, not independent human agreement or full-dataset accuracy. See [provenance and exclusions](eval.md).
+Historical extraction: 23 Good / 6 Bad among 29 captured cases. Historical verification: 27 Good / 18 Bad among 45 captured cases. These are model judgments, not full-dataset accuracy. For the subsequent owner-declared Human ratings and agreement limitations, see [evidence](documentation/evaluation-evidence.md).
 
 The installation backup was restored successfully on the existing host into a new database: **11 entries, 134 facts**. A fresh-machine application startup and restored-account handoff remain unverified. Attachments are external to the database archive.
 
@@ -87,11 +87,11 @@ Docker implementation: [Linux stack instructions](installation/containers.md), a
 ### Priority 2 — Human evaluation evidence
 
 - [ ] **IMP-07 — Hand-crafted ground truth (+2).** Version questions, expected answers, sources, insufficient-evidence cases and authorship provenance. **Done when:** a person validates traceable expectations rather than treating model answers as truth.
-- [ ] **IMP-08 — Complete manual evaluation (+2).** Rate captured answers in the viewer and explain errors/disagreements. **Done when:** Human labels, coverage and qualified metrics are saved and published; viewer capability alone does not count.
+- [ ] **IMP-08 — Complete manual evaluation (+2; partial).** Owner-declared Human ratings and qualified metrics are [documented](documentation/evaluation-evidence.md); the Human reasons for the two disagreements and publication remain outstanding. **Done when:** Human labels, coverage and qualified metrics are saved and published and errors/disagreements explained; viewer capability alone does not count.
 
 ### Priority 3 — Monitoring and continuous improvement
 
 - [ ] **IMP-09 — Verifiable answer feedback (+1).** Link question, answer, execution, rating and comment. **Done when:** collection and retrieval are demonstrated, distinct from fact clarifications. Do not add the point again if already awarded.
 - [ ] **IMP-10 — Convert logs into evaluation cases (+2).** Select, filter/anonymize and export runs into candidate cases for human review and later evaluation. **Done when:** a reproducible end-to-end log-to-versioned-dataset-to-results flow exists without automatically promoting agent responses to ground truth.
 
-**Order/dependencies:** IMP-01 before further evaluations; IMP-02 before IMP-03; IMP-07 before human-agreement measurement in IMP-08; IMP-09 helps select cases for IMP-10. The rubric has at most 14 bonus points; this list does not imply 14 additional points beyond current candidates.
+**Order/dependencies:** IMP-01 before further evaluations; IMP-02 before IMP-03; IMP-07 remains necessary for independent ground truth, not for the qualified captured-pair agreement documented in IMP-08; IMP-09 helps select cases for IMP-10. The rubric has at most 14 bonus points; this list does not imply 14 additional points beyond current candidates.
