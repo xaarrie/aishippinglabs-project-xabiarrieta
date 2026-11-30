@@ -129,7 +129,19 @@ public sealed class StructuredComparisonJudge : IDisposable
         {
             ComparisonRequest? result;
             // Route by the persisted envelope before deserializing against the selected request shape.
-            if (input.TryGetProperty("OriginalResponse", out var response))
+            if (input.TryGetProperty("AdditionalSuite", out var suite))
+            {
+                result = suite.GetString() switch
+                {
+                    "reconciliation" => input.Deserialize<ReconciliationComparisonRequest>(options),
+                    "isolated-reconciliation" => input.Deserialize<IsolatedComparisonRequest>(options),
+                    "regeneration" => input.Deserialize<RegenerationComparisonRequest>(options),
+                    "guided-pair" => input.Deserialize<GuidedPairComparisonRequest>(options),
+                    _ => throw new JsonException()
+                };
+                if (result is null || !ComparisonJudge.IsValidAdditional(result)) throw new JsonException();
+            }
+            else if (input.TryGetProperty("OriginalResponse", out var response))
             {
                 if (response.ValueKind != JsonValueKind.Object)
                     throw new JsonException();

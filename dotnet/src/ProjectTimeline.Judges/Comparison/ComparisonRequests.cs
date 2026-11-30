@@ -1,6 +1,47 @@
 using System.Text.Json.Serialization;
+using ProjectTimeline.Judges.Reconciliation;
+using ProjectTimeline.Judges.IsolatedReconciliation;
+using ProjectTimeline.Judges.GuidedPair;
 
 namespace ProjectTimeline.Judges.Comparison;
+
+/// <summary>Expected semantic outcomes, separate from observed answers.</summary>
+public sealed record AdditionalExpected(string? State = null, string? ReasonContainsMeaning = null,
+    IReadOnlyList<Guid>? RelatedIds = null, IReadOnlyList<AdditionalExpectedInvalidation>? Invalidations = null,
+    Guid? CandidateId = null, RegeneratedFact? Fact = null, bool? Admitted = null,
+    string? RationaleContainsMeaning = null, string? Reason = null);
+
+/// <summary>An expected invalidation and its semantic rationale.</summary>
+public sealed record AdditionalExpectedInvalidation(Guid FactId, string? ReasonContainsMeaning);
+/// <summary>A fact actually emitted by the isolated fixture search.</summary>
+public sealed record AdditionalEmittedFact(Guid Id, string Claim);
+/// <summary>An invalidation from the admitted decision.</summary>
+public sealed record AdditionalInvalidation(Guid FactId, string Reason);
+/// <summary>The admitted reconciliation decision after domain mapping.</summary>
+public sealed record AdditionalDecision(string State, string? Reason, IReadOnlyList<Guid> RelatedIds,
+    IReadOnlyList<AdditionalInvalidation>? Invalidations = null);
+/// <summary>The admitted pair judgment after domain mapping.</summary>
+public sealed record AdditionalPairAnswer(string State, string Rationale);
+/// <summary>Links authored pair identifiers to runtime output identifiers.</summary>
+public sealed record AdditionalPairBinding(Guid AuthoredLeftId, Guid RuntimeLeftId, Guid AuthoredRightId, Guid RuntimeRightId);
+
+/// <summary>Reconciliation evidence and its admitted decision.</summary>
+public sealed record ReconciliationComparisonRequest(string AdditionalSuite, string Question, ReconciliationRequest Authored,
+    ReconciliationRequest Runtime, AdditionalExpected Expected, AdditionalDecision Response,
+    IReadOnlyList<AdditionalEmittedFact>? EmittedFacts, AdditionalPairBinding? Binding) : ComparisonRequest;
+/// <summary>Isolated reconciliation evidence including only facts actually returned by search.</summary>
+public sealed record IsolatedComparisonRequest(string AdditionalSuite, string Question, IsolatedRequest Authored,
+    IsolatedRequest Runtime, AdditionalExpected Expected, AdditionalDecision Response,
+    IReadOnlyList<AdditionalEmittedFact> EmittedFacts, AdditionalPairBinding? Binding) : ComparisonRequest;
+/// <summary>Regeneration source and its admitted updated fact.</summary>
+public sealed record RegenerationComparisonRequest(string AdditionalSuite, string Question, RegenerationRequest Authored,
+    RegenerationRequest Runtime, AdditionalExpected Expected, RegeneratedFact Response,
+    IReadOnlyList<AdditionalEmittedFact>? EmittedFacts, AdditionalPairBinding? Binding,
+    RegenerationResponse? ProposedResponse = null) : ComparisonRequest;
+/// <summary>Guided pair source and bound runtime evidence.</summary>
+public sealed record GuidedPairComparisonRequest(string AdditionalSuite, string Question, GuidedPairRequest Authored,
+    GuidedPairRequest Runtime, AdditionalExpected Expected, AdditionalPairAnswer Response,
+    IReadOnlyList<AdditionalEmittedFact>? EmittedFacts, AdditionalPairBinding Binding) : ComparisonRequest;
 
 /// <summary>Projects a search case onto the evidence fields allowed across the judge boundary.</summary>
 /// <param name="Question">The question the search response should answer.</param>

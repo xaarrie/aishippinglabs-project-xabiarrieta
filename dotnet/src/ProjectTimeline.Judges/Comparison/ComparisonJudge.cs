@@ -30,7 +30,8 @@ public sealed class ComparisonJudge(
     {
         ArgumentNullException.ThrowIfNull(request);
         ct.ThrowIfCancellationRequested();
-        if (request is not (SearchComparisonRequest or ExtractionComparisonRequest or ValidationComparisonRequest))
+        if (request is not (SearchComparisonRequest or ExtractionComparisonRequest or ValidationComparisonRequest)
+            && !IsValidAdditional(request))
             throw error("InvalidInput");
 
         // Serialize the concrete case so the base request type cannot hide case-specific fields.
@@ -66,6 +67,90 @@ public sealed class ComparisonJudge(
         {
             throw error("Timeout");
         }
+    }
+
+    /// <summary>Checks that additional cases bind authored evidence, runtime evidence, and admitted responses.</summary>
+    public static bool IsValidAdditional(ComparisonRequest request)
+    {
+        static bool Text(string? value) => !string.IsNullOrWhiteSpace(value);
+        static bool Decision(AdditionalDecision? answer, HashSet<Guid> known, bool clarification)
+        {
+            if (answer is null || answer.RelatedIds is null || answer.RelatedIds.Distinct().Count() != answer.RelatedIds.Count ||
+                answer.RelatedIds.Any(id => !known.Contains(id))) return false;
+            var invalidations = answer.Invalidations ?? [];
+            if (invalidations.Any(i => i is null || !known.Contains(i.FactId) || !Text(i.Reason)) ||
+                invalidations.Select(i => i.FactId).Distinct().Count() != invalidations.Count) return false;
+            return answer.State switch
+            {
+                "Accepted" => answer.Reason is null && answer.RelatedIds.Count == 0 && (clarification || invalidations.Count == 0),
+                "Conflict" => Text(answer.Reason) && invalidations.Count == 0,
+                _ => false
+            };
+        }
+        try
+        {
+            switch (request)
+            {
+                case ReconciliationComparisonRequest x:
+                    return x.AdditionalSuite == "reconciliation" && Text(x.Question) && x.Expected is not null &&
+                        x.Authored is not null && x.Runtime is not null && x.Authored.Candidate is not null &&
+                        x.Authored.Candidate.Id != Guid.Empty && x.Authored.Candidate == x.Runtime.Candidate &&
+                        Text(x.Authored.InputId) && Text(x.Runtime.InputId) && x.Authored.EffectiveAccepted is not null &&
+                        x.Runtime.EffectiveAccepted is not null && x.Authored.EffectiveAccepted.SequenceEqual(x.Runtime.EffectiveAccepted) &&
+                        x.Runtime.EffectiveAccepted.All(f => f is not null && f.Id != Guid.Empty && f.Id != x.Runtime.Candidate.Id) &&
+                        x.Runtime.EffectiveAccepted.Select(f => f.Id).Distinct().Count() == x.Runtime.EffectiveAccepted.Count &&
+                        x.Binding is null && (x.EmittedFacts is null || x.EmittedFacts.Count == 0) &&
+                        Decision(x.Response, x.Runtime.EffectiveAccepted.Select(f => f.Id).ToHashSet(), false);
+                case IsolatedComparisonRequest x:
+                    return x.AdditionalSuite == "isolated-reconciliation" && Text(x.Question) && x.Expected is not null &&
+                        x.Authored is not null && x.Runtime is not null && x.Authored.Candidate is not null &&
+                        x.Authored.Candidate.Id != Guid.Empty && x.Authored.Candidate == x.Runtime.Candidate &&
+                        x.Authored.Clarification == x.Runtime.Clarification && Text(x.Authored.InputId) && Text(x.Runtime.InputId) &&
+                        x.Binding is null && x.EmittedFacts is not null &&
+                        x.EmittedFacts.All(f => f is not null && f.Id != Guid.Empty && Text(f.Claim)) &&
+                        x.EmittedFacts.Select(f => f.Id).Distinct().Count() == x.EmittedFacts.Count &&
+                        Decision(x.Response, x.EmittedFacts.Select(f => f.Id).ToHashSet(), x.Runtime.Clarification);
+                case RegenerationComparisonRequest x:
+                    return x.AdditionalSuite == "regeneration" && Text(x.Question) && x.Expected is not null &&
+                        x.Authored is not null && x.Runtime is not null && x.Authored.Candidate is not null &&
+                        x.Authored.Candidate.Id != Guid.Empty && x.Authored.Candidate == x.Runtime.Candidate &&
+                        (x.Expected.CandidateId is null || x.Expected.CandidateId == x.Authored.Candidate.Id) &&
+                        (x.ProposedResponse is null || (x.ProposedResponse.Fact is not null &&
+                            x.ProposedResponse.InputId == x.Authored.InputId &&
+                            Guid.TryParse(x.ProposedResponse.CandidateId, out var proposedId) && proposedId == x.Authored.Candidate.Id)) &&
+                        (x.Expected.Admitted is null || x.ProposedResponse is not null) &&
+                        Text(x.Authored.InputId) && Text(x.Runtime.InputId) && x.Authored.Source is not null &&
+                        x.Authored.Source == x.Runtime.Source && x.Authored.Explanation == x.Runtime.Explanation &&
+                        x.Binding is null && (x.EmittedFacts is null || x.EmittedFacts.Count == 0) && x.Response is not null &&
+                        Text(x.Response.Claim) && Text(x.Response.SourceQuote) && Text(x.Response.EntityKey) && Text(x.Response.EntityType) &&
+                        (x.Response.SourceKind == "Entry" &&
+                            ((x.Runtime.Source.Title?.Contains(x.Response.SourceQuote, StringComparison.Ordinal) ?? false) ||
+                             (x.Runtime.Source.Content?.Contains(x.Response.SourceQuote, StringComparison.Ordinal) ?? false)) ||
+                         x.Response.SourceKind == "Clarification" &&
+                            ((x.Runtime.Explanation?.Contains(x.Response.SourceQuote, StringComparison.Ordinal) ?? false) ||
+                             x.Runtime.Candidate.SourceKind == "Clarification" &&
+                             (x.Runtime.Candidate.SourceQuote?.Contains(x.Response.SourceQuote, StringComparison.Ordinal) ?? false)));
+                case GuidedPairComparisonRequest x:
+                    return x.AdditionalSuite == "guided-pair" && Text(x.Question) && x.Expected is not null && x.Response is not null &&
+                        x.Response.State is "Compatible" or "Conflict" or "Unresolved" && Text(x.Response.Rationale) &&
+                        x.Authored is not null && x.Runtime is not null && Text(x.Authored.InputId) && Text(x.Runtime.InputId) &&
+                        x.Authored.Pair?.Left is not null && x.Authored.Pair.Right is not null && x.Runtime.Pair?.Left is not null &&
+                        x.Runtime.Pair.Right is not null && x.Authored.Pair.SourceView is not null && x.Runtime.Pair.SourceView is not null &&
+                        x.Authored.Pair.SourceView.AnchorId != Guid.Empty && x.Authored.Pair.SourceView.ViewId != Guid.Empty && x.Authored.Pair.SourceView.Version >= 0 &&
+                        x.Runtime.Pair.SourceView.AnchorId != Guid.Empty && x.Runtime.Pair.SourceView.ViewId != Guid.Empty && x.Runtime.Pair.SourceView.Version >= 0 &&
+                        x.Authored.Left is not null && x.Authored.Right is not null && x.Authored.Left == x.Runtime.Left && x.Authored.Right == x.Runtime.Right &&
+                        x.Binding is not null && x.Binding.AuthoredLeftId != Guid.Empty && x.Binding.AuthoredRightId != Guid.Empty &&
+                        x.Binding.RuntimeLeftId != Guid.Empty && x.Binding.RuntimeRightId != Guid.Empty &&
+                        x.Binding.AuthoredLeftId != x.Binding.AuthoredRightId && x.Binding.RuntimeLeftId != x.Binding.RuntimeRightId &&
+                        x.Binding.AuthoredLeftId == x.Authored.Pair.Left.Value && x.Binding.AuthoredRightId == x.Authored.Pair.Right.Value &&
+                        x.Binding.RuntimeLeftId == x.Runtime.Pair.Left.Value && x.Binding.RuntimeRightId == x.Runtime.Pair.Right.Value &&
+                        x.Authored.Pair.Left.SessionId != Guid.Empty && x.Authored.Pair.Left.SessionId == x.Authored.Pair.Right.SessionId &&
+                        x.Runtime.Pair.Left.SessionId != Guid.Empty && x.Runtime.Pair.Left.SessionId == x.Runtime.Pair.Right.SessionId &&
+                        (x.EmittedFacts is null || x.EmittedFacts.Count == 0);
+                default: return false;
+            }
+        }
+        catch (Exception ex) when (ex is NullReferenceException or ArgumentException) { return false; }
     }
 
     /// <summary>Configures the strict provider schema and the local structured response parser.</summary>
