@@ -1,0 +1,69 @@
+{
+  "root": "Evaluations/facts-only-remaining-20261201-142537",
+  "runnerExit": 2,
+  "complete": false,
+  "traceRecords": 93,
+  "publicationPending": {"case": 24, "source": "llm.jsonl"},
+  "stopCause": "Unknown; observed after successful judge, with pending LLM publication",
+  "expectedCases": 32,
+  "recordedCaptures": 6,
+  "caseIds": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "captureStatuses": {
+    "Completed": 6
+  },
+  "failures": {},
+  "pairs": 6,
+  "pairedIds": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "ratings": {
+    "Good": 6
+  },
+  "badIds": [],
+  "missingPairs": [],
+  "notRecorded": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "pairsIdentical": true,
+  "humanUnrated": true,
+  "historicalFilesUnchanged": 340,
+  "previousRunFilesUnchanged": 23,
+  "traceId": "8e9b47a459b8957dd5ee4d6627909297"
+}
