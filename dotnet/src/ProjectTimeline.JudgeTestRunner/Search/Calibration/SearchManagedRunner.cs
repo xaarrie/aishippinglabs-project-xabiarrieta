@@ -37,7 +37,12 @@ public static class SearchManagedRunner
     /// <param name="Status">Stored state of the capture attempt.</param>
     /// <param name="Response">Captured response, available for a completed attempt.</param>
     /// <param name="FailureCode">Optional normalized provider code; absent in historical phase records.</param>
-    private sealed record CapturePhase(string Status, JsonElement? Response = null, string? FailureCode = null);
+    private sealed record CapturePhase(string Status, JsonElement? Response = null, string? FailureCode = null)
+    {
+        /// <summary>Safe failure projection; omitted for successful and historical attempts.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public AgentFailureDiagnostic? FailureDiagnostic { get; init; }
+    }
 
     /// <summary>Rejects mismatched scopes or prior work that cannot be attributed to a new scope.</summary>
     public static async Task ValidateScopeAsync(EvaluationTestRun run, SearchManagedScope? scope, CancellationToken ct)
@@ -189,7 +194,10 @@ public static class SearchManagedRunner
                     captureActivity?.SetTag("judge.outcome", "failure");
                     // Provider.Code is a closed vocabulary established by its constructor, never exception text.
                     var failureCode = ex is TimelineFactProviderException provider ? provider.Code : "CaptureFailed";
-                    await run.WriteLogSectionAsync(captureKey, new CapturePhase("Failed", FailureCode: failureCode), CancellationToken.None);
+                    await run.WriteLogSectionAsync(captureKey, new CapturePhase("Failed", FailureCode: failureCode)
+                    {
+                        FailureDiagnostic = AgentFailureDiagnostic.FromException(ex)
+                    }, CancellationToken.None);
                     failures.Add(new(scenario.Number, "capture", "CaptureFailed"));
                     if (ex is UnauthorizedAccessException or KeyNotFoundException or ScopeSafetyException or DbException)
                         break;

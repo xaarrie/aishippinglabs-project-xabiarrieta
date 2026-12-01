@@ -90,6 +90,10 @@ public sealed class SearchTestRunTests
         Assert.Equal("CaptureFailed", Assert.Single(result.Failures).Code);
         var phase = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1");
         Assert.Equal(expected, phase.GetProperty("FailureCode").GetString());
+        var diagnostic = phase.GetProperty("FailureDiagnostic");
+        Assert.Equal(code == "generic" ? "Other" : "StructuredResponse",
+            diagnostic.GetProperty("Category").GetString());
+        Assert.False(diagnostic.TryGetProperty("ExecutionStage", out _));
         Assert.DoesNotContain("PRIVATE_SENTINEL", await File.ReadAllTextAsync(run.LogPath));
         var before = await run.ReadAsync();
         Assert.Empty(before.Entries);
@@ -101,6 +105,103 @@ public sealed class SearchTestRunTests
         Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(replay.Failures).Code);
         Assert.Equal(1, calls);
         Assert.Equal(before.Version, (await reopened.ReadAsync()).Version);
+    }
+
+    /// <summary>Persists only attributed stages and safe nested causes, without replaying either role.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Capture_failure_records_attributed_stage_and_sanitized_cause(bool attributed)
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "stage-failure", "search");
+        var calls = 0;
+        var error = new Exception("PRIVATE_SENTINEL", new System.Text.Json.JsonException("PRIVATE_SENTINEL"));
+        error.Data["ExecutionStage"] = "PRIVATE_SENTINEL";
+        if (attributed)
+            TimelineFactFailureContext.Record(error, TimelineFactExecutionStage.ResultParsing);
+        Task<TimelineFactInformationResponse> Capture(EvaluationScenario _, CancellationToken ct)
+        {
+            calls++;
+            throw error;
+        }
+        var result = await SearchManagedRunner.RunAsync(run, JudgeType.Human, Capture,
+            (_, _) => throw new Exception("Judge must not run"));
+        Assert.Equal(2, result.ExitCode);
+        Assert.Equal(0, result.Published);
+        Assert.Equal("CaptureFailed", Assert.Single(result.Failures).Code);
+        var phase = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1");
+        var diagnostic = phase.GetProperty("FailureDiagnostic");
+        Assert.Equal("JsonSchemaParse", diagnostic.GetProperty("Category").GetString());
+        Assert.Equal("JsonException", diagnostic.GetProperty("ExceptionType").GetString());
+        Assert.Equal(2, diagnostic.GetProperty("CausalChain").GetArrayLength());
+        if (attributed)
+            Assert.Equal("ResultParsing", diagnostic.GetProperty("ExecutionStage").GetString());
+        else
+            Assert.False(diagnostic.TryGetProperty("ExecutionStage", out _));
+        Assert.DoesNotContain("PRIVATE_SENTINEL", await File.ReadAllTextAsync(run.LogPath));
+        var before = await run.ReadAsync();
+        Assert.Empty(before.Entries);
+        var replay = await SearchManagedRunner.RunAsync(run, JudgeType.LLM, Capture,
+            (_, _) => throw new Exception("Judge must not run"));
+        Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(replay.Failures).Code);
+        Assert.Equal(2, replay.ExitCode);
+        Assert.Equal(0, replay.Published);
+        Assert.Equal(1, calls);
+        Assert.Equal(before.Version, (await run.ReadAsync()).Version);
+    }
+
+    /// <summary>Old failed records remain readable and never authorize another capture.</summary>
+    [Fact]
+    public async Task Legacy_capture_failure_without_diagnostic_is_not_replayed()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "legacy-failure", "search");
+        await run.WriteLogSectionAsync("search-target-1", new { Status = "Failed" });
+        var before = await run.ReadAsync();
+        var phaseBefore = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1");
+        foreach (var role in new[] { JudgeType.Human, JudgeType.LLM })
+        {
+            var result = await SearchManagedRunner.RunAsync(run, role,
+                (_, _) => throw new Exception("Capture must not run"),
+                (_, _) => throw new Exception("Judge must not run"));
+            Assert.Equal(2, result.ExitCode);
+            Assert.Equal(0, result.Published);
+            Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(result.Failures).Code);
+        }
+        Assert.Empty((await run.ReadAsync()).Entries);
+        Assert.Equal(before.Version, (await run.ReadAsync()).Version);
+        Assert.Equal(phaseBefore.GetRawText(),
+            (await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1")).GetRawText());
+    }
+
+    /// <summary>Caller cancellation remains an interrupted attempt, not a persisted diagnostic failure.</summary>
+    [Fact]
+    public async Task Cancellation_does_not_persist_capture_failure_diagnostic()
+    {
+        using var fixture = new Fixture();
+        using var cancellation = new CancellationTokenSource();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "cancel-failure", "search");
+        var before = await run.ReadAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, ct) => { cancellation.Cancel(); ct.ThrowIfCancellationRequested(); return Task.FromResult(Answer(1)); },
+            (_, _) => throw new Exception("Judge must not run"), cancellation.Token));
+        var phase = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1");
+        Assert.Equal("Started", phase.GetProperty("Status").GetString());
+        Assert.False(phase.TryGetProperty("FailureDiagnostic", out _));
+        Assert.Empty((await run.ReadAsync()).Entries);
+        Assert.Equal(before.Version, (await run.ReadAsync()).Version);
+        var replay = await SearchManagedRunner.RunAsync(run, JudgeType.Human,
+            (_, _) => throw new Exception("Capture must not run"),
+            (_, _) => throw new Exception("Judge must not run"));
+        Assert.Equal(2, replay.ExitCode);
+        Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(replay.Failures).Code);
     }
 
     private static readonly TimelineFactInformationCoverage Coverage = new(1, 0, 0, 1, false, []);
