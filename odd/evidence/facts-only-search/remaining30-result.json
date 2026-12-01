@@ -1,0 +1,272 @@
+{
+  "root": "Evaluations\\facts-only-remaining30-20261201-164303",
+  "invocation": {
+    "runId": "search-remaining30",
+    "service": "ProjectTimeline.JudgeTestRunner.facts-only-remaining30",
+    "traceId": "b61bee11e47fd6344d4213911aa95626",
+    "region": "eu",
+    "started": "2026-12-01T15:43:28.79284+00:00",
+    "completed": "2026-12-01T15:47:18.3845005+00:00",
+    "exit": 2,
+    "failureDiagnostic": null
+  },
+  "captures": {
+    "21": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "22": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "23": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "24": {
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": null
+          },
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "ResponseSchema"
+          }
+        ]
+      }
+    },
+    "25": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "26": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "27": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "28": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "29": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "30": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "31": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "32": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "33": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "34": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "35": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "36": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "37": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "38": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "39": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "40": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "41": {
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": null
+          },
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "ResponseSchema"
+          }
+        ]
+      }
+    },
+    "42": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "43": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "44": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "45": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "46": {
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "MissingCitations",
+        "ExecutionStage": "Synthesis",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "MissingCitations"
+          }
+        ]
+      }
+    },
+    "47": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "48": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "49": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "50": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    }
+  },
+  "missingCaptureIds": [],
+  "pairIds": [
+    21,
+    22,
+    23,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    42,
+    43,
+    44,
+    45,
+    47,
+    48,
+    49,
+    50
+  ],
+  "humanOnlyIds": [],
+  "badIds": [
+    32
+  ],
+  "llmRatings": {
+    "Good": 26,
+    "Bad": 1
+  },
+  "pairsEqual": true,
+  "humanUnrated": true,
+  "pending": false,
+  "roleHashMatches": {
+    "human": true,
+    "llm": true
+  },
+  "historicalFilesUnchanged": 419,
+  "pendingRoleBytesMatch": false
+}

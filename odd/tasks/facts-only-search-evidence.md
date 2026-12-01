@@ -17,15 +17,20 @@ S7: "Ejecutar solo los casos 25–50" — selected run_25_50_once: one paid invo
 
 S8: "continua, hay que volver a probar las busquedas"; selected "Los 50 casos completos" (rerun_all_50_once). Exactly one new paid full50 invocation, fresh root, updated target diagnostic, no retries or historical recovery.
 
+S9: "continua con las restantes" — one fresh invocation of21–50 remaining after latest full50 stopped at20; sequential cases, no retries, no recovery20 or replay1–20.
+
 ## Tasks
 T1 | S1-S3 | parent | done: standalone fact-only projection/ledger and answer admission, regression tests and docs | commit 32bc5a6
 T2 | S1-S3 | parent + independent verifier | done: shared-consumer differential, focused/full offline tests, privacy/contract review | commit 32bc5a6
 
-T3 | S4-S5,S7-S8 | parent + independent launcher verifier | blocked (four authorized invocations exhausted; further execution/recovery requires decision): latest full50 stopped at20,21–50 unrecorded; exact failed target RunLog identified | commit pending
+T3 | S4-S5,S7-S9 | parent + independent launcher verifier | blocked (further failed-case work/recovery requires decision): all50 latest-cycle captures attempted across two roots,45pairs;14/24/41/46 capture failures and20 unpublished; no remaining unattempted cases | commit pending
 
 T4 | S6 | parent + independent verifier | done: preserve sanitized publication failure evidence without altering storage/recovery/exit behavior; full offline suite and independent review passed | commit e347f99
 
 ## Log
+L32: User "continua con las restantes" approves one fresh21–50 batch after latest full50 stopped20. Parent clarified sequential execution, no retry/recovery20/replay1–20 and unresolved publication fault. Preparation pending.
+L33: Job158 preparation exit0:30original21–50/allfields equal/public search validationPASS;4DLLhashesmatch and419historicalfileshashed. Freshroot Evaluations/facts-only-remaining30-20261201-164303/runId search-remaining30. Job159 starts ONE sequential21–50 invocation, extra parent CreateNew marker, no retries. Results pending.
+L34: Job159 exit2 after230seconds, all30cases21–50 attempted:27Completed/3Failed captures (24/41 ResponseSchema,46MissingCitations).27 identical Human-unrated pairs:26Good/1Bad(32). No publication diagnostic, noPending, bothrolehashesmatch, frozenCSVcopiesunchanged.419historicalhashesunchanged. Job160 downloaded412records, traceb61bee11e47fd6344d4213911aa95626. Last two invocations together coverall50captures and45disjointpairs42Good/3Bad(3,17,32); failedcaptures14/24/41/46 and unpublished20 remain. No automatic retries/recovery. All remaining cases executed, but complete paired evaluation still incomplete. Safe report remaining30-result.json.
 L29: User "continua, hay que volver a probar las busquedas", selected "Los 50 casos completos". One new invocation authorized with paid capture/judgment and updated Target diagnostic; no retries, fresh root, no historical recovery. Publication fault remains unresolved and this was disclosed. Preparation not yet executed.
 L30: Job155 offline preparation exit0: all50 original definitions and all parsed fields equal, public search validation passed;4candidateDLL hashes match,399historicalfiles hashed. Fresh root Evaluations/facts-only-retest50-20261201-163541; runId search-retest50. Candidate includes verified uncommitted Target diagnostic (RED148, focused/full1496059PASS49skip, independent static review, CLI differential3PASS). Job156 starts ONE full50 paid invocation with parent CreateNew marker; no retries. Results pending.
 L31: Job156 exit2 after184seconds:20captures,19Completed and14Failed MissingCitations/Synthesis.18 identical Human-unrated pairs (16Good,2Bad:3/17);20Human-only with completed judge. Diagnostic AccessDenied/LlmPublication/AtomicReplace/NativeCode5/TargetRunLog. Pending absent and BOTH rolehashes match, distinguishing this incident from earlier pending-finalization states; no historical cause inferred.21–50 unrecorded.399historicalfiles hashes unchanged. Post-exit RestartManager returned no current users forlog/roles (not historicalattribution). Job157 downloaded305records, tracecce2f528947722887934e13ad60b5ab6, using application-loaded launchSettings configuration. No retries/recovery. Full50 outcome remains incomplete. Safe report retest50-result.json.
