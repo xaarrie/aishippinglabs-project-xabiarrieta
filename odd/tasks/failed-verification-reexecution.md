@@ -12,8 +12,8 @@ S3: "continua"; selected "Etapa 2: cuatro casos" — "Captura y juicio de regene
 T1 | S1 | parent | done: job103 selected1/202 exactly, offline parsed/materialized both; build/check exit0 | commit 63cc8b2
 T2 | S1-S2 | parent + bounded safety verifier | done: job104exit0, two Answer results/LLMGood/Humanunrated; historical49files unchanged | commit 63cc8b2
 
-T3 | S3 | parent + explorer | done: exact selected corpus and current scope authorization/readonly preflight PASS | commit pending
-T4 | S3 | parent + safety verifier | blocked: regeneration2/search1/41 verified; search14 CaptureFailed; authorized one-shot limit exhausted, further diagnostic scope needs human decision | commit pending
+T3 | S3 | parent + explorer | done: exact selected corpus and current scope authorization/readonly preflight PASS | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
+T4 | S3 | parent + safety verifier | blocked: regeneration2/search1/41 verified; search14 CaptureFailed; authorized one-shot limit exhausted, further diagnostic scope needs human decision | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
 
 ## Log
 L1: User: "adelante". Preceding recommendation explicitly limited execution to verification 1 and202; no reattempts, no historical overwrite, Human stays manual/unrated. Financial estimate unavailable; no invented monetary cap. Defaults retained.
@@ -34,3 +34,5 @@ L8: Static search review mx4lejfp-42-4k04 conditionally clear: current scope aut
 L9: Job110exit2 aftersuccessful authorization/readonly DBpreflight. Search1/41 Completed/FailureCodenull, LLMGood; Humanunrated with identical Input/Response. Case14 Failed/CaptureFailed, no Human/LLM pair fabricated. Historical49files/pathset unchanged. Job111 downloaded21records tracec2601cfc2daa9fa4967e5a93bd261b5b. Bounded staticdiagnosis mx4lji7s-43-1ybh running; no retries/new models/DB. Etapa2 remains partial duecase14.
 
 L10: Read-only diagnosis mx4lji7s-43-1ybh: CaptureFailed is generic fallback for capture/serialization exceptions (SearchManagedRunner.cs181-199); inspected trace metadata exposes no exception.type or HTTPstatus and cannot identify rootcause. No additionalmodels/DB/network/sourcechanges. Stage2partial, case14 unresolved, one-shotlimit exhausted. Remaining13search unauthorized. Rawtrace/data remainlocal; safe launcher/result evidence only. Independent review wasstatic, not rebuilt independently. Risk:item2 credentialhandling; program-onlyconfiguration and readonlybackend reviews passed. No push/merge.
+
+L11: Evidence slice6d03900 contains221insertions/2deletions, only launchers/safe result/taskdoc. No rawtrace/credentials/history committed; existingbranch unrelatedhistory unchanged. No publishing. Final stage2 result remainspartial, not complete.
