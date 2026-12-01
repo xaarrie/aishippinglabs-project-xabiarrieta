@@ -11,11 +11,15 @@ S4: "continua habra que pasar todos los casos de busqueda otra vez" — one fres
 
 S5: "Ejecutar solo los casos 19–50" — selected run_remaining_32: one new invocation of32 unattempted cases, fresh root, no repetition of1–18 or automatic retries.
 
+S6: "continua" — approval of the proposed sanitized structured publication diagnostic (phase, operation, code) and offline synthetic failure tests; no historical changes or paid calls.
+
 ## Tasks
 T1 | S1-S3 | parent | done: standalone fact-only projection/ledger and answer admission, regression tests and docs | commit 32bc5a6
 T2 | S1-S3 | parent + independent verifier | done: shared-consumer differential, focused/full offline tests, privacy/contract review | commit 32bc5a6
 
 T3 | S4-S5 | parent + independent launcher verifier | blocked (both authorized invocations ended; further diagnosis requires decision): full corpus preflight, one fresh capture/judgment, pair/preservation/trace verification | commit pending
+
+T4 | S6 | parent + independent verifier | in_progress: preserve sanitized publication failure evidence without altering storage/recovery/exit behavior | commit pending
 
 ## Log
 L1: User: "pero en mi opinion no es necesaria una tool para recuperar la entrada, hay que construir los hechos solo con los facts porque una entrada puede tener cosas que sean invalidas"
@@ -39,3 +43,6 @@ L17: Read-only trace diagnosis: case18 capture reports success; case span ends a
 L18: User selected "Ejecutar solo los casos 19–50" (run_remaining_32). Authorizes exactly one new batch of32 unattempted cases in a fresh root; no replay1–18. Unknown earlier stop cause explicitly disclosed. Prepare exact subset and reuse reviewed launcher unchanged except identifiers.
 L19: Job135 offline exit0: production parser confirms exact32 original cases19–50; reviewed launcher identical except run/service identifiers; four candidate DLL hashes match;23 files of the prior partial root hashed. Newroot Evaluations/facts-only-remaining-20261201-142537, runId search-remaining. Job136 started exactly one capture/judgment invocation; no replay1–18. Results pending.
 L20: Job136 exit2 after63seconds:19–24 six captures Completed and six stored identical Human-unrated/LLMGood pairs;25–50 unrecorded. All340 historical files and23 files in prior partial root unchanged. Job137 downloaded93records, trace8e9b47a459b8957dd5ee4d6627909297. Independent metadata diagnosis:24capture/judge success, persisted search-LLM-24-judge Completed, Pending publication for llm.jsonl; case span ends about91ms after judge. No25span/providerwork attributable, but absent telemetry is not proof of no invocation. Stop consistent with LLM publication; exact operation/exception unknown. No repairs, rollback, replay or third invocation. Total stored pairs21(18Good/3Bad); first18unpublished,5/14capturefailures,25–50unrecorded. Full evaluation remains incomplete.
+L21: User "continua" approved prior concrete proposal to implement structured sanitized diagnostics and offline synthetic publication-failure checks. Parent investigating an ActivityEvent-based diagnostic channel to preserve existing console/exit contracts and avoid writing into transactional run.log.json. No historical repair/recovery, paid model calls or changed publication/retry semantics authorized.
+L22: Job138 RED:1 expected missing-event assertion failure, existing stdout/stderr/exit assertions passed. Added closed-vocabulary diagnostic helper, best-effort ActivityEvent reporting, fixed Human/LLM publication phases with original rethrow, and launcher observation of case/suite events. No EvaluationTestRun/storage changes. Job139:67PASS/2FAIL; synthetic blockers were injected before completed-phase metadata persistence, so publication was not reached. Moved fixture blocker to phase ActivityStopped (after durable completed work), keeping assertions; job140 running. Additional managed AccessDenied public-boundary test added for next build. Job141 baseline62dc49b/current CLI differential4PASS with exact stdout/stderr/exit. Full suite and independent review remain pending.
+L23: Job140 corrected synthetic phase injection GREEN69PASS; job143 final AccessDenied/diagnostic checks14PASS (13 overlap). Job142 launcher compile/invalid-invocation check exit0, no private config/DB/models. Job141 exact public CLI differential4PASS. Commit the bounded candidate for independent source/runtime binding; T4 remains in progress until full suite/reviewer conclude.

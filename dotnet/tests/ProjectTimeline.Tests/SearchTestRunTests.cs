@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ProjectTimeline.BusinessLogic;
 using ProjectTimeline.BusinessLogic.Agents.AgentModels;
 using ProjectTimeline.Evaluation;
@@ -43,6 +44,7 @@ public sealed class SearchTestRunTests
         await File.WriteAllTextAsync(root, "not a directory");
         using var output = new StringWriter();
         using var error = new StringWriter();
+        using var activity = new Activity("publication-diagnostic-test").Start();
         var code = await SearchJudgeConsole.RunManagedSuiteAsync([
             "--evaluations-root", root, "--test-id", "diagnostics",
             "--actor-id", Guid.NewGuid().ToString(), "--timeline-id", Guid.NewGuid().ToString(),
@@ -53,8 +55,38 @@ public sealed class SearchTestRunTests
             EvaluationTestRun.OpenAsync(root, "diagnostics", "search"));
         Assert.Equal($"Execution failed: reason=IO; nativeCode={filesystemError.HResult & 0xffff}; operation=Unknown. Prior results preserved; no automatic retry.{Environment.NewLine}", error.ToString());
         Assert.DoesNotContain("PRIVATE_PATH_MUST_NOT_LEAK", error.ToString());
+        var diagnostic = Assert.Single(activity.Events, x => x.Name == "search.execution.failure");
+        Assert.Equal("IO", diagnostic.Tags.Single(x => x.Key == "failure.category").Value);
+        Assert.Equal("Unknown", diagnostic.Tags.Single(x => x.Key == "failure.phase").Value);
+        Assert.DoesNotContain("PRIVATE_PATH_MUST_NOT_LEAK", string.Join(";", diagnostic.Tags));
         Assert.Equal("not a directory", await File.ReadAllTextAsync(root));
         Assert.Single(Directory.GetFiles(fixture.Root, "PRIVATE_PATH_MUST_NOT_LEAK"));
+    }
+
+    [Fact]
+    public async Task Managed_access_failure_keeps_generic_console_and_structured_category()
+    {
+        using var fixture = new Fixture();
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        using var activity = new Activity("managed-access-test").Start();
+        var failure = new UnauthorizedAccessException("PRIVATE_MESSAGE");
+        failure.Data["Operation"] = "PRIVATE_OPERATION";
+        var exit = await SearchJudgeConsole.RunManagedSuiteAsync([
+            "--evaluations-root", fixture.Root, "--test-id", "access-diagnostic",
+            "--actor-id", Guid.NewGuid().ToString(), "--timeline-id", Guid.NewGuid().ToString(),
+            "--expected-project-id", Guid.NewGuid().ToString()], output, error,
+            environment: _ => throw failure);
+        Assert.Equal(2, exit);
+        Assert.Equal("", output.ToString());
+        Assert.Equal("Input/output or execution failed; inspect any reserved reports. No exception details are logged." + Environment.NewLine, error.ToString());
+        var diagnostic = SearchExecutionFailureDiagnostic.Read(Assert.Single(activity.Events));
+        Assert.NotNull(diagnostic);
+        Assert.Equal("AccessDenied", diagnostic.Category);
+        Assert.Equal("Unknown", diagnostic.Phase);
+        Assert.Equal("Unknown", diagnostic.Operation);
+        Assert.Equal(failure.HResult & 0xffff, diagnostic.NativeCode);
+        Assert.DoesNotContain("PRIVATE", System.Text.Json.JsonSerializer.Serialize(diagnostic));
     }
 
     /// <summary>Stores only normalized provider codes while keeping failed attempts non-replayable.</summary>
@@ -205,6 +237,58 @@ public sealed class SearchTestRunTests
     }
 
     private static readonly TimelineFactInformationCoverage Coverage = new(1, 0, 0, 1, false, []);
+
+    [Theory]
+    [InlineData(false, "HumanPublication")]
+    [InlineData(true, "LlmPublication")]
+    public async Task Publication_failure_keeps_completed_work_and_reports_exact_phase(bool llm, string phase)
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "publication-failure", "search");
+        var captures = 0;
+        var judgments = 0;
+        using var activity = new Activity("publication-phase-test").Start();
+        var diagnostics = new List<SearchExecutionFailureDiagnostic>();
+        var injected = 0;
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = x => x.Name == "ProjectTimeline.Judges.Runner",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+            ActivityStopped = stopped =>
+            {
+                if (stopped.TraceId != activity.TraceId) return;
+                // The phase stops after completed work is persisted, immediately before publication.
+                if (stopped.GetTagItem("judge.phase") as string == (llm ? "judge" : "capture"))
+                {
+                    injected++;
+                    Block(llm ? run.LlmPath : run.HumanPath);
+                }
+                SearchExecutionFailureDiagnostic.Observe(stopped, diagnostics.Add);
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+        void Block(string path) { File.Delete(path); Directory.CreateDirectory(path); }
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, _) => { captures++; return Task.FromResult(Answer(1)); },
+            (_, _) => { judgments++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+        Assert.Equal(1, injected);
+        Assert.True(error is IOException or UnauthorizedAccessException);
+        SearchExecutionFailureDiagnostic.Observe(activity, diagnostics.Add);
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal(phase, diagnostic.Phase);
+        Assert.Equal(error.HResult & 0xffff, diagnostic.NativeCode);
+        Assert.Equal(1, captures);
+        Assert.Equal(llm ? 1 : 0, judgments);
+        using var log = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(run.LogPath));
+        Assert.Equal("Completed", log.RootElement.GetProperty("search-target-1").GetProperty("Status").GetString());
+        if (llm)
+            Assert.Equal("Completed", log.RootElement.GetProperty("search-LLM-1-judge").GetProperty("Status").GetString());
+        Assert.False(log.RootElement.TryGetProperty("Pending", out _));
+        Assert.True(Directory.Exists(llm ? run.LlmPath : run.HumanPath));
+    }
+
 
     /// <summary>Creates a recognizable answer for the scenario number without retrieved evidence.</summary>
     private static TimelineFactInformationResponse Answer(int number) => new($"Answer {number}", [], [], Coverage);

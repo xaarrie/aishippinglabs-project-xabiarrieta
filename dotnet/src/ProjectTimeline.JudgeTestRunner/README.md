@@ -60,3 +60,11 @@ New managed search capture failures retain an optional `FailureCode` in `run.log
 Public failure output remains `CaptureFailed`; reopening any failed attempt still requires a new test ID and never repeats the call. Historical records without this field remain valid and their causes remain unknown. Exit 2 can also mean the suite finished with capture gaps, not necessarily a fatal interruption.
 
 Legacy `search-evaluate` and `search-judge` subcommands, arbitrary input/comparison files and calibration modes are not exposed by this runner. Historical data remains untouched.
+
+## Search publication failure diagnostics
+
+Managed search emits a best-effort `search.execution.failure` activity event without changing console messages or exit codes. Fields use closed vocabularies: category (`IO`, `AccessDenied`, `Other`), phase (`HumanPublication`, `LlmPublication`, `Unknown`), allowlisted atomic operation, and an optional numeric native code. Cancellation is not reported as a publication failure. Exception messages, paths, payloads, and arbitrary exception metadata are never included.
+
+A listener must observe case and suite activities, not only the root. `SearchExecutionFailureDiagnostic.Observe` validates event fields and isolates observer failures. The one-off launcher under `odd/evidence/facts-only-search/` retains the first validated event as optional `failureDiagnostic` invocation metadata; it never persists captured console streams. Without a listening activity, diagnostics are unavailable rather than fabricated. Historical invocation metadata without the field remains valid.
+
+These diagnostics do not repair pending publications, change atomic writes or recovery, retry providers, or replay evaluations. A pending role file can contain its new bytes while the transaction log still carries the old hash; preserve that state until a separately authorized recovery.

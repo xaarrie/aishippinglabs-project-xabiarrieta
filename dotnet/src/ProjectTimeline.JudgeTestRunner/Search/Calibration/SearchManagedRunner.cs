@@ -210,7 +210,12 @@ public static class SearchManagedRunner
             var target = new EvaluationEntry(DateTimeOffset.UtcNow, scenario.Number, scenario.Question, scenario.Category,
                 scenario.ScenarioType, null, null, "", JudgeType.Human, response, scenario.Input);
             // Both reviewers evaluate the same captured answer, regardless of which runs first.
-            await run.PublishCaseAsync(target, ct);
+            try { await run.PublishCaseAsync(target, ct); }
+            catch (Exception error)
+            {
+                SearchExecutionFailureDiagnostic.Report(error, "HumanPublication");
+                throw;
+            }
             if (role == JudgeType.Human)
             {
                 published++;
@@ -255,9 +260,17 @@ public static class SearchManagedRunner
             }
 
             // Publication can resume from a saved judgment without another model call.
-            await run.PublishCaseAsync(new EvaluationEntry(DateTimeOffset.UtcNow, target.Number, target.Question,
-                target.Category, target.ScenarioType, judged.Rating, null, judged.Explanation, JudgeType.LLM,
-                target.Response, target.Input), ct);
+            try
+            {
+                await run.PublishCaseAsync(new EvaluationEntry(DateTimeOffset.UtcNow, target.Number, target.Question,
+                    target.Category, target.ScenarioType, judged.Rating, null, judged.Explanation, JudgeType.LLM,
+                    target.Response, target.Input), ct);
+            }
+            catch (Exception error)
+            {
+                SearchExecutionFailureDiagnostic.Report(error, "LlmPublication");
+                throw;
+            }
             published++;
         }
         RunnerTelemetry.Summary(published, failures.Count);

@@ -43,6 +43,7 @@ public static class SearchJudgeConsole
         }
         catch (IOException e)
         {
+            SearchExecutionFailureDiagnostic.Report(e);
             // Only fixed operation labels and the numeric OS code may cross the console boundary.
             // Exception messages, paths, targets and arbitrary Data values can contain private content.
             var operation = e.Data["Operation"] as string;
@@ -50,8 +51,9 @@ public static class SearchJudgeConsole
                 ? operation : "Unknown";
             await error.WriteLineAsync($"Execution failed: reason=IO; nativeCode={e.HResult & 0xffff}; operation={operation}. Prior results preserved; no automatic retry.");
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            SearchExecutionFailureDiagnostic.Report(e);
             await error.WriteLineAsync("Input/output or execution failed; inspect any reserved reports. No exception details are logged.");
         }
 

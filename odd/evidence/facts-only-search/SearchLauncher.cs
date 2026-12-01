@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ProjectTimeline.SearchFactsJudge;
 using ProjectTimeline.SearchFactsEvaluator;
 using Npgsql;
 using System.Text.Json;
@@ -64,10 +65,13 @@ try
     using (var marker = new FileStream(Path.Combine(root, "attempt-started.txt"), FileMode.CreateNew, FileAccess.Write, FileShare.None))
     using (var writer = new StreamWriter(marker)) writer.Write(started.ToString("O"));
     string? traceId = null;
+    SearchExecutionFailureDiagnostic? failureDiagnostic = null;
     using var listener = new ActivityListener
     {
         ShouldListenTo = source => source.Name == "ProjectTimeline.Judges.Runner",
-        Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.PropagationData,
+        Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+        ActivityStopped = activity => SearchExecutionFailureDiagnostic.Observe(activity,
+            diagnostic => failureDiagnostic ??= diagnostic),
         ActivityStarted = activity => { if (activity.OperationName == "judge.run") traceId = activity.TraceId.ToHexString(); }
     };
     ActivitySource.AddActivityListener(listener);
@@ -82,7 +86,7 @@ try
             "--config-file", Path.Combine(repository, "dotnet/src/ProjectTimeline.UI.WebApi/Properties/launchSettings.json")]);
     }
     finally { Console.SetOut(originalOut); Console.SetError(originalError); }
-    var evidence = new { runId, service, traceId, region = uri.Host == "logfire-eu.pydantic.dev" ? "eu" : "us", started, completed = DateTimeOffset.UtcNow, exit };
+    var evidence = new { runId, service, traceId, region = uri.Host == "logfire-eu.pydantic.dev" ? "eu" : "us", started, completed = DateTimeOffset.UtcNow, exit, failureDiagnostic };
     await JsonSerializer.SerializeAsync(evidenceFile, evidence, new JsonSerializerOptions { WriteIndented = true });
     await evidenceFile.FlushAsync();
     Console.WriteLine("Runner exit: " + exit); Console.WriteLine("Trace ID: " + (traceId ?? "unavailable"));
