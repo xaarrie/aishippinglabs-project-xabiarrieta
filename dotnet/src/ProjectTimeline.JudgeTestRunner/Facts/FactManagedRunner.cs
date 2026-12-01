@@ -16,6 +16,10 @@ public static class FactManagedRunner
     /// <param name="Report">Fact provenance or diagnostics, when recorded.</param>
     private sealed record Phase(string State, string? Entry = null, JsonElement? Report = null);
 
+    private static bool IsFatalProviderFailure(Exception ex) =>
+        ex is UnauthorizedAccessException or KeyNotFoundException or ProjectTimeline.SearchFactsEvaluator.ScopeSafetyException or
+            System.Data.Common.DbException or InvalidDataException or EvaluationConcurrencyException || EvaluationTestRun.IsPathGuardFailure(ex);
+
     /// <summary>Encodes validated report JSON for storage in the run log.</summary>
     private static JsonElement EncodeReport(FactRunReport report) => JsonSerializer.Deserialize<JsonElement>(FactRunReportJson.Serialize(report));
 
@@ -29,32 +33,41 @@ public static class FactManagedRunner
         Func<string, string, FactEvaluationAgents>? factFactory,
         Func<string, string, int, StructuredComparisonJudge>? judgeFactory,
         CancellationToken ct,
-        Action? beforeTargetPublication = null, AgentTelemetryOptions? telemetryOptions = null)
+        Action? beforeTargetPublication = null, AgentTelemetryOptions? telemetryOptions = null,
+        Func<JsonElement, CancellationToken, Task<ComparisonJudgment>>? judgeCall = null)
     {
-        var run = await EvaluationTestRun.OpenAsync(command.EvaluationsRoot, testId,
+        var aggregate = await EvaluationTestRun.OpenAsync(command.EvaluationsRoot, testId,
             command.IsValidation ? "verification" : "extraction", ct);
-        var lockPath = Path.Combine(run.DirectoryPath, "worker.lock");
+        var lockPath = Path.Combine(aggregate.DirectoryPath, "worker.lock");
         if (new FileInfo(lockPath).LinkTarget is not null ||
             (Path.Exists(lockPath) && (File.GetAttributes(lockPath) & FileAttributes.ReparsePoint) != 0))
             throw new IOException("Invalid worker lock.");
         // Hold the exclusive worker lease across snapshot checks, model calls, and publication.
         await using var lease = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 
-        var bytes = await File.ReadAllBytesAsync(run.CsvPath, ct);
+        var bytes = await File.ReadAllBytesAsync(aggregate.CsvPath, ct);
         var hash = FactRunReportJson.HashBytes(bytes);
         using var reader = new StreamReader(new MemoryStream(bytes, false), new UTF8Encoding(false, true), false);
         var rows = EvaluationScenarioCsv.Read(reader).Select(metadata => new FactPreparedRow(metadata,
             FactScenarioJson.Parse(metadata, command.IsValidation), null, null)).ToArray();
         if (rows.Length == 0) throw new FormatException("Empty fact corpus.");
-        var snapshot = await run.ReadAsync(ct);
+        var snapshot = await aggregate.ReadAsync(ct);
         var numbers = rows.Select(r => r.Metadata.Number).ToHashSet();
         if (snapshot.Entries.Any(e => !numbers.Contains(e.Number))) throw new FormatException("Unknown saved case.");
         var judgeMode = command.IsValidation ? FactRunMode.JudgeValidate : FactRunMode.JudgeExtract;
         var targetMode = command.IsValidation ? FactRunMode.Validate : FactRunMode.Extract;
         var validated = new Dictionary<int, FactRunReport>();
+        var durableCases = new HashSet<int>();
+        foreach (var row in rows)
+        {
+            var inspected = await aggregate.InspectScenarioAsync(row.Metadata.Number, ct);
+            var keys = new[] { $"fact-target-{row.Metadata.Number}", $"fact-judge-{row.Metadata.Number}" };
+            if (inspected.PhaseKeys is not null && !inspected.PhaseKeys.Order(StringComparer.Ordinal).SequenceEqual(keys.Order(StringComparer.Ordinal)))
+                throw new InvalidDataException("Scenario phase ownership changed.");
+        }
         // Validate all existing source evidence before making any new model calls.
         foreach (var human in snapshot.Entries.Where(e => e.JudgeType == JudgeType.Human))
-            validated.Add(human.Number, await ValidateEvidence(human, rows.Single(r => r.Metadata.Number == human.Number)));
+            validated.Add(human.Number, await ValidateEvidence(aggregate, human, rows.Single(r => r.Metadata.Number == human.Number)));
         foreach (var llm in snapshot.Entries.Where(e => e.JudgeType == JudgeType.LLM))
         {
             var human = snapshot.Entries.SingleOrDefault(e => e.Number == llm.Number && e.JudgeType == JudgeType.Human)
@@ -62,6 +75,77 @@ public static class FactManagedRunner
             if (llm.Rating is null || llm.Question != human.Question || llm.Category != human.Category ||
                 llm.ScenarioType != human.ScenarioType || !System.Text.Json.JsonElement.DeepEquals(llm.Response, human.Response) ||
                 (llm.Input?.GetRawText() ?? "null") != (human.Input?.GetRawText() ?? "null")) throw new FormatException("Unbound judge response.");
+        }
+
+        // Validate effective child entries and all recoverable checkpoints before any call.
+        foreach (var row in rows)
+        {
+            var inspected = await aggregate.InspectScenarioAsync(row.Metadata.Number, ct);
+            if (inspected.PhaseKeys is not null)
+            {
+                foreach (var role in new[] { JudgeType.Human, JudgeType.LLM })
+                {
+                    var prior = snapshot.Entries.SingleOrDefault(e => e.Number == row.Metadata.Number && e.JudgeType == role);
+                    var local = inspected.Snapshot.Entries.SingleOrDefault(e => e.JudgeType == role);
+                    if (prior is not null && (local is null || prior.Question != local.Question || prior.Category != local.Category ||
+                        prior.ScenarioType != local.ScenarioType || prior.Response.GetRawText() != local.Response.GetRawText() ||
+                        (prior.Input?.GetRawText() ?? "null") != (local.Input?.GetRawText() ?? "null") ||
+                        (role == JudgeType.LLM && prior.Rating != local.Rating)))
+                        throw new InvalidDataException("Conflicting scenario results.");
+                    var key = EvaluationTestRun.CaseEvidenceKey(role, row.Metadata.Number);
+                    var aggregateEvidence = await aggregate.ReadLogSectionAsync<JsonElement?>(key, ct);
+                    if (aggregateEvidence is { ValueKind: not JsonValueKind.Null } &&
+                        !System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(aggregateEvidence.Value.GetRawText()), inspected.Log[key]))
+                        throw new InvalidDataException("Conflicting scenario provenance.");
+                }
+                if (inspected.Snapshot.Entries.Count != 0 || inspected.ReadLogSection<Phase>($"fact-target-{row.Metadata.Number}") is not null ||
+                    inspected.ReadLogSection<Phase>($"fact-judge-{row.Metadata.Number}") is not null)
+                    durableCases.Add(row.Metadata.Number);
+            }
+            var human = inspected.Snapshot.Entries.SingleOrDefault(e => e.JudgeType == JudgeType.Human);
+            if (human is not null)
+            {
+                var evidence = inspected.ReadLogSection<JsonElement?>(EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, human.Number))
+                    ?? throw new FormatException("Missing case provenance.");
+                var report = FactRunReportJson.Parse(evidence.GetRawText());
+                FactRunReportJson.ValidateForJudge(report, judgeMode, hash, [row], [human]);
+                validated[human.Number] = report;
+            }
+            var target = inspected.ReadLogSection<Phase>($"fact-target-{row.Metadata.Number}");
+            if (target?.State == "Ready")
+            {
+                if (target.Entry is null || target.Report is null) throw new FormatException("Incomplete target phase.");
+                var ready = EvaluationJsonl.Deserialize(target.Entry);
+                FactRunReportJson.ValidateForJudge(FactRunReportJson.Parse(target.Report.Value.GetRawText()), judgeMode, hash, [row], [ready]);
+                if (human is not null && (!SameResult(human, ready) ||
+                    !JsonElement.DeepEquals(inspected.ReadLogSection<JsonElement>(EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, human.Number)), target.Report.Value)))
+                    throw new FormatException("Conflicting target phase.");
+                human ??= ready;
+            }
+            var llm = inspected.Snapshot.Entries.SingleOrDefault(e => e.JudgeType == JudgeType.LLM);
+            var judgePhase = inspected.ReadLogSection<Phase>($"fact-judge-{row.Metadata.Number}");
+            if (judgePhase?.State == "Ready")
+            {
+                if (judgePhase.Entry is null) throw new FormatException("Incomplete judge phase.");
+                var ready = EvaluationJsonl.Deserialize(judgePhase.Entry);
+                ValidatePair(human, ready);
+                if (llm is not null && !SameResult(llm, ready)) throw new FormatException("Conflicting judge phase.");
+            }
+            if (llm is not null) ValidatePair(human, llm);
+        }
+
+        static bool SameResult(EvaluationEntry a, EvaluationEntry b) =>
+            a.Number == b.Number && a.JudgeType == b.JudgeType && a.Question == b.Question && a.Category == b.Category &&
+            a.ScenarioType == b.ScenarioType && a.Response.GetRawText() == b.Response.GetRawText() &&
+            (a.Input?.GetRawText() ?? "null") == (b.Input?.GetRawText() ?? "null") &&
+            (a.JudgeType == JudgeType.Human || a.Rating == b.Rating);
+
+        static void ValidatePair(EvaluationEntry? human, EvaluationEntry llm)
+        {
+            if (human is null || llm.JudgeType != JudgeType.LLM || llm.Number != human.Number || llm.Rating is null ||
+                llm.Question != human.Question || llm.Category != human.Category || llm.ScenarioType != human.ScenarioType ||
+                !JsonElement.DeepEquals(llm.Response, human.Response) || (llm.Input?.GetRawText() ?? "null") != (human.Input?.GetRawText() ?? "null"))
+                throw new FormatException("Unbound judge response.");
         }
 
         FactEvaluationAgents? agents = null;
@@ -82,12 +166,33 @@ public static class FactManagedRunner
             {
                 using var caseActivity = RunnerTelemetry.Case(original.Metadata.Number);
                 ct.ThrowIfCancellationRequested();
+                EvaluationTestRun run;
+                try
+                {
+                    run = await aggregate.OpenScenarioAsync(original.Metadata.Number,
+                        [$"fact-target-{original.Metadata.Number}", $"fact-judge-{original.Metadata.Number}"], ct);
+                }
+                catch (Exception ex) when (durableCases.Contains(original.Metadata.Number) && !ct.IsCancellationRequested &&
+                    (ex is IOException or UnauthorizedAccessException) && ex is not EvaluationConcurrencyException && !EvaluationTestRun.IsPathGuardFailure(ex))
+                {
+                    // Do not classify a shared aggregate failure as an isolated child failure.
+                    await aggregate.ReadAsync(ct);
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={original.Metadata.Number}, Code=CaseStorageFailure.");
+                    continue;
+                }
+                var durable = false;
+                var providerFatal = false;
+                try
+                {
                 snapshot = await run.ReadAsync(ct);
                 var human = snapshot.Entries.SingleOrDefault(e => e.Number == original.Metadata.Number && e.JudgeType == JudgeType.Human);
+                durable = human is not null;
                 var targetKey = $"fact-target-{original.Metadata.Number}";
                 if (human is null)
                 {
                     var previous = await run.ReadLogSectionAsync<Phase>(targetKey, ct);
+                    durable = previous is not null;
                     if (previous is { State: "Ready", Entry: not null, Report: not null })
                     {
                         // Recover an already captured response only after rechecking its provenance.
@@ -95,7 +200,7 @@ public static class FactManagedRunner
                         var report = FactRunReportJson.Parse(previous.Report.Value.GetRawText());
                         FactRunReportJson.ValidateForJudge(report, judgeMode, hash, [original], [human]);
                         await run.PublishCaseWithEvidenceAsync(human, previous.Report.Value, ct);
-                        validated[human.Number] = await ValidateEvidence(human, original);
+                        validated[human.Number] = await ValidateEvidence(run, human, original);
                         added++;
                     }
                     else if (previous is not null)
@@ -129,31 +234,32 @@ public static class FactManagedRunner
                         // Local prerequisites must succeed before reserving a potentially paid attempt.
                         agents ??= factFactory is null ? FactEvaluationAgents.CreateOpenAI(Key(), command.Model, telemetryOptions: telemetryOptions) : factFactory(Key(), command.Model);
                         await run.WriteLogSectionAsync(targetKey, new Phase("Started"), ct);
+                        durable = true;
                         var capture = new FactAttemptCapture();
                         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
                         lifetime.CancelAfter(TimeSpan.FromSeconds(command.TimeoutSeconds));
                         using var captureActivity = RunnerTelemetry.Phase("capture");
+                        Func<Task<EvaluationEntry?>> complete;
                         try
                         {
                             if (command.IsValidation)
                             {
                                 var attempt = await agents.VerifyAsync(fixture, capture, lifetime.Token);
-                                human = await Record(row, attempt, attempt.Outcome is { } v ? FactOutcomeSnapshot.FromVerification(v) : null,
+                                complete = () => Record(run, row, attempt, attempt.Outcome is { } v ? FactOutcomeSnapshot.FromVerification(v) : null,
                                     fixture.Candidates.Count == 0, targetKey);
                             }
                             else
                             {
                                 var attempt = await agents.ExtractAsync(fixture, capture, lifetime.Token);
-                                human = await Record(row, attempt, attempt.Outcome is { } v ? FactOutcomeSnapshot.FromExtraction(v) : null, false, targetKey);
+                                complete = () => Record(run, row, attempt, attempt.Outcome is { } v ? FactOutcomeSnapshot.FromExtraction(v) : null, false, targetKey);
                             }
-                            captureActivity?.SetTag("judge.outcome", human is null ? "failure" : "success");
                         }
                         catch (OperationCanceledException)
                         {
                             captureActivity?.SetTag("judge.outcome", ct.IsCancellationRequested ? "cancelled" : "failure");
                             // Cancellation must not erase a checkpoint that can still be published later.
-                            var durable = await run.ReadLogSectionAsync<Phase>(targetKey, CancellationToken.None);
-                            if (durable?.State == "Ready")
+                            var checkpoint = await run.ReadLogSectionAsync<Phase>(targetKey, CancellationToken.None);
+                            if (checkpoint?.State == "Ready")
                             {
                                 if (ct.IsCancellationRequested) throw;
                                 failures++;
@@ -169,6 +275,11 @@ public static class FactManagedRunner
                             failures++;
                             continue;
                         }
+                        catch (Exception ex) when (IsFatalProviderFailure(ex))
+                        {
+                            providerFatal = true;
+                            throw;
+                        }
                         catch (Exception)
                         {
                             captureActivity?.SetTag("judge.outcome", "failure");
@@ -183,8 +294,10 @@ public static class FactManagedRunner
                             failures++;
                             continue;
                         }
+                        human = await complete();
+                        captureActivity?.SetTag("judge.outcome", human is null ? "failure" : "success");
                         if (human is null) continue;
-                        validated[human.Number] = await ValidateEvidence(human, original);
+                        validated[human.Number] = await ValidateEvidence(run, human, original);
                         added++;
                     }
                 }
@@ -220,22 +333,17 @@ public static class FactManagedRunner
                     await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=InputLimit.");
                     continue;
                 }
-                judge ??= judgeFactory is null ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds), telemetryOptions: telemetryOptions)
-                    : judgeFactory(Key(), command.Model, command.TimeoutSeconds);
+                if (judgeCall is null)
+                    judge ??= judgeFactory is null ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds), telemetryOptions: telemetryOptions)
+                        : judgeFactory(Key(), command.Model, command.TimeoutSeconds);
                 await run.WriteLogSectionAsync(judgeKey, new Phase("Started"), ct);
                 using var judgeActivity = RunnerTelemetry.Phase("judge");
+                ProjectTimeline.EvaluationAgents.ComparisonJudgment? result;
                 try
                 {
-                    var result = await judge.JudgeAsync(input.Payload, ct);
+                    result = await (judgeCall is null ? judge!.JudgeAsync(input.Payload, ct) : judgeCall(input.Payload, ct));
                     if (result is null || !Enum.IsDefined(result.Rating) || string.IsNullOrWhiteSpace(result.Explanation) || result.Explanation.Length > 2000)
                         throw new ComparisonJudgeException("ResponseSchema");
-                    var entry = new EvaluationEntry(DateTimeOffset.UtcNow, human.Number, human.Question, human.Category, human.ScenarioType,
-                        result.Rating, null, result.Explanation, JudgeType.LLM, human.Response, human.Input);
-                    // Make the judgment recoverable before attempting canonical publication.
-                    await run.WriteLogSectionAsync(judgeKey, new Phase("Ready", EvaluationJsonl.Serialize(entry)), CancellationToken.None);
-                    await run.PublishCaseAsync(entry, ct);
-                    added++;
-                    judgeActivity?.SetTag("judge.outcome", "success");
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -248,10 +356,48 @@ public static class FactManagedRunner
                     await run.WriteLogSectionAsync(judgeKey, new Phase(ex.ReasonCode), CancellationToken.None);
                     failures++;
                     await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code={ex.ReasonCode}.");
+                    continue;
+                }
+                catch (Exception ex) when (IsFatalProviderFailure(ex))
+                {
+                    providerFatal = true;
+                    throw;
+                }
+                catch (Exception)
+                {
+                    judgeActivity?.SetTag("judge.outcome", "failure");
+                    await run.WriteLogSectionAsync(judgeKey, new Phase("Unavailable"), CancellationToken.None);
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=Unavailable.");
+                    continue;
+                }
+                var judgment = new EvaluationEntry(DateTimeOffset.UtcNow, human.Number, human.Question, human.Category, human.ScenarioType,
+                    result.Rating, null, result.Explanation, JudgeType.LLM, human.Response, human.Input);
+                await run.WriteLogSectionAsync(judgeKey, new Phase("Ready", EvaluationJsonl.Serialize(judgment)), CancellationToken.None);
+                await run.PublishCaseAsync(judgment, ct);
+                added++;
+                judgeActivity?.SetTag("judge.outcome", "success");
+                }
+                catch (Exception ex) when (!providerFatal && durable && !ct.IsCancellationRequested &&
+                    (ex is IOException or UnauthorizedAccessException) && ex is not EvaluationConcurrencyException && !EvaluationTestRun.IsPathGuardFailure(ex))
+                {
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={original.Metadata.Number}, Code=CaseStorageFailure.");
                 }
             }
+            foreach (var row in rows)
+            {
+                ct.ThrowIfCancellationRequested();
+                try { await aggregate.ConsolidateScenarioAsync(row.Metadata.Number, ct); }
+                catch (Exception ex) when (!ct.IsCancellationRequested && (ex is UnauthorizedAccessException or IOException) && ex is not EvaluationConcurrencyException && !EvaluationTestRun.IsPathGuardFailure(ex))
+                {
+                    failures++;
+                    await error.WriteLineAsync($"Technical gap: Number={row.Metadata.Number}, Code=ConsolidationFailure.");
+                }
+            }
+            ct.ThrowIfCancellationRequested();
             RunnerTelemetry.Summary(added, failures);
-            await output.WriteLineAsync($"Published={added}; TechnicalGaps={failures}; Log={run.LogPath}.");
+            await output.WriteLineAsync($"Published={added}; TechnicalGaps={failures}; Log={aggregate.LogPath}.");
             return failures == 0 ? 0 : 2;
         }
         finally
@@ -260,7 +406,7 @@ public static class FactManagedRunner
         }
 
         // Bind persisted case evidence to this exact scenario and canonical target response.
-        async Task<FactRunReport> ValidateEvidence(EvaluationEntry human, FactPreparedRow row)
+        async Task<FactRunReport> ValidateEvidence(EvaluationTestRun run, EvaluationEntry human, FactPreparedRow row)
         {
             var serialized = await run.ReadLogSectionAsync<JsonElement?>(EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, human.Number), ct)
                 ?? throw new FormatException("Missing case provenance.");
@@ -277,7 +423,7 @@ public static class FactManagedRunner
 
         // Save diagnostics for every completed attempt, but publish only eligible responses.
         async Task<EvaluationEntry?> Record<T>(
-            FactPreparedRow row,
+            EvaluationTestRun run, FactPreparedRow row,
             FactAgentAttempt<T> attempt,
             FactOutcomeSnapshot? outcome,
             bool noModel,

@@ -10,7 +10,9 @@ Use a test ID to capture fact responses and independently judge them against a f
 
 The first invocation freezes all three CSVs under `<root>/<id>/`. Each suite has `human.jsonl`, `llm.jsonl`, derived `comparison.jsonl`, and `run.log.json`; `worker.lock` serializes fact workers. Human responses are unrated until labeled through the web. Published results and web annotations survive subsequent invocations. The current `Evaluations` corpora parse as 30 extraction and 53 verification scenarios.
 
-The run log contains typed fact provenance and diagnostics. Missing or invalid source evidence fails closed. Failed or interrupted attempts are not automatically replayed; inspect the log and use a new test ID for an independently authorized retry. Technical failures are gaps, not Bad ratings. A verifier scenario requiring no model records a no-model diagnostic rather than an invented response.
+Each scenario writes responses, provenance, and attempt state to an isolated workspace first. The viewer's aggregate files show those results only after local execution completes and verified consolidation succeeds. An aggregate write failure reports a technical gap and retains local data for a later resume; cancellation leaves local state in place without forcing consolidation.
+
+Cleanup removes only the verified files owned by a consolidated scenario, never files selected by a startup wildcard. Interrupted cleanup resumes safely. Started or failed attempts are not automatically replayed: inspect the log and use a new test ID for an independently authorized retry. Missing or invalid source evidence fails closed. Technical failures are gaps, not Bad ratings. A verifier scenario requiring no model records a no-model diagnostic rather than an invented response.
 
 ## Runner options
 

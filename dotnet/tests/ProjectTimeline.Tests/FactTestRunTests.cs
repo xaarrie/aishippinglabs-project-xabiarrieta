@@ -67,6 +67,256 @@ public sealed class FactTestRunTests
         Assert.Empty(Directory.GetFiles(run.DirectoryPath, "*.report.json"));
     }
 
+    /// <summary>Rejects mismatched later-case ownership before any provider is invoked.</summary>
+    [Fact]
+    public async Task Wrong_later_case_ownership_is_rejected_before_provider_calls()
+    {
+        using var corpus = new Corpus();
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "ownership", "extraction");
+        await run.OpenScenarioAsync(42, ["wrong-42"]);
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        using var output = new StringWriter(); using var error = new StringWriter();
+        var result = await FactEvaluatorCommand.ExecuteAsync(["extract", "--test-id", "ownership", "--evaluations-root", corpus.Root],
+            output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target));
+        Assert.Equal(2, result); Assert.Equal(0, calls);
+        Assert.Equal("", output.ToString()); Assert.NotEqual("", error.ToString());
+        Assert.Empty((await run.ReadAsync()).Entries);
+        Assert.Null(await run.ReadLogSectionAsync<JsonElement?>("fact-target-7"));
+    }
+
+    /// <summary>Fatal judge guards escape without executing or consolidating later cases.</summary>
+    [Theory]
+    [InlineData("authorization")]
+    [InlineData("concurrency")]
+    [InlineData("path")]
+    public async Task Fatal_judge_guard_propagates_without_following_calls_or_consolidation(string kind)
+    {
+        using var corpus = new Corpus(); var targets = 0; var judges = 0;
+        using var target = new HttpClient(new Handler(() => { targets++; return FactTestRun.Extraction; }));
+        Exception failure = kind switch
+        {
+            "authorization" => new UnauthorizedAccessException("synthetic"),
+            "concurrency" => new EvaluationConcurrencyException("synthetic"),
+            _ => new IOException("synthetic")
+        };
+        if (kind == "path") failure.Data["EvaluationPathGuard"] = true;
+        using var output = new StringWriter(); using var error = new StringWriter();
+        var thrown = await Record.ExceptionAsync(() => FactManagedRunner.RunAsync(
+            FactEvaluatorCommand.Parse(["judge-extract", "--test-id", "fatal", "--evaluations-root", corpus.Root]),
+            "fatal", output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target),
+            null, CancellationToken.None, judgeCall: (_, _) => { judges++; throw failure; }));
+        Assert.Same(failure, thrown); Assert.Equal(1, targets); Assert.Equal(1, judges);
+        Assert.Equal("", output.ToString()); Assert.Equal("", error.ToString());
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "fatal", "extraction");
+        Assert.Empty((await run.ReadAsync()).Entries);
+        var inspection = await run.InspectScenarioAsync(7);
+        Assert.Single(inspection.Snapshot.Entries);
+        Assert.Equal("Started", inspection.ReadLogSection<JsonElement>("fact-judge-7").GetProperty("State").GetString());
+        Assert.Null((await run.InspectScenarioAsync(42)).PhaseKeys);
+    }
+
+    /// <summary>Preserves a human annotation applied after the child was opened.</summary>
+    [Fact]
+    public async Task Active_child_accepts_later_human_annotation_without_replay()
+    {
+        using var corpus = new Corpus(); var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        async Task<int> Invoke() => await FactEvaluatorCommand.ExecuteAsync(["extract", "--test-id", "annotation-child", "--evaluations-root", corpus.Root],
+            TextWriter.Null, TextWriter.Null, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target));
+        Assert.Equal(0, await Invoke()); Assert.Equal(2, calls);
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "annotation-child", "extraction");
+        await run.OpenScenarioAsync(42, ["fact-target-42", "fact-judge-42"]);
+        var snapshot = await run.ReadAsync();
+        await new EvaluationFileStore(run.ComparisonPath).EditAnnotationAsync(new HumanRatingEdit(42, EvaluationRating.Bad, "human note"), snapshot.Version);
+        Assert.Equal(0, await Invoke()); Assert.Equal(2, calls);
+        var saved = (await run.ReadAsync()).Entries.Single(e => e.Number == 42 && e.JudgeType == JudgeType.Human);
+        Assert.Equal(EvaluationRating.Bad, saved.Rating); Assert.Equal("human note", saved.Explanation);
+        Assert.Null((await run.InspectScenarioAsync(42)).PhaseKeys);
+    }
+
+    /// <summary>Rejects conflicting individually valid evidence before any new provider call.</summary>
+    [Fact]
+    public async Task Conflicting_child_evidence_is_rejected_before_provider_calls()
+    {
+        using var corpus = new Corpus();
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        async Task<int> Invoke(string id, TextWriter output, TextWriter error) => await FactEvaluatorCommand.ExecuteAsync(
+            ["extract", "--test-id", id, "--evaluations-root", corpus.Root], output, error,
+            _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target));
+        Assert.Equal(0, await Invoke("source-a", TextWriter.Null, TextWriter.Null));
+        Assert.Equal(0, await Invoke("source-b", TextWriter.Null, TextWriter.Null));
+        var a = await EvaluationTestRun.OpenAsync(corpus.Root, "source-a", "extraction");
+        var b = await EvaluationTestRun.OpenAsync(corpus.Root, "source-b", "extraction");
+        var key = EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, 42);
+        var reportA = await a.ReadLogSectionAsync<JsonElement>(key);
+        var reportB = await b.ReadLogSectionAsync<JsonElement>(key);
+        Assert.False(JsonElement.DeepEquals(reportA, reportB));
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "conflict", "extraction");
+        var child = await run.OpenScenarioAsync(42, ["fact-target-42", "fact-judge-42"]);
+        await child.PublishCaseWithEvidenceAsync((await a.ReadAsync()).Entries.Single(e => e.Number == 42), reportA);
+        await run.PublishCaseWithEvidenceAsync((await b.ReadAsync()).Entries.Single(e => e.Number == 42), reportB);
+        var before = (await run.ReadAsync()).Version;
+        using var output = new StringWriter(); using var error = new StringWriter();
+        Assert.Equal(2, await Invoke("conflict", output, error));
+        Assert.Equal(4, calls); Assert.Equal("", output.ToString()); Assert.NotEqual("", error.ToString());
+        Assert.Equal(before, (await run.ReadAsync()).Version);
+        Assert.True(JsonElement.DeepEquals(reportA, (await run.InspectScenarioAsync(42)).ReadLogSection<JsonElement>(key)));
+
+        var readyRun = await EvaluationTestRun.OpenAsync(corpus.Root, "ready-conflict", "extraction");
+        var readyChild = await readyRun.OpenScenarioAsync(42, ["fact-target-42", "fact-judge-42"]);
+        await readyChild.PublishCaseWithEvidenceAsync((await a.ReadAsync()).Entries.Single(e => e.Number == 42), reportA);
+        await readyChild.WriteLogSectionAsync("fact-target-42", await b.ReadLogSectionAsync<JsonElement>("fact-target-42"));
+        output.GetStringBuilder().Clear(); error.GetStringBuilder().Clear();
+        Assert.Equal(2, await Invoke("ready-conflict", output, error));
+        Assert.Equal(4, calls); Assert.Equal("", output.ToString()); Assert.NotEqual("", error.ToString());
+        Assert.Empty((await readyRun.ReadAsync()).Entries);
+        Assert.True(JsonElement.DeepEquals(reportA, (await readyRun.InspectScenarioAsync(42)).ReadLogSection<JsonElement>(key)));
+    }
+
+    /// <summary>Rejects corrupt recoverable evidence in a later case before calling any provider.</summary>
+    [Fact]
+    public async Task Corrupt_later_ready_phase_is_rejected_before_provider_calls()
+    {
+        using var corpus = new Corpus();
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "corrupt-ready", "extraction");
+        var child = await run.OpenScenarioAsync(42, ["fact-target-42", "fact-judge-42"]);
+        await child.WriteLogSectionAsync("fact-target-42", new { State = "Ready", Entry = "invalid", Report = JsonSerializer.SerializeToElement(new { }) });
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        using var output = new StringWriter(); using var error = new StringWriter();
+        Assert.Equal(2, await FactEvaluatorCommand.ExecuteAsync(["extract", "--test-id", "corrupt-ready", "--evaluations-root", corpus.Root],
+            output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target)));
+        Assert.Equal(0, calls); Assert.Equal("", output.ToString()); Assert.NotEqual("", error.ToString());
+        Assert.Empty((await run.ReadAsync()).Entries);
+        Assert.Null(await run.ReadLogSectionAsync<JsonElement?>("fact-target-7"));
+    }
+
+    /// <summary>Rejects a path substituted after preflight instead of treating it as case I/O.</summary>
+    [Fact]
+    public async Task Post_preflight_path_guard_remains_fatal()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var corpus = new Corpus();
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "path-guard", "extraction");
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        using var output = new StringWriter(); using var error = new StringWriter();
+        var child = Path.Combine(run.DirectoryPath, ".scenarios", "7", "extraction");
+        var moved = child + "-target";
+        try
+        {
+            var ex = await Assert.ThrowsAsync<IOException>(() => FactManagedRunner.RunAsync(
+                FactEvaluatorCommand.Parse(["extract", "--test-id", "path-guard", "--evaluations-root", corpus.Root]),
+                "path-guard", output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target), null,
+                CancellationToken.None, beforeTargetPublication: () =>
+                {
+                    Directory.Move(child, moved);
+                    using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{child}\" \"{moved}\"")
+                    { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+                    var stdout = process.StandardOutput.ReadToEnd(); var stderr = process.StandardError.ReadToEnd();
+                    process.WaitForExit(); Assert.True(process.ExitCode == 0, stdout + stderr);
+                }));
+            Assert.True(EvaluationTestRun.IsPathGuardFailure(ex)); Assert.Equal(1, calls);
+            Assert.Equal("", output.ToString()); Assert.Equal("", error.ToString());
+            Assert.True(File.Exists(Path.Combine(moved, "run.log.json")));
+            Assert.Empty((await run.ReadAsync()).Entries);
+        }
+        finally { if (Directory.Exists(child)) Directory.Delete(child); }
+    }
+
+    /// <summary>Continues when a later reserved child becomes inaccessible after preflight.</summary>
+    [Fact]
+    public async Task Held_later_child_open_does_not_replay_reservation()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var corpus = new Corpus();
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "open-held", "extraction");
+        var child = await run.OpenScenarioAsync(42, ["fact-target-42", "fact-judge-42"]);
+        await child.WriteLogSectionAsync("fact-target-42", new { State = "Started" });
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        using var output = new StringWriter(); using var error = new StringWriter();
+        FileStream? held = null;
+        try
+        {
+            Assert.Equal(2, await FactManagedRunner.RunAsync(FactEvaluatorCommand.Parse(["extract", "--test-id", "open-held", "--evaluations-root", corpus.Root]),
+                "open-held", output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target), null,
+                CancellationToken.None, beforeTargetPublication: () => held ??= new FileStream(child.LogPath, FileMode.Open, FileAccess.Read, FileShare.None)));
+            Assert.Equal(1, calls);
+            Assert.Equal($"Published=1; TechnicalGaps=2; Log={run.LogPath}.{Environment.NewLine}", output.ToString());
+            Assert.Equal($"Technical gap: Number=42, Code=CaseStorageFailure.{Environment.NewLine}Technical gap: Number=42, Code=ConsolidationFailure.{Environment.NewLine}", error.ToString());
+            Assert.Single((await run.ReadAsync()).Entries);
+        }
+        finally { held?.Dispose(); }
+        output.GetStringBuilder().Clear(); error.GetStringBuilder().Clear();
+        Assert.Equal(2, await FactEvaluatorCommand.ExecuteAsync(["extract", "--test-id", "open-held", "--evaluations-root", corpus.Root], output, error,
+            _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target)));
+        Assert.Equal(1, calls); Assert.Single((await run.ReadAsync()).Entries);
+        Assert.Contains("PreviousAttemptRequiresNewTestId", error.ToString());
+    }
+
+    /// <summary>Continues after a local publication I/O failure and recovers its durable response.</summary>
+    [Fact]
+    public async Task Held_child_publication_allows_following_case_and_recovers_without_replay()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var corpus = new Corpus();
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "child-held", "extraction");
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        using var output = new StringWriter(); using var error = new StringWriter();
+        FileStream? held = null;
+        try
+        {
+            var exit = await FactManagedRunner.RunAsync(FactEvaluatorCommand.Parse(["extract", "--test-id", "child-held", "--evaluations-root", corpus.Root]),
+                "child-held", output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target), null,
+                CancellationToken.None, beforeTargetPublication: () => held ??= new FileStream(Path.Combine(run.DirectoryPath, ".scenarios", "7", "extraction", "human.jsonl"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+            Assert.Equal(2, exit); Assert.Equal(2, calls);
+            Assert.Contains("Code=CaseStorageFailure", error.ToString());
+            Assert.Single((await run.InspectScenarioAsync(7)).Snapshot.Entries);
+            Assert.Contains((await run.ReadAsync()).Entries, e => e.Number == 42);
+        }
+        finally { held?.Dispose(); }
+        Assert.Equal(0, await FactEvaluatorCommand.ExecuteAsync(["extract", "--test-id", "child-held", "--evaluations-root", corpus.Root], TextWriter.Null, TextWriter.Null,
+            _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target)));
+        Assert.Equal(2, calls); Assert.Equal(2, (await run.ReadAsync()).Entries.Count);
+    }
+
+    /// <summary>Retains all local responses when aggregate replacement is denied, then recovers without replay.</summary>
+    [Fact]
+    public async Task Held_aggregate_does_not_prevent_later_cases_and_resume_does_not_replay()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var corpus = new Corpus();
+        var run = await EvaluationTestRun.OpenAsync(corpus.Root, "held", "extraction");
+        var calls = 0;
+        using var target = new HttpClient(new Handler(() => { calls++; return FactTestRun.Extraction; }));
+        using var output = new StringWriter(); using var error = new StringWriter();
+        FileStream? held = null;
+        try
+        {
+            var exit = await FactManagedRunner.RunAsync(FactEvaluatorCommand.Parse(["extract", "--test-id", "held", "--evaluations-root", corpus.Root]),
+                "held", output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target), null,
+                CancellationToken.None, beforeTargetPublication: () => held ??= new FileStream(run.LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+            Assert.Equal(2, exit); Assert.Equal(2, calls);
+            Assert.Equal($"Published=2; TechnicalGaps=2; Log={run.LogPath}.{Environment.NewLine}", output.ToString());
+            Assert.Equal($"Technical gap: Number=7, Code=ConsolidationFailure.{Environment.NewLine}Technical gap: Number=42, Code=ConsolidationFailure.{Environment.NewLine}", error.ToString());
+            Assert.Empty((await run.ReadAsync()).Entries);
+            Assert.Single((await run.InspectScenarioAsync(7)).Snapshot.Entries);
+            Assert.Single((await run.InspectScenarioAsync(42)).Snapshot.Entries);
+        }
+        finally { held?.Dispose(); }
+        output.GetStringBuilder().Clear(); error.GetStringBuilder().Clear();
+        Assert.Equal(0, await FactEvaluatorCommand.ExecuteAsync(["extract", "--test-id", "held", "--evaluations-root", corpus.Root], output, error,
+            _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target)));
+        Assert.Equal(2, calls); Assert.Equal("", error.ToString());
+        Assert.Equal(2, (await run.ReadAsync()).Entries.Count);
+        Assert.Null((await run.InspectScenarioAsync(7)).PhaseKeys);
+        Assert.Null((await run.InspectScenarioAsync(42)).PhaseKeys);
+    }
+
     /// <summary>Checks that recovery publishes a durable target response without repeating its call.</summary>
     [Fact]
     public async Task Durable_target_ready_phase_recovers_without_repeating_the_call()
@@ -107,7 +357,7 @@ public sealed class FactTestRunTests
             _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target),
             null, cancellation.Token, beforeTargetPublication: cancellation.Cancel));
         var run = await EvaluationTestRun.OpenAsync(corpus.Root, "cancel-ready", "extraction");
-        Assert.Equal("Ready", (await run.ReadLogSectionAsync<JsonElement>("fact-target-7")).GetProperty("State").GetString());
+        Assert.Equal("Ready", (await run.InspectScenarioAsync(7)).ReadLogSection<JsonElement>("fact-target-7").GetProperty("State").GetString());
         Assert.Equal(1, calls);
         Assert.Equal(0, await FactEvaluatorCommand.ExecuteAsync(args, TextWriter.Null, TextWriter.Null,
             _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target)));
@@ -340,7 +590,7 @@ public sealed class FactTestRunTests
         Assert.Equal(130, await Invoke(cancellation.Token)); Assert.Equal(1, calls);
         var run = await EvaluationTestRun.OpenAsync(corpus.Root, "cancelled", "extraction");
         Assert.Empty((await run.ReadAsync()).Entries);
-        Assert.Contains("Cancelled", await File.ReadAllTextAsync(run.LogPath));
+        Assert.Equal("Cancelled", (await run.InspectScenarioAsync(7)).ReadLogSection<JsonElement>("fact-target-7").GetProperty("State").GetString());
         // The second scenario is still missing and may run; the cancelled one is never replayed.
         Assert.Equal(2, await Invoke(CancellationToken.None)); Assert.Equal(2, calls);
         Assert.Single((await run.ReadAsync()).Entries);
