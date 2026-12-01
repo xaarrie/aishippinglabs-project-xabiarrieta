@@ -1,0 +1,134 @@
+{
+  "root": "Evaluations/facts-only-search-20261201-134034",
+  "runnerExit": 2,
+  "complete": false,
+  "fullCorpusVerification": "FAILED: expected50 captures, observed18",
+  "expectedCases": 50,
+  "recordedCaptures": 18,
+  "pairs": 15,
+  "pairsIdentical": true,
+  "humanUnrated": true,
+  "sourceContextsEmpty": true,
+  "historicalFilesUnchanged": 340,
+  "ratings": {
+    "Good": 12,
+    "Bad": 3
+  },
+  "badCaseIds": [
+    3,
+    9,
+    17
+  ],
+  "cases": [
+    {
+      "number": 1,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 2,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 3,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 4,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 5,
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "paired": false
+    },
+    {
+      "number": 6,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 7,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 8,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 9,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 10,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 11,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 12,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 13,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 14,
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "paired": false
+    },
+    {
+      "number": 15,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 16,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 17,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": true
+    },
+    {
+      "number": 18,
+      "status": "Completed",
+      "failureCode": null,
+      "paired": false
+    }
+  ],
+  "traceId": "f52de6992f17468ca26c4cf7666b2c0d",
+  "traceRecords": 263
+}
