@@ -1,0 +1,78 @@
+{
+  "baseline": "6275785",
+  "web_content_commit": "7a4b874",
+  "web_content_privacy": {
+    "job": "job-87",
+    "passed": 204,
+    "failed": 0,
+    "skipped": 0
+  },
+  "policy_red": {
+    "job": "job-88",
+    "passed": 5,
+    "failed": 7
+  },
+  "native_content_red": {
+    "job": "job-89",
+    "passed": 18,
+    "failed": 1
+  },
+  "compile_correction": {
+    "job": "job-90",
+    "cause": "Additional CustomOpenAIClient overload required explicit transport and harness arguments",
+    "corrected": true
+  },
+  "focused": {
+    "job": "job-92",
+    "passed": 452,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "independent": {
+    "task": "mx4g86k7-3q-d66t",
+    "static_blockers": 0,
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "scope": "JudgeContentPolicyTests and AgentTraceContentTests; supplied DLL read-only, isolated process/cwd/HOME/TEMP/results; no independent rebuild",
+    "test_dll_sha256": "1925b8ec67ff7912ed6b85e72a2f2aefad4243a24f952e361090ae2e8b166de8",
+    "initial_setup_failure": "MSYS converted the ResultsDirectory switch; no tests ran; corrected once"
+  },
+  "differential": {
+    "job": "job-94",
+    "scenarios": 14,
+    "stdout_identical": true,
+    "stderr_identical": true,
+    "exit_identical": true,
+    "exit": 0,
+    "scope": "seven public API scenarios and seven Production CLI dispatch routes with capture=true; evaluation directory unchanged"
+  },
+  "public_help_exit": 0,
+  "full_suite": {
+    "job": "job-93",
+    "status": "failed",
+    "passed": 6027,
+    "failed": 1,
+    "skipped": 49,
+    "cause": "TargetParameterCountException in existing AdditionalJudgeManagedTests reflective RunAsync consumer",
+    "correction": "Restored original public signature; new private policy-aware method",
+    "verification_pending": "job-95",
+    "conditions": "isolated TEMP/TMP and serialized test collections"
+  },
+  "model_calls": 0,
+  "live_export_validated": false,
+  "historical_data_modified": false,
+  "early_test_transport_limit": "First Web Development fixture used an inapplicable exporter hook and may have attempted synthetic OTLP export with a dummy token; corrected to sealed LogfireDevelopmentTransport before content assertions. No private credentials or models were used.",
+  "runtime_limits": "Tool-loop proof is the shared Web search path; no live PostgreSQL search capture was executed. Independent runtime is 26 tests, not the parent 452 or differential.",
+  "full_suite_after_correction": {
+    "job": "job-95",
+    "passed": 6028,
+    "failed": 0,
+    "skipped": 49,
+    "exit": 0,
+    "focused_passed": 37,
+    "independent_static_recheck": "mx4gk9jh-3r-rmzt: no blockers"
+  }
+}

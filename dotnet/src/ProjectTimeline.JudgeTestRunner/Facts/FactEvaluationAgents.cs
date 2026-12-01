@@ -13,6 +13,7 @@ public sealed class FactEvaluationAgents
 {
     private readonly ICustomChatClient client;
     private readonly Func<ICustomAgent>? agentFactory;
+    private readonly AgentTelemetryOptions telemetryOptions;
 
     /// <summary>Gets the model selected by the production extraction agent.</summary>
     public string Model { get; }
@@ -21,21 +22,22 @@ public sealed class FactEvaluationAgents
     public FactEvaluationAgents(
         ICustomChatClient client,
         string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel,
-        Func<ICustomAgent>? agentFactory = null)
+        Func<ICustomAgent>? agentFactory = null, AgentTelemetryOptions? telemetryOptions = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         this.client = client;
         this.agentFactory = agentFactory;
+        this.telemetryOptions = telemetryOptions ?? new(false);
         Model = new TimelineFactExtractionAgent(client, model).Model;
     }
 
-    /// <summary>Creates an OpenAI-backed instance without enabling content telemetry.</summary>
+    /// <summary>Creates an isolated OpenAI-backed instance; content capture is off unless explicitly supplied.</summary>
     public static FactEvaluationAgents CreateOpenAI(
         string apiKey,
         string model = ProjectTimeline.BusinessLogic.Agents.Framework.AgentModelPolicy.ChatModel,
-        HttpClient? transport = null)
+        HttpClient? transport = null, AgentTelemetryOptions? telemetryOptions = null)
         => new(new CustomOpenAIClient(apiKey, transport, isolateHarnessFacilities: true,
-            telemetryOptions: new AgentTelemetryOptions(false)), model);
+            telemetryOptions: telemetryOptions ?? new(false)), model, telemetryOptions: telemetryOptions);
 
     /// <summary>Runs production extraction once against the materialized source.</summary>
     public Task<FactAgentAttempt<TimelineFactExtractionOutcome>> ExtractAsync(MaterializedFactScenario scenario,
@@ -65,7 +67,7 @@ public sealed class FactEvaluationAgents
             // Content=false alone does not suppress native exception messages/events.
             var inner = agentFactory is not null ? agentFactory() : new LocalCustomAgent(
                 new CustomOpenAIClient(new SanitizedChatClient(client.GetChatClient(Model)), isolateHarnessFacilities: true,
-                    telemetryOptions: new AgentTelemetryOptions(false)));
+                    telemetryOptions: telemetryOptions));
             return new CapturingStructuredAgent(inner, state);
         }
 

@@ -1,3 +1,4 @@
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using System.Text;
 using System.Text.Json;
 using ProjectTimeline.Evaluation;
@@ -28,7 +29,7 @@ public static class FactManagedRunner
         Func<string, string, FactEvaluationAgents>? factFactory,
         Func<string, string, int, StructuredComparisonJudge>? judgeFactory,
         CancellationToken ct,
-        Action? beforeTargetPublication = null)
+        Action? beforeTargetPublication = null, AgentTelemetryOptions? telemetryOptions = null)
     {
         var run = await EvaluationTestRun.OpenAsync(command.EvaluationsRoot, testId,
             command.IsValidation ? "verification" : "extraction", ct);
@@ -126,7 +127,7 @@ public static class FactManagedRunner
                             continue;
                         }
                         // Local prerequisites must succeed before reserving a potentially paid attempt.
-                        agents ??= factFactory is null ? FactEvaluationAgents.CreateOpenAI(Key(), command.Model) : factFactory(Key(), command.Model);
+                        agents ??= factFactory is null ? FactEvaluationAgents.CreateOpenAI(Key(), command.Model, telemetryOptions: telemetryOptions) : factFactory(Key(), command.Model);
                         await run.WriteLogSectionAsync(targetKey, new Phase("Started"), ct);
                         var capture = new FactAttemptCapture();
                         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -219,7 +220,7 @@ public static class FactManagedRunner
                     await error.WriteLineAsync($"Technical gap: Number={human.Number}, Code=InputLimit.");
                     continue;
                 }
-                judge ??= judgeFactory is null ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds))
+                judge ??= judgeFactory is null ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds), telemetryOptions: telemetryOptions)
                     : judgeFactory(Key(), command.Model, command.TimeoutSeconds);
                 await run.WriteLogSectionAsync(judgeKey, new Phase("Started"), ct);
                 using var judgeActivity = RunnerTelemetry.Phase("judge");

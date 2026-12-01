@@ -12,6 +12,7 @@ public sealed class SearchResponseJudge : IDisposable
     private readonly IChatClient client;
     private readonly string instructions;
     private readonly TimeSpan timeout;
+    private readonly AgentTelemetryOptions telemetryOptions;
     private bool ownsClient;
 
     /// <summary>Model identifier passed to the judge.</summary>
@@ -22,9 +23,10 @@ public sealed class SearchResponseJudge : IDisposable
         IChatClient chatClient,
         string? promptPath = null,
         string model = DefaultModel,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null, AgentTelemetryOptions? telemetryOptions = null)
     {
         client = chatClient ?? throw new ArgumentNullException(nameof(chatClient));
+        this.telemetryOptions = telemetryOptions ?? new(false);
         if (string.IsNullOrWhiteSpace(model))
             throw new ArgumentException("A model is required.", nameof(model));
 
@@ -44,15 +46,15 @@ public sealed class SearchResponseJudge : IDisposable
         string? promptPath = null,
         string model = DefaultModel,
         TimeSpan? timeout = null,
-        HttpClient? transport = null)
+        HttpClient? transport = null, AgentTelemetryOptions? telemetryOptions = null)
     {
-        // Keep evaluation calls isolated from harness facilities and content capture.
+        // Keep harness isolation; content remains off unless an explicit host policy enables it.
         var provider = new CustomOpenAIClient(apiKey, transport, isolateHarnessFacilities: true,
-            telemetryOptions: new(CaptureAgentContent: false));
+            telemetryOptions: telemetryOptions ?? new(false));
         var chat = provider.GetChatClient(model);
         try
         {
-            return new(chat, promptPath, model, timeout) { ownsClient = true };
+            return new(chat, promptPath, model, timeout, telemetryOptions) { ownsClient = true };
         }
         catch
         {
@@ -71,7 +73,7 @@ public sealed class SearchResponseJudge : IDisposable
         // Pass only the closed request graph, not the full source row.
         var judge = new ProjectTimeline.Judges.SearchResponse.SearchResponseJudge(
             chat => new LocalCustomAgent(new CustomOpenAIClient(chat, isolateHarnessFacilities: true,
-                telemetryOptions: new(CaptureAgentContent: false))), client, instructions, Model, timeout,
+                telemetryOptions: telemetryOptions)), client, instructions, Model, timeout,
             code => new SearchJudgeException(code));
         try
         {

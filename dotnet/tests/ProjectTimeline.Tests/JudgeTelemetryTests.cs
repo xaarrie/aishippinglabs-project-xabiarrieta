@@ -124,13 +124,14 @@ public sealed class JudgeTelemetryTests
     }
 
     [Theory]
-    [InlineData("fact", "success", 0)]
-    [InlineData("fact", "failure", 2)]
-    [InlineData("fact", "cancel", 130)]
-    [InlineData("additional", "success", 0)]
-    [InlineData("additional", "failure", 2)]
-    [InlineData("additional", "cancel", 130)]
-    public async Task ManagedRunnersCorrelateActualCaptureAndJudgeAndFlush(string kind, string mode, int expectedExit)
+    [InlineData("fact", "success", 0, false)]
+    [InlineData("fact", "success", 0, true)]
+    [InlineData("fact", "failure", 2, false)]
+    [InlineData("fact", "cancel", 130, false)]
+    [InlineData("additional", "success", 0, false)]
+    [InlineData("additional", "failure", 2, false)]
+    [InlineData("additional", "cancel", 130, false)]
+    public async Task ManagedRunnersCorrelateActualCaptureAndJudgeAndFlush(string kind, string mode, int expectedExit, bool capture)
     {
         const string privateContent = "SYNTHETIC_PRIVATE_CONTENT";
         var dir = Path.Combine(Path.GetTempPath(), "judge-managed-telemetry-" + Guid.NewGuid().ToString("N"));
@@ -170,15 +171,15 @@ public sealed class JudgeTelemetryTests
                 if (mode == "cancel") { cancellation.Cancel(); ct.ThrowIfCancellationRequested(); }
                 return Task.FromResult(mode == "failure" ? "{\"Rating\":\"invalid\",\"Explanation\":\"synthetic\"}" : "{\"Rating\":\"Good\",\"Explanation\":\"synthetic\"}");
             }));
-            Task<int> Other(string[] _, TextWriter __, TextWriter ___, Func<string, string?> ____, CancellationToken _____) => throw new InvalidOperationException();
-            async Task<int> Fact(string[] _, TextWriter output, TextWriter error, Func<string, string?> lookup, CancellationToken ct)
+            Task<int> Other(string[] _, TextWriter __, TextWriter ___, Func<string, string?> ____, ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions policy, CancellationToken _____) => throw new InvalidOperationException();
+            async Task<int> Fact(string[] _, TextWriter output, TextWriter error, Func<string, string?> lookup, ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions policy, CancellationToken ct)
             {
                 var options = ProjectTimeline.FactsEvaluator.FactEvaluatorCommand.Parse(["judge-extract", "--test-id", "private-test-id", "--evaluations-root", dir]);
                 return await ProjectTimeline.FactsEvaluator.FactManagedRunner.RunAsync(options, "private-test-id", output, error, lookup,
-                    (_, model) => ProjectTimeline.FactsEvaluator.FactEvaluationAgents.CreateOpenAI("offline", model, targetClient),
-                    (_, model, seconds) => ProjectTimeline.EvaluationAgents.StructuredComparisonJudge.CreateOpenAI("offline", ProjectTimeline.FactsEvaluator.FactComparisonInput.Instructions, model, TimeSpan.FromSeconds(seconds), judgeClient), ct);
+                    (_, model) => ProjectTimeline.FactsEvaluator.FactEvaluationAgents.CreateOpenAI("offline", model, targetClient, telemetryOptions: policy),
+                    (_, model, seconds) => ProjectTimeline.EvaluationAgents.StructuredComparisonJudge.CreateOpenAI("offline", ProjectTimeline.FactsEvaluator.FactComparisonInput.Instructions, model, TimeSpan.FromSeconds(seconds), judgeClient, telemetryOptions: policy), ct);
             }
-            async Task<int> Additional(string[] _, TextWriter output, TextWriter error, Func<string, string?> lookup, CancellationToken ct)
+            async Task<int> Additional(string[] _, TextWriter output, TextWriter error, Func<string, string?> lookup, ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetryOptions policy, CancellationToken ct)
             {
                 Task<ProjectTimeline.Judges.Comparison.ComparisonRequest> Capture(ProjectTimeline.Evaluation.EvaluationScenario row, CancellationToken token)
                 {
@@ -195,7 +196,7 @@ public sealed class JudgeTelemetryTests
                 }
                 return await ProjectTimeline.JudgeTestRunner.Additional.AdditionalManagedRunner.RunAsync(dir, "private-test-id", "reconciliation", output, error, Capture, Judge, ct);
             }
-            string? Lookup(string name) => name switch { "Logfire__Endpoint" => "https://logfire-eu.pydantic.dev/v1/traces", "Logfire__Token" => "synthetic_token", "OPENAI_API_KEY" => "offline", "DOTNET_ENVIRONMENT" => "Development", _ => null };
+            string? Lookup(string name) => name switch { "Logfire__Endpoint" => "https://logfire-eu.pydantic.dev/v1/traces", "Logfire__Token" => "synthetic_token", "OPENAI_API_KEY" => "offline", "DOTNET_ENVIRONMENT" => "Development", "Logfire__CaptureAgentContent" => capture.ToString(), _ => null };
             var output = new StringWriter(); var error = new StringWriter();
             var exit = await JudgeTestRunnerCommand.RunConfiguredAsync([kind == "fact" ? "extraction" : "reconciliation", "--test-id", "private-test-id", "--evaluations-root", dir], output, error,
                 Fact, Other, Additional, Lookup, cancellation.Token, () => sink);
@@ -209,7 +210,8 @@ public sealed class JudgeTelemetryTests
             {
                 Assert.Equal("synthetic_token", request.Authorization);
                 var data = System.Text.Encoding.UTF8.GetString(request.Body);
-                Assert.DoesNotContain("synthetic_token", data); Assert.DoesNotContain(privateContent, data);
+                Assert.DoesNotContain("synthetic_token", data);
+                if (!capture) Assert.DoesNotContain(privateContent, data);
                 Assert.DoesNotContain("private-test-id", data); Assert.DoesNotContain(dir, data);
             }
             var scopes = requests.SelectMany(request => OpenTelemetry.Proto.Collector.Trace.V1.ExportTraceServiceRequest.Parser.ParseFrom(request.Body).ResourceSpans)
@@ -235,6 +237,14 @@ public sealed class JudgeTelemetryTests
                 var framework = scopes.Where(scope => scope.Scope.Name == ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.SourceName).SelectMany(scope => scope.Spans).ToArray();
                 var native = scopes.Where(scope => scope.Scope.Name == ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.NativeSourceName).SelectMany(scope => scope.Spans).ToArray();
                 Assert.NotEmpty(framework); Assert.NotEmpty(native);
+                if (capture)
+                {
+                    var attributes = native.SelectMany(span => span.Attributes).ToArray();
+                    Assert.Contains(attributes, a => a.Key == "gen_ai.system_instructions" && a.Value.StringValue.Length > 30);
+                    Assert.Contains(attributes, a => a.Key == "gen_ai.input.messages" && a.Value.StringValue.Contains(privateContent, StringComparison.Ordinal));
+                    Assert.Contains(attributes, a => a.Key == "gen_ai.output.messages" && a.Value.StringValue.Contains("claims", StringComparison.Ordinal));
+                    Assert.Contains(attributes, a => a.Key == "gen_ai.output.messages" && a.Value.StringValue.Contains("Rating", StringComparison.Ordinal));
+                }
                 Assert.Contains(framework, span => span.Attributes.Any(a => a.Key == "agent.wrapper" && a.Value.StringValue == "local"));
                 Assert.Contains(native, span => span.Attributes.Any(a => a.Key == "gen_ai.operation.name" && a.Value.StringValue == "invoke_agent"));
                 foreach (var child in framework.Concat(native))

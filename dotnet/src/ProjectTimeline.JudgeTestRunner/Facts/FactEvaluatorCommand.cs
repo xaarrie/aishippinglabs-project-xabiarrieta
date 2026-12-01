@@ -1,3 +1,4 @@
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using System.Globalization;
 using ProjectTimeline.Evaluation;
 using ProjectTimeline.EvaluationAgents;
@@ -120,7 +121,7 @@ public static class FactEvaluatorCommand
         Func<string, string, int, StructuredComparisonJudge>? judgeFactory = null,
         CancellationToken ct = default,
         Func<EvaluationDirectorySettings>? loadSettings = null,
-        TextReader? input = null)
+        TextReader? input = null, AgentTelemetryOptions? telemetryOptions = null)
     {
         try
         {
@@ -141,7 +142,7 @@ public static class FactEvaluatorCommand
                     id = await (input ?? Console.In).ReadLineAsync(ct);
                     if (id is null) throw new ArgumentException("Test ID required.");
                 }
-                return await FactManagedRunner.RunAsync(command, id, output, error, readEnvironment, factFactory, judgeFactory, ct);
+                return await FactManagedRunner.RunAsync(command, id, output, error, readEnvironment, factFactory, judgeFactory, ct, telemetryOptions: telemetryOptions);
             }
 
             // Validate inputs and reserve the report before constructing a provider.
@@ -165,7 +166,7 @@ public static class FactEvaluatorCommand
                     result = await FactComparisonRunner.RunAsync(suite, (input, token) =>
                     {
                         judge ??= judgeFactory is null
-                            ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds))
+                            ? StructuredComparisonJudge.CreateOpenAI(Key(), FactComparisonInput.Instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds), telemetryOptions: telemetryOptions)
                             : judgeFactory(Key(), command.Model, command.TimeoutSeconds);
                         return judge.JudgeAsync(input.Payload, token);
                     }, ct);
@@ -177,7 +178,7 @@ public static class FactEvaluatorCommand
             }
             else
                 result = await FactEvaluationRunner.RunAsync(suite,
-                    () => factFactory is null ? FactEvaluationAgents.CreateOpenAI(Key(), command.Model) : factFactory(Key(), command.Model), ct);
+                    () => factFactory is null ? FactEvaluationAgents.CreateOpenAI(Key(), command.Model, telemetryOptions: telemetryOptions) : factFactory(Key(), command.Model), ct);
 
             foreach (var row in result.Report.Rows.Where(r => r.Failure is not null))
                 await error.WriteLineAsync($"Technical gap: Number={row.Number}, Code={row.Failure!.Code}, DiagnosticCode={row.Failure.DiagnosticCode ?? "None"}.");

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -14,14 +15,22 @@ internal sealed class RunnerTelemetry : IDisposable
     private readonly IHost? host;
     private readonly TracerProvider? provider;
 
-    private RunnerTelemetry(IHost? host, TracerProvider? provider) { this.host = host; this.provider = provider; }
+    internal AgentTelemetryOptions Policy { get; }
+
+    private RunnerTelemetry(IHost? host, TracerProvider? provider, AgentTelemetryOptions policy)
+    { this.host = host; this.provider = provider; Policy = policy; }
 
     internal static RunnerTelemetry Start(Func<string, string?> lookup, Func<HttpMessageHandler>? transport = null)
     {
+        var environment = lookup("DOTNET_ENVIRONMENT") ?? Environments.Production;
+        var captureSetting = lookup("Logfire__CaptureAgentContent");
+        var capture = true;
+        if (captureSetting is not null && !bool.TryParse(captureSetting, out capture))
+            throw new InvalidOperationException("Invalid agent content capture setting.");
+        var policy = new AgentTelemetryOptions(string.Equals(environment, Environments.Development, StringComparison.OrdinalIgnoreCase) && capture);
         var endpoint = lookup("Logfire__Endpoint");
         var token = lookup("Logfire__Token");
-        if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(token)) return new(null, null);
-        var environment = lookup("DOTNET_ENVIRONMENT") ?? Environments.Production;
+        if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(token)) return new(null, null, policy);
         if (transport is not null && !string.Equals(environment, Environments.Development, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Synthetic transport requires Development.");
         var serviceName = lookup("Logfire__ServiceName") ?? "ProjectTimeline.JudgeTestRunner";
@@ -37,7 +46,7 @@ internal sealed class RunnerTelemetry : IDisposable
             ["Logfire:Endpoint"] = endpoint,
             ["Logfire:Token"] = token,
             ["Logfire:ServiceName"] = serviceName,
-            ["Logfire:CaptureAgentContent"] = "false",
+            ["Logfire:CaptureAgentContent"] = policy.CaptureAgentContent.ToString(),
             ["OPENAI_API_KEY"] = openAiKey,
             ["ConnectionStrings:ProjectTimeline"] = connection
         }).Build();
@@ -45,10 +54,11 @@ internal sealed class RunnerTelemetry : IDisposable
         var host = new HostBuilder().UseEnvironment(environment)
             .ConfigureServices((context, services) =>
             {
+                services.AddSingleton(policy);
                 if (transport is not null) services.AddSingleton(new LogfireDevelopmentTransport(transport));
                 services.AddLogfireTelemetry(configuration, context.HostingEnvironment, runnerOnly: true);
             }).Build();
-        try { return new(host, host.Services.GetRequiredService<TracerProvider>()); }
+        try { return new(host, host.Services.GetRequiredService<TracerProvider>(), policy); }
         catch { host.Dispose(); throw; }
     }
 

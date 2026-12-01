@@ -1,4 +1,5 @@
 using ProjectTimeline.FactsEvaluator;
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.JudgeTestRunner.Additional;
 using ProjectTimeline.SearchFactsJudge;
 
@@ -16,6 +17,7 @@ public static class JudgeTestRunnerCommand
         using the authorized read-only scope, then judges them.
         Use environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.
         Optional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.
+        Development captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.
         Logfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.
         --help is offline. Legacy search-evaluate and search-judge commands are not supported.
         """;
@@ -35,9 +37,9 @@ public static class JudgeTestRunnerCommand
         {
             return await RunConfiguredAsync(
                 args, Console.Out, Console.Error,
-                (a, o, e, lookup, ct) => FactEvaluatorCommand.ExecuteAsync(a, o, e, readEnvironment: lookup, ct: ct),
-                (a, o, e, lookup, ct) => SearchJudgeConsole.RunManagedSuiteAsync(a, o, e, ct, lookup),
-                (a, o, e, lookup, ct) => AdditionalSuiteCommand.DispatchAsync(a, o, e, ct, lookup),
+                (a, o, e, lookup, policy, ct) => FactEvaluatorCommand.ExecuteAsync(a, o, e, readEnvironment: lookup, ct: ct, telemetryOptions: policy),
+                (a, o, e, lookup, policy, ct) => SearchJudgeConsole.RunManagedSuiteAsync(a, o, e, ct, lookup, policy),
+                (a, o, e, lookup, policy, ct) => AdditionalSuiteCommand.DispatchAsync(a, o, e, ct, lookup, policy),
                 ct: cancellation.Token);
         }
         finally
@@ -51,6 +53,18 @@ public static class JudgeTestRunnerCommand
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> fact,
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> search,
         Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> additional,
+        Func<string, string?>? environment = null, CancellationToken ct = default, Func<HttpMessageHandler>? telemetryTransport = null)
+        => RunCoreAsync(args, output, error,
+            (a, o, e, lookup, policy, token) => fact(a, o, e, lookup, token),
+            (a, o, e, lookup, policy, token) => search(a, o, e, lookup, token),
+            (a, o, e, lookup, policy, token) => additional(a, o, e, lookup, token),
+            environment ?? Environment.GetEnvironmentVariable, ct, telemetryTransport);
+
+    /// <summary>Dispatches with an explicit immutable content policy; existing delegate signatures remain supported.</summary>
+    public static Task<int> RunConfiguredAsync(string[] args, TextWriter output, TextWriter error,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> fact,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> search,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> additional,
         Func<string, string?>? environment = null, CancellationToken ct = default, Func<HttpMessageHandler>? telemetryTransport = null)
         => RunCoreAsync(args, output, error, fact, search, additional, environment ?? Environment.GetEnvironmentVariable, ct, telemetryTransport);
 
@@ -72,13 +86,13 @@ public static class JudgeTestRunnerCommand
         Func<string[], TextWriter, TextWriter, CancellationToken, Task<int>> additional,
         CancellationToken ct = default) =>
         await RunCoreAsync(args, output, error,
-            (a, o, e, _, c) => fact(a, o, e, c), (a, o, e, _, c) => search(a, o, e, c),
-            (a, o, e, _, c) => additional(a, o, e, c), Environment.GetEnvironmentVariable, ct);
+            (a, o, e, _, _, c) => fact(a, o, e, c), (a, o, e, _, _, c) => search(a, o, e, c),
+            (a, o, e, _, _, c) => additional(a, o, e, c), Environment.GetEnvironmentVariable, ct);
 
     private static async Task<int> RunCoreAsync(string[] args, TextWriter output, TextWriter error,
-        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> fact,
-        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> search,
-        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> additional,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> fact,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> search,
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> additional,
         Func<string, string?> environment, CancellationToken ct, Func<HttpMessageHandler>? telemetryTransport = null)
     {
         if (args is ["--help"])
@@ -88,7 +102,7 @@ public static class JudgeTestRunnerCommand
         }
 
         string[] command;
-        Func<string[], TextWriter, TextWriter, Func<string, string?>, CancellationToken, Task<int>> call;
+        Func<string[], TextWriter, TextWriter, Func<string, string?>, AgentTelemetryOptions, CancellationToken, Task<int>> call;
         string? configFile = null;
         try
         {
@@ -160,7 +174,7 @@ public static class JudgeTestRunnerCommand
             using var suite = RunnerTelemetry.Suite(args[0]);
             try
             {
-                var result = await call(command, output, error, lookup, ct);
+                var result = await call(command, output, error, lookup, telemetry.Policy, ct);
                 suite?.SetTag("judge.outcome", result == 0 ? "success" : "failure");
                 root?.SetTag("judge.outcome", result == 0 ? "success" : "failure");
                 return result;

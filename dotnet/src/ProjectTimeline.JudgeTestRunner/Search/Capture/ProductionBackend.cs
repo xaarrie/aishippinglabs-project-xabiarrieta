@@ -46,8 +46,10 @@ public interface IEvaluationBackend
 /// <summary>Runs scope inspection and search using read-only database transactions.</summary>
 /// <param name="connection">Connection string for the database context.</param>
 /// <param name="apiKey">Credential for capture; not needed for inspection or listing.</param>
-public sealed class ProductionBackend(string connection, string? apiKey) : IEvaluationBackend
+/// <param name="telemetryOptions">Explicit host content policy; omitted keeps capture private.</param>
+public sealed class ProductionBackend(string connection, string? apiKey, AgentTelemetryOptions? telemetryOptions = null) : IEvaluationBackend
 {
+    private readonly AgentTelemetryOptions contentPolicy = telemetryOptions ?? new(false);
     /// <summary>Creates a database context that does not track queried entities by default.</summary>
     private ProjectTimelineDbContext CreateDb() => new(new DbContextOptionsBuilder<ProjectTimelineDbContext>()
         .UseNpgsql(connection)
@@ -144,13 +146,14 @@ public sealed class ProductionBackend(string connection, string? apiKey) : IEval
     }
 
     /// <summary>Creates a search session with its own database context.</summary>
-    public IScenarioSession CreateSession(EvaluatorCommand command) => new ProductionSession(CreateDb(), command, apiKey!);
+    public IScenarioSession CreateSession(EvaluatorCommand command) => new ProductionSession(CreateDb(), command, apiKey!, contentPolicy);
 
     /// <summary>Owns the context and captured observations for a search attempt.</summary>
     /// <param name="db">Database context owned by the session.</param>
     /// <param name="command">Requested read scope.</param>
     /// <param name="key">Credential used by the search agent.</param>
-    private sealed class ProductionSession(ProjectTimelineDbContext db, EvaluatorCommand command, string key) : IScenarioSession
+    /// <param name="policy">Immutable content policy shared by this session and its native client.</param>
+    private sealed class ProductionSession(ProjectTimelineDbContext db, EvaluatorCommand command, string key, AgentTelemetryOptions policy) : IScenarioSession
     {
         private CapturingAgent? capture;
         private TimelineFactCitationCapture? citations;
@@ -182,7 +185,7 @@ public sealed class ProductionBackend(string connection, string? apiKey) : IEval
                 var scope = await InspectAsync(db, command, ct);
                 ObservedScope = scope;
 
-                // Wrap the inner agent to capture returned messages without enabling content telemetry.
+                // Wrap returned messages while sharing the explicit host content policy.
                 var tracker = new FunctionCallTracker();
                 return await new SearchEntriesAgent(
                     db,
@@ -190,9 +193,9 @@ public sealed class ProductionBackend(string connection, string? apiKey) : IEval
                     scope.ActorId,
                     scope.Role == "Admin",
                     agentFactory: () => capture = new CapturingAgent(new LocalCustomHarnessAgent(
-                        new CustomOpenAIClient(key, transport: null, isolateHarnessFacilities: true, telemetryOptions: new(false)))),
+                        new CustomOpenAIClient(key, transport: null, isolateHarnessFacilities: true, telemetryOptions: policy))),
                     callTracker: tracker,
-                    telemetryOptions: new(false)).RunAsync(question, ct, citationCapture);
+                    telemetryOptions: policy).RunAsync(question, ct, citationCapture);
             }
             finally
             {

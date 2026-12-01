@@ -1,3 +1,4 @@
+using ProjectTimeline.BusinessLogic.Agents.Framework;
 using ProjectTimeline.EvaluationLabeler;
 using ProjectTimeline.Evaluation;
 using ProjectTimeline.EvaluationAgents;
@@ -14,11 +15,11 @@ public static class SearchJudgeConsole
     private sealed class ManagedPreflightException(string message) : Exception(message) { }
 
     /// <summary>Runs only the managed mode from the unified entry point; legacy APIs remain separate.</summary>
-    public static async Task<int> RunManagedSuiteAsync(string[] args, TextWriter output, TextWriter error, CancellationToken ct = default, Func<string, string?>? environment = null)
+    public static async Task<int> RunManagedSuiteAsync(string[] args, TextWriter output, TextWriter error, CancellationToken ct = default, Func<string, string?>? environment = null, AgentTelemetryOptions? telemetryOptions = null)
     {
         try
         {
-            return await RunManagedAsync(args, output, error, environment is null ? null : () => environment("OPENAI_API_KEY"), ct, null, null, environment, null, null);
+            return await RunManagedAsync(args, output, error, environment is null ? null : () => environment("OPENAI_API_KEY"), ct, null, null, environment, null, null, telemetryOptions);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -162,7 +163,7 @@ public static class SearchJudgeConsole
         TextReader? input,
         Func<string, string?>? environment,
         Func<string, string?, IEvaluationBackend>? backendFactory,
-        Func<SearchComparisonInput, CancellationToken, Task<ComparisonJudgment>>? managedJudge)
+        Func<SearchComparisonInput, CancellationToken, Task<ComparisonJudgment>>? managedJudge, AgentTelemetryOptions? telemetryOptions = null)
     {
         var command = SearchManagedCommand.Parse(args, null);
         var id = command.TestId;
@@ -214,7 +215,7 @@ public static class SearchJudgeConsole
                     throw new ManagedPreflightException("Set ConnectionStrings__ProjectTimeline in the launching process with Host, Database and Username for the authorized read-only search backend.");
                 }
 
-                backend = backendFactory?.Invoke(connection, key) ?? new ProductionBackend(connection, key);
+                backend = backendFactory?.Invoke(connection, key) ?? new ProductionBackend(connection, key, telemetryOptions);
                 try
                 {
                     await backend.InspectAsync(scopeCommand, token);
@@ -248,7 +249,7 @@ public static class SearchJudgeConsole
                 if (managedJudge is not null)
                     return managedJudge(row, token);
 
-                adapter ??= StructuredComparisonJudge.CreateOpenAI(key!, instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds));
+                adapter ??= StructuredComparisonJudge.CreateOpenAI(key!, instructions, command.Model, TimeSpan.FromSeconds(command.TimeoutSeconds), telemetryOptions: telemetryOptions);
                 return adapter.JudgeAsync(row.Payload, token);
             }, ct, scope, PrepareAsync);
             foreach (var failure in result.Failures)

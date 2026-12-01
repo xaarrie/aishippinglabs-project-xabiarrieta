@@ -30,7 +30,10 @@ internal static class RunnerConfiguration
                 foreach (var child in property.Value.EnumerateObject())
                 {
                     if (!children.Add(child.Name)) throw new JsonException();
-                    if (child.Name.Equals("Endpoint", StringComparison.OrdinalIgnoreCase) ||
+                    if (child.Name.Equals("CaptureAgentContent", StringComparison.OrdinalIgnoreCase))
+                        logfire["Logfire__CaptureAgentContent"] = child.Value.ValueKind is JsonValueKind.True or JsonValueKind.False
+                            ? child.Value.GetRawText() : ReadString(child.Value);
+                    else if (child.Name.Equals("Endpoint", StringComparison.OrdinalIgnoreCase) ||
                         child.Name.Equals("Token", StringComparison.OrdinalIgnoreCase) ||
                         child.Name.Equals("ServiceName", StringComparison.OrdinalIgnoreCase))
                         logfire["Logfire__" + child.Name] = ReadString(child.Value);
@@ -91,6 +94,7 @@ internal static class RunnerConfiguration
                     else if (variable.Name.Equals("Logfire__Endpoint", StringComparison.OrdinalIgnoreCase) ||
                              variable.Name.Equals("Logfire__Token", StringComparison.OrdinalIgnoreCase) ||
                              variable.Name.Equals("Logfire__ServiceName", StringComparison.OrdinalIgnoreCase) ||
+                             variable.Name.Equals("Logfire__CaptureAgentContent", StringComparison.OrdinalIgnoreCase) ||
                              variable.Name.Equals("LOGFIRE_TOKEN", StringComparison.OrdinalIgnoreCase))
                     {
                         var name = variable.Name.Equals("LOGFIRE_TOKEN", StringComparison.OrdinalIgnoreCase) ? "Logfire__Token" : variable.Name;

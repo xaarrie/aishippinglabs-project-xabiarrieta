@@ -17,6 +17,7 @@ public sealed class StructuredComparisonJudge : IDisposable
     private readonly IChatClient client;
     private readonly string instructions;
     private readonly TimeSpan timeout;
+    private readonly AgentTelemetryOptions telemetryOptions;
     private bool ownsClient;
 
     /// <summary>Gets the model identifier used by the comparison judge.</summary>
@@ -27,9 +28,10 @@ public sealed class StructuredComparisonJudge : IDisposable
         IChatClient client,
         string instructions,
         string model = DefaultModel,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null, AgentTelemetryOptions? telemetryOptions = null)
     {
         this.client = client ?? throw new ArgumentNullException(nameof(client));
+        this.telemetryOptions = telemetryOptions ?? new(false);
         ArgumentException.ThrowIfNullOrWhiteSpace(instructions);
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         this.instructions = instructions;
@@ -45,18 +47,18 @@ public sealed class StructuredComparisonJudge : IDisposable
         string instructions,
         string model = DefaultModel,
         TimeSpan? timeout = null,
-        HttpClient? transport = null)
+        HttpClient? transport = null, AgentTelemetryOptions? telemetryOptions = null)
     {
-        // Isolate the evaluation from harness facilities and opt out of agent content capture.
+        // Isolate harness facilities; content remains off unless an explicit host policy enables it.
         var provider = new CustomOpenAIClient(
             apiKey,
             transport,
             isolateHarnessFacilities: true,
-            telemetryOptions: new(CaptureAgentContent: false));
+            telemetryOptions: telemetryOptions ?? new(false));
         var chat = provider.GetChatClient(model);
         try
         {
-            return new(chat, instructions, model, timeout) { ownsClient = true };
+            return new(chat, instructions, model, timeout, telemetryOptions) { ownsClient = true };
         }
         catch
         {
@@ -86,7 +88,7 @@ public sealed class StructuredComparisonJudge : IDisposable
             chat => new LocalCustomAgent(new CustomOpenAIClient(
                 chat,
                 isolateHarnessFacilities: true,
-                telemetryOptions: new(CaptureAgentContent: false))),
+                telemetryOptions: telemetryOptions)),
             client,
             instructions,
             Model,
