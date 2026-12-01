@@ -1,0 +1,382 @@
+{
+  "root": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\all-agents-isolated-20261201-203511-f6b54c",
+  "suites": {
+    "extraction": {
+      "expected": 30,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "extraction",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "f284996cf6796ec1d9f4c03c2cf60569",
+        "region": "eu",
+        "started": "2026-12-01T20:36:22.3202152+00:00",
+        "completed": "2026-12-01T20:41:15.268689+00:00",
+        "exit": 2,
+        "failureDiagnostic": null
+      },
+      "aggregateRows": {
+        "human": 28,
+        "llm": 25
+      },
+      "uniqueHuman": 28,
+      "uniqueLlm": 27,
+      "identicalPairs": 27,
+      "llmRatings": {
+        "Good": 25,
+        "Bad": 2
+      },
+      "ratedHuman": [],
+      "missingHuman": [
+        101,
+        106
+      ],
+      "humanWithoutLlm": [
+        104
+      ],
+      "targetStates": {
+        "Ready": 30
+      },
+      "missingTargetPhase": [],
+      "targetFailures": {},
+      "retainedChildren": [
+        "105",
+        "107",
+        "306"
+      ],
+      "pendingLogs": []
+    },
+    "validation": {
+      "expected": 53,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "validation",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "4ae80928c504323ea0639649ef84ce6c",
+        "region": "eu",
+        "started": "2026-12-01T20:43:09.1692864+00:00",
+        "completed": "2026-12-01T20:46:34.1968197+00:00",
+        "exit": 2,
+        "failureDiagnostic": null
+      },
+      "aggregateRows": {
+        "human": 0,
+        "llm": 0
+      },
+      "uniqueHuman": 46,
+      "uniqueLlm": 46,
+      "identicalPairs": 46,
+      "llmRatings": {
+        "Bad": 12,
+        "Good": 34
+      },
+      "ratedHuman": [],
+      "missingHuman": [
+        6,
+        15,
+        304,
+        305,
+        306,
+        307,
+        308
+      ],
+      "humanWithoutLlm": [],
+      "targetStates": {
+        "Ready": 46,
+        "NoModel": 2
+      },
+      "missingTargetPhase": [
+        304,
+        305,
+        306,
+        307,
+        308
+      ],
+      "targetFailures": {},
+      "retainedChildren": [
+        "1",
+        "10",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "151",
+        "152",
+        "153",
+        "154",
+        "155",
+        "156",
+        "157",
+        "158",
+        "16",
+        "2",
+        "201",
+        "202",
+        "203",
+        "204",
+        "205",
+        "206",
+        "207",
+        "208",
+        "209",
+        "210",
+        "211",
+        "212",
+        "213",
+        "3",
+        "301",
+        "302",
+        "303",
+        "304",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "pendingLogs": []
+    },
+    "search": {
+      "expected": 50,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "search",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "635b1f5b33bbb993054fda93e9c30267",
+        "region": "eu",
+        "started": "2026-12-01T20:50:06.1723023+00:00",
+        "completed": "2026-12-01T20:56:00.986073+00:00",
+        "exit": 2,
+        "failureDiagnostic": {
+          "Category": "AccessDenied",
+          "Phase": "LlmPublication",
+          "Operation": "AtomicReplace",
+          "NativeCode": 5,
+          "Target": "RunLog"
+        }
+      },
+      "aggregateRows": {
+        "human": 42,
+        "llm": 39
+      },
+      "uniqueHuman": 44,
+      "uniqueLlm": 43,
+      "identicalPairs": 43,
+      "llmRatings": {
+        "Good": 41,
+        "Bad": 2
+      },
+      "ratedHuman": [],
+      "missingHuman": [
+        19,
+        25,
+        30,
+        42,
+        45,
+        46
+      ],
+      "humanWithoutLlm": [
+        17
+      ],
+      "targetStates": {
+        "Completed": 44,
+        "Failed": 6
+      },
+      "missingTargetPhase": [],
+      "targetFailures": {
+        "19": {
+          "state": "Failed",
+          "failureCode": "CaptureFailed"
+        },
+        "25": {
+          "state": "Failed",
+          "failureCode": "CaptureFailed"
+        },
+        "30": {
+          "state": "Failed",
+          "failureCode": "BudgetExceeded"
+        },
+        "42": {
+          "state": "Failed",
+          "failureCode": "CaptureFailed"
+        },
+        "45": {
+          "state": "Failed",
+          "failureCode": "CaptureFailed"
+        },
+        "46": {
+          "state": "Failed",
+          "failureCode": "CaptureFailed"
+        }
+      },
+      "retainedChildren": [
+        "17",
+        "20",
+        "35",
+        "39",
+        "41"
+      ],
+      "pendingLogs": [
+        "all-agents\\search\\.scenarios\\20\\search\\run.log.json"
+      ]
+    },
+    "reconciliation": {
+      "expected": 3,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "reconciliation",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "1c2ecea286fec6190271862475741658",
+        "region": "eu",
+        "started": "2026-12-01T20:56:27.3572194+00:00",
+        "completed": "2026-12-01T20:56:41.1431548+00:00",
+        "exit": 0,
+        "failureDiagnostic": null
+      },
+      "aggregateRows": {
+        "human": 3,
+        "llm": 3
+      },
+      "uniqueHuman": 3,
+      "uniqueLlm": 3,
+      "identicalPairs": 3,
+      "llmRatings": {
+        "Good": 2,
+        "Bad": 1
+      },
+      "ratedHuman": [],
+      "missingHuman": [],
+      "humanWithoutLlm": [],
+      "targetStates": {
+        "Ready": 3
+      },
+      "missingTargetPhase": [],
+      "targetFailures": {},
+      "retainedChildren": [],
+      "pendingLogs": []
+    },
+    "isolated-reconciliation": {
+      "expected": 3,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "isolated-reconciliation",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "3c54fae486f5f03b8522abc9e9df135f",
+        "region": "eu",
+        "started": "2026-12-01T20:56:41.3070643+00:00",
+        "completed": "2026-12-01T20:56:59.908211+00:00",
+        "exit": 0,
+        "failureDiagnostic": null
+      },
+      "aggregateRows": {
+        "human": 3,
+        "llm": 3
+      },
+      "uniqueHuman": 3,
+      "uniqueLlm": 3,
+      "identicalPairs": 3,
+      "llmRatings": {
+        "Good": 2,
+        "Bad": 1
+      },
+      "ratedHuman": [],
+      "missingHuman": [],
+      "humanWithoutLlm": [],
+      "targetStates": {
+        "Ready": 3
+      },
+      "missingTargetPhase": [],
+      "targetFailures": {},
+      "retainedChildren": [],
+      "pendingLogs": []
+    },
+    "regeneration": {
+      "expected": 3,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "regeneration",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "2138233dae34945feb213fb29ba53d82",
+        "region": "eu",
+        "started": "2026-12-01T20:57:00.0904621+00:00",
+        "completed": "2026-12-01T20:57:13.4263456+00:00",
+        "exit": 2,
+        "failureDiagnostic": null
+      },
+      "aggregateRows": {
+        "human": 2,
+        "llm": 2
+      },
+      "uniqueHuman": 2,
+      "uniqueLlm": 2,
+      "identicalPairs": 2,
+      "llmRatings": {
+        "Bad": 1,
+        "Good": 1
+      },
+      "ratedHuman": [],
+      "missingHuman": [
+        2
+      ],
+      "humanWithoutLlm": [],
+      "targetStates": {
+        "Ready": 2,
+        "Failed": 1
+      },
+      "missingTargetPhase": [],
+      "targetFailures": {
+        "2": {
+          "state": "Failed",
+          "failureCode": null
+        }
+      },
+      "retainedChildren": [],
+      "pendingLogs": []
+    },
+    "guided-pair": {
+      "expected": 3,
+      "invocation": {
+        "runId": "all-agents",
+        "suite": "guided-pair",
+        "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+        "traceId": "8fc8dfe0b3afc5fd41ea8ea61c2819cb",
+        "region": "eu",
+        "started": "2026-12-01T20:57:53.1907514+00:00",
+        "completed": "2026-12-01T20:58:08.0498544+00:00",
+        "exit": 0,
+        "failureDiagnostic": null
+      },
+      "aggregateRows": {
+        "human": 3,
+        "llm": 3
+      },
+      "uniqueHuman": 3,
+      "uniqueLlm": 3,
+      "identicalPairs": 3,
+      "llmRatings": {
+        "Good": 2,
+        "Bad": 1
+      },
+      "ratedHuman": [],
+      "missingHuman": [],
+      "humanWithoutLlm": [],
+      "targetStates": {
+        "Ready": 3
+      },
+      "missingTargetPhase": [],
+      "targetFailures": {},
+      "retainedChildren": [],
+      "pendingLogs": []
+    }
+  },
+  "integrityErrors": []
+}
