@@ -17,7 +17,7 @@ T2 | S1-S2 | parent + bounded safety verifier | done: job104exit0, two Answer re
 T3 | S3 | parent + explorer | done: exact selected corpus and current scope authorization/readonly preflight PASS | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
 T4 | S3 | parent + safety verifier | dropped: historical stage2 partial; remainingcase14 transferred to T5 with new approval | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
 
-T5 | S4 | parent + safety verifier | blocked: one-shot completed;5Good/9capturefailures, further calls require new approval | commit pending
+T5 | S4 | parent + safety verifier | blocked: one-shot completed;5Good/9capturefailures, further calls require new approval | commit f86b733 (partial execution evidence)
 
 ## Log
 L1: User: "adelante". Preceding recommendation explicitly limited execution to verification 1 and202; no reattempts, no historical overwrite, Human stays manual/unrated. Financial estimate unavailable; no invented monetary cap. Defaults retained.
@@ -46,3 +46,5 @@ L12: User: "continua con todos los casos fallidos". Prior process-packaging requ
 L13: Job117 helperbuild and realCSVparser exact14rowsPASS; parenthash binding confirms newdiagnostic DLLs. Staticverifier mx4n5nec-49-m528clear conditionalonparentchecks. Job118 launched ONE invocation in Evaluations/stage3-search-20261201-125611 afterexactsubset/header-onlyothers/freshsnapshot/absentmarkers/previousrootshashes checks. Scopeauthorization/readonlyInspect required beforemodels; currentcasebudgetsunchanged. Noautomaticretry on failure/uncertainty. Results pending.
 
 L14: Job118exit2, all14attempted. Completed14/19/21/25/34:5Humanunrated/LLMGood identicalpairs. Failed6/7/11/16/17/18/26/30 BudgetExceeded; stageResultParsing6/7/11/16/26 andModel17/18/30. Case8CaptureFailed: Synthesis atModel withinnerStructuredResponse/ResponseSchema. No unproven timeout/calllimit diagnosis inferred. Threepriorroots byte/pathset unchanged. Job119download161records trace9338134c8090243bf8979cb06f487c39. Limits exhausted, no automaticretry. Overallremaining9failures; resultpartial.
+
+L15: Reviewable workunits:07f5166 sanitizeddiagnostics114insertions3deletions; f86b733 stage3evidence373insertions2deletions. Rawtraces/results staylocal; source/evidencecommits only. No push/merge. Finalresultpartial9remainingfailures.
