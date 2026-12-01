@@ -694,10 +694,11 @@ public sealed class NativeAgentIntegrationTests
         public CaptureHandler Transport { get; } = transport;
 
         /// <summary>Starts the host with controlled tracing and capture options without external configuration.</summary>
-        public static async Task<Wire> Start(bool enabled = true, bool? capture = false)
+        public static async Task<Wire> Start(bool enabled = true, bool? capture = false, bool development = false)
         {
             var transport = new CaptureHandler();
-            var host = new HostBuilder().ConfigureServices(services =>
+            var host = new HostBuilder().UseEnvironment(development ? Environments.Development : Environments.Production)
+                .ConfigureServices((context, services) =>
             {
                 services.AddLogfireTelemetry(new ConfigurationBuilder().AddInMemoryCollection(enabled
                     ? new Dictionary<string, string?>
@@ -705,9 +706,12 @@ public sealed class NativeAgentIntegrationTests
                         ["Logfire:Endpoint"] = "https://logfire-eu.pydantic.dev/v1/traces",
                         ["Logfire:Token"] = "pylf_v1_dummy_offline_only",
                         ["Logfire:CaptureAgentContent"] = capture?.ToString()
-                    } : []).Build());
-                services.PostConfigureAll<OtlpExporterOptions>(options => options.HttpClientFactory =
-                    () => new HttpClient(transport, disposeHandler: false));
+                    } : []).Build(), development ? context.HostingEnvironment : null);
+                if (development)
+                    services.AddSingleton(new LogfireDevelopmentTransport(() => transport));
+                else
+                    services.PostConfigureAll<OtlpExporterOptions>(options => options.HttpClientFactory =
+                        () => new HttpClient(transport, disposeHandler: false));
             }).Build();
             await host.StartAsync();
             return new Wire(host, transport);

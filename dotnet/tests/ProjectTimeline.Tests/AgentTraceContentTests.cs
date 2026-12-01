@@ -51,10 +51,13 @@ public sealed class AgentTraceContentTests
 
     /// <summary>Checks capture of question, answer, and tool evidence against the same host policy.</summary>
     [Theory]
-    [InlineData(null)]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Search_application_propagates_host_policy_through_scoped_tool_loop(bool? capture)
+    [InlineData(null, false)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(null, true)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public async Task Search_application_propagates_host_policy_through_scoped_tool_loop(bool? capture, bool development)
     {
         await using var f = await TimelineFactReviewFixture.CreateAsync();
         var role = new UserRole { RoleName = "User" };
@@ -63,7 +66,7 @@ public sealed class AgentTraceContentTests
         f.Db.Add(role);
         await f.Db.SaveChangesAsync();
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
-        using var wire = await Wire.Start(capture: capture);
+        using var wire = await Wire.Start(capture: capture, development: development);
         var policy = wire.Services.GetRequiredService<AgentTelemetryOptions>();
         // The first scripted turn fetches accepted evidence; the second cites it in the answer.
         var chat = new Chat(turn =>
@@ -100,7 +103,48 @@ public sealed class AgentTraceContentTests
         foreach (var expected in new[] { "QUESTION_CAPTURE_SENTINEL", "SYNTHESIS_SENTINEL", "Alice owns delivery." })
             if (capture != false) Assert.Contains(expected, payload);
             else Assert.DoesNotContain(expected, payload);
-        Assert.Single(spans, span => Text(span, 5) == "execute_tool");
+        var tool = Assert.Single(spans, span => Attributes(span).TryGetValue("gen_ai.operation.name", out var operation)
+            && Equals(operation, "execute_tool"));
+        var attributes = spans.Select(Attributes).ToArray();
+        if (capture != false)
+        {
+            Assert.Contains(attributes, tags => tags.TryGetValue("gen_ai.system_instructions", out var value)
+                && value is string instructions && instructions.Length > 30 && instructions != "[redacted]");
+            Assert.Contains(attributes, tags => tags.TryGetValue("gen_ai.input.messages", out var value)
+                && value is string input && input.Contains("QUESTION_CAPTURE_SENTINEL", StringComparison.Ordinal));
+            Assert.Contains(attributes, tags => tags.TryGetValue("gen_ai.output.messages", out var value)
+                && value is string output && output.Contains("SYNTHESIS_SENTINEL", StringComparison.Ordinal));
+            var toolTags = Attributes(tool);
+            Assert.Equal("search_accepted_facts", toolTags["gen_ai.tool.name"]);
+            Assert.Equal("search-alice", toolTags["gen_ai.tool.call.id"]);
+            Assert.Contains("alice", Assert.IsType<string>(toolTags["gen_ai.tool.call.arguments"]));
+            Assert.Contains("Alice owns delivery.", Assert.IsType<string>(toolTags["gen_ai.tool.call.result"]));
+        }
+        else
+        {
+            Assert.All(attributes, tags => Assert.DoesNotContain(tags.Keys, key => key is
+                "gen_ai.system_instructions" or "gen_ai.input.messages" or "gen_ai.output.messages"
+                or "gen_ai.tool.call.arguments" or "gen_ai.tool.call.result"));
+            // Development keeps sanitized SDK metadata even when message/body capture is off.
+            if (!development)
+                Assert.All(attributes, tags => Assert.DoesNotContain(tags.Keys, key => key is "gen_ai.tool.name" or "gen_ai.tool.call.id"));
+        }
+
+        // The session, model turns and tool execution must be navigable within one complete trace.
+        var root = Assert.Single(spans, span => !Messages(span, 4).Any());
+        var byId = spans.ToDictionary(span => Convert.ToHexString(Messages(span, 2).Single()));
+        foreach (var span in spans)
+        {
+            Assert.Equal(Messages(root, 1).Single(), Messages(span, 1).Single());
+            var current = span;
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            while (Messages(current, 4).SingleOrDefault() is { } parent)
+            {
+                Assert.True(visited.Add(Convert.ToHexString(Messages(current, 2).Single())), "Trace parent cycle.");
+                Assert.True(byId.TryGetValue(Convert.ToHexString(parent), out current!), "Missing exported parent.");
+            }
+            Assert.Same(root, current);
+        }
     }
 
     /// <summary>Checks source wiring for the host policy in both search and review without executing startup.</summary>
@@ -120,6 +164,11 @@ public sealed class AgentTraceContentTests
         Assert.Equal(3, hosting.Split("telemetryOptions: sp.GetRequiredService<AgentTelemetryOptions>()").Length - 1);
         Assert.Contains("app.MapTimelineFactInformation();", program);
     }
+
+    /// <summary>Uses the complete schema so Development's numeric and structured attributes remain valid.</summary>
+    private static Dictionary<string, object> Attributes(byte[] span) => OpenTelemetry.Proto.Trace.V1.Span.Parser.ParseFrom(span)
+        .Attributes.ToDictionary(tag => tag.Key, tag => tag.Value.ValueCase == OpenTelemetry.Proto.Common.V1.AnyValue.ValueOneofCase.StringValue
+            ? (object)tag.Value.StringValue : tag.Value);
 
     /// <summary>Reads non-public instance fields to verify object identity across registrations.</summary>
     private static IEnumerable<object?> Fields(object instance) => instance.GetType()
