@@ -235,11 +235,13 @@ public sealed class FactTestRunTests
             Assert.Single(payload.RootElement.GetProperty("Runtime").GetProperty("CitedSpans").EnumerateArray());
             return "{\"Rating\":\"Good\",\"Explanation\":\"Supported.\"}";
         }));
+        using var commandOutput = new StringWriter(); using var commandError = new StringWriter();
         async Task<int> Invoke(string mode) => await FactEvaluatorCommand.ExecuteAsync(
-            [mode, "--test-id", "verify", "--evaluations-root", corpus.Root], TextWriter.Null, TextWriter.Null,
+            [mode, "--test-id", "verify", "--evaluations-root", corpus.Root], commandOutput, commandError,
             _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target),
             (_, model, seconds) => StructuredComparisonJudge.CreateOpenAI("offline", FactComparisonInput.Instructions, model, TimeSpan.FromSeconds(seconds), judge));
-        Assert.Equal(0, await Invoke("validate")); Assert.Equal(2, targets);
+        var validationExit = await Invoke("validate");
+        Assert.True(validationExit == 0, $"Exit {validationExit}; stdout: {commandOutput}; stderr: {commandError}"); Assert.Equal(2, targets);
         await File.WriteAllTextAsync(Path.Combine(corpus.Root, EvaluationTestRun.CorpusFiles["verification"]), "changed after snapshot");
         Assert.Equal(0, await Invoke("judge-validate")); Assert.Equal(2, judges); Assert.Equal(2, targets);
         var run = await EvaluationTestRun.OpenAsync(corpus.Root, "verify", "verification");

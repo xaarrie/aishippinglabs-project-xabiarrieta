@@ -1,0 +1,61 @@
+{
+  "baseline": "7cd5b61649bd2fa5c3cbaeedff2cb795677e9ea2",
+  "red": {
+    "job": "job-75",
+    "passed": 10,
+    "failed": 4
+  },
+  "integration": {
+    "job": "job-81",
+    "passed": 332,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independent": {
+    "task": "mx4e3til-3o-idy6",
+    "passed": 332,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "static_blockers": 0,
+    "scope": "isolated supplied compiled artifacts, matching hashes; no independent rebuild"
+  },
+  "differential": {
+    "job": "job-82",
+    "scenarios": 7,
+    "stdout_identical": true,
+    "stderr_identical": true,
+    "exit_identical": true,
+    "exit": 0,
+    "includes": "shared evaluation completion extraction path"
+  },
+  "failed_full_runs": [
+    {
+      "job": "job-77",
+      "passed": 6000,
+      "failed": 8,
+      "skipped": 49,
+      "cause": "wire/canonical integration corrected"
+    },
+    {
+      "job": "job-81",
+      "passed": 6007,
+      "failed": 1,
+      "skipped": 49,
+      "cause": "unchanged LabelStore labels-writer-active, IOException0x80070020"
+    }
+  ],
+  "final_full": {
+    "job": "job-83",
+    "passed": 6008,
+    "failed": 0,
+    "skipped": 49,
+    "exit": 0,
+    "conditions": "isolated TEMP/TMP and serialized test collections",
+    "labeler_diagnostic_passed": 69,
+    "storage_fix_claimed": false
+  },
+  "model_calls": 0,
+  "historical_data_modified": false,
+  "live_effectiveness": "not measured; no paid reruns authorized"
+}

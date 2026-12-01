@@ -35,6 +35,12 @@ dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.
 dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- search --test-id example --evaluations-root Evaluations --actor-id 11111111-1111-1111-1111-111111111111 --timeline-id 22222222-2222-2222-2222-222222222222 --expected-project-id 33333333-3333-3333-3333-333333333333
 ```
 
+## Verification evidence references
+
+The semantic verifier receives short evidence references scoped to one invocation. Assessment and clarification references are resolved by exact lookup before the existing provenance checks. References from another invocation, altered IDs and abbreviated IDs remain invalid; they are not repaired. Exact canonical IDs belonging to the current source remain accepted for compatibility.
+
+Public verification results, evaluation responses and persisted feedback retain the full canonical IDs. The original wire callback remains unchanged in `FactAttemptCapture` and native telemetry; successful report rows retain their existing no-diagnostic-copy contract. Extraction response semantics and callback-admission gates remain unchanged. Raw native request/response capture, when enabled, records the actual wire references instead: do not compare a raw callback's short IDs directly with canonical stored evidence IDs. Budgets, retry policy and historical evaluation files are unchanged. Offline tests verify binding and compatibility; they do not establish an improved live-model success rate.
+
 ## Optional Logfire tracing
 
 Tracing is disabled unless both `Logfire__Endpoint` and `Logfire__Token` are provided. Use a raw Logfire **write** token and an EU or US HTTPS `/v1/traces` endpoint. `Logfire__ServiceName` is optional; it accepts ASCII letters, digits, dots, hyphens and underscores. A read key is not used for export or lookup. Environment variables override an explicitly supplied JSON file's `Logfire:Endpoint`, `Logfire:Token` and `Logfire:ServiceName`. For a selected launch profile, use `Logfire__Endpoint`, `Logfire__Token` (or `LOGFIRE_TOKEN`) and `Logfire__ServiceName` in that profile. Root Logfire settings override profile settings. The runner does not discover an additional file implicitly: provide the other values in the environment when the one explicit file does not contain them.

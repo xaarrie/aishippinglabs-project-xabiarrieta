@@ -277,8 +277,11 @@ public sealed class FactComparisonRunnerTests
         Assert.All(source.Rows, r => Assert.Equal(ask ? FactScenarioDisposition.NeedsClarification : FactScenarioDisposition.Rejected, r.Outcome!.Disposition));
         using (var persisted = JsonDocument.Parse(FactRunReportJson.Serialize(source)))
         {
+            var rowIndex = 0;
             foreach (var row in persisted.RootElement.GetProperty("Rows").EnumerateArray())
             {
+                var runtime = source.Rows[rowIndex++].Runtime!;
+                var canonicalContent = runtime.SourceSpans.Single(s => s.Field.ToString() == "Content").SpanId;
                 Assert.True(row.GetProperty("Outcome").TryGetProperty("Verification", out var verification), "Actual verifier result must persist, not just counts/disposition.");
                 var result = verification.GetProperty("Result");
                 var assessment = Assert.Single(result.GetProperty("Assessments").EnumerateArray());
@@ -286,7 +289,8 @@ public sealed class FactComparisonRunnerTests
                 Assert.False(assessment.GetProperty("Supported").GetBoolean());
                 Assert.Equal(0, assessment.GetProperty("SupportScore").GetDouble());
                 Assert.Equal("Unsupported", assessment.GetProperty("Issues")[0].GetString());
-                Assert.Contains(assessment.GetProperty("EvidenceIds")[0].GetString()!, cited);
+                Assert.Equal(canonicalContent, assessment.GetProperty("EvidenceIds")[0].GetString());
+                Assert.DoesNotContain(canonicalContent, cited);
                 Assert.Equal(ask ? 1 : 0, result.GetProperty("Questions").GetArrayLength());
                 if (ask)
                 {
@@ -295,7 +299,9 @@ public sealed class FactComparisonRunnerTests
                     Assert.Equal("Who owns the pilot?", question.GetProperty("Text").GetString());
                     Assert.Equal("MissingInformation", question.GetProperty("Reason").GetString());
                     Assert.Equal(2, question.GetProperty("EvidenceIds").GetArrayLength());
-                    Assert.All(question.GetProperty("EvidenceIds").EnumerateArray(), id => Assert.Contains(id.GetString()!, cited));
+                    var canonicalAnswer = runtime.SourceSpans.Single(s => s.AnswerId is not null).SpanId;
+                    Assert.Equal(new[] { canonicalAnswer, canonicalContent }, question.GetProperty("EvidenceIds").EnumerateArray().Select(id => id.GetString()));
+                    Assert.DoesNotContain(canonicalAnswer, cited);
                 }
             }
         }
@@ -312,7 +318,10 @@ public sealed class FactComparisonRunnerTests
             var runtime = payload.RootElement.GetProperty("Runtime");
             var ids = runtime.GetProperty("CitedSpans").EnumerateArray().Select(s => s.GetProperty("SpanId").GetString()).ToArray();
             Assert.Equal(ask ? 2 : 1, ids.Length);
-            Assert.All(ids, id => Assert.Contains(id!, cited));
+            var expectedIds = source.Rows[judgeCalls - 1].Runtime!.SourceSpans
+                .Where(s => s.Field.ToString() == "Content" || ask && s.AnswerId is not null).Select(s => s.SpanId);
+            Assert.Equal(expectedIds.Order(StringComparer.Ordinal), ids.Order(StringComparer.Ordinal));
+            Assert.All(ids, id => Assert.DoesNotContain(id!, cited));
             Assert.All(runtime.GetProperty("CitedSpans").EnumerateArray(), s => Assert.False(string.IsNullOrEmpty(s.GetProperty("Text").GetString())));
             Assert.Equal("Entry", runtime.GetProperty("VerifierCandidates")[0].GetProperty("SourceKind").GetString());
             Assert.Single(runtime.GetProperty("AnswerIdentities").EnumerateArray());

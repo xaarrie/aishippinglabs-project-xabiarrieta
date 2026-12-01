@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ProjectTimeline.BusinessLogic;
+using ProjectTimeline.BusinessLogic.Agents.AgentModels;
 
 namespace ProjectTimeline.FactsEvaluator;
 
@@ -51,7 +52,7 @@ public sealed record FactTechnicalFailure
 /// <summary>Separates a production outcome from evidence observed at the callback boundary.</summary>
 /// <typeparam name="TOutcome">The production operation's outcome type.</typeparam>
 /// <param name="Outcome">The typed outcome, when returned.</param>
-/// <param name="Response">The complete admitted JSON object, only when production completed successfully.</param>
+/// <param name="Response">Successful evaluation response: canonical typed result for verification, admitted wire object for extraction.</param>
 /// <param name="CallbackAdmittedJson">A complete admitted object retained only as a diagnostic.</param>
 /// <param name="UnadmittedRawText">Bounded text from a pending or rejected callback.</param>
 /// <param name="RawTextTruncated">Whether the captured text was clipped.</param>
@@ -92,7 +93,11 @@ internal static class FactAgentAttempts
         }
 
         var success = outcome is not null && failure is null;
-        return new(outcome, success ? json : null, !success ? json : null,
+        // Admission remains mandatory. Publish canonical verification IDs without rewriting the captured callback.
+        var verification = success && json is not null ? outcome as TimelineFactVerificationOutcome : null;
+        var response = verification is null ? json
+            : JsonSerializer.SerializeToElement(verification.Result, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        return new(outcome, success ? response : null, !success ? json : null,
             capture.Stage is FactCaptureStage.Captured or FactCaptureStage.CallbackRejected ? capture.Text : null,
             capture.TextTruncated, capture.Stage, capture.CallbackCount, failure);
     }

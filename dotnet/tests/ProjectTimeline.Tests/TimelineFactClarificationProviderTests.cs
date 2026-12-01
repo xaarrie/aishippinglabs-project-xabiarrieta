@@ -125,7 +125,7 @@ public sealed class TimelineFactClarificationProviderTests
                 return Completion(Claim);
             }
             Assert.Equal(context, root.GetProperty("source").GetRawText());
-            Assert.Equal(spans, root.GetProperty("sourceSpans").GetRawText());
+            TimelineFactWireReferenceAssertions.Match(spans!, root.GetProperty("sourceSpans").GetRawText());
             return Completion(Assessment(TimelineFactSourceEvidence.Create(source).Last().Id).ToJsonString());
         }));
         var result = await provider.ExtractOutcomeAsync(source, default);
@@ -168,7 +168,7 @@ public sealed class TimelineFactClarificationProviderTests
                 return Completion(Claim);
             }
             Assert.Equal(extractionSource, supplied.GetRawText());
-            Assert.Equal(extractionSpans, root.GetProperty("sourceSpans").GetRawText());
+            TimelineFactWireReferenceAssertions.Match(extractionSpans!, root.GetProperty("sourceSpans").GetRawText());
             var answerId = spans.Single(x => x.GetProperty("sourceKind").GetString() == "Clarification").GetProperty("id").GetString()!;
             var originalId = spans.First().GetProperty("id").GetString()!;
             return Completion(Assessment(mixed ? new[] { originalId, answerId } : new[] { answerId }).ToJsonString());

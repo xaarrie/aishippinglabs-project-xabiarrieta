@@ -59,6 +59,92 @@ public sealed class TimelineFactSemanticVerifierTests
         } })!.AsObject();
     }
 
+    /// <summary>Creates synthetic job-bound IDs shaped like the historical failed references.</summary>
+    private static TimelineFactExtraction BoundReferenceSource()
+    {
+        var entry = new TimelineEntry { Id = Guid.NewGuid(), TimelineId = Guid.NewGuid(), AuthorId = Guid.NewGuid(),
+            EntryNumber = 1, Title = Source.Title, Content = Source.Content };
+        return new(entry, new(Guid.NewGuid(), TimelineFactEvidence.Fingerprint(entry),
+            TimelineEntryClarificationEvidence.EffectiveFingerprint(entry, []), []));
+    }
+
+    /// <summary>Exercises wire references through the real verifier and scripted HTTP, without a model.</summary>
+    [Theory]
+    [InlineData("short", false)]
+    [InlineData("short", true)]
+    [InlineData("canonical", false)]
+    [InlineData("canonical", true)]
+    [InlineData("missing-three", false)]
+    [InlineData("missing-three", true)]
+    [InlineData("abbreviated", false)]
+    [InlineData("abbreviated", true)]
+    [InlineData("foreign-call", false)]
+    [InlineData("foreign-call", true)]
+    [InlineData("duplicate", false)]
+    [InlineData("duplicate", true)]
+    [InlineData("mixed-fields", false)]
+    [InlineData("mixed-fields", true)]
+    public async Task Call_scoped_references_preserve_canonical_results_and_strict_rejection(string mode, bool question)
+    {
+        var source = BoundReferenceSource();
+        var canonical = TimelineFactSourceEvidence.Create(source).Last().Id;
+        var before = TimelineFactSourceEvidence.Create(source).ToArray();
+        string? previous = null;
+        var calls = 0;
+        var verifier = new TimelineFactSemanticVerifierAgent(Client(request =>
+        {
+            calls++;
+            using var body = JsonDocument.Parse(request.Content!.ReadAsStringAsync().GetAwaiter().GetResult());
+            using var payload = JsonDocument.Parse(body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!);
+            var wire = payload.RootElement.GetProperty("sourceSpans").EnumerateArray().ToArray();
+            var current = wire.Last().GetProperty("id").GetString()!;
+            Assert.Equal(before.Last().Text, wire.Last().GetProperty("text").GetString());
+            var id = current;
+            var parts = canonical.Split(':');
+            switch (mode)
+            {
+                case "short": Assert.NotEqual(canonical, current); Assert.True(current.Length < 40); break;
+                case "canonical": id = canonical; break;
+                case "missing-three": parts[1] = parts[1].Remove(20, 3); id = string.Join(':', parts); break;
+                case "abbreviated": id = $"{parts[0]}:{parts[^2]}:{parts[^1]}"; break;
+                case "foreign-call" when previous is not null:
+                    Assert.NotEqual(previous, current); id = previous; break;
+            }
+            previous ??= current;
+            var response = Valid(source, current);
+            var ids = new JsonArray(id);
+            if (mode == "duplicate") ids.Add(canonical); // Alias and canonical must not bypass duplicate detection.
+            if (mode == "mixed-fields") ids.Add(wire.First().GetProperty("id").GetString());
+            if (question)
+                response["questions"] = new JsonArray(JsonSerializer.SerializeToNode(new {
+                    key = "owner", text = "Who owns delivery?", reason = "MissingInformation", evidenceIds = ids
+                }));
+            else response["assessments"]![0]!["evidenceIds"] = ids;
+            return Completion(response.ToJsonString());
+        }));
+        if (mode == "foreign-call")
+        {
+            var first = await verifier.VerifyOutcomeAsync(source, Candidates, default);
+            Assert.Equal(canonical, Assert.Single(first.Result.Assessments[0].EvidenceIds));
+        }
+        if (mode is "short" or "canonical")
+        {
+            var outcome = await verifier.VerifyOutcomeAsync(source, Candidates, default);
+            Assert.Equal(question ? TimelineFactVerificationDisposition.NeedsClarification : TimelineFactVerificationDisposition.Approved, outcome.Disposition);
+            Assert.All(outcome.Result.Assessments, item => Assert.Equal(canonical, Assert.Single(item.EvidenceIds)));
+            if (question) Assert.Equal(canonical, Assert.Single(Assert.Single(outcome.Result.Questions).EvidenceIds));
+        }
+        else
+        {
+            var error = await Assert.ThrowsAsync<TimelineFactProviderException>(() => verifier.VerifyOutcomeAsync(source, Candidates, default));
+            Assert.Equal("InvalidResponse", error.Code);
+            Assert.Equal("InvalidEvidence", error.DiagnosticCode);
+            Assert.DoesNotContain(canonical, error.ToString());
+        }
+        Assert.Equal(mode == "foreign-call" ? 2 : 1, calls);
+        Assert.Equal(before, TimelineFactSourceEvidence.Create(source));
+    }
+
     /// <summary>Checks that a second request assesses the extraction and a supported low-score paraphrase retains its claim and gains the literal citation.</summary>
     [Fact]
     public async Task Supported_paraphrase_gets_independent_assessment_and_original_evidence_without_score_threshold()

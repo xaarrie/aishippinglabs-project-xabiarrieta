@@ -183,7 +183,8 @@ public sealed class TimelineFactClarificationProcessingTests
                 context = source.GetRawText(); spans = payload.RootElement.GetProperty("sourceSpans").GetRawText();
                 return Completion("{\"claims\":[{\"claim\":\"Alice owns delivery.\",\"entityKey\":\"alice\",\"entityType\":\"Person\",\"sourceQuote\":\"Alice owns delivery.\"}]}");
             }
-            Assert.Equal(context, source.GetRawText()); Assert.Equal(spans, payload.RootElement.GetProperty("sourceSpans").GetRawText());
+            Assert.Equal(context, source.GetRawText());
+            TimelineFactWireReferenceAssertions.Match(spans!, payload.RootElement.GetProperty("sourceSpans").GetRawText());
             var ids = payload.RootElement.GetProperty("sourceSpans").EnumerateArray().Select(x => x.GetProperty("id").GetString()!).ToArray();
             return Completion(JsonSerializer.Serialize(new { assessments = new[] { new { candidateIndex = 0, supported = true, supportScore = 1.0, issues = Array.Empty<string>(), evidenceIds = ids } } }));
         })));
@@ -194,6 +195,10 @@ public sealed class TimelineFactClarificationProcessingTests
         Assert.Equal(JsonSerializer.Serialize(snapshot), job.ExtractionInputJson);
         var support = Assert.Single(JsonSerializer.Deserialize<TimelineExtractionSupport[]>(job.ExtractionSupportJson!)!);
         Assert.Equal(4, support.Spans.Count); // Title, Content and both actual answers.
+        using var canonicalSpans = JsonDocument.Parse(spans!);
+        // Stored support has its own canonical ordering, independent of the wire catalogue order.
+        Assert.Equal(canonicalSpans.RootElement.EnumerateArray().Select(x => x.GetProperty("id").GetString()).Order(StringComparer.Ordinal),
+            support.Spans.Select(x => x.Id).Order(StringComparer.Ordinal));
         Assert.Equal(2, support.Spans.Count(x => x.SourceKind == "Clarification"));
         var addition = await verify.TimelineFactAdditions.SingleAsync();
         Assert.Equal(addition.Id, support.AdditionId); Assert.Equal("Clarification", addition.SourceKind);

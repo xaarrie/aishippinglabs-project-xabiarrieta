@@ -73,9 +73,25 @@ public sealed class FactEvaluationAgentTests
     {
         var fixture = FactScenarioMaterializerTests.Make("Title", "Content");
         var text = Verification(fixture, supported, questions);
-        using var handler = new OfflineHandler(_ => Completion(text));
+        string? wireText = null;
+        using var handler = new OfflineHandler(request =>
+        {
+            using var envelope = JsonDocument.Parse(request);
+            using var payload = JsonDocument.Parse(envelope.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!);
+            var wire = payload.RootElement.GetProperty("sourceSpans").EnumerateArray().ToArray();
+            var canonical = TimelineFactSourceEvidence.Create(fixture.Source);
+            wireText = text;
+            for (var index = 0; index < wire.Length; index++)
+                wireText = wireText.Replace(canonical[index].Id, wire[index].GetProperty("id").GetString()!, StringComparison.Ordinal);
+            Assert.NotEqual(text, wireText);
+            return Completion(wireText);
+        });
         using var http = new HttpClient(handler);
-        var attempt = await FactEvaluationAgents.CreateOpenAI("offline-only", transport: http).VerifyAsync(fixture);
+        var capture = new FactAttemptCapture();
+        var attempt = await FactEvaluationAgents.CreateOpenAI("offline-only", transport: http).VerifyAsync(fixture, capture, default);
+        Assert.Equal(wireText, capture.Snapshot.Text);
+        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(text),
+            System.Text.Json.Nodes.JsonNode.Parse(attempt.Response!.Value.GetRawText())));
         Assert.Null(attempt.Failure);
         Assert.Equal(disposition, attempt.Outcome!.Disposition);
         AssertCanonical(attempt, text);
@@ -367,8 +383,16 @@ public sealed class FactEvaluationAgentTests
         Assert.NotNull(attempt.Outcome);
         Assert.Null(attempt.Failure);
         using var original = JsonDocument.Parse(text);
-        Assert.Equal(original.RootElement.GetRawText(), attempt.Response!.Value.GetRawText());
-        Assert.Null(attempt.CallbackAdmittedJson);
+        if (attempt.Outcome is ProjectTimeline.BusinessLogic.Agents.AgentModels.TimelineFactVerificationOutcome verification)
+        {
+            Assert.Equal(JsonSerializer.Serialize(verification.Result, new JsonSerializerOptions(JsonSerializerDefaults.Web)), attempt.Response!.Value.GetRawText());
+            Assert.Null(attempt.CallbackAdmittedJson);
+        }
+        else
+        {
+            Assert.Equal(original.RootElement.GetRawText(), attempt.Response!.Value.GetRawText());
+            Assert.Null(attempt.CallbackAdmittedJson);
+        }
         Assert.Null(attempt.UnadmittedRawText);
         Assert.False(attempt.RawTextTruncated);
         Assert.Equal(FactCaptureStage.CallbackAdmitted, attempt.CaptureStage);

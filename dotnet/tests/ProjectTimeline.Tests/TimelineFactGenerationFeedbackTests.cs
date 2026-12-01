@@ -180,7 +180,7 @@ public sealed class TimelineFactGenerationFeedbackTests
         Assert.Equal(previous, extraction.GetProperty("extractionFeedback").GetProperty("generationId").GetGuid());
         Assert.False(extraction.GetProperty("source").TryGetProperty("extractionFeedback", out _));
         Assert.False(verification.TryGetProperty("extractionFeedback", out _));
-        Assert.Equal(extraction.GetProperty("sourceSpans").GetRawText(), verification.GetProperty("sourceSpans").GetRawText());
+        TimelineFactWireReferenceAssertions.Match(extraction.GetProperty("sourceSpans").GetRawText(), verification.GetProperty("sourceSpans").GetRawText());
         await using var verify = f.Db();
         var old = await verify.TimelineFactJobs.SingleAsync(x => x.Id == previous);
         Assert.Equal("Superseded", old.State); Assert.Equal(originalInput, old.ExtractionInputJson); Assert.Equal(feedbackJson, old.ExtractionFeedbackJson);
