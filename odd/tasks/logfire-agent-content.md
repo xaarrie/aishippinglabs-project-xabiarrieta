@@ -1,14 +1,18 @@
 # Logfire agent content
 Expose Development prompts, tool calls/results and session responses while retaining credential sanitation and existing Production behavior.
-Risk: items 2/3 (privacy boundary and shared telemetry/factory contracts). Offline validation only; no paid calls or historical data changes.
+Risk: items 2/3 (privacy boundary and shared telemetry/factory contracts). Offline implementation verified; one new live capture+judge now authorized, no retries or historical data changes.
 
 ## Specs
 S1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a las tools, las respuestas de las tools y las respuestas de la sesion"
+
+S2: "continua"; selected "Una ejecución nueva y acotada" — "Una captura y un juicio con coste de modelo, sin reintentos; después consultar su traza y comprobar el contenido."
 
 ## Tasks
 T1 | S1 | parent inline | done:204 content/privacy tests passed; all requested WebApi fields and parent links already work without production edits | commit 7a4b874
 T2 | S1 | parent inline after T1 | done:452focused and37post-fix tests passed; original reflective API retained | commit 541de1f
 T3 | S1 | independent verifier + parent | done: independent26passed/static recheck clear; full6028passed/49skipped; differential14passed | commit 541de1f
+
+T4 | S1-S2 | parent with read-only exploration and bounded verification | done: single capture+judge0/download0;13linked spans, system/input/output content present; no actual tool calls | commit pending
 
 ## Log
 L1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a las tools, las respuestas de las tools y las respuestas de la sesion"
@@ -20,3 +24,9 @@ L6: Added a nonfunctional policy-aware dispatch overload to observe meaningful R
 L7: Independent mx4g86k7-3q-d66t found no blockers and executed26 policy/Web tests in an isolated process/cwd/HOME/TEMP against the read-only supplied DLL; hashes unchanged. First command failed before tests due MSYS argument conversion, corrected once. Not an independent452run or rebuild. Job94:14public API/ProductionCLI scenarios identical stdout/stderr/exit, no evaluation directory writes. Actual CLI --help exit0; diff whitespace check clean. Full serial job93 was still running; no live Logfire visibility claim.
 L8: Job93 finished6027passed/1failed/49skipped: AdditionalJudgeManagedTests.MissingCredentialsRejectBeforeCreatingSnapshot failed with TargetParameterCountException because reflection supplied the original7arguments. Restored the public7argument RunAsync entry point, routing it and internal DispatchAsync through a separately named private policy-aware method. Existing failing test unchanged. Job95 runs focused compatibility then full serial suite; independent bounded static follow-up mx4gk9jh-3r-rmzt checks the correction. T2 reopened until proof; no completion claim at that point.
 L9: Job95 exit0:37focused passed then6028full passed/0failed/49skipped, serialized collections and isolated TEMP. Independent static follow-up confirmed the unchanged7argument reflection surface and explicit CLI policy forwarding. Earlier failure retained as RED evidence; existing test unchanged. No paid calls, historical mutations, push or merge. Runtime limits in L7 remain applicable.
+
+L10: User: "continua". Choice: "Una ejecución nueva y acotada" — "Una captura y un juicio con coste de modelo, sin reintentos; después consultar su traza y comprobar el contenido." Authorization is exactly one fresh capture+judge; no old run replay or budget increase. Explorer mx4gzkf0-3s-a8t6 maps safe existing launcher/fixture/downloader. No model invocation yet. Credentials loaded only by application; never read/printed/copied by agent.
+
+L11: Job96 offline preflight PASS: fresh root Evaluations/logfire-content-live-20261201-0905, exactly one parsed/materialized synthetic extraction case; credentials present booleans only, zero DB/network/model calls. Launcher adds explicit content=true and safe eu/us receipt metadata. Static reviewer mx4h23sn-3t-vep3 no blockers; job97 rebuild0errors. Job98 launched the ONE authorized capture+judge. Do not rerun this invocation or reuse this root after failure/uncertainty. Next step only read receipt and bounded trace download. Extraction does not establish tool-call coverage unless real tool spans exist.
+
+L12: Job98 exit0, exactly one authorized capture+judge; job99 one read-only download exit0/13records. Trace881db43c63a4b92e9fadfddc650de2f9. Structural check:13unique linked spans; nonempty system instructions2/input messages4/output messages4; synthetic Aster anchor present. Zero tool spans: live tool capture remains unexercised, offline tool-loop proof only. Raw trace retained locally at Evaluations/logfire-content-live-20261201-0905/trace.json, not committed. Exclusive invocation/attempt markers present: never rerun. No historical mutations or retries.

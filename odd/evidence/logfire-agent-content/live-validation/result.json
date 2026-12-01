@@ -1,0 +1,16 @@
+{
+  "trace_id": "881db43c63a4b92e9fadfddc650de2f9",
+  "records": 13,
+  "unique_linked_spans": 13,
+  "nonempty_content_attributes": {
+    "gen_ai.system_instructions": 2,
+    "gen_ai.input.messages": 4,
+    "gen_ai.output.messages": 4
+  },
+  "tool_spans": 0,
+  "capture_and_judge_exit": 0,
+  "download_exit": 0,
+  "live_tool_coverage": false,
+  "model_reruns": 0,
+  "raw_trace_committed": false
+}
