@@ -1,0 +1,17 @@
+{
+  "spec": "odd/tasks/scenario-storage-isolation.md",
+  "implementationCommits": ["f27b6d4", "c186c84", "a4dee2e", "c3df484", "cb19e54", "58bc6e1"],
+  "finalFull": {"job": 184, "exitCode": 0, "passed": 6112, "failed": 0, "skipped": 49, "collections": "serialized", "liveCalls": false},
+  "focused": {"core": 35, "search": 113, "factAndAdditional": 107},
+  "legacyDifferential": {"job": 185, "exitCode": 0, "compared": ["stdout", "stderr", "exitCode"], "behaviors": ["annotations", "replay", "phases", "stale rejection", "projection recovery"]},
+  "independentReview": {"static": "no remaining blockers", "task": "mx53548r-5g-abzp", "runtime": "unavailable", "reason": "NuGet.Configuration.ConfigurationDefaults initialization failed: path1 null in clean Windows environment; zero independent tests executed; not retried"},
+  "preservedFailures": [
+    {"job": 170, "passed": 6062, "failed": 6, "skipped": 49, "cause": "Missing SYNTHETIC_PILOT_ROOT; six probes passed with corrected environment in job176"},
+    {"job": 180, "passed": 220, "failed": 4, "cause": "Earlier preflight exception and child-state assertion migrations; subsequently corrected"},
+    {"job": 183, "passed": 6102, "failed": 1, "skipped": 49, "cause": "UnauthorizedAccessException during legacy AtomicWrite File.Move; exact OS cause unknown"}
+  ],
+  "limitations": ["49 existing gated tests skipped", "Independent runtime unavailable", "Serial full-suite success does not establish a fix for the historical OS access-denial cause"],
+  "historicalDataModified": false,
+  "published": false,
+  "riskItems": [1, 2, 3, 4]
+}
