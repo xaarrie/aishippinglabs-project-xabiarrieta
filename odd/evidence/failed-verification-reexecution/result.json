@@ -1,0 +1,26 @@
+{
+  "run_exit": 0,
+  "download_exit": 0,
+  "trace_id": "ba959dec2dd5448e4db9a5cd8814875c",
+  "trace_records": 13,
+  "historical_files_unchanged": 49,
+  "identical_human_llm_pairs": 2,
+  "results": [
+    {
+      "number": 1,
+      "status": "Answer",
+      "disposition": "Approved",
+      "llm_rating": "Good",
+      "human_rating": null
+    },
+    {
+      "number": 202,
+      "status": "Answer",
+      "disposition": "Rejected",
+      "llm_rating": "Good",
+      "human_rating": null
+    }
+  ],
+  "retries": 0,
+  "other_suites_executed": false
+}
