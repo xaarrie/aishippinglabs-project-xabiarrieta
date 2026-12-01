@@ -12,7 +12,7 @@ T1 | S1 | parent inline | done:204 content/privacy tests passed; all requested W
 T2 | S1 | parent inline after T1 | done:452focused and37post-fix tests passed; original reflective API retained | commit 541de1f
 T3 | S1 | independent verifier + parent | done: independent26passed/static recheck clear; full6028passed/49skipped; differential14passed | commit 541de1f
 
-T4 | S1-S2 | parent with read-only exploration and bounded verification | done: single capture+judge0/download0;13linked spans, system/input/output content present; no actual tool calls | commit pending
+T4 | S1-S2 | parent with read-only exploration and bounded verification | done: single capture+judge0/download0;13linked spans, system/input/output content present; no actual tool calls | commit e102bd0
 
 ## Log
 L1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a las tools, las respuestas de las tools y las respuestas de la sesion"
