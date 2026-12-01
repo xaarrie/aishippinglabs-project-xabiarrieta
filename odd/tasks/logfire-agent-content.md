@@ -7,8 +7,8 @@ S1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a la
 
 ## Tasks
 T1 | S1 | parent inline | done:204 content/privacy tests passed; all requested WebApi fields and parent links already work without production edits | commit 7a4b874
-T2 | S1 | parent inline after T1 | done:452focused and37post-fix tests passed; original reflective API retained | commit pending
-T3 | S1 | independent verifier + parent | done: independent26passed/static recheck clear; full6028passed/49skipped; differential14passed | commit pending
+T2 | S1 | parent inline after T1 | done:452focused and37post-fix tests passed; original reflective API retained | commit 541de1f
+T3 | S1 | independent verifier + parent | done: independent26passed/static recheck clear; full6028passed/49skipped; differential14passed | commit 541de1f
 
 ## Log
 L1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a las tools, las respuestas de las tools y las respuestas de la sesion"
