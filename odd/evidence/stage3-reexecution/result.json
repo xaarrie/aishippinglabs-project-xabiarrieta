@@ -1,0 +1,272 @@
+{
+  "exit": 2,
+  "cases": [
+    {
+      "case": 6,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "ResultParsing",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 7,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "ResultParsing",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 8,
+      "status": "Failed",
+      "failure": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": null
+          },
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "ResponseSchema"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 11,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "ResultParsing",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 14,
+      "status": "Completed",
+      "failure": null,
+      "diagnostic": null,
+      "pair": true,
+      "llm_rating": "Good"
+    },
+    {
+      "case": 16,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "ResultParsing",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 17,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 18,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 19,
+      "status": "Completed",
+      "failure": null,
+      "diagnostic": null,
+      "pair": true,
+      "llm_rating": "Good"
+    },
+    {
+      "case": 21,
+      "status": "Completed",
+      "failure": null,
+      "diagnostic": null,
+      "pair": true,
+      "llm_rating": "Good"
+    },
+    {
+      "case": 25,
+      "status": "Completed",
+      "failure": null,
+      "diagnostic": null,
+      "pair": true,
+      "llm_rating": "Good"
+    },
+    {
+      "case": 26,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "ResultParsing",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 30,
+      "status": "Failed",
+      "failure": "BudgetExceeded",
+      "diagnostic": {
+        "Category": "StructuredResponse",
+        "ExceptionType": "TimelineFactProviderException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "Other",
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "Other"
+          }
+        ]
+      },
+      "pair": false,
+      "llm_rating": null
+    },
+    {
+      "case": 34,
+      "status": "Completed",
+      "failure": null,
+      "diagnostic": null,
+      "pair": true,
+      "llm_rating": "Good"
+    }
+  ],
+  "human_count": 5,
+  "llm_count": 5,
+  "historical_roots_unchanged": 3,
+  "trace_id": "9338134c8090243bf8979cb06f487c39",
+  "automatic_retries": 0
+}

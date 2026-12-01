@@ -1,5 +1,5 @@
 # Phased failed-case reexecution
-Stage1 verification1/202 completed; stage2 authorizes only regeneration2 and search1/14/41 in fresh snapshots. Preserve all historical data and Human ratings.
+Stage1 completed; stage2 partial. Stage3 authorizes the remaining14 failed search cases in a fresh snapshot. Preserve all historical data and Human ratings.
 Risk: item 2 (credential handling). One capture and judgment per selected case, no automatic retries or budget increases.
 
 ## Specs
@@ -8,12 +8,16 @@ S2: "Preparar una nueva ejecución de los fallidos" — prior planning selection
 
 S3: "continua"; selected "Etapa 2: cuatro casos" — "Captura y juicio de regeneración 2 y search 1, 14 y 41. Search requiere comprobar antes el ámbito autorizado y el acceso de solo lectura." Existing limits, fresh runs and no retries were explicit in the question.
 
+S4: "continua con todos los casos fallidos" — remaining search cases 6,7,8,11,14,16,17,18,19,21,25,26,30,34; one new capture/judgment per case, existing limits and no automatic retries. Already resolved cases are excluded.
+
 ## Tasks
 T1 | S1 | parent | done: job103 selected1/202 exactly, offline parsed/materialized both; build/check exit0 | commit 63cc8b2
 T2 | S1-S2 | parent + bounded safety verifier | done: job104exit0, two Answer results/LLMGood/Humanunrated; historical49files unchanged | commit 63cc8b2
 
 T3 | S3 | parent + explorer | done: exact selected corpus and current scope authorization/readonly preflight PASS | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
-T4 | S3 | parent + safety verifier | blocked: regeneration2/search1/41 verified; search14 CaptureFailed; authorized one-shot limit exhausted, further diagnostic scope needs human decision | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
+T4 | S3 | parent + safety verifier | dropped: historical stage2 partial; remainingcase14 transferred to T5 with new approval | commit 6d03900 (bounded stage2 evidence; unresolved case14 retained)
+
+T5 | S4 | parent + safety verifier | blocked: one-shot completed;5Good/9capturefailures, further calls require new approval | commit pending
 
 ## Log
 L1: User: "adelante". Preceding recommendation explicitly limited execution to verification 1 and202; no reattempts, no historical overwrite, Human stays manual/unrated. Financial estimate unavailable; no invented monetary cap. Defaults retained.
@@ -36,3 +40,9 @@ L9: Job110exit2 aftersuccessful authorization/readonly DBpreflight. Search1/41 C
 L10: Read-only diagnosis mx4lji7s-43-1ybh: CaptureFailed is generic fallback for capture/serialization exceptions (SearchManagedRunner.cs181-199); inspected trace metadata exposes no exception.type or HTTPstatus and cannot identify rootcause. No additionalmodels/DB/network/sourcechanges. Stage2partial, case14 unresolved, one-shotlimit exhausted. Remaining13search unauthorized. Rawtrace/data remainlocal; safe launcher/result evidence only. Independent review wasstatic, not rebuilt independently. Risk:item2 credentialhandling; program-onlyconfiguration and readonlybackend reviews passed. No push/merge.
 
 L11: Evidence slice6d03900 contains221insertions/2deletions, only launchers/safe result/taskdoc. No rawtrace/credentials/history committed; existingbranch unrelatedhistory unchanged. No publishing. Final stage2 result remainspartial, not complete.
+
+L12: User: "continua con todos los casos fallidos". Prior process-packaging request waswrongchat andstopped withoutchanges. Newapprovalcovers remaining14search includingnewcase14attempt, not implicitreplayoldroots. Diagnosticcode verified124focused/6032full49skip/33independentsuppliedDLL; prior120stimeoutpreserved. Newlauncherwilluse search-failure-diagnostics build, not oldercontent build.
+
+L13: Job117 helperbuild and realCSVparser exact14rowsPASS; parenthash binding confirms newdiagnostic DLLs. Staticverifier mx4n5nec-49-m528clear conditionalonparentchecks. Job118 launched ONE invocation in Evaluations/stage3-search-20261201-125611 afterexactsubset/header-onlyothers/freshsnapshot/absentmarkers/previousrootshashes checks. Scopeauthorization/readonlyInspect required beforemodels; currentcasebudgetsunchanged. Noautomaticretry on failure/uncertainty. Results pending.
+
+L14: Job118exit2, all14attempted. Completed14/19/21/25/34:5Humanunrated/LLMGood identicalpairs. Failed6/7/11/16/17/18/26/30 BudgetExceeded; stageResultParsing6/7/11/16/26 andModel17/18/30. Case8CaptureFailed: Synthesis atModel withinnerStructuredResponse/ResponseSchema. No unproven timeout/calllimit diagnosis inferred. Threepriorroots byte/pathset unchanged. Job119download161records trace9338134c8090243bf8979cb06f487c39. Limits exhausted, no automaticretry. Overallremaining9failures; resultpartial.
