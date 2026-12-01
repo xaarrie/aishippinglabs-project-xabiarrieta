@@ -1,0 +1,218 @@
+using ProjectTimeline.Evaluation;
+using Xunit;
+
+namespace ProjectTimeline.Tests;
+
+/// <summary>Exercises isolated scenario persistence and verified cleanup through the public store.</summary>
+public sealed class EvaluationScenarioIsolationTests
+{
+    private static async Task<EvaluationTestRun> CreateAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "scenario-isolation", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        foreach (var name in EvaluationTestRun.CorpusFiles.Values)
+            await File.WriteAllTextAsync(Path.Combine(root, name), "Number,Question,Category,Type\n1,First,category,scenario\n2,Second,category,scenario\n");
+        return await EvaluationTestRun.OpenAsync(root, "test", "search");
+    }
+
+    private static EvaluationEntry Entry(int number) => EvaluationEntry.FromText(
+        DateTimeOffset.UtcNow, number, "Question", "category", "scenario", JudgeType.Human, "answer");
+
+    [Fact]
+    public async Task Old_scenario_handles_cannot_write_into_a_new_generation()
+    {
+        var aggregate = await CreateAsync();
+        var old = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await old.WriteLogSectionAsync("target-1", new { Status = "Failed" });
+        await aggregate.ConsolidateScenarioAsync(1);
+        var current = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        var before = await File.ReadAllBytesAsync(current.LogPath);
+        await Assert.ThrowsAsync<InvalidDataException>(() => old.WriteLogSectionAsync("target-1", new { Status = "Started" }));
+        Assert.Equal(before, await File.ReadAllBytesAsync(current.LogPath));
+    }
+
+    [Fact]
+    public async Task Unknown_case_numbers_are_rejected_without_creating_a_workspace()
+    {
+        var aggregate = await CreateAsync();
+        var before = Directory.GetFileSystemEntries(aggregate.DirectoryPath).Order().ToArray();
+        await Assert.ThrowsAsync<ArgumentException>(() => aggregate.OpenScenarioAsync(99, ["target-99"]));
+        Assert.Equal(before, Directory.GetFileSystemEntries(aggregate.DirectoryPath).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Phase_keys_cannot_claim_another_scenario()
+    {
+        var aggregate = await CreateAsync();
+        await Assert.ThrowsAsync<ArgumentException>(() => aggregate.OpenScenarioAsync(1, ["target-2"]));
+        Assert.False(Directory.Exists(Path.Combine(aggregate.DirectoryPath, ".scenarios")));
+    }
+
+    [Fact]
+    public async Task Aggregate_write_failure_preserves_case_data_and_does_not_block_another_case()
+    {
+        if (!OperatingSystem.IsWindows()) return; // Windows denies replacing this held destination.
+        var aggregate = await CreateAsync();
+        var first = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        var second = await aggregate.OpenScenarioAsync(2, ["target-2"]);
+        await first.PublishCaseAsync(Entry(1));
+        using (var held = new FileStream(aggregate.LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            var failure = await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1));
+            Assert.True(failure is IOException or UnauthorizedAccessException);
+            Assert.Single((await first.ReadAsync()).Entries);
+            await second.PublishCaseAsync(Entry(2));
+            Assert.Equal(2, Assert.Single((await second.ReadAsync()).Entries).Number);
+        }
+        await aggregate.ConsolidateScenarioAsync(1);
+        await aggregate.ConsolidateScenarioAsync(2);
+        Assert.Equal(2, (await aggregate.ReadAsync()).Entries.Count);
+    }
+
+    [Fact]
+    public async Task Interrupted_cleanup_resumes_without_losing_results_or_human_annotations()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.PublishCaseAsync(Entry(1));
+        await scenario.WriteLogSectionAsync("target-1", new { Status = "Completed" });
+        using (var held = new FileStream(scenario.LlmPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            var failure = await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1));
+            Assert.True(failure is IOException or UnauthorizedAccessException);
+            Assert.Single((await aggregate.ReadAsync()).Entries);
+        }
+        var store = new EvaluationFileStore(aggregate.ComparisonPath);
+        await store.EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "keep"), (await store.ReadAsync()).Version);
+        await aggregate.ConsolidateScenarioAsync(1);
+        Assert.False(File.Exists(scenario.LogPath));
+        var result = Assert.Single((await aggregate.ReadAsync()).Entries);
+        Assert.Equal(EvaluationRating.Bad, result.Rating);
+        Assert.Equal("keep", result.Explanation);
+    }
+
+    [Fact]
+    public async Task Ownership_remaining_after_data_directory_cleanup_is_cleaned_on_resume()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.PublishCaseAsync(Entry(1));
+        await scenario.WriteLogSectionAsync("target-1", new { Status = "Completed" });
+        using (var held = new FileStream(scenario.LlmPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            Assert.NotNull(await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1)));
+        var root = Path.GetDirectoryName(scenario.DirectoryPath)!;
+        Assert.True(File.Exists(root + ".owner.json"));
+        // Simulate a process stop after deleting the owned data directory, before deleting ownership.
+        Directory.Delete(root, true);
+        await aggregate.ConsolidateScenarioAsync(1);
+        Assert.False(File.Exists(root + ".owner.json"));
+        Assert.Single((await aggregate.ReadAsync()).Entries);
+        var resumed = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        Assert.Equal("Completed", (await resumed.ReadLogSectionAsync<System.Text.Json.JsonElement>("target-1")).GetProperty("Status").GetString());
+    }
+
+    [Fact]
+    public async Task Modified_ownership_is_rejected_without_deleting_source_results()
+    {
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.PublishCaseAsync(Entry(1));
+        var ownerPath = Path.GetDirectoryName(scenario.DirectoryPath)! + ".owner.json";
+        var owner = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(ownerPath))!;
+        owner["PhaseKeys"] = new System.Text.Json.Nodes.JsonArray("target-2");
+        await File.WriteAllTextAsync(ownerPath, owner.ToJsonString());
+        var before = await File.ReadAllBytesAsync(scenario.HumanPath);
+        await Assert.ThrowsAsync<InvalidDataException>(() => aggregate.ConsolidateScenarioAsync(1));
+        Assert.Equal(before, await File.ReadAllBytesAsync(scenario.HumanPath));
+        Assert.Empty((await aggregate.ReadAsync()).Entries);
+    }
+
+    [Fact]
+    public async Task Inspection_sees_unconsolidated_attempts_without_creating_or_cleaning_files()
+    {
+        var aggregate = await CreateAsync();
+        var missing = await aggregate.InspectScenarioAsync(2);
+        Assert.Empty(missing.Snapshot.Entries);
+        Assert.False(Directory.Exists(Path.Combine(aggregate.DirectoryPath, ".scenarios")));
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.WriteLogSectionAsync("target-1", new { Status = "Started" });
+        await scenario.PublishCaseAsync(Entry(1));
+        var before = Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories)
+            .ToDictionary(path => path, File.ReadAllBytes);
+        var inspection = await aggregate.InspectScenarioAsync(1);
+        Assert.Single(inspection.Snapshot.Entries);
+        Assert.Equal("Started", inspection.ReadLogSection<System.Text.Json.JsonElement>("target-1").GetProperty("Status").GetString());
+        Assert.Equal(before.Keys.Order(), Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories).Order());
+        foreach (var item in before) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+    }
+
+    [Fact]
+    public async Task Inspection_projects_pending_publication_without_recovering_it()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        using (var held = new FileStream(scenario.HumanPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            Assert.NotNull(await Record.ExceptionAsync(() => scenario.PublishCaseWithEvidenceAsync(Entry(1), new { Proof = "saved" })));
+        var before = Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories)
+            .ToDictionary(path => path, File.ReadAllBytes);
+        var inspection = await aggregate.InspectScenarioAsync(1);
+        Assert.Single(inspection.Snapshot.Entries);
+        Assert.Equal("saved", inspection.ReadLogSection<System.Text.Json.JsonElement>(EvaluationTestRun.CaseEvidenceKey(JudgeType.Human, 1)).GetProperty("Proof").GetString());
+        foreach (var item in before) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+        Assert.Equal(before.Keys.Order(), Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories).Order());
+    }
+
+    [Fact]
+    public async Task Inspection_rejects_changed_ownership_after_consolidation()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.PublishCaseAsync(Entry(1));
+        using (var held = new FileStream(scenario.LlmPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            Assert.NotNull(await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1)));
+        var path = Path.GetDirectoryName(scenario.DirectoryPath)! + ".owner.json";
+        var owner = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        owner["BaseSections"]!["target-1"] = new string('A', 64);
+        await File.WriteAllTextAsync(path, owner.ToJsonString());
+        var before = await File.ReadAllBytesAsync(path);
+        await Assert.ThrowsAsync<InvalidDataException>(() => aggregate.InspectScenarioAsync(1));
+        Assert.Equal(before, await File.ReadAllBytesAsync(path));
+    }
+
+    [Fact]
+    public async Task Isolated_cases_do_not_write_the_aggregate_or_each_other()
+    {
+        var aggregate = await CreateAsync();
+        var before = await File.ReadAllBytesAsync(aggregate.LogPath);
+        var first = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        var second = await aggregate.OpenScenarioAsync(2, ["target-2"]);
+        await first.WriteLogSectionAsync("target-1", new { Status = "Started" });
+        await first.PublishCaseAsync(Entry(1));
+        Assert.Empty((await second.ReadAsync()).Entries);
+        Assert.Empty((await aggregate.ReadAsync()).Entries);
+        Assert.Equal(before, await File.ReadAllBytesAsync(aggregate.LogPath));
+        Assert.NotEqual(first.LogPath, second.LogPath);
+    }
+
+    [Fact]
+    public async Task Consolidation_preserves_results_and_attempt_state_before_cleaning_owned_files()
+    {
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.WriteLogSectionAsync("target-1", new { Status = "Failed" });
+        await scenario.PublishCaseAsync(Entry(1));
+        await aggregate.ConsolidateScenarioAsync(1);
+        Assert.Single((await aggregate.ReadAsync()).Entries);
+        var phase = await aggregate.ReadLogSectionAsync<System.Text.Json.JsonElement>("target-1");
+        Assert.Equal("Failed", phase.GetProperty("Status").GetString());
+        Assert.False(File.Exists(scenario.LogPath));
+        Assert.False(File.Exists(scenario.HumanPath));
+        var resumed = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        Assert.Single((await resumed.ReadAsync()).Entries);
+        Assert.Equal("Failed", (await resumed.ReadLogSectionAsync<System.Text.Json.JsonElement>("target-1")).GetProperty("Status").GetString());
+    }
+}

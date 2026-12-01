@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace ProjectTimeline.Evaluation;
 
 /// <summary>A frozen corpus and independently published role sources. Comparison is a recoverable projection.</summary>
-public sealed class EvaluationTestRun
+public sealed partial class EvaluationTestRun
 {
     /// <summary>The format marker expected in the run log.</summary>
     private const string Format = "evaluation-test-v1";
@@ -236,6 +236,8 @@ public sealed class EvaluationTestRun
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        if (scenarioNumber is { } number && entry.Number != number)
+            throw new InvalidDataException("A scenario cannot publish another scenario's result.");
         if (entry.Correction != null || (entry.JudgeType == JudgeType.Human && entry.Rating != null))
             throw new ArgumentException("Publish responses without human annotations; use annotation edits for ratings/corrections.", nameof(entry));
 
@@ -311,6 +313,8 @@ public sealed class EvaluationTestRun
     public async Task WriteLogSectionAsync<T>(string name, T value, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name) ||
+            (scenarioPhaseKeys != null && !scenarioPhaseKeys.Contains(name, StringComparer.Ordinal)) ||
+            name.StartsWith("Scenario:", StringComparison.Ordinal) ||
             name.StartsWith("Case:", StringComparison.Ordinal) ||
             name is "Format" or "TestId" or "Suite" or "CreatedUtc" or "Corpora" or "HumanSha256" or "LlmSha256" or "Pending")
             throw new ArgumentException("A non-metadata log section name is required.", nameof(name));
@@ -330,7 +334,7 @@ public sealed class EvaluationTestRun
     }
 
     /// <summary>Validates the log format, suite, and frozen corpus hashes before recovering role sources.</summary>
-    private async Task<JsonObject> ValidateMetadataAsync(CancellationToken ct)
+    private async Task<JsonObject> ValidateMetadataAsync(CancellationToken ct, bool recover = true)
     {
         EnsureOrdinaryPath(CsvPath);
         EnsureOrdinaryPath(LogPath);
@@ -348,7 +352,7 @@ public sealed class EvaluationTestRun
                 throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
         foreach (var name in CorpusFiles.Values)
         {
-            var frozen = Path.Combine(Path.GetDirectoryName(DirectoryPath)!, name);
+            var frozen = Path.Combine(Path.GetDirectoryName(CsvPath)!, name);
             EnsureOrdinaryPath(frozen);
             if (File.Exists(frozen) && !corpora.ContainsKey(name))
                 throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
@@ -357,13 +361,15 @@ public sealed class EvaluationTestRun
         {
             if (!CorpusFiles.Values.Contains(item.Key))
                 throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
-            var frozen = Path.Combine(Path.GetDirectoryName(DirectoryPath)!, item.Key);
+            var frozen = Path.Combine(Path.GetDirectoryName(CsvPath)!, item.Key);
             EnsureOrdinaryPath(frozen);
             if (!File.Exists(frozen) || item.Value?.GetValue<string>() != Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(frozen, ct))))
                 throw new InvalidDataException("Frozen CSV changed; no results were replaced.");
         }
 
-        await RecoverSourcesAsync(log, ct);
+        await RecoverSourcesAsync(log, ct, recover);
+        if (scenarioNumber != null)
+            await ReadRoleAsyncForScenario(ct);
         return log;
     }
 
@@ -401,12 +407,23 @@ public sealed class EvaluationTestRun
     }
 
     /// <summary>Checks the managed paths and acquires the single sidecar lock shared by the suite's files.</summary>
-    private Task<FileStream> LockAsync(CancellationToken ct)
+    private async Task<FileStream> LockAsync(CancellationToken ct)
     {
         foreach (var path in new[] { DirectoryPath, HumanPath, LlmPath, ComparisonPath, LogPath, ComparisonPath + ".lock" })
             EnsureOrdinaryPath(path);
 
-        return EvaluationFileStore.AcquirePathLockAsync(ComparisonPath, ct);
+        await ValidateScenarioHandleAsync(ct);
+        var held = await EvaluationFileStore.AcquirePathLockAsync(ComparisonPath, ct);
+        try
+        {
+            await ValidateScenarioHandleAsync(ct);
+            return held;
+        }
+        catch
+        {
+            await held.DisposeAsync();
+            throw;
+        }
     }
 
     /// <summary>Checks replay equality for the same case and role, excluding timestamps and later annotations.</summary>
@@ -503,7 +520,7 @@ public sealed class EvaluationTestRun
     }
 
     /// <summary>Verifies the authoritative sources and completes a valid pending update, if present.</summary>
-    private async Task RecoverSourcesAsync(JsonObject log, CancellationToken ct)
+    private async Task RecoverSourcesAsync(JsonObject log, CancellationToken ct, bool apply = true)
     {
         var pending = log["Pending"] as JsonObject;
         var pendingFile = pending?["File"]?.GetValue<string>();
@@ -541,6 +558,8 @@ public sealed class EvaluationTestRun
                 throw new InvalidDataException("Invalid or conflicting case evidence publication.");
             log[evidenceKey] = pending["Evidence"]!.DeepClone();
         }
+
+        if (!apply) return;
 
         // Keep the on-disk intent until the role file has been published and the log can record the new hash.
         var target = pendingFile == "human.jsonl" ? HumanPath : LlmPath;
