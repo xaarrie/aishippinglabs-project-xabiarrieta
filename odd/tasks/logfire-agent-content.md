@@ -16,7 +16,7 @@ T3 | S1 | independent verifier + parent | done: independent26passed/static reche
 
 T4 | S1-S2 | parent with read-only exploration and bounded verification | done: single capture+judge0/download0;13linked spans, system/input/output content present; no actual tool calls | commit e102bd0
 
-T5 | S1,S3 | parent with explorer and safety verification | done: live2model turns/1tool; downloaded6linked spans with prompts, tool identity/arguments/result and final response | commit pending
+T5 | S1,S3 | parent with explorer and safety verification | done: live2model turns/1tool; downloaded6linked spans with prompts, tool identity/arguments/result and final response | commit 8fc167c
 
 ## Log
 L1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a las tools, las respuestas de las tools y las respuestas de la sesion"
