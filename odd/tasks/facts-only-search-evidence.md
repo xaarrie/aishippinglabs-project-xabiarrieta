@@ -13,15 +13,20 @@ S5: "Ejecutar solo los casos 19–50" — selected run_remaining_32: one new inv
 
 S6: "continua" — approval of the proposed sanitized structured publication diagnostic (phase, operation, code) and offline synthetic failure tests; no historical changes or paid calls.
 
+S7: "Ejecutar solo los casos 25–50" — selected run_25_50_once: one paid invocation of these26 cases in a fresh root, no retries, historical data untouched. No recovery of18/24 or replay1–24.
+
 ## Tasks
 T1 | S1-S3 | parent | done: standalone fact-only projection/ledger and answer admission, regression tests and docs | commit 32bc5a6
 T2 | S1-S3 | parent + independent verifier | done: shared-consumer differential, focused/full offline tests, privacy/contract review | commit 32bc5a6
 
-T3 | S4-S5 | parent + independent launcher verifier | blocked (both authorized invocations ended; further diagnosis requires decision): full corpus preflight, one fresh capture/judgment, pair/preservation/trace verification | commit pending
+T3 | S4-S5,S7 | parent + independent launcher verifier | blocked (all three authorized invocations exhausted; further execution/recovery requires decision): latest25–50 stopped at31,32–50 unrecorded; trace download failed | commit pending
 
 T4 | S6 | parent + independent verifier | done: preserve sanitized publication failure evidence without altering storage/recovery/exit behavior; full offline suite and independent review passed | commit e347f99
 
 ## Log
+L26: User "continua", then selected "Ejecutar solo los casos 25–50" (run_25_50_once). Authorized exactly one new paid batch in fresh root without retries; historical evaluations remain immutable. Cases25–50 have no stored results; this does not prove absence of earlier provider calls. No publication recovery18/24 authorized. Explorer mx4rvfp4-4m-3ork maps offline preparation only.
+L27: Prior scratch read denied to explorer; no retry/bypass. Repository-only map mx4rwvxg-4n-2yeu used to author new offline preparer. Job145 exit0: production parser confirms exact26 original25–50 with all fields equal, public search validation passed; unchanged two companion CSVs, four candidate DLL hashes matched,380 existing evaluation files hashed. Fresh root Evaluations/facts-only-final26-20261201-151147, runId search-final26. Launcher differs from reviewed source only in run/service IDs. Job146 starts exactlyONE authorized invocation with extra parent CreateNew marker; no retry. Results pending.
+L28: Job146 exit2: AccessDenied/HumanPublication/AtomicReplace/NativeCode5. Seven captures25–31: sixCompleted,29Failed ResponseSchema/Model. Five identical Human-unrated pairs25/26/27/28/30:4Good/1Bad;31Human-only, Pending present, Human hash mismatches stored hash while LLM hash matches.32–50 unrecorded. All380 historical hashes unchanged. This establishes denied atomic replacement during Human publication, not which filesystem actor or permission caused denial. No recovery/replay. Job147 trace download exit2 with generic configuration/access/output failure; no exception details available, no retry. Trace ID bd9a45455baaee31587c3ccbc142844b; local trace unavailable. Safe summary final26-result.json. Full evaluation remains incomplete.
 L1: User: "pero en mi opinion no es necesaria una tool para recuperar la entrada, hay que construir los hechos solo con los facts porque una entrada puede tener cosas que sean invalidas"
 L2: User: "de momento no haria la parte de evitar repetir facts entre busquedas"
 L3: User: "adelante". Approved preceding proposal: facts accepted/current/accessible only; no entry title/content to model; reference retained as provenance; repeated facts remain; insufficient evidence if facts do not suffice; no increased limits. No live rerun authorization.

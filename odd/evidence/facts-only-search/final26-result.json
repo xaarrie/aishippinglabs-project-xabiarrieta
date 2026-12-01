@@ -1,0 +1,120 @@
+{
+  "root": "Evaluations\\facts-only-final26-20261201-151147",
+  "invocation": {
+    "runId": "search-final26",
+    "service": "ProjectTimeline.JudgeTestRunner.facts-only-final26",
+    "traceId": "bd9a45455baaee31587c3ccbc142844b",
+    "region": "eu",
+    "started": "2026-12-01T14:12:34.7285906+00:00",
+    "completed": "2026-12-01T14:13:45.115133+00:00",
+    "exit": 2,
+    "failureDiagnostic": {
+      "Category": "AccessDenied",
+      "Phase": "HumanPublication",
+      "Operation": "AtomicReplace",
+      "NativeCode": 5
+    }
+  },
+  "captures": {
+    "25": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "26": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "27": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "28": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "29": {
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "ExecutionStage": "Model",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": null
+          },
+          {
+            "Category": "StructuredResponse",
+            "ExceptionType": "TimelineFactProviderException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "ResponseSchema"
+          }
+        ]
+      }
+    },
+    "30": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "31": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    }
+  },
+  "missingCaptureIds": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "pairIds": [
+    25,
+    26,
+    27,
+    28,
+    30
+  ],
+  "humanOnlyIds": [
+    31
+  ],
+  "llmRatings": {
+    "Good": 4,
+    "Bad": 1
+  },
+  "pairsEqual": true,
+  "humanUnrated": true,
+  "pending": true,
+  "roleHashMatches": {
+    "human": false,
+    "llm": true
+  },
+  "historicalFilesUnchanged": 380
+}
