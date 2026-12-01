@@ -35,6 +35,326 @@ public sealed class SearchTestRunTests
         public void Dispose() => Directory.Delete(Root, true);
     }
 
+    /// <summary>Cancellation leaves the started attempt isolated and prevents paid replay.</summary>
+    [Fact]
+    public async Task Cancellation_retains_isolated_started_capture_without_replay()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "cancel-isolation", "search");
+        using var cancellation = new CancellationTokenSource();
+        var calls = 0;
+        Task<TimelineFactInformationResponse> Capture(EvaluationScenario _, CancellationToken token)
+        {
+            calls++;
+            cancellation.Cancel();
+            throw new OperationCanceledException(token);
+        }
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => SearchManagedRunner.RunAsync(run, JudgeType.Human,
+            Capture, (_, _) => throw new Exception("No judge"), cancellation.Token));
+        Assert.Null(await run.ReadLogSectionAsync<System.Text.Json.JsonElement?>("search-target-1"));
+        var inspected = await run.InspectScenarioAsync(1);
+        Assert.Equal("Started", inspected.ReadLogSection<System.Text.Json.JsonElement>("search-target-1").GetProperty("Status").GetString());
+        Assert.Empty(inspected.Snapshot.Entries);
+        var resumed = await SearchManagedRunner.RunAsync(run, JudgeType.Human, Capture, (_, _) => throw new Exception("No judge"));
+        Assert.Equal(2, resumed.ExitCode);
+        Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(resumed.Failures).Code);
+        Assert.Equal(1, calls);
+    }
+
+    /// <summary>Rejects mismatched child ownership before consulting credentials or calling providers.</summary>
+    [Fact]
+    public async Task Preflight_rejects_incomplete_child_phase_ownership_without_mutation()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "bad-ownership", "search");
+        var scope = new SearchManagedScope(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        await run.WriteLogSectionAsync("search-scope", scope);
+        var child = await run.OpenScenarioAsync(1, ["search-target-1"]);
+        var before = await File.ReadAllTextAsync(child.LogPath);
+        var reads = 0;
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var exit = await SearchJudgeConsole.RunAsync(["--test-id", "bad-ownership", "--evaluations-root", fixture.Root,
+            "--actor-id", scope.ActorId.ToString(), "--timeline-id", scope.TimelineId.ToString(), "--expected-project-id", scope.ProjectId.ToString()],
+            output, error, () => { reads++; return null; });
+        Assert.Equal(2, exit);
+        Assert.Equal(0, reads);
+        Assert.Equal("", output.ToString());
+        Assert.Equal("Input/output or execution failed; inspect any reserved reports. No exception details are logged." + Environment.NewLine, error.ToString());
+        Assert.Equal(before, await File.ReadAllTextAsync(child.LogPath));
+        Assert.Empty((await run.InspectScenarioAsync(1)).Snapshot.Entries);
+    }
+
+    /// <summary>Rejects divergent aggregate and child capture provenance before any provider call.</summary>
+    [Fact]
+    public async Task Preflight_rejects_divergent_aggregate_and_child_before_calls()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "divergent", "search");
+        var child = await run.OpenScenarioAsync(1, ["search-target-1", "search-Human-1-capture", "search-LLM-1-capture", "search-LLM-1-judge"]);
+        await child.WriteLogSectionAsync("search-target-1", new { Status = "Completed", Response = Answer(1) });
+        await run.WriteLogSectionAsync("search-target-1", new { Status = "Completed", Response = Answer(2) });
+        var before = await File.ReadAllBytesAsync(child.LogPath);
+        var aggregateBefore = await File.ReadAllBytesAsync(run.LogPath);
+        var humanBefore = await File.ReadAllBytesAsync(child.HumanPath);
+        var llmBefore = await File.ReadAllBytesAsync(child.LlmPath);
+        var calls = 0;
+        await Assert.ThrowsAsync<EvaluationConcurrencyException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, _) => { calls++; return Task.FromResult(Answer(1)); },
+            (_, _) => { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+        Assert.Equal(0, calls);
+        Assert.Equal(before, await File.ReadAllBytesAsync(child.LogPath));
+        Assert.Equal(aggregateBefore, await File.ReadAllBytesAsync(run.LogPath));
+        Assert.Equal(humanBefore, await File.ReadAllBytesAsync(child.HumanPath));
+        Assert.Equal(llmBefore, await File.ReadAllBytesAsync(child.LlmPath));
+    }
+
+    /// <summary>Runs all local work before a held aggregate prevents consolidation, then resumes without replay.</summary>
+    [Fact]
+    public async Task Held_aggregate_preserves_both_cases_and_resume_does_not_replay()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "held-aggregate", "search");
+        FileStream? held = null;
+        var calls = 0;
+        try
+        {
+            var first = await SearchManagedRunner.RunAsync(run, JudgeType.Human, (row, _) =>
+            {
+                calls++;
+                if (row.Number == 2) held = new FileStream(run.LogPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                return Task.FromResult(Answer(row.Number));
+            }, (_, _) => throw new Exception("No judge"));
+            Assert.Equal(2, first.ExitCode);
+            Assert.Equal(2, calls);
+            Assert.Contains(first.Failures, f => f.Code == "ConsolidationFailed");
+        }
+        finally { held?.Dispose(); }
+        Assert.Empty((await run.ReadAsync()).Entries);
+        Assert.Single((await run.InspectScenarioAsync(1)).Snapshot.Entries);
+        Assert.Single((await run.InspectScenarioAsync(2)).Snapshot.Entries);
+        var second = await SearchManagedRunner.RunAsync(run, JudgeType.Human,
+            (_, _) => throw new Exception("No replay"), (_, _) => throw new Exception("No judge"));
+        Assert.Equal(0, second.ExitCode);
+        Assert.Equal(2, (await run.ReadAsync()).Entries.Count);
+        Assert.Null((await run.InspectScenarioAsync(1)).PhaseKeys);
+        Assert.Null((await run.InspectScenarioAsync(2)).PhaseKeys);
+        Assert.Equal(2, calls);
+    }
+
+    /// <summary>Rejects a later invalid saved Human response before any earlier paid work.</summary>
+    [Fact]
+    public async Task Preflight_validates_all_saved_human_payloads_before_calls()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "invalid-human", "search");
+        await run.PublishCaseAsync(EvaluationEntry.FromText(DateTimeOffset.UtcNow, 2, "What changed?", "search", "normal", JudgeType.Human, "legacy text"));
+        var before = await File.ReadAllTextAsync(run.LogPath);
+        var calls = 0;
+        await Assert.ThrowsAsync<ComparisonJudgeException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, _) => { calls++; return Task.FromResult(Answer(1)); },
+            (_, _) => { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+        Assert.Equal(0, calls);
+        Assert.Equal(before, await File.ReadAllTextAsync(run.LogPath));
+        Assert.Single((await run.InspectScenarioAsync(2)).Snapshot.Entries);
+        Assert.Empty((await run.InspectScenarioAsync(1)).Snapshot.Entries);
+    }
+
+    /// <summary>Rejects a cleared aggregate phase that conflicts with the child's original baseline.</summary>
+    [Fact]
+    public async Task Preflight_rejects_cleared_aggregate_phase_before_calls()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "cleared-phase", "search");
+        await run.WriteLogSectionAsync("search-target-1", new { Status = "Completed", Response = Answer(1) });
+        var child = await run.OpenScenarioAsync(1, ["search-target-1", "search-Human-1-capture", "search-LLM-1-capture", "search-LLM-1-judge"]);
+        await run.WriteLogSectionAsync<object?>("search-target-1", null);
+        var before = await File.ReadAllBytesAsync(child.LogPath);
+        var aggregateBefore = await File.ReadAllBytesAsync(run.LogPath);
+        var humanBefore = await File.ReadAllBytesAsync(child.HumanPath);
+        var llmBefore = await File.ReadAllBytesAsync(child.LlmPath);
+        var calls = 0;
+        await Assert.ThrowsAsync<EvaluationConcurrencyException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, _) => { calls++; return Task.FromResult(Answer(1)); },
+            (_, _) => { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+        Assert.Equal(0, calls);
+        Assert.Equal(before, await File.ReadAllBytesAsync(child.LogPath));
+        Assert.Equal(aggregateBefore, await File.ReadAllBytesAsync(run.LogPath));
+        Assert.Equal(humanBefore, await File.ReadAllBytesAsync(child.HumanPath));
+        Assert.Equal(llmBefore, await File.ReadAllBytesAsync(child.LlmPath));
+    }
+
+    /// <summary>Rejects mismatched published role context before any other case is attempted.</summary>
+    [Fact]
+    public async Task Preflight_rejects_mismatched_role_context_before_calls()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "bad-pair", "search");
+        await run.PublishCaseAsync(EvaluationEntry.FromResponse(DateTimeOffset.UtcNow, 2, "What changed?", "search", "normal", JudgeType.Human, Answer(2)));
+        var response = System.Text.Json.JsonSerializer.SerializeToElement(Answer(2));
+        await run.PublishCaseAsync(new EvaluationEntry(DateTimeOffset.UtcNow, 2, "What changed?", "OTHER", "normal",
+            EvaluationRating.Good, null, "Grounded", JudgeType.LLM, response));
+        var beforeLog = await File.ReadAllBytesAsync(run.LogPath);
+        var beforeHuman = await File.ReadAllBytesAsync(run.HumanPath);
+        var beforeLlm = await File.ReadAllBytesAsync(run.LlmPath);
+        var calls = 0;
+        await Assert.ThrowsAsync<InvalidDataException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, _) => { calls++; return Task.FromResult(Answer(1)); },
+            (_, _) => { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+        Assert.Equal(0, calls);
+        Assert.Equal(beforeLog, await File.ReadAllBytesAsync(run.LogPath));
+        Assert.Equal(beforeHuman, await File.ReadAllBytesAsync(run.HumanPath));
+        Assert.Equal(beforeLlm, await File.ReadAllBytesAsync(run.LlmPath));
+    }
+
+    /// <summary>A saved judgment cannot be paired with a different durable capture.</summary>
+    [Fact]
+    public async Task Preflight_rejects_llm_response_diverging_from_capture()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "bad-llm-capture", "search");
+        await run.WriteLogSectionAsync("search-target-1", new { Status = "Completed", Response = Answer(1) });
+        var entry = new EvaluationEntry(DateTimeOffset.UtcNow, 1, "Who owns this?", "search", "normal", EvaluationRating.Good,
+            null, "Grounded", JudgeType.LLM, System.Text.Json.JsonSerializer.SerializeToElement(Answer(2)));
+        await run.PublishCaseAsync(entry);
+        var beforeLog = await File.ReadAllBytesAsync(run.LogPath);
+        var beforeLlm = await File.ReadAllBytesAsync(run.LlmPath);
+        var calls = 0;
+        await Assert.ThrowsAsync<InvalidDataException>(() => SearchManagedRunner.RunAsync(run, JudgeType.Human,
+            (_, _) => { calls++; return Task.FromResult(Answer(1)); },
+            (_, _) => { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+        Assert.Equal(0, calls);
+        Assert.Equal(beforeLog, await File.ReadAllBytesAsync(run.LogPath));
+        Assert.Equal(beforeLlm, await File.ReadAllBytesAsync(run.LlmPath));
+        Assert.Null((await run.InspectScenarioAsync(1)).PhaseKeys);
+    }
+
+    /// <summary>Path swaps remain fatal during local writes and deferred consolidation.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Scenario_path_guard_stops_execution_without_deleting_owned_data(bool duringConsolidation)
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "path-guard", "search");
+        var childPath = Path.Combine(run.DirectoryPath, ".scenarios", "1", "search");
+        var target = Path.Combine(fixture.Root, "detached-child");
+        var calls = new List<int>();
+        byte[]? savedLog = null;
+        byte[]? savedHuman = null;
+        var linked = false;
+        try
+        {
+            var error = await Assert.ThrowsAsync<IOException>(() => SearchManagedRunner.RunAsync(run, JudgeType.Human,
+                async (row, _) =>
+                {
+                    calls.Add(row.Number);
+                    if (row.Number == (duringConsolidation ? 2 : 1))
+                    {
+                        Directory.Move(childPath, target);
+                        savedLog = await File.ReadAllBytesAsync(Path.Combine(target, "run.log.json"));
+                        savedHuman = await File.ReadAllBytesAsync(Path.Combine(target, "human.jsonl"));
+                        if (OperatingSystem.IsWindows())
+                        {
+                            using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{childPath}\" \"{target}\"")
+                                { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+                            var stdout = await process.StandardOutput.ReadToEndAsync();
+                            var stderr = await process.StandardError.ReadToEndAsync();
+                            await process.WaitForExitAsync();
+                            Assert.True(process.ExitCode == 0, stdout + stderr);
+                        }
+                        else Directory.CreateSymbolicLink(childPath, target);
+                        linked = true;
+                    }
+                    return Answer(row.Number);
+                }, (_, _) => throw new Exception("No judge")));
+            Assert.True(EvaluationTestRun.IsPathGuardFailure(error));
+            Assert.Equal(duringConsolidation ? new[] { 1, 2 } : new[] { 1 }, calls);
+            Assert.Equal(savedLog, await File.ReadAllBytesAsync(Path.Combine(target, "run.log.json")));
+            Assert.Equal(savedHuman, await File.ReadAllBytesAsync(Path.Combine(target, "human.jsonl")));
+            Assert.True(File.Exists(Path.Combine(run.DirectoryPath, ".scenarios", "1.owner.json")));
+            Assert.Empty((await run.ReadAsync()).Entries);
+            if (duringConsolidation)
+                Assert.Single((await run.InspectScenarioAsync(2)).Snapshot.Entries);
+        }
+        finally
+        {
+            if (linked) Directory.Delete(childPath);
+        }
+    }
+
+    /// <summary>A case-local persistence failure does not block the next case or authorize replay.</summary>
+    [Fact]
+    public async Task Case_log_failure_continues_and_retains_started_attempt()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "case-io", "search");
+        FileStream? held = null;
+        var calls = new List<int>();
+        try
+        {
+            var result = await SearchManagedRunner.RunAsync(run, JudgeType.Human, (row, _) =>
+            {
+                calls.Add(row.Number);
+                if (row.Number == 1)
+                    held = new FileStream(Path.Combine(run.DirectoryPath, ".scenarios", "1", "search", "run.log.json"),
+                        FileMode.Open, FileAccess.Read, FileShare.Read);
+                return Task.FromResult(Answer(row.Number));
+            }, (_, _) => throw new Exception("No judge"));
+            Assert.Equal(2, result.ExitCode);
+            Assert.Equal(new[] { 1, 2 }, calls);
+            Assert.Contains(result.Failures, f => f.Number == 1 && f.Code == "CaseStorageFailed");
+        }
+        finally { held?.Dispose(); }
+        Assert.Equal("Started", (await run.InspectScenarioAsync(1)).ReadLogSection<System.Text.Json.JsonElement>("search-target-1").GetProperty("Status").GetString());
+        Assert.Equal(2, Assert.Single((await run.ReadAsync()).Entries).Number);
+        var retry = await SearchManagedRunner.RunAsync(run, JudgeType.Human,
+            (_, _) => throw new Exception("No replay"), (_, _) => throw new Exception("No judge"));
+        Assert.Equal(2, retry.ExitCode);
+        Assert.Equal("PreviousAttemptRequiresNewTestId", Assert.Single(retry.Failures).Code);
+        Assert.Equal(new[] { 1, 2 }, calls);
+    }
+
+    /// <summary>Integrity failures are fatal and never become provider diagnostics or later calls.</summary>
+    [Fact]
+    public async Task Capture_integrity_failure_is_fatal_without_following_calls()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "integrity", "search");
+        var calls = 0;
+        await Assert.ThrowsAsync<InvalidDataException>(() => SearchManagedRunner.RunAsync(run, JudgeType.Human,
+            (_, _) => { calls++; throw new InvalidDataException("PRIVATE"); }, (_, _) => throw new Exception("No judge")));
+        Assert.Equal(1, calls);
+        var state = await run.InspectScenarioAsync(1);
+        var phase = state.ReadLogSection<System.Text.Json.JsonElement>("search-target-1");
+        Assert.Equal("Started", phase.GetProperty("Status").GetString());
+        Assert.False(phase.TryGetProperty("FailureDiagnostic", out _));
+        Assert.Empty(state.Snapshot.Entries);
+        Assert.Null((await run.InspectScenarioAsync(2)).PhaseKeys);
+    }
+
     /// <summary>Reports a safe filesystem failure code without exposing the configured path.</summary>
     [Fact]
     public async Task Managed_filesystem_failure_reports_safe_diagnostics_without_private_path()
@@ -224,7 +544,7 @@ public sealed class SearchTestRunTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
             (_, ct) => { cancellation.Cancel(); ct.ThrowIfCancellationRequested(); return Task.FromResult(Answer(1)); },
             (_, _) => throw new Exception("Judge must not run"), cancellation.Token));
-        var phase = await run.ReadLogSectionAsync<System.Text.Json.JsonElement>("search-target-1");
+        var phase = (await run.InspectScenarioAsync(1)).ReadLogSection<System.Text.Json.JsonElement>("search-target-1");
         Assert.Equal("Started", phase.GetProperty("Status").GetString());
         Assert.False(phase.TryGetProperty("FailureDiagnostic", out _));
         Assert.Empty((await run.ReadAsync()).Entries);
@@ -263,30 +583,36 @@ public sealed class SearchTestRunTests
                 if (stopped.GetTagItem("judge.phase") as string == (llm ? "judge" : "capture"))
                 {
                     injected++;
-                    Block(llm ? run.LlmPath : run.HumanPath);
+                    Block(Path.Combine(run.DirectoryPath, ".scenarios", "1", "search", llm ? "llm.jsonl" : "human.jsonl"));
                 }
                 SearchExecutionFailureDiagnostic.Observe(stopped, diagnostics.Add);
             }
         };
         ActivitySource.AddActivityListener(listener);
         void Block(string path) { File.Delete(path); Directory.CreateDirectory(path); }
-        var error = await Assert.ThrowsAnyAsync<Exception>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+        var result = await SearchManagedRunner.RunAsync(run, JudgeType.LLM,
             (_, _) => { captures++; return Task.FromResult(Answer(1)); },
-            (_, _) => { judgments++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
+            (_, _) => { judgments++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); });
         Assert.Equal(1, injected);
-        Assert.True(error is IOException or UnauthorizedAccessException);
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains(result.Failures, failure => failure.Code == "CaseStorageFailed");
         SearchExecutionFailureDiagnostic.Observe(activity, diagnostics.Add);
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal(phase, diagnostic.Phase);
+        var blockedPath = Path.Combine(run.DirectoryPath, ".scenarios", "1", "search", llm ? "llm.jsonl" : "human.jsonl");
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => File.ReadAllBytesAsync(blockedPath));
+        Assert.True(error is IOException or UnauthorizedAccessException);
         Assert.Equal(error.HResult & 0xffff, diagnostic.NativeCode);
         Assert.Equal(1, captures);
         Assert.Equal(llm ? 1 : 0, judgments);
-        using var log = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(run.LogPath));
+        var childDirectory = Path.Combine(run.DirectoryPath, ".scenarios", "1", "search");
+        using var log = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(childDirectory, "run.log.json")));
         Assert.Equal("Completed", log.RootElement.GetProperty("search-target-1").GetProperty("Status").GetString());
         if (llm)
             Assert.Equal("Completed", log.RootElement.GetProperty("search-LLM-1-judge").GetProperty("Status").GetString());
         Assert.False(log.RootElement.TryGetProperty("Pending", out _));
-        Assert.True(Directory.Exists(llm ? run.LlmPath : run.HumanPath));
+        Assert.True(Directory.Exists(Path.Combine(childDirectory, llm ? "llm.jsonl" : "human.jsonl")));
+        Assert.Empty((await run.ReadAsync()).Entries);
     }
 
 
@@ -309,7 +635,9 @@ public sealed class SearchTestRunTests
         // Check durability from the next callback, not just from the end of the run.
         async Task<TimelineFactInformationResponse> Capture(EvaluationScenario scenario, CancellationToken ct)
         {
-            Assert.Equal(captures, (await run.ReadAsync(ct)).Entries.Count(e => e.JudgeType == role));
+            Assert.Empty((await run.ReadAsync(ct)).Entries);
+            foreach (var previous in definitions.Take(captures))
+                Assert.Contains((await run.InspectScenarioAsync(previous.Number, ct)).Snapshot.Entries, e => e.JudgeType == role);
             captures++;
             return Answer(scenario.Number);
         }
@@ -378,6 +706,32 @@ public sealed class SearchTestRunTests
         Assert.Equal(1, captures);
         Assert.Equal(1, judgments);
         Assert.Equal(rated.Version, (await run.ReadAsync()).Version);
+    }
+
+    /// <summary>Legacy Human rows are reused and their annotations survive isolated LLM consolidation.</summary>
+    [Fact]
+    public async Task Legacy_human_annotation_survives_llm_resume_without_capture()
+    {
+        using var fixture = new Fixture();
+        await File.WriteAllTextAsync(Path.Combine(fixture.Root, EvaluationTestRun.CorpusFiles["search"]),
+            "Number,Question,Category,Type\n1,Who owns this?,search,normal\n");
+        var run = await EvaluationTestRun.OpenAsync(fixture.Root, "legacy-human", "search");
+        await run.PublishCaseAsync(EvaluationEntry.FromResponse(DateTimeOffset.UtcNow, 1, "Who owns this?", "search", "normal", JudgeType.Human, Answer(1)));
+        var version = (await run.ReadAsync()).Version;
+        await new EvaluationFileStore(run.ComparisonPath).EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "Keep label"), version);
+        var judgments = 0;
+        var result = await SearchManagedRunner.RunAsync(run, JudgeType.LLM,
+            (_, _) => throw new Exception("No capture"),
+            (_, _) => { judgments++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); });
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(1, judgments);
+        var entries = (await run.ReadAsync()).Entries;
+        Assert.Equal(2, entries.Count);
+        var human = Assert.Single(entries, e => e.JudgeType == JudgeType.Human);
+        Assert.Equal(EvaluationRating.Bad, human.Rating);
+        Assert.Equal("Keep label", human.Explanation);
+        Assert.Equal(EvaluationRating.Good, Assert.Single(entries, e => e.JudgeType == JudgeType.LLM).Rating);
+        Assert.Null((await run.InspectScenarioAsync(1)).PhaseKeys);
     }
 
     /// <summary>Requires a failed shared capture to stay terminal when reopened with either other role.</summary>
