@@ -7,8 +7,8 @@ S1: "adelante" — approval of the preceding recommendation: first stage only, v
 S2: "Preparar una nueva ejecución de los fallidos" — prior planning selection; remaining regeneration/search cases are not authorized by first-stage approval.
 
 ## Tasks
-T1 | S1 | parent | done: job103 selected1/202 exactly, offline parsed/materialized both; build/check exit0 | commit pending
-T2 | S1-S2 | parent + bounded safety verifier | done: job104exit0, two Answer results/LLMGood/Humanunrated; historical49files unchanged | commit pending
+T1 | S1 | parent | done: job103 selected1/202 exactly, offline parsed/materialized both; build/check exit0 | commit 63cc8b2
+T2 | S1-S2 | parent + bounded safety verifier | done: job104exit0, two Answer results/LLMGood/Humanunrated; historical49files unchanged | commit 63cc8b2
 
 ## Log
 L1: User: "adelante". Preceding recommendation explicitly limited execution to verification 1 and202; no reattempts, no historical overwrite, Human stays manual/unrated. Financial estimate unavailable; no invented monetary cap. Defaults retained.
