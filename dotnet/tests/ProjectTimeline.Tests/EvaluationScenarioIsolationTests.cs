@@ -185,6 +185,47 @@ public sealed class EvaluationScenarioIsolationTests
     }
 
     [Fact]
+    public async Task Inspection_rejects_an_aggregate_phase_cleared_after_child_creation()
+    {
+        var aggregate = await CreateAsync();
+        await aggregate.WriteLogSectionAsync("target-1", new { Status = "Started" });
+        await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await aggregate.WriteLogSectionAsync<object?>("target-1", null);
+        var before = Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories)
+            .ToDictionary(path => path, File.ReadAllBytes);
+        await Assert.ThrowsAsync<EvaluationConcurrencyException>(() => aggregate.InspectScenarioAsync(1));
+        foreach (var item in before) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+    }
+
+    [Fact]
+    public async Task Path_guard_is_distinguishable_from_recoverable_storage_failure()
+    {
+        var aggregate = await CreateAsync();
+        var child = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        var target = child.DirectoryPath + "-target";
+        Directory.Move(child.DirectoryPath, target);
+        if (OperatingSystem.IsWindows())
+        {
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                $"/c mklink /J \"{child.DirectoryPath}\" \"{target}\"")
+                { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+            var stdout = await process.StandardOutput.ReadToEndAsync();
+            var stderr = await process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            Assert.True(process.ExitCode == 0, stdout + stderr);
+        }
+        else Directory.CreateSymbolicLink(child.DirectoryPath, target);
+        try
+        {
+            var error = await Assert.ThrowsAsync<IOException>(() => aggregate.InspectScenarioAsync(1));
+            Assert.True(EvaluationTestRun.IsPathGuardFailure(error));
+            Assert.False(EvaluationTestRun.IsPathGuardFailure(new IOException("ordinary storage failure")));
+            Assert.True(File.Exists(Path.Combine(target, "run.log.json")));
+        }
+        finally { Directory.Delete(child.DirectoryPath); }
+    }
+
+    [Fact]
     public async Task Isolated_cases_do_not_write_the_aggregate_or_each_other()
     {
         var aggregate = await CreateAsync();

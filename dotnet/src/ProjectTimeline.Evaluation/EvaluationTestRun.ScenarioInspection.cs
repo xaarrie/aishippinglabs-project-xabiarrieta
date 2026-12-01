@@ -59,6 +59,9 @@ public sealed partial class EvaluationTestRun
             throw new InvalidDataException("Scenario lock is missing.");
         await using var childHeld = await child.LockAsync(cancellationToken);
         var local = await child.ValidateMetadataAsync(cancellationToken, recover: false);
+        foreach (var key in owner.PhaseKeys)
+            if (SectionHash(aggregate[key]) != owner.BaseSections[key] && !JsonNode.DeepEquals(aggregate[key], local[key]))
+                throw new EvaluationConcurrencyException("Scenario phase changed during execution.");
         return new(await child.EffectiveScenarioSnapshotAsync(local, number, cancellationToken), local,
             Array.AsReadOnly(owner.PhaseKeys.ToArray()));
     }

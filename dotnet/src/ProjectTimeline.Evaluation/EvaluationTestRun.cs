@@ -645,6 +645,9 @@ public sealed partial class EvaluationTestRun
         }
     }
 
+    /// <summary>Identifies a fatal path guard without changing the legacy IOException contract.</summary>
+    public static bool IsPathGuardFailure(Exception exception) => exception.Data["EvaluationPathGuard"] is true;
+
     /// <summary>Rejects existing reparse points along the path, including in ancestor directories.</summary>
     private static void EnsureOrdinaryPath(string path)
     {
@@ -652,7 +655,11 @@ public sealed partial class EvaluationTestRun
         {
             if ((File.Exists(current) || Directory.Exists(current)) &&
                 (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Evaluation test paths cannot traverse symbolic links or reparse points.");
+            {
+                var error = new IOException("Evaluation test paths cannot traverse symbolic links or reparse points.");
+                error.Data["EvaluationPathGuard"] = true;
+                throw error;
+            }
         }
     }
 }
