@@ -7,8 +7,8 @@ S1: "Implementar las referencias cortas de evidencia"
 S2: "Corregir la generación de citas, conservando la validación estricta y usando pruebas sin llamadas a modelos."
 
 ## Tasks
-T1 | S1-S2 | parent inline | done: integrated canonical evaluation boundary; parent and independent332 passed, differential7 passed | commit pending
-T2 | S1-S2 | independent verifier + parent | done: independent332 passed; differential7 passed; isolated serial full6008 passed/49 skipped | commit pending
+T1 | S1-S2 | parent inline | done: integrated canonical evaluation boundary; parent and independent332 passed, differential7 passed | commit 64d7876
+T2 | S1-S2 | independent verifier + parent | done: independent332 passed; differential7 passed; isolated serial full6008 passed/49 skipped | commit 64d7876
 
 ## Log
 L1: "adelante entonces"; clarified selection: "Implementar las referencias cortas de evidencia" — "Corregir la generación de citas, conservando la validación estricta y usando pruebas sin llamadas a modelos."
