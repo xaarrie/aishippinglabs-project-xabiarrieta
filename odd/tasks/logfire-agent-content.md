@@ -7,12 +7,16 @@ S1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a la
 
 S2: "continua"; selected "Una ejecución nueva y acotada" — "Una captura y un juicio con coste de modelo, sin reintentos; después consultar su traza y comprobar el contenido."
 
+S3: "continua"; selected "Validar tools con un caso nuevo" — "Autorizar otro caso acotado con coste de modelo y herramientas de solo lectura, sin reintentos; preparar y verificar su alcance antes de ejecutarlo."
+
 ## Tasks
 T1 | S1 | parent inline | done:204 content/privacy tests passed; all requested WebApi fields and parent links already work without production edits | commit 7a4b874
 T2 | S1 | parent inline after T1 | done:452focused and37post-fix tests passed; original reflective API retained | commit 541de1f
 T3 | S1 | independent verifier + parent | done: independent26passed/static recheck clear; full6028passed/49skipped; differential14passed | commit 541de1f
 
 T4 | S1-S2 | parent with read-only exploration and bounded verification | done: single capture+judge0/download0;13linked spans, system/input/output content present; no actual tool calls | commit e102bd0
+
+T5 | S1,S3 | parent with explorer and safety verification | done: live2model turns/1tool; downloaded6linked spans with prompts, tool identity/arguments/result and final response | commit pending
 
 ## Log
 L1: "otra cosa en las trazas de logfire quiero ver los prompt, las llamadas a las tools, las respuestas de las tools y las respuestas de la sesion"
@@ -30,3 +34,9 @@ L10: User: "continua". Choice: "Una ejecución nueva y acotada" — "Una captura
 L11: Job96 offline preflight PASS: fresh root Evaluations/logfire-content-live-20261201-0905, exactly one parsed/materialized synthetic extraction case; credentials present booleans only, zero DB/network/model calls. Launcher adds explicit content=true and safe eu/us receipt metadata. Static reviewer mx4h23sn-3t-vep3 no blockers; job97 rebuild0errors. Job98 launched the ONE authorized capture+judge. Do not rerun this invocation or reuse this root after failure/uncertainty. Next step only read receipt and bounded trace download. Extraction does not establish tool-call coverage unless real tool spans exist.
 
 L12: Job98 exit0, exactly one authorized capture+judge; job99 one read-only download exit0/13records. Trace881db43c63a4b92e9fadfddc650de2f9. Structural check:13unique linked spans; nonempty system instructions2/input messages4/output messages4; synthetic Aster anchor present. Zero tool spans: live tool capture remains unexercised, offline tool-loop proof only. Raw trace retained locally at Evaluations/logfire-content-live-20261201-0905/trace.json, not committed. Exclusive invocation/attempt markers present: never rerun. No historical mutations or retries.
+
+L13: User: "continua"; choice "Validar tools con un caso nuevo" — "Autorizar otro caso acotado con coste de modelo y herramientas de solo lectura, sin reintentos; preparar y verificar su alcance antes de ejecutarlo." New authorization applies only to one fresh tool session, not rerunning T4 or historical cases. Parent explained tool-call and final answer can require two model turns. Explorer mx4k8jz5-3u-h4b7 maps synthetic-only production/native integration; no real DB or private business records. No model invocation yet for T5.
+
+L14: Explorer corrected fixture identity: EF Core InMemory, not SQLite. Standalone Probe.cs reuses production SearchEntriesAgent against one synthetic accepted fact with 2 model admissions,1tool,1fact,4000evidence characters,700output tokens per call,60s operation/65s cancellation. Job100 build0errors/offlinePASS2turns/1tool/correctanswer; no network. Static reviewer mx4kdkd7-3w-2gct found no blockers; could not inspect parent temp project due guard, no bypass and no independent runtime claim. Parent job101 launched the ONE authorized live tool session into fresh exclusively created Evaluations/logfire-tools-live-20261201-1040. Do not retry on failure or uncertainty; scope excludes real DB/historical records. Next action only inspect receipt and download trace.
+
+L15: Job101 exit0: ONE live SearchEntriesAgent session,2model turns/1search_accepted_facts tool; synthetic Nora answer verified, no production DB. Job102 one trace download exit0/6records. Trace e6e2f29f2633b5bcdca4fa7ec790d900:6unique linked spans; system/user prompts, tool name/callID/arguments, result containing synthetic claim and final Nora response all present. Raw trace retained locally in Evaluations/logfire-tools-live-20261201-1040/trace.json, not committed. No retries/history edits. Independent review was static only; parent compiled/rehearsed/executed/checked export. Invocation markers prohibit rerun.

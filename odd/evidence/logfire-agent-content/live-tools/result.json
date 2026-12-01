@@ -1,0 +1,20 @@
+{
+  "trace_id": "e6e2f29f2633b5bcdca4fa7ec790d900",
+  "spans": 6,
+  "all_parents_linked": true,
+  "model_turns": 2,
+  "tool_calls": 1,
+  "checks": {
+    "tool_name": true,
+    "tool_call_id": true,
+    "arguments": true,
+    "synthetic_tool_result": true,
+    "system_prompt": true,
+    "user_prompt": true,
+    "final_response": true
+  },
+  "live_exit": 0,
+  "download_exit": 0,
+  "production_database_used": false,
+  "retries": 0
+}
