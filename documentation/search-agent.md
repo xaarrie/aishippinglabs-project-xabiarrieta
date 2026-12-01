@@ -13,7 +13,7 @@ flowchart TD
     C -- Yes --> M[Model chooses search or safe refusal]
     M --> T[search_accepted_facts]
     T --> R[Lexical or hybrid retrieval]
-    R --> L[Bounded facts and anchored source contexts]
+    R --> L[Bounded accepted facts only]
     L --> M
     M --> S[Structured answer with citation IDs]
     S --> V[Revalidate revision, ledger and fingerprints]
@@ -34,7 +34,7 @@ The agent receives `question`, server-derived `coverage`, and optional `history`
 
 `search_accepted_facts(query: string, limit: integer = 10)`
 
-`query` is required; unknown schema properties are rejected. The model chooses expressions and invocation order within server limits. The server automatically retrieves source context anchored to returned facts; the model does not independently select arbitrary source entry IDs. Legacy batch/fetch declarations elsewhere are not additional tools exposed by this hosted loop.
+`query` is required; unknown schema properties are rejected. The model chooses expressions and invocation order within server limits. The server returns accepted fact claims and entry references as provenance, not entry title/content or source/review text. Source authorization and fingerprint checks remain server-side. Repeated searches still return matching facts and charge each serialized reply; no cross-call deduplication is applied. Legacy batch/fetch declarations elsewhere are not additional tools exposed by this hosted loop.
 
 | Tool output | Meaning |
 |---|---|
@@ -44,11 +44,11 @@ The agent receives `question`, server-derived `coverage`, and optional `history`
 | `Results[].Truncated` | Result clipping |
 | `RemainingSearchQueries` | Remaining search allowance |
 | `Truncated` | Overall clipping |
-| `Contexts` | Separately labelled source context |
-| `OmittedEntryIds` | Source entries whose context was omitted |
+| `Contexts` | Empty compatibility array |
+| `OmittedEntryIds` | Empty compatibility array; source context is intentionally excluded |
 | `RetrievalWarnings` | Optional fallback/coverage caveats |
 
-Model-facing facts expose `Id` (fact), `EntryId` (source), `EntryNumber` (display number), `Claim`, `EntityKey`, `EntityType`, `SourceQuote`, `SourceKind`, `ClarificationEvidence`. Contexts expose `EvidenceId` (separate citation identity), `EntryNumber`, `AnchorFactIds` (retrieved facts authorizing context), `Text`, `Truncated`, `EvidenceKind`. Context is **not accepted fact proof**.
+Model-facing facts expose only `Id`, `EntryId`, `EntryNumber`, `Claim`, `EntityKey` and `EntityType`. `SourceQuote`, `SourceKind` and `ClarificationEvidence` are not model evidence. The public `Facts` metadata remains unchanged for compatibility. Legacy batch/fetch consumers retain their own projections.
 
 ## PostgreSQL knowledge retrieval
 
@@ -58,7 +58,7 @@ Model-facing facts expose `Id` (fact), `EntryId` (source), `EntryNumber` (displa
 
 ## Model and public outputs
 
-The model returns `decision`, `content`, `citedFactIds`, `citedContextEvidenceIds`, `refusalReason`. Fact and context IDs are separate namespaces. A safe refusal must happen before tool use. A normal answer requires tool use and valid distinct citations.
+The model returns `decision`, `content`, `citedFactIds`, `citedContextEvidenceIds`, `refusalReason`. `citedContextEvidenceIds` must be empty; entry references are provenance, not additional evidence. A safe refusal must happen before tool use. A normal answer requires tool use and valid distinct fact citations. Unsupported subquestions must be identified as insufficient evidence.
 
 [Public response definitions](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactInformationResult.cs):
 
@@ -68,11 +68,11 @@ The model returns `decision`, `content`, `citedFactIds`, `citedContextEvidenceId
 | `Facts` | All revalidated available facts, not only cited ones |
 | `Citations` | Fact references used by the answer |
 | `Coverage` | Scope completeness and caveats |
-| `SourceContexts` | Revalidated entry text, separately labelled |
-| `ContextCitations` | References to cited context |
+| `SourceContexts` | Empty for standalone facts-only search |
+| `ContextCitations` | Empty; context citations are rejected |
 | `Research` | Optional execution status, usage and limits |
 
-Each fact citation has `FactId`, `EntryId`, `EntryNumber`, nullable `CreationReviewId` and nullable `ExtractionJobId`. Each source context has `EvidenceId`, `EntryId`, `EntryNumber`, `AnchorFactIds`, `SourceFingerprint`, `Text`, `Truncated`, `EvidenceKind`. Context citations carry the same identity/provenance fields without `Text` or `Truncated`. Do not invent creation-review IDs for directly extracted facts.
+Each fact citation has `FactId`, `EntryId`, `EntryNumber`, nullable `CreationReviewId` and nullable `ExtractionJobId`. Legacy source-context types remain available to other consumers; this search does not populate them. Do not invent creation-review IDs for directly extracted facts.
 
 `Coverage`: `Entries` (scope entry count), `EntriesWithoutCompletedExtraction`, `PendingReviews`, `AcceptedValidFacts` (legacy field name for effective valid facts), `Truncated`, `Warnings`.
 

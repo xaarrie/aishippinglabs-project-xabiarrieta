@@ -418,8 +418,8 @@ public sealed class TimelineFactBudgetDiagnosticTests
 
     [Theory]
     [InlineData(200)]
-    [InlineData(3000)]
-    public async Task Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(int limit)
+    [InlineData(300)]
+    public async Task Standalone_fact_evidence_overflow_reports_first_failed_output_measurement(int limit)
     {
         await using var f = await DiagnosticFixture.CreateAsync("alpha " + new string('x', 1800));
         using var tools = await TimelineFactInformationTools.CreateAsync(f.Db, new(f.Scope.ProjectId, f.Scope.TimelineId), f.ActorId, false,
@@ -427,14 +427,11 @@ public sealed class TimelineFactBudgetDiagnosticTests
         var fact = await f.Db.TimelineFacts.AsNoTracking().SingleAsync();
         var entry = await f.Db.TimelineEntries.AsNoTracking().SingleAsync(x => x.Id == fact.EntryId);
         var modelFact = new { fact.Id, fact.EntryId, EntryNumber = entry.EntryNumber, fact.Claim, fact.EntityKey,
-            fact.EntityType, fact.SourceQuote, fact.SourceKind, fact.ClarificationEvidence };
-        var contexts = limit == 200 ? Array.Empty<object>() : new object[] { new { EvidenceId = Guid.Empty, entry.EntryNumber,
-            AnchorFactIds = new[] { fact.Id }, Text = entry.Title + "\n" + entry.Content,
-            Truncated = false, EvidenceKind = "SeparateSourceEntryContextNotFactProof" } };
-        var expectedEnvelope = new { Status = limit == 200 ? "Partial" : "Available",
+            fact.EntityType };
+        var expectedEnvelope = new { Status = "Available",
             Results = new[] { new { Query = "alpha", Facts = new[] { modelFact }, Truncated = false } },
-            RemainingSearchQueries = (int?)null, Truncated = limit == 200, Contexts = contexts,
-            OmittedEntryIds = limit == 200 ? new[] { entry.Id } : Array.Empty<Guid>() };
+            RemainingSearchQueries = (int?)null, Truncated = false, Contexts = Array.Empty<object>(),
+            OmittedEntryIds = Array.Empty<Guid>() };
         var expectedSize = JsonSerializer.SerializeToElement(expectedEnvelope).GetRawText().Length;
         var before = JsonSerializer.Serialize(fact);
         using var activity = new Activity("test").Start();

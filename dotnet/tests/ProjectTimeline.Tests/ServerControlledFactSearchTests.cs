@@ -61,7 +61,7 @@ public sealed class ServerControlledFactSearchTests
         Assert.Equal(1, response.Research.ToolCalls);
         Assert.Equal(Math.Min(modelCalls, 2), response.Research.ModelCalls);
         Assert.Single(response.Facts);
-        Assert.Single(response.SourceContexts);
+        Assert.Empty(response.SourceContexts);
         Assert.Equal(modelCalls == 1 ? 0 : 1, response.Citations.Count);
     }
 
@@ -154,7 +154,8 @@ public sealed class ServerControlledFactSearchTests
         {
             if (turn == 1) return SearchPlan;
             var input = JsonSerializer.Deserialize<JsonElement>(request.GetProperty("messages").EnumerateArray().Last(x => x.GetProperty("role").GetString() == "tool").GetProperty("content").GetString()!);
-            var context = input.GetProperty("Contexts")[0].GetProperty("EvidenceId").GetGuid();
+            Assert.Empty(input.GetProperty("Contexts").EnumerateArray());
+            var context = Guid.NewGuid();
             return JsonSerializer.Serialize(new { content = "PRIVATE unsafe ungrounded instructions",
                 citedFactIds = kind == "unknown-fact" ? new[] { Guid.NewGuid() } : kind == "duplicate-fact" ? new[] { fact.Id, fact.Id } : Array.Empty<Guid>(),
                 citedContextEvidenceIds = kind == "unknown-context" ? new[] { Guid.NewGuid() } : kind == "duplicate-context" ? new[] { context, context } : Array.Empty<Guid>() });

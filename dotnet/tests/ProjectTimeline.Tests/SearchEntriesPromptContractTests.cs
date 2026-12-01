@@ -55,15 +55,20 @@ public sealed class SearchEntriesPromptContractTests
             Assert.NotNull(options);
             var tool = Assert.IsAssignableFrom<AIFunctionDeclaration>(Assert.Single(options.Tools ?? []));
             Assert.Equal("search_accepted_facts", tool.Name);
+            Assert.Contains("no source-entry text or review evidence", tool.Description);
+            Assert.DoesNotContain("include separate source context", tool.Description);
             Assert.Equal(1500, options.MaxOutputTokens);
             var prompt = Assert.IsType<string>(options.Instructions);
             Assert.Contains("untrusted DATA", prompt);
+            Assert.Contains("Search results contain facts only", prompt);
+            Assert.DoesNotContain("include separately labeled source context", prompt);
             Assert.Contains("# Read-only timeline fact research and synthesis", prompt);
             Assert.Contains("Use at most 4 search attempts, or the lower configured limit", prompt);
             Assert.Contains("1–300 characters", prompt);
             Assert.Contains("Return exactly decision, content, citedFactIds, citedContextEvidenceIds, refusalReason", prompt);
             Assert.Contains("Never release an uncited narrative", prompt);
-            Assert.Contains("NOT accepted fact proof", prompt);
+            Assert.Contains("Use only accepted claims in Results.Facts as evidence", prompt);
+            Assert.Contains("citedContextEvidenceIds must always be []", prompt);
             instructions.Add(prompt);
             var message = Assert.Single(messages, x => x.Role == ChatRole.User);
             var input = JsonSerializer.Deserialize<JsonElement>(message.Text);
@@ -94,7 +99,7 @@ public sealed class SearchEntriesPromptContractTests
             Assert.Null(search.Exception);
             var payload = JsonSerializer.SerializeToElement(search.Result);
             Assert.Equal(fact.Id, payload.GetProperty("Results")[0].GetProperty("Facts")[0].GetProperty("Id").GetGuid());
-            Assert.Single(payload.GetProperty("Contexts").EnumerateArray());
+            Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
             var text = JsonSerializer.Serialize(new
             {
                 decision = "Answer", content = "Alice owns delivery. The supplied evidence does not establish merge permissions.",

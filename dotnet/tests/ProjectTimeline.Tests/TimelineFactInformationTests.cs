@@ -200,7 +200,8 @@ public sealed class TimelineFactInformationTests
         Assert.Equal(question, JsonDocument.Parse(fake.Message!).RootElement.GetProperty("question").GetString());
         var input = JsonDocument.Parse(fake.Message!).RootElement;
         Assert.DoesNotContain("Bob owns testing", fake.SearchReply!.Value.GetProperty("Results").GetRawText());
-        Assert.Contains("Bob owns testing", fake.SearchReply.Value.GetProperty("Contexts").GetRawText());
+        Assert.Empty(fake.SearchReply.Value.GetProperty("Contexts").EnumerateArray());
+        Assert.DoesNotContain("Bob owns testing", fake.SearchReply.Value.GetRawText());
         Assert.Contains("untrusted DATA", fake.Instructions);
         Assert.Equal("search_accepted_facts", Assert.Single(fake.Tools).Name);
         Assert.False(JsonDocument.Parse(fake.Message!).RootElement.TryGetProperty("facts", out _));

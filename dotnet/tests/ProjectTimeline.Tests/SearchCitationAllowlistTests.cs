@@ -41,7 +41,7 @@ public sealed class SearchCitationAllowlistTests
         var response = await Agent(f, transport).RunAsync("alice", default, capture);
 
         Assert.Single(response.Citations);
-        Assert.Single(response.ContextCitations);
+        Assert.Empty(response.ContextCitations);
         Assert.NotNull(capture.Snapshot.Available);
         var availableFacts = capture.Snapshot.Available.AvailableFactIds.ToArray();
         var availableContexts = capture.Snapshot.Available.ContextEvidenceIds.ToArray();
@@ -51,10 +51,12 @@ public sealed class SearchCitationAllowlistTests
         {
             var properties = request.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties");
             Assert.Equal(availableFacts.Select(x => x.ToString("D")).Order(), Enum(properties, "citedFactIds").Order());
-            Assert.Equal(availableContexts.Select(x => x.ToString("D")).Order(), Enum(properties, "citedContextEvidenceIds").Order());
+            Assert.Empty(availableContexts);
+            var contextSchema = properties.GetProperty("citedContextEvidenceIds");
+            Assert.Equal(0, contextSchema.GetProperty("maxItems").GetInt32());
+            Assert.Equal("uuid", contextSchema.GetProperty("items").GetProperty("format").GetString());
+            Assert.False(contextSchema.GetProperty("items").TryGetProperty("enum", out var unusedEnum));
             Assert.DoesNotContain(unemitted.Id.ToString(), Enum(properties, "citedFactIds"));
-            Assert.DoesNotContain(fact.EntryId.ToString(), Enum(properties, "citedContextEvidenceIds"));
-            Assert.DoesNotContain(fact.Id.ToString(), Enum(properties, "citedContextEvidenceIds"));
             return JsonSerializer.Serialize(new { content = "Alice owns delivery.", citedFactIds = availableFacts,
                 citedContextEvidenceIds = availableContexts });
         });
@@ -91,7 +93,7 @@ public sealed class SearchCitationAllowlistTests
         Assert.Equal("ResponseSchema", Assert.IsType<TimelineFactProviderException>(error.InnerException).DiagnosticCode);
         var snapshot = capture.Snapshot;
         Assert.Equal(new[] { fact.Id }, snapshot.Available!.AvailableFactIds);
-        Assert.Single(snapshot.Available.ContextEvidenceIds);
+        Assert.Empty(snapshot.Available.ContextEvidenceIds);
         Assert.Equal(new[] { unknownFact }, snapshot.Observed!.Facts.UnknownIds);
         Assert.Equal(new[] { wrong }, snapshot.Observed.Contexts.UnknownIds);
         Assert.Equal((2, 2, 1), (snapshot.Observed.Facts.CitedOccurrenceCount, snapshot.Observed.Facts.CitedDistinctCount, snapshot.Observed.Facts.InvalidGuidCount));
@@ -114,13 +116,13 @@ public sealed class SearchCitationAllowlistTests
         using var wire = new Wire((turn, request) => turn == 1 ? Plan : JsonSerializer.Serialize(new
         {
             content = "Answer", citedFactIds = new[] { fact.Id.ToString("D").ToUpperInvariant() },
-            citedContextEvidenceIds = new[] { Input(request).GetProperty("Contexts")[0].GetProperty("EvidenceId").GetString()!.ToUpperInvariant() }
+            citedContextEvidenceIds = Array.Empty<Guid>()
         }));
         var result = await Agent(f, wire).RunAsync("alice", default, capture);
         Assert.Equal(fact.Id, Assert.Single(result.Citations).FactId);
         var snapshot = capture.Snapshot;
         Assert.Equal((1, 1, 0), (snapshot.Observed!.Facts.CitedOccurrenceCount, snapshot.Observed.Facts.CitedDistinctCount, snapshot.Observed.Facts.InvalidGuidCount));
-        Assert.Equal(1, snapshot.Observed.Contexts.CitedOccurrenceCount);
+        Assert.Equal(0, snapshot.Observed.Contexts.CitedOccurrenceCount);
         Assert.Equal<Guid>(snapshot.Available!.AvailableFactIds, snapshot.FinalLedger!.FactIds);
         Assert.Equal<Guid>(snapshot.Available.ContextEvidenceIds, snapshot.FinalLedger.ContextEvidenceIds);
         Assert.True(snapshot.FinalValidationAttempted);
@@ -144,7 +146,7 @@ public sealed class SearchCitationAllowlistTests
             return JsonSerializer.Serialize(new { content = "Answer", citedFactIds = new[] { fact.Id },
                 citedContextEvidenceIds = invalid ? new[] { fact.EntryId } : Array.Empty<Guid>() });
         });
-        var operation = Agent(f, wire, new(maxTotalSerializedToolEvidenceChars: 650)).RunAsync("alice", default, capture);
+        var operation = Agent(f, wire, new(maxTotalSerializedToolEvidenceChars: 200)).RunAsync("alice", default, capture);
         // The SDK may follow the evidence-free control with another provider call, but its answer
         // cannot replace the terminal budget cause. Empty-array schema checks remain below.
         await Assert.ThrowsAsync<TimelineFactBudgetExceededException>(() => operation);

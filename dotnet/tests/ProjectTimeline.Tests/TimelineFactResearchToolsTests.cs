@@ -47,7 +47,35 @@ public sealed class TimelineFactResearchToolsTests
         Assert.Equal("{\"Status\":\"BudgetExceeded\"}", text);
     }
 
-    /// <summary>Standalone search exposes separate context evidence anchored to an accepted fact without hidden provenance.</summary>
+    /// <summary>Standalone searches expose accepted claims and provenance only, preserving repeated replies and accounting.</summary>
+    [Fact]
+    public async Task Standalone_model_evidence_contains_only_facts_and_repeats_are_not_deduplicated()
+    {
+        await using var f = await TimelineFactReviewFixture.CreateAsync();
+        var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
+        using var tools = await Tools(f);
+        var function = S1SearchFunction(tools);
+        var first = await S1Invoke(function, "alice");
+        var second = await S1Invoke(function, "delivery");
+        foreach (var payload in new[] { first, second })
+        {
+            var wire = Assert.Single(payload.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray());
+            Assert.Equal(new[] { "Id", "EntryId", "EntryNumber", "Claim", "EntityKey", "EntityType" },
+                wire.EnumerateObject().Select(x => x.Name));
+            Assert.Equal(fact.Id, wire.GetProperty("Id").GetGuid());
+            Assert.Equal(f.Entry.Id, wire.GetProperty("EntryId").GetGuid());
+            Assert.Equal("Alice owns delivery.", wire.GetProperty("Claim").GetString());
+            Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
+            Assert.Empty(payload.GetProperty("OmittedEntryIds").EnumerateArray());
+        }
+        var ledger = await tools.ValidateLedgerAsync();
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
+        Assert.Empty(ledger.Contexts);
+        Assert.False(ledger.BudgetExhausted);
+        Assert.Equal(first.GetRawText().Length + second.GetRawText().Length, ledger.EmittedEvidenceChars);
+    }
+
+    /// <summary>Standalone search excludes source context while preserving accepted fact provenance.</summary>
     [Fact]
     public async Task S1_context_standalone_emits_separate_validated_source_context()
     {
@@ -59,27 +87,16 @@ public sealed class TimelineFactResearchToolsTests
             property => property.Name.Contains("entry", StringComparison.OrdinalIgnoreCase));
         var payload = await S1Invoke(function, "alice");
         Assert.Equal(fact.Id, Assert.Single(payload.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
-        var wire = Assert.Single(payload.GetProperty("Contexts").EnumerateArray());
+        Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
         Assert.Empty(payload.GetProperty("OmittedEntryIds").EnumerateArray());
         var ledger = await tools.ValidateLedgerAsync();
-        var context = Assert.Single(ledger.Contexts);
-        Assert.Equal(new[] { "EvidenceId", "EntryNumber", "AnchorFactIds", "Text", "Truncated", "EvidenceKind" }, wire.EnumerateObject().Select(x => x.Name));
-        Assert.Equal(context.EvidenceId, wire.GetProperty("EvidenceId").GetGuid());
-        Assert.NotEqual(fact.Id, context.EvidenceId);
-        Assert.Equal(f.Entry.Id, context.EntryId);
-        Assert.Equal(f.Entry.EntryNumber, wire.GetProperty("EntryNumber").GetInt32());
-        Assert.Equal(new[] { fact.Id }, wire.GetProperty("AnchorFactIds").EnumerateArray().Select(x => x.GetGuid()));
-        Assert.Equal(new[] { fact.Id }, context.AnchorFactIds);
-        Assert.Equal(context.Text, wire.GetProperty("Text").GetString());
-        Assert.Equal(f.Entry.Title + "\n" + f.Entry.Content, context.Text);
-        Assert.Equal(context.Truncated, wire.GetProperty("Truncated").GetBoolean());
-        Assert.Equal("SeparateSourceEntryContextNotFactProof", wire.GetProperty("EvidenceKind").GetString());
-        Assert.Equal(context.EvidenceKind, wire.GetProperty("EvidenceKind").GetString());
+        Assert.Empty(ledger.Contexts);
+        Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
         foreach (var field in new[] { "AuthorId", "SourceFingerprint", "CreationReviewId", "ExtractionJobId" })
             Assert.DoesNotContain(field, payload.GetRawText());
     }
 
-    /// <summary>Rediscovery reuses the context identity but counts each serialized reply against the budget.</summary>
+    /// <summary>Rediscovery repeats accepted facts and counts each serialized reply against the budget.</summary>
     [Fact]
     public async Task S1_context_rediscovery_reuses_emitted_context_and_counts_both_payloads()
     {
@@ -91,21 +108,15 @@ public sealed class TimelineFactResearchToolsTests
         var second = await S1Invoke(function, "delivery");
         Assert.Equal(fact.Id, Assert.Single(first.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
         Assert.Equal(fact.Id, Assert.Single(second.GetProperty("Results")[0].GetProperty("Facts").EnumerateArray()).GetProperty("Id").GetGuid());
-        var a = Assert.Single(first.GetProperty("Contexts").EnumerateArray());
-        var b = Assert.Single(second.GetProperty("Contexts").EnumerateArray());
-        Assert.Equal(a.GetProperty("EvidenceId").GetGuid(), b.GetProperty("EvidenceId").GetGuid());
-        Assert.Equal(a.GetProperty("Text").GetString(), b.GetProperty("Text").GetString());
-        Assert.Equal(a.GetProperty("AnchorFactIds").EnumerateArray().Select(x => x.GetGuid()),
-            b.GetProperty("AnchorFactIds").EnumerateArray().Select(x => x.GetGuid()));
+        Assert.Empty(first.GetProperty("Contexts").EnumerateArray());
+        Assert.Empty(second.GetProperty("Contexts").EnumerateArray());
         var ledger = await tools.ValidateLedgerAsync();
-        var context = Assert.Single(ledger.Contexts);
-        Assert.Equal(a.GetProperty("EvidenceId").GetGuid(), context.EvidenceId);
-        Assert.Equal(new[] { fact.Id }, context.AnchorFactIds);
+        Assert.Empty(ledger.Contexts);
         Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
         Assert.Equal(first.GetRawText().Length + second.GetRawText().Length, ledger.EmittedEvidenceChars);
     }
 
-    /// <summary>When evidence cannot fit, the current contract emits a terminal budget marker rather than a partial ledger.</summary>
+    /// <summary>Long source entries do not consume standalone evidence capacity; fact payload boundaries remain enforced.</summary>
     [Fact]
     public async Task S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context()
     {
@@ -114,23 +125,18 @@ public sealed class TimelineFactResearchToolsTests
         var fact = await f.AcceptAsync("Alice owns delivery.", "alice");
         using var probe = await Tools(f);
         var full = await S1Invoke(S1SearchFunction(probe), "alice");
-        Assert.Single(full.GetProperty("Contexts").EnumerateArray());
-        var omission = JsonSerializer.SerializeToElement(new
-        {
-            Status = "Partial", Results = full.GetProperty("Results"),
-            RemainingSearchQueries = full.GetProperty("RemainingSearchQueries"), Truncated = true,
-            Contexts = Array.Empty<object>(), OmittedEntryIds = new[] { fact.EntryId }
-        });
-        var budget = omission.GetRawText().Length;
+        Assert.Empty(full.GetProperty("Contexts").EnumerateArray());
+        var budget = full.GetRawText().Length;
         using var tools = await Tools(f, new(maxTotalSerializedToolEvidenceChars: budget));
         var payload = await S1Invoke(S1SearchFunction(tools), "alice");
-        S1AssertDenied(payload, fact.Id);
-        Assert.InRange(payload.GetRawText().Length, 1, budget);
-        var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
-        Assert.Equal("BudgetExceeded", error.Code);
+        Assert.Equal(full.GetRawText(), payload.GetRawText());
+        Assert.Equal(fact.Id, Assert.Single((await tools.ValidateLedgerAsync()).Facts).Id);
+        using var insufficient = await Tools(f, new(maxTotalSerializedToolEvidenceChars: budget - 1));
+        S1AssertDenied(await S1Invoke(S1SearchFunction(insufficient), "alice"), fact.Id);
+        Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => insufficient.ValidateLedgerAsync())).Code);
     }
 
-    /// <summary>A previously emitted context cannot be validated after its source content changes.</summary>
+    /// <summary>An emitted fact cannot be validated after its source content changes, even without emitting that source.</summary>
     [Fact]
     public async Task S1_context_source_mutation_invalidates_emitted_context()
     {
@@ -138,8 +144,8 @@ public sealed class TimelineFactResearchToolsTests
         await f.AcceptAsync("Alice owns delivery.", "alice");
         using var tools = await Tools(f);
         var payload = await S1Invoke(S1SearchFunction(tools), "alice");
-        var emittedId = Assert.Single(payload.GetProperty("Contexts").EnumerateArray()).GetProperty("EvidenceId").GetGuid();
-        Assert.Equal(emittedId, Assert.Single((await tools.ValidateLedgerAsync()).Contexts).EvidenceId);
+        Assert.Empty(payload.GetProperty("Contexts").EnumerateArray());
+        Assert.Single((await tools.ValidateLedgerAsync()).Facts);
         await using (var raw = f.Unguarded())
         {
             (await raw.Set<TimelineEntry>().SingleAsync()).Content += " changed";
@@ -158,7 +164,7 @@ public sealed class TimelineFactResearchToolsTests
         using var probe = await Tools(f, new(maxToolCalls: 1));
         var probeFunction = S1SearchFunction(probe);
         var success = await S1Invoke(probeFunction, "alice");
-        Assert.Single(success.GetProperty("Contexts").EnumerateArray());
+        Assert.Empty(success.GetProperty("Contexts").EnumerateArray());
         var control = await S1Invoke(probeFunction, "alice");
         Assert.Equal("BudgetExceeded", control.GetProperty("Status").GetString());
         // Measure both wire replies to test the exact shared budget and one character below it.
@@ -171,10 +177,10 @@ public sealed class TimelineFactResearchToolsTests
             var function = S1SearchFunction(tools);
             var actual = await S1Invoke(function, "alice");
             Assert.Equal(successLength, actual.GetRawText().Length);
-            var wire = Assert.Single(actual.GetProperty("Contexts").EnumerateArray());
+            Assert.Empty(actual.GetProperty("Contexts").EnumerateArray());
             var snapshot = await tools.ValidateLedgerAsync();
             Assert.Equal(fact.Id, Assert.Single(snapshot.Facts).Id);
-            Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
+            Assert.Empty(snapshot.Contexts);
             Assert.Equal(actual.GetRawText().Length, snapshot.EmittedEvidenceChars);
             if (delta == 0)
             {
@@ -184,14 +190,14 @@ public sealed class TimelineFactResearchToolsTests
                 Assert.Equal(successLength + controlLength, actual.GetRawText().Length + denial.GetRawText().Length);
                 var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync());
                 Assert.Equal("BudgetExceeded", error.Code);
-                Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
+                Assert.Empty(snapshot.Contexts);
             }
             else
             {
                 var error = await Assert.ThrowsAsync<TimelineFactResearchException>(() => S1Invoke(function, "alice"));
                 Assert.Equal("BudgetExceeded", error.Code);
                 Assert.Same(error, await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync()));
-                Assert.Equal(wire.GetProperty("EvidenceId").GetGuid(), Assert.Single(snapshot.Contexts).EvidenceId);
+                Assert.Empty(snapshot.Contexts);
             }
         }
     }
@@ -217,7 +223,7 @@ public sealed class TimelineFactResearchToolsTests
         }
         var ledger = await tools.ValidateLedgerAsync();
         Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);
-        Assert.Equal(fact.EntryId, Assert.Single(ledger.Contexts).EntryId);
+        Assert.Empty(ledger.Contexts);
         S1AssertDenied(await S1Invoke(function, "alice"), fact.Id);
         Assert.Equal("BudgetExceeded", (await Assert.ThrowsAsync<TimelineFactResearchException>(() => tools.ValidateLedgerAsync())).Code);
         Assert.Equal(fact.Id, Assert.Single(ledger.Facts).Id);

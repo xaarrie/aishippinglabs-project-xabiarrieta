@@ -13,7 +13,7 @@ flowchart TD
     C -- Sí --> M[Modelo elige búsqueda o rechazo seguro]
     M --> T[search_accepted_facts]
     T --> R[Recuperación léxica o híbrida]
-    R --> L[Hechos y contexto anclado con límites]
+    R --> L[Hechos con límites]
     L --> M
     M --> S[Respuesta estructurada y citas]
     S --> V[Revalidar revisión, registro y huellas]
@@ -34,7 +34,7 @@ El agente recibe `question`, `coverage` calculada por el servidor e `history` op
 
 `search_accepted_facts(query: string, limit: integer = 10)`
 
-`query` es obligatorio; se rechazan propiedades desconocidas. El modelo elige expresiones y orden dentro de los límites. El servidor recupera automáticamente contexto anclado a los hechos devueltos; el modelo no selecciona entradas arbitrarias. Otras declaraciones históricas batch/fetch no son herramientas adicionales de este flujo.
+`query` es obligatorio; se rechazan propiedades desconocidas. El modelo elige expresiones y orden dentro de los límites. El servidor devuelve solo hechos; no proporciona título ni contenido de las entradas al modelo. Conserva los controles de autorización y huellas. Las búsquedas repetidas devuelven los hechos coincidentes y consumen presupuesto por cada respuesta serializada, sin deduplicación entre llamadas. Otras declaraciones históricas batch/fetch no son herramientas adicionales de este flujo.
 
 | Salida | Propósito |
 |---|---|
@@ -44,11 +44,11 @@ El agente recibe `question`, `coverage` calculada por el servidor e `history` op
 | `Results[].Truncated` | Recorte del resultado |
 | `RemainingSearchQueries` | Consultas restantes |
 | `Truncated` | Recorte global |
-| `Contexts` | Contexto etiquetado por separado |
-| `OmittedEntryIds` | Entradas cuyo contexto se omitió |
+| `Contexts` | Array vacío por compatibilidad |
+| `OmittedEntryIds` | Array vacío por compatibilidad |
 | `RetrievalWarnings` | Advertencias opcionales de recuperación/cobertura |
 
-Los hechos para el modelo contienen `Id`, `EntryId`, `EntryNumber`, `Claim`, `EntityKey`, `EntityType`, `SourceQuote`, `SourceKind`, `ClarificationEvidence`: identidad del hecho y fuente, número visible, afirmación, entidad y evidencia. El contexto contiene `EvidenceId` (identidad de cita separada), `EntryNumber`, `AnchorFactIds` (hechos que autorizan contexto), `Text`, `Truncated`, `EvidenceKind`. **El contexto no equivale a prueba de hechos aceptados.**
+Los hechos para el modelo contienen únicamente `Id`, `EntryId`, `EntryNumber`, `Claim`, `EntityKey` y `EntityType`. No se envían `SourceQuote`, `SourceKind` ni `ClarificationEvidence` como evidencia. Los metadatos públicos de `Facts` se conservan por compatibilidad. Los consumidores batch/fetch mantienen sus propias proyecciones.
 
 ## Recuperación PostgreSQL
 
@@ -58,7 +58,7 @@ La [búsqueda híbrida](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFact
 
 ## Salidas
 
-El modelo devuelve `decision`, `content`, `citedFactIds`, `citedContextEvidenceIds`, `refusalReason`. Las identidades de hechos y contexto pertenecen a espacios distintos. Un rechazo seguro debe ocurrir antes de usar herramientas. Una respuesta normal exige una llamada y citas válidas sin duplicados.
+El modelo devuelve `decision`, `content`, `citedFactIds`, `citedContextEvidenceIds`, `refusalReason`. `citedContextEvidenceIds` debe estar vacío; las referencias de entradas son procedencia, no evidencia adicional. Un rechazo seguro debe ocurrir antes de usar herramientas. Una respuesta normal exige una llamada y citas de hechos válidas sin duplicados. Las partes no respaldadas de una pregunta deben señalarse como evidencia insuficiente.
 
 [Contrato público](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactInformationResult.cs):
 
@@ -68,11 +68,11 @@ El modelo devuelve `decision`, `content`, `citedFactIds`, `citedContextEvidenceI
 | `Facts` | Todos los hechos disponibles revalidados, no solo los citados |
 | `Citations` | Referencias a hechos utilizados |
 | `Coverage` | Cobertura y advertencias |
-| `SourceContexts` | Texto revalidado y etiquetado por separado |
-| `ContextCitations` | Referencias al contexto citado |
+| `SourceContexts` | Vacío en esta búsqueda basada solo en hechos |
+| `ContextCitations` | Vacío; se rechazan citas de contexto |
 | `Research` | Estado, consumo y límites opcionales |
 
-Cada cita contiene `FactId`, `EntryId`, `EntryNumber`, `CreationReviewId` nullable y `ExtractionJobId` nullable. Cada contexto contiene `EvidenceId`, `EntryId`, `EntryNumber`, `AnchorFactIds`, `SourceFingerprint`, `Text`, `Truncated`, `EvidenceKind`. Las citas de contexto contienen esas identidades/procedencia, sin `Text` ni `Truncated`. No inventar revisiones de creación para hechos extraídos directamente.
+Cada cita contiene `FactId`, `EntryId`, `EntryNumber`, `CreationReviewId` nullable y `ExtractionJobId` nullable. Los tipos históricos de contexto siguen disponibles para otros consumidores; esta búsqueda no los rellena. No inventar revisiones de creación para hechos extraídos directamente.
 
 `Coverage`: `Entries` (cantidad de entradas), `EntriesWithoutCompletedExtraction`, `PendingReviews`, `AcceptedValidFacts` (nombre histórico para hechos efectivos válidos), `Truncated`, `Warnings`.
 

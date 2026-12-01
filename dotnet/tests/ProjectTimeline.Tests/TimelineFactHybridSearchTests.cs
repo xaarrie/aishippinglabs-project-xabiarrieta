@@ -433,7 +433,7 @@ public sealed class TimelineFactHybridSearchTests
         Assert.Equal(fact.Id, payload.GetProperty("Results")[0].GetProperty("Facts")[0].GetProperty("Id").GetGuid());
         var before = await tools.ValidateLedgerAsync();
         Assert.Equal(fact.Id, Assert.Single(before.Facts).Id);
-        Assert.Single(before.Contexts); Assert.Equal(1, before.ToolCalls); Assert.Equal(1, before.SearchQueries);
+        Assert.Empty(before.Contexts); Assert.Equal(1, before.ToolCalls); Assert.Equal(1, before.SearchQueries);
         await using (var raw = f.Unguarded())
         {
             if (mutation == "fact") (await raw.Set<TimelineFact>().SingleAsync()).Valid = false;
