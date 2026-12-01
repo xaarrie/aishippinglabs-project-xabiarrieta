@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 namespace ProjectTimeline.Evaluation;
 
 /// <summary>A detached view of effective scenario results and durable phases; edits do not affect storage.</summary>
-public sealed record EvaluationScenarioInspection(EvaluationSnapshot Snapshot, JsonObject Log)
+public sealed record EvaluationScenarioInspection(EvaluationSnapshot Snapshot, JsonObject Log, IReadOnlyList<string>? PhaseKeys = null)
 {
     /// <summary>Reads a captured log section without changing persisted state.</summary>
     public T? ReadLogSection<T>(string name) => Log[name] is { } node ? node.Deserialize<T>() : default;
@@ -45,7 +45,7 @@ public sealed partial class EvaluationTestRun
                 checkpoint["Phases"] is not JsonObject phases || owner.PhaseKeys.Any(key => !JsonNode.DeepEquals(phases[key], aggregate[key])) ||
                 checkpoint["Evidence"] is not JsonObject evidence || evidence.Any(item => !JsonNode.DeepEquals(item.Value, aggregate[item.Key])))
                 throw new InvalidDataException("Consolidated scenario state changed.");
-            return new(aggregateSnapshot, aggregate);
+            return new(aggregateSnapshot, aggregate, Array.AsReadOnly(owner.PhaseKeys.ToArray()));
         }
         var directory = Path.Combine(root, owner.Suite);
         var closed = Path.Combine(root, "closed");
@@ -59,7 +59,8 @@ public sealed partial class EvaluationTestRun
             throw new InvalidDataException("Scenario lock is missing.");
         await using var childHeld = await child.LockAsync(cancellationToken);
         var local = await child.ValidateMetadataAsync(cancellationToken, recover: false);
-        return new(await child.EffectiveScenarioSnapshotAsync(local, number, cancellationToken), local);
+        return new(await child.EffectiveScenarioSnapshotAsync(local, number, cancellationToken), local,
+            Array.AsReadOnly(owner.PhaseKeys.ToArray()));
     }
 
     private async Task<EvaluationSnapshot> EffectiveScenarioSnapshotAsync(JsonObject log, int number, CancellationToken ct)

@@ -5,7 +5,7 @@
 ## Lifecycle
 
 1. Open the aggregate and validate the frozen corpus, scope and worker lease.
-2. Use `InspectScenarioAsync(number)` for preflight. It returns detached effective results and log sections, including valid pending publication evidence, without recovering, cleaning or creating a scenario workspace.
+2. Use `InspectScenarioAsync(number)` for preflight. It returns detached effective results and log sections, including valid pending publication evidence, without recovering, cleaning or creating a scenario workspace. When a child exists, `PhaseKeys` exposes its complete owned key set for preflight comparison; otherwise it is null. Validate that set for every existing child before credentials or provider calls.
 3. Open each case with `OpenScenarioAsync(number, phaseKeys)`. Supply the same complete phase-key set across execution modes. Keys must contain the case-number token delimited by `-` or `:`; metadata and evidence namespaces are reserved.
 4. Persist Started before a provider call and its outcome afterward through the returned store. A Started or failed attempt is not permission to repeat a call.
 5. After local execution, call `ConsolidateScenarioAsync(number)`. It merges into the current locked aggregate, retains existing Human annotations, commits results, evidence and phases, and only then cleans verified owned files.

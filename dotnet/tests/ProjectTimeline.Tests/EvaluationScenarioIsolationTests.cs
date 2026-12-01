@@ -142,6 +142,7 @@ public sealed class EvaluationScenarioIsolationTests
         var before = Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories)
             .ToDictionary(path => path, File.ReadAllBytes);
         var inspection = await aggregate.InspectScenarioAsync(1);
+        Assert.Equal(new[] { "target-1" }, inspection.PhaseKeys);
         Assert.Single(inspection.Snapshot.Entries);
         Assert.Equal("Started", inspection.ReadLogSection<System.Text.Json.JsonElement>("target-1").GetProperty("Status").GetString());
         Assert.Equal(before.Keys.Order(), Directory.GetFiles(aggregate.DirectoryPath, "*", SearchOption.AllDirectories).Order());
