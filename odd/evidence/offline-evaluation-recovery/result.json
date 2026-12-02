@@ -1,0 +1,23 @@
+{
+  "copy": "Evaluations/offline-recovery-b9cc3ae5b62d43f5bef42952db47f788/all-agents",
+  "originalFilesUnchanged": 391,
+  "originalEntriesAndManualRatingsPreserved": true,
+  "human": 131,
+  "llm": 129,
+  "matchingPairs": 129,
+  "humanOnly": ["extraction/101", "extraction/106"],
+  "captureGaps": 12,
+  "noModel": ["verification/6", "verification/15"],
+  "remainingChild": "verification/304",
+  "recoveryExitCode": 0,
+  "verificationExitCode": 0,
+  "failedRecoveryJobs": [196, 197, 199],
+  "successfulRecoveryJob": 200,
+  "lastFailure": "AtomicReplace run.log.json native=5",
+  "ioRootCauseResolved": false,
+  "independentReview": "Initial and explicit-resume guard reviews found no blockers; supplied-build rejection probes passed. No independent build or actual-data recovery execution.",
+  "build": "Passed, zero warnings/errors",
+  "newModelCalls": 0,
+  "productionCodeChanged": false,
+  "outsideBuildArtifacts": "Worker-created typo-workspace build artifacts retained; ownership/deletion authority not established. No evaluation recovery occurred there."
+}
