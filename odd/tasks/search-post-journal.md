@@ -7,8 +7,8 @@ S1: "vale, pues haz un bloque de pruebas de todos los escenarios, tanto para hum
 
 ## Tasks
 T1 [done] S1 — prepare current-build bounded launcher, frozen complete corpus and preservation inventory; independently verify the one-shot boundary; route: worker/verifier; commit: 09cb5f0,72673dd.
-T2 [blocked] S1 — execute full search capture and judgment once in a fresh root; preserve failures, no automatic paid retries; route: parent; commit: pending.
-T3 [done] S1 — verify Human/LLM pairing, ratings, v2 log state, publication failures and historical preservation; record honest outcome; route: parent; commit: pending.
+T2 [blocked] S1 — execute full search capture and judgment once in a fresh root; preserve failures, no automatic paid retries; route: parent; commit: e8239c4 (execution/audit evidence).
+T3 [done] S1 — verify Human/LLM pairing, ratings, v2 log state, publication failures and historical preservation; record honest outcome; route: parent; commit: e8239c4 (execution/audit evidence).
 
 ## Log
 L1: "vale, pues haz un bloque de pruebas de todos los escenarios, tanto para humano como para LLM a ver si lo hemos solucionado ya"
