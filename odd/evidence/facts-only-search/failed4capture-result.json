@@ -1,0 +1,103 @@
+{
+  "root": "Evaluations\\facts-only-failed4capture-20261201-170054",
+  "invocation": {
+    "runId": "search-failed4capture",
+    "service": "ProjectTimeline.JudgeTestRunner.facts-only-failed4capture",
+    "traceId": "8b7d9f20c437513315f3f66dc45911ac",
+    "region": "eu",
+    "started": "2026-12-01T16:02:54.624232+00:00",
+    "completed": "2026-12-01T16:03:23.0602418+00:00",
+    "exit": 2,
+    "failureDiagnostic": null
+  },
+  "captures": {
+    "14": {
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "MissingCitations",
+        "ExecutionStage": "Synthesis",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "MissingCitations"
+          }
+        ]
+      }
+    },
+    "24": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "41": {
+      "status": "Completed",
+      "failureCode": null,
+      "diagnostic": null
+    },
+    "46": {
+      "status": "Failed",
+      "failureCode": "CaptureFailed",
+      "diagnostic": {
+        "Category": "Synthesis",
+        "ExceptionType": "TimelineFactInformationSynthesisException",
+        "HttpStatus": null,
+        "ProviderCode": null,
+        "Reason": "MissingCitations",
+        "ExecutionStage": "Synthesis",
+        "CausalChain": [
+          {
+            "Category": "Synthesis",
+            "ExceptionType": "TimelineFactInformationSynthesisException",
+            "HttpStatus": null,
+            "ProviderCode": null,
+            "Reason": "MissingCitations"
+          }
+        ]
+      }
+    }
+  },
+  "missingCaptureIds": [],
+  "humanIds": [
+    24,
+    41
+  ],
+  "noJudgments": true,
+  "humanUnrated": true,
+  "pending": false,
+  "roleHashMatches": {
+    "human": true,
+    "llm": true
+  },
+  "historicalFilesUnchanged": 439,
+  "traceRecords": 42,
+  "traceAnalysis": {
+    "14": {
+      "branch": "Answer",
+      "factCitations": 0,
+      "reason": "MissingCitations"
+    },
+    "24": {
+      "branch": "Answer",
+      "factCitations": 3,
+      "previousSchemaCause": "Undetermined: previous final response absent"
+    },
+    "41": {
+      "branch": "Answer",
+      "factCitations": 4,
+      "previousSchemaCause": "Undetermined: previous final response absent"
+    },
+    "46": {
+      "branch": "Answer",
+      "factCitations": 0,
+      "reason": "MissingCitations"
+    }
+  }
+}

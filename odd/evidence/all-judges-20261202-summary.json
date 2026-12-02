@@ -1,0 +1,19 @@
+{
+  "run": "all-judges-20261202-134033-7250c6",
+  "status": "partial",
+  "scenarios": 145,
+  "humanRating": "unrated",
+  "aggregatedPairs": 139,
+  "retainedAdditionalPairs": 1,
+  "suites": {
+    "extraction": {"scenarios":30,"pairs":30,"exitCode":0},
+    "validation": {"scenarios":53,"pairs":51,"noModel":2,"exitCode":0},
+    "search": {"scenarios":50,"pairs":47,"retainedPairs":1,"failedCaptures":[14,46],"storageFailureCase":10,"exitCode":2},
+    "reconciliation": {"scenarios":3,"pairs":3,"exitCode":0},
+    "isolated-reconciliation": {"scenarios":3,"pairs":3,"storageFailureCase":1,"exitCode":2},
+    "regeneration": {"scenarios":3,"pairs":2,"failedCaptures":[2],"exitCode":2},
+    "guided-pair": {"scenarios":3,"pairs":3,"exitCode":0}
+  },
+  "limitations": ["Complete terminal journal coverage was not independently certified.","Raw artifacts remain local and are not included in this summary.","No failed provider capture was retried.","Initial launcher directory conflict and missing search connection were corrected before successful dispatch."],
+  "preMergeFocusedChecks": {"passed":77,"failed":0,"skipped":1,"fullSuiteRun":false}
+}
