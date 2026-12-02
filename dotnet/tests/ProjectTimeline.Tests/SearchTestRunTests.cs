@@ -74,7 +74,7 @@ public sealed class SearchTestRunTests
         var scope = new SearchManagedScope(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         await run.WriteLogSectionAsync("search-scope", scope);
         var child = await run.OpenScenarioAsync(1, ["search-target-1"]);
-        var before = await File.ReadAllTextAsync(child.LogPath);
+        var before = (await child.ReadLogSnapshotAsync()).ToJsonString();
         var reads = 0;
         using var output = new StringWriter();
         using var error = new StringWriter();
@@ -85,7 +85,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(0, reads);
         Assert.Equal("", output.ToString());
         Assert.Equal("Input/output or execution failed; inspect any reserved reports. No exception details are logged." + Environment.NewLine, error.ToString());
-        Assert.Equal(before, await File.ReadAllTextAsync(child.LogPath));
+        Assert.Equal(before, (await child.ReadLogSnapshotAsync()).ToJsonString());
         Assert.Empty((await run.InspectScenarioAsync(1)).Snapshot.Entries);
     }
 
@@ -130,15 +130,17 @@ public sealed class SearchTestRunTests
             var first = await SearchManagedRunner.RunAsync(run, JudgeType.Human, (row, _) =>
             {
                 calls++;
-                if (row.Number == 2) held = new FileStream(run.LogPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                if (row.Number == 2) held = new FileStream(run.HumanPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                 return Task.FromResult(Answer(row.Number));
             }, (_, _) => throw new Exception("No judge"));
             Assert.Equal(2, first.ExitCode);
             Assert.Equal(2, calls);
             Assert.Contains(first.Failures, f => f.Code == "ConsolidationFailed");
+            Assert.Equal("", await File.ReadAllTextAsync(run.HumanPath));
+            Assert.NotNull((await run.ReadLogSnapshotAsync())["Pending"]);
         }
         finally { held?.Dispose(); }
-        Assert.Empty((await run.ReadAsync()).Entries);
+        Assert.Single((await run.ReadAsync()).Entries);
         Assert.Single((await run.InspectScenarioAsync(1)).Snapshot.Entries);
         Assert.Single((await run.InspectScenarioAsync(2)).Snapshot.Entries);
         var second = await SearchManagedRunner.RunAsync(run, JudgeType.Human,
@@ -159,13 +161,13 @@ public sealed class SearchTestRunTests
             "Number,Question,Category,Type\n1,Who owns this?,search,normal\n2,What changed?,search,normal\n");
         var run = await EvaluationTestRun.OpenAsync(fixture.Root, "invalid-human", "search");
         await run.PublishCaseAsync(EvaluationEntry.FromText(DateTimeOffset.UtcNow, 2, "What changed?", "search", "normal", JudgeType.Human, "legacy text"));
-        var before = await File.ReadAllTextAsync(run.LogPath);
+        var before = (await run.ReadLogSnapshotAsync()).ToJsonString();
         var calls = 0;
         await Assert.ThrowsAsync<ComparisonJudgeException>(() => SearchManagedRunner.RunAsync(run, JudgeType.LLM,
             (_, _) => { calls++; return Task.FromResult(Answer(1)); },
             (_, _) => { calls++; return Task.FromResult(new ComparisonJudgment(EvaluationRating.Good, "Grounded")); }));
         Assert.Equal(0, calls);
-        Assert.Equal(before, await File.ReadAllTextAsync(run.LogPath));
+        Assert.Equal(before, (await run.ReadLogSnapshotAsync()).ToJsonString());
         Assert.Single((await run.InspectScenarioAsync(2)).Snapshot.Entries);
         Assert.Empty((await run.InspectScenarioAsync(1)).Snapshot.Entries);
     }
@@ -317,8 +319,9 @@ public sealed class SearchTestRunTests
             {
                 calls.Add(row.Number);
                 if (row.Number == 1)
-                    held = new FileStream(Path.Combine(run.DirectoryPath, ".scenarios", "1", "search", "run.log.json"),
-                        FileMode.Open, FileAccess.Read, FileShare.Read);
+                    held = new FileStream(Directory.GetFiles(Path.Combine(run.DirectoryPath, ".scenarios", "1", "search", ".run-state"),
+                            "*.json", SearchOption.AllDirectories).Order().First(),
+                        FileMode.Open, FileAccess.Read, FileShare.None);
                 return Task.FromResult(Answer(row.Number));
             }, (_, _) => throw new Exception("No judge"));
             Assert.Equal(2, result.ExitCode);
@@ -446,7 +449,7 @@ public sealed class SearchTestRunTests
         Assert.Equal(code == "generic" ? "Other" : "StructuredResponse",
             diagnostic.GetProperty("Category").GetString());
         Assert.False(diagnostic.TryGetProperty("ExecutionStage", out _));
-        Assert.DoesNotContain("PRIVATE_SENTINEL", await File.ReadAllTextAsync(run.LogPath));
+        Assert.DoesNotContain("PRIVATE_SENTINEL", (await run.ReadLogSnapshotAsync()).ToJsonString());
         var before = await run.ReadAsync();
         Assert.Empty(before.Entries);
         var reopened = await EvaluationTestRun.OpenAsync(fixture.Root, "safe-failure", "search");
@@ -493,7 +496,7 @@ public sealed class SearchTestRunTests
             Assert.Equal("ResultParsing", diagnostic.GetProperty("ExecutionStage").GetString());
         else
             Assert.False(diagnostic.TryGetProperty("ExecutionStage", out _));
-        Assert.DoesNotContain("PRIVATE_SENTINEL", await File.ReadAllTextAsync(run.LogPath));
+        Assert.DoesNotContain("PRIVATE_SENTINEL", (await run.ReadLogSnapshotAsync()).ToJsonString());
         var before = await run.ReadAsync();
         Assert.Empty(before.Entries);
         var replay = await SearchManagedRunner.RunAsync(run, JudgeType.LLM, Capture,
@@ -606,12 +609,15 @@ public sealed class SearchTestRunTests
         Assert.Equal(1, captures);
         Assert.Equal(llm ? 1 : 0, judgments);
         var childDirectory = Path.Combine(run.DirectoryPath, ".scenarios", "1", "search");
-        using var log = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(childDirectory, "run.log.json")));
-        Assert.Equal("Completed", log.RootElement.GetProperty("search-target-1").GetProperty("Status").GetString());
-        if (llm)
-            Assert.Equal("Completed", log.RootElement.GetProperty("search-LLM-1-judge").GetProperty("Status").GetString());
-        Assert.False(log.RootElement.TryGetProperty("Pending", out _));
         Assert.True(Directory.Exists(Path.Combine(childDirectory, llm ? "llm.jsonl" : "human.jsonl")));
+        // Remove the test's synthetic obstruction before requesting a validated logical snapshot.
+        Directory.Delete(blockedPath);
+        await File.WriteAllTextAsync(blockedPath, "");
+        var log = (await run.InspectScenarioAsync(1)).Log;
+        Assert.Equal("Completed", log["search-target-1"]!["Status"]!.GetValue<string>());
+        if (llm)
+            Assert.Equal("Completed", log["search-LLM-1-judge"]!["Status"]!.GetValue<string>());
+        Assert.False(log.ContainsKey("Pending"));
         Assert.Empty((await run.ReadAsync()).Entries);
     }
 
@@ -994,6 +1000,8 @@ public sealed class SearchTestRunTests
         using var output = new StringWriter(); using var error = new StringWriter();
         Assert.Equal(0, await SearchJudgeConsole.RunAsync(["--help"], output, error, () => throw new Exception()));
         Assert.Contains("--test-id", output.ToString());
+        Assert.Contains("New runs: run.log.json is a manifest; state records are under .run-state/.", output.ToString());
+        Assert.Contains("ReadLogSnapshotAsync reads logical state; legacy v1 keeps its mutable run.log.json.", output.ToString());
         Assert.Contains("--comparison", output.ToString());
         Assert.NotNull(SearchJudgeCommand.Parse(["--comparison", "suite.jsonl"]).Comparison);
         Assert.Equal("source.jsonl", Path.GetFileName(SearchJudgeCommand.Parse(["--input", "source.jsonl", "--output", "new-report"]).Input));

@@ -63,7 +63,7 @@ public static class SearchManagedRunner
     {
         var rows = EvaluationScenarioCsv.ReadFile(run.CsvPath);
         // Read global scope without invoking recovery during preflight. Scenario inspection validates metadata.
-        using var log = JsonDocument.Parse(await File.ReadAllTextAsync(run.LogPath, ct));
+        using var log = JsonDocument.Parse((await run.ReadLogSnapshotAsync(ct)).ToJsonString());
         var saved = log.RootElement.TryGetProperty("search-scope", out var section)
             ? section.Deserialize<SearchManagedScope>() : null;
         if (saved != null && saved != scope)

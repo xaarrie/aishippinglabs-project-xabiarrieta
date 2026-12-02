@@ -109,7 +109,7 @@ public sealed partial class EvaluationTestRun
 
                     var metadata = JsonSerializer.Serialize(new
                     {
-                        Format,
+                        Format = JournalFormat,
                         TestId = testId,
                         Suite = item.Key,
                         CreatedUtc = DateTimeOffset.UtcNow,
@@ -260,7 +260,7 @@ public sealed partial class EvaluationTestRun
             source.Version,
             cancellationToken,
             evidence == null ? null : CaseEvidenceKey(entry.JudgeType, entry.Number),
-            evidence);
+            evidence, entry.Number);
 
         // If interruption occurs here, the committed source remains authoritative and the next read repairs the projection.
         return await RegenerateAsync(cancellationToken);
@@ -304,7 +304,7 @@ public sealed partial class EvaluationTestRun
         entries[index] = edit is HumanRatingEdit rating
             ? original.WithAnnotations(rating.Rating, null, rating.Explanation)
             : original.WithAnnotations(original.Rating, ((LlmCorrectionEdit)edit).Correction, edit.Explanation);
-        await WriteEntriesAsync(path, entries, source.Version, cancellationToken);
+        await WriteEntriesAsync(path, entries, source.Version, cancellationToken, ownerNumber: edit.Number);
         var combined = await RegenerateAsync(cancellationToken);
         return selectedPath == ComparisonPath ? combined : await ReadSnapshotAsync(selectedPath, cancellationToken);
     }
@@ -322,7 +322,14 @@ public sealed partial class EvaluationTestRun
         await using var held = await LockAsync(cancellationToken);
         var log = await ValidateMetadataAsync(cancellationToken);
         log[name] = JsonSerializer.SerializeToNode(value);
-        await AtomicWriteAsync(LogPath, log.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), cancellationToken);
+        await SaveLogAsync(log, scenarioNumber, cancellationToken);
+    }
+
+    /// <summary>Returns a detached logical log snapshot without recovering pending role writes.</summary>
+    public async Task<JsonObject> ReadLogSnapshotAsync(CancellationToken cancellationToken = default)
+    {
+        await using var held = await LockAsync(cancellationToken);
+        return await ValidateMetadataAsync(cancellationToken, recover: false);
     }
 
     /// <summary>Reads and deserializes a log section, returning the type's default value if absent or null.</summary>
@@ -343,8 +350,11 @@ public sealed partial class EvaluationTestRun
         var suite = Path.GetFileName(DirectoryPath);
         if (OperatingSystem.IsWindows())
             suite = suite.ToLowerInvariant();
-        if (log["Format"]?.GetValue<string>() != Format || log["Suite"]?.GetValue<string>() != suite)
+        var format = log["Format"]?.GetValue<string>();
+        if (format is not (Format or JournalFormat) || log["Suite"]?.GetValue<string>() != suite)
             throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
+        if (format == JournalFormat)
+            log = (await ReplayJournalAsync(log, ct)).Log;
 
         var corpora = log["Corpora"] as JsonObject ?? throw new InvalidDataException("Test-run metadata changed; no results were replaced.");
         foreach (var required in RequiredSuites.Select(key => CorpusFiles[key]).Append(CorpusFiles[suite]))
@@ -499,7 +509,8 @@ public sealed partial class EvaluationTestRun
         string expected,
         CancellationToken ct,
         string? evidenceKey = null,
-        JsonNode? evidence = null)
+        JsonNode? evidence = null,
+        int? ownerNumber = null)
     {
         var text = EvaluationJsonl.SerializeFile(entries.OrderBy(e => e.Number));
         var log = await ValidateMetadataAsync(ct);
@@ -514,8 +525,10 @@ public sealed partial class EvaluationTestRun
             ["EvidenceKey"] = evidenceKey,
             ["Evidence"] = evidence
         };
-        // One durable intent in the existing log makes the source/hash update recoverable across a process stop.
-        await AtomicWriteAsync(LogPath, log.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), ct);
+        if (log["Format"]?.GetValue<string>() == JournalFormat)
+            ((JsonObject)log["Pending"]!)["Owner"] = scenarioNumber ?? ownerNumber
+                ?? throw new InvalidDataException("A pending publication requires an owner.");
+        await SaveLogAsync(log, ownerNumber, ct);
         await RecoverSourcesAsync(log, ct);
     }
 
@@ -525,6 +538,10 @@ public sealed partial class EvaluationTestRun
         var pending = log["Pending"] as JsonObject;
         var pendingFile = pending?["File"]?.GetValue<string>();
         var pendingText = pending?["Content"]?.GetValue<string>();
+        var owner = pending?["Owner"]?.GetValue<int>();
+        if (pending != null && log["Format"]?.GetValue<string>() == JournalFormat &&
+            (owner is null or <= 0 || scenarioNumber != null && owner != scenarioNumber))
+            throw new InvalidDataException("Invalid pending publication owner.");
         if (pending != null && (pendingFile is not ("human.jsonl" or "llm.jsonl") || pendingText == null))
             throw new InvalidDataException("Invalid pending publication.");
 
@@ -566,7 +583,7 @@ public sealed partial class EvaluationTestRun
         await AtomicWriteAsync(target, pendingText!, ct);
         log[pendingFile == "human.jsonl" ? "HumanSha256" : "LlmSha256"] = Snapshot(pendingText).Version;
         log.Remove("Pending");
-        await AtomicWriteAsync(LogPath, log.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), ct);
+        await SaveLogAsync(log, owner, ct);
     }
 
     /// <summary>Flushes UTF-8 content to a same-directory temporary file before replacing the target by rename.</summary>

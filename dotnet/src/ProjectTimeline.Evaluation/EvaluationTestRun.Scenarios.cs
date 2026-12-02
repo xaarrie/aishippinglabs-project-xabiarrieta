@@ -181,7 +181,7 @@ public sealed partial class EvaluationTestRun
             var prior = await ReadRoleAsync(target, entry.JudgeType, cancellationToken);
             var key = CaseEvidenceKey(entry.JudgeType, number);
             await WriteEntriesAsync(target, prior.Entries.Append(entry), prior.Version, cancellationToken,
-                state[key] == null ? null : key, state[key]?.DeepClone());
+                state[key] == null ? null : key, state[key]?.DeepClone(), number);
         }
         aggregate = await ValidateMetadataAsync(cancellationToken);
         foreach (var key in owner.PhaseKeys)
@@ -196,12 +196,22 @@ public sealed partial class EvaluationTestRun
             ["Evidence"] = new JsonObject(entries.Select(entry => CaseEvidenceKey(entry.JudgeType, number))
                 .Select(key => new KeyValuePair<string, JsonNode?>(key, state[key]?.DeepClone()))),
             ["Files"] = hashes,
+            ["Journal"] = state["Format"]?.GetValue<string>() == JournalFormat
+                ? await scenario.JournalInventoryAsync(cancellationToken) : null,
             ["OwnerHash"] = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(ScenarioOwnerPath(root), cancellationToken))),
             ["Phases"] = new JsonObject(owner.PhaseKeys.Select(key => new KeyValuePair<string, JsonNode?>(key, state[key]?.DeepClone())))
         };
-        await AtomicWriteAsync(LogPath, aggregate.ToJsonString(), cancellationToken);
+        await SaveLogAsync(aggregate, number, cancellationToken);
         await ValidateMetadataAsync(cancellationToken);
         await RegenerateAsync(cancellationToken);
+        if (aggregate["Scenario:" + number]?["Journal"] is JsonObject committedJournal)
+        {
+            var manifest = JsonNode.Parse(await File.ReadAllTextAsync(scenario.LogPath, Utf8, cancellationToken)) as JsonObject
+                ?? throw new InvalidDataException("Invalid scenario manifest.");
+            await scenario.ReplayJournalAsync(manifest, cancellationToken);
+            if (!JsonNode.DeepEquals(committedJournal, await scenario.JournalInventoryAsync(cancellationToken)))
+                throw new InvalidDataException("Scenario journal changed before closure.");
+        }
         await AtomicWriteAsync(Path.Combine(root, "closed"), owner.Generation, cancellationToken);
         // The durable closed marker rejects old handles after the sidecar is released.
         await scenarioHeld.DisposeAsync();
@@ -235,23 +245,26 @@ public sealed partial class EvaluationTestRun
             throw new InvalidDataException("Scenario ownership changed after consolidation.");
         if (checkpoint["Phases"] is not JsonObject phases || owner.PhaseKeys.Any(key => !JsonNode.DeepEquals(phases[key], aggregate[key])))
             throw new InvalidDataException("Consolidated scenario phase changed.");
+        if (aggregate["Format"]?.GetValue<string>() == JournalFormat && checkpoint["Journal"] is not JsonObject)
+            throw new InvalidDataException("Missing scenario journal inventory.");
         var directory = Path.Combine(root, owner.Suite);
+        var closedPath = Path.Combine(root, "closed");
         EnsureOrdinaryPath(directory);
+        EnsureOrdinaryPath(closedPath);
+        var wasClosed = File.Exists(closedPath);
+        if (wasClosed && await File.ReadAllTextAsync(closedPath, Utf8, ct) != owner.Generation)
+            throw new InvalidDataException("Invalid scenario closure.");
+        if (Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any(path => path != directory && path != closedPath))
+            throw new InvalidDataException("Unknown files prevent scenario cleanup.");
         if (Directory.Exists(directory))
         {
+            var child = new EvaluationTestRun(directory, owner.Suite, CsvPath, owner.Number, owner.PhaseKeys, owner.Generation);
+            var journalPath = Path.Combine(directory, ".run-state");
+            // Validate before acquiring a potentially missing sidecar, which would otherwise create a file on rejection.
+            await child.ValidateCleanupFilesAsync(checkpoint, wasClosed, ct);
             await using var cleanupHeld = await EvaluationFileStore.AcquirePathLockAsync(Path.Combine(directory, "comparison.jsonl"), ct);
-            await AtomicWriteAsync(Path.Combine(root, "closed"), owner.Generation, ct);
-            var allowed = ScenarioFiles.Select(name => Path.Combine(directory, name)).ToHashSet(StringComparer.Ordinal);
-            if (Directory.EnumerateFileSystemEntries(directory).Any(path => !allowed.Contains(path)))
-                throw new InvalidDataException("Unknown files prevent scenario cleanup.");
-            foreach (var name in ScenarioFiles)
-            {
-                var path = Path.Combine(directory, name);
-                EnsureOrdinaryPath(path);
-                if (File.Exists(path) && !name.EndsWith(".lock", StringComparison.Ordinal) &&
-                    checkpoint["Files"]?[name]?.GetValue<string>() != Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path, ct))))
-                    throw new InvalidDataException("Scenario changed after consolidation.");
-            }
+            await child.ValidateCleanupFilesAsync(checkpoint, wasClosed, ct);
+            if (!wasClosed) await AtomicWriteAsync(closedPath, owner.Generation, ct);
             foreach (var name in ScenarioFiles.Where(name => !name.EndsWith(".lock", StringComparison.Ordinal)))
             {
                 ct.ThrowIfCancellationRequested();
@@ -259,12 +272,19 @@ public sealed partial class EvaluationTestRun
                 EnsureOrdinaryPath(path);
                 File.Delete(path);
             }
+            if (checkpoint["Journal"] is JsonObject && Directory.Exists(journalPath))
+            {
+                foreach (var ownerDirectory in Directory.EnumerateDirectories(journalPath))
+                {
+                    foreach (var record in Directory.EnumerateFiles(ownerDirectory)) File.Delete(record);
+                    Directory.Delete(ownerDirectory, false);
+                }
+                Directory.Delete(journalPath, false);
+            }
             await cleanupHeld.DisposeAsync();
             File.Delete(Path.Combine(directory, "comparison.jsonl.lock"));
             Directory.Delete(directory, false);
         }
-        var closedPath = Path.Combine(root, "closed");
-        EnsureOrdinaryPath(closedPath);
         if (Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any(path => path != closedPath))
             throw new InvalidDataException("Unknown files prevent scenario cleanup.");
         ct.ThrowIfCancellationRequested();
@@ -272,5 +292,70 @@ public sealed partial class EvaluationTestRun
         if (Directory.Exists(root)) Directory.Delete(root, false);
         File.Delete(ownerPath);
         return true;
+    }
+
+    private async Task ValidateCleanupFilesAsync(JsonObject checkpoint, bool wasClosed, CancellationToken ct)
+    {
+        if (checkpoint["Files"] is not JsonObject files || files.Count != ScenarioFiles.Length - 1 ||
+            ScenarioFiles.Where(name => !name.EndsWith(".lock", StringComparison.Ordinal)).Any(name =>
+                files[name]?.GetValue<string>() is not string hash || !Regex.IsMatch(hash, "\\A[0-9A-F]{64}\\z")))
+            throw new InvalidDataException("Invalid scenario file inventory.");
+        var journal = checkpoint["Journal"] as JsonObject;
+        var allowed = ScenarioFiles.ToHashSet(StringComparer.Ordinal);
+        if (journal != null) allowed.Add(".run-state");
+        foreach (var path in Directory.EnumerateFileSystemEntries(DirectoryPath))
+        {
+            EnsureOrdinaryPath(path);
+            var name = Path.GetFileName(path);
+            if (!allowed.Contains(name) || (name == ".run-state" ? !Directory.Exists(path) : !File.Exists(path)))
+                throw new InvalidDataException("Unknown files prevent scenario cleanup.");
+        }
+        foreach (var item in files)
+        {
+            var path = Path.Combine(DirectoryPath, item.Key);
+            EnsureOrdinaryPath(path);
+            if (!File.Exists(path))
+            {
+                if (!wasClosed) throw new InvalidDataException("Scenario changed after consolidation.");
+            }
+            else if (item.Value!.GetValue<string>() != Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path, ct))))
+                throw new InvalidDataException("Scenario changed after consolidation.");
+        }
+        if (journal == null) return;
+        var expectedOwner = scenarioNumber!.Value.ToString(CultureInfo.InvariantCulture);
+        foreach (var item in journal)
+        {
+            var parts = item.Key.Split('/');
+            if (parts.Length != 2 || parts[0] != expectedOwner || !Regex.IsMatch(parts[1], "\\A[0-9]{20}\\.json\\z") ||
+                item.Value?.GetValue<string>() is not string hash || !Regex.IsMatch(hash, "\\A[0-9A-F]{64}\\z"))
+                throw new InvalidDataException("Invalid scenario journal inventory.");
+        }
+        EnsureOrdinaryPath(JournalPath);
+        if (File.Exists(JournalPath)) throw new InvalidDataException("Invalid scenario journal directory.");
+        if (Directory.Exists(JournalPath))
+        {
+            foreach (var ownerPath in Directory.EnumerateFileSystemEntries(JournalPath))
+            {
+                EnsureOrdinaryPath(ownerPath);
+                if (!Directory.Exists(ownerPath) || Path.GetFileName(ownerPath) != expectedOwner)
+                    throw new InvalidDataException("Unknown scenario journal owner.");
+                foreach (var path in Directory.EnumerateFileSystemEntries(ownerPath))
+                {
+                    EnsureOrdinaryPath(path);
+                    var key = expectedOwner + "/" + Path.GetFileName(path);
+                    if (!File.Exists(path) || !journal.TryGetPropertyValue(key, out var saved) ||
+                        saved?.GetValue<string>() != Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path, ct))))
+                        throw new InvalidDataException("Scenario journal changed after consolidation.");
+                }
+            }
+        }
+        if (!wasClosed)
+        {
+            var manifest = JsonNode.Parse(await File.ReadAllTextAsync(LogPath, Utf8, ct)) as JsonObject
+                ?? throw new InvalidDataException("Invalid scenario manifest.");
+            await ReplayJournalAsync(manifest, ct);
+            if (!JsonNode.DeepEquals(journal, await JournalInventoryAsync(ct)))
+                throw new InvalidDataException("Scenario journal changed after consolidation.");
+        }
     }
 }

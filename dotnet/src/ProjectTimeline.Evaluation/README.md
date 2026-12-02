@@ -14,12 +14,14 @@ The caller should finish local execution before aggregate consolidation so an ag
 
 ## Files and recovery
 
-The existing `human.jsonl`, `llm.jsonl`, `comparison.jsonl` and `run.log.json` remain the aggregate interface used by the viewer. Local work lives below the suite's `.scenarios/<number>/<suite>/`; `.scenarios/<number>.owner.json` binds its generation, corpus and phase ownership.
+The existing `human.jsonl`, `llm.jsonl` and `comparison.jsonl` retain their formats and locks. New runs use a stable `run.log.json` manifest and immutable records in `.run-state/<owner>/`; `LogPath` identifies the physical manifest, **not** the current logical log. Use `ReadLogSnapshotAsync` for a detached, validated logical snapshot without recovering pending role writes, or `ReadLogSectionAsync` for a section. Legacy v1 runs keep their existing mutable-log behavior; no historical migration occurs. Local work lives below the suite's `.scenarios/<number>/<suite>/`; `.scenarios/<number>.owner.json` binds its generation, corpus and phase ownership.
+
+Each aggregate and child has its own lock and sequence. Records bind their ordinal, explicit owner and predecessor to the manifest. Corrupt inventory or hash chains are rejected before normal mutation. The chain is not a signature and cannot detect removal of a complete valid suffix.
 
 - Failed consolidation retains local results and no-replay state.
 - A durable aggregate checkpoint binds the merged results, evidence, phases and owned-file hashes before cleanup.
 - Cleanup deletes exact known files, not a startup wildcard. Unknown or changed files prevent deletion.
-- The ownership marker is deleted after the data directory. Interrupted cleanup can resume using the verified checkpoint.
+- The ownership marker is deleted after the data directory. After closure, interrupted cleanup resumes by checking every remaining owned file against the committed checkpoint; missing files are allowed only with the matching closed-generation marker. Unknown, changed or reparse-point entries prevent deletion.
 - Existing scenario handles become invalid after closure or generation replacement.
 - No historical run is migrated or cleaned merely by adding this API. Resume unfinished isolated runs with a version that understands scenario workspaces; older binaries cannot inspect unconsolidated work.
 

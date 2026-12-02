@@ -31,7 +31,9 @@ public sealed record SearchJudgeCommand(
         Managed mode prompts for test ID when omitted. Default role is llm; human captures unrated answers.
         The root defaults to ./Evaluations. Missing search responses
         require an authorized read-only database connection and OPENAI_API_KEY in the launching process.
-        Completed/previously attempted paid phases are not replayed; inspect run.log.json for gaps.
+        Completed/previously attempted paid phases are not replayed.
+        New runs: run.log.json is a manifest; state records are under .run-state/.
+        ReadLogSnapshotAsync reads logical state; legacy v1 keeps its mutable run.log.json.
         Legacy calibration (explicit):
         JudgeTestRunner search-judge --input <source.jsonl> --output <new-directory>
           [--labels <annotations.csv>] [--model <id>] [--prompt <rubric.md>]

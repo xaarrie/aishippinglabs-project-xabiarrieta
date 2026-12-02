@@ -299,11 +299,12 @@ public sealed class FactTestRunTests
         {
             var exit = await FactManagedRunner.RunAsync(FactEvaluatorCommand.Parse(["extract", "--test-id", "held", "--evaluations-root", corpus.Root]),
                 "held", output, error, _ => "offline", (_, model) => FactEvaluationAgents.CreateOpenAI("offline", model, target), null,
-                CancellationToken.None, beforeTargetPublication: () => held ??= new FileStream(run.LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                CancellationToken.None, beforeTargetPublication: () => held ??= new FileStream(run.HumanPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
             Assert.Equal(2, exit); Assert.Equal(2, calls);
             Assert.Equal($"Published=2; TechnicalGaps=2; Log={run.LogPath}.{Environment.NewLine}", output.ToString());
             Assert.Equal($"Technical gap: Number=7, Code=ConsolidationFailure.{Environment.NewLine}Technical gap: Number=42, Code=ConsolidationFailure.{Environment.NewLine}", error.ToString());
-            Assert.Empty((await run.ReadAsync()).Entries);
+            Assert.Equal("", await File.ReadAllTextAsync(run.HumanPath));
+            Assert.NotNull((await run.ReadLogSnapshotAsync())["Pending"]);
             Assert.Single((await run.InspectScenarioAsync(7)).Snapshot.Entries);
             Assert.Single((await run.InspectScenarioAsync(42)).Snapshot.Entries);
         }
@@ -459,7 +460,7 @@ public sealed class FactTestRunTests
         Assert.Equal(0, await Invoke("validate")); Assert.Equal(0, await Invoke("judge-validate")); Assert.Equal(0, requests);
         var run = await EvaluationTestRun.OpenAsync(corpus.Root, "empty", "verification");
         Assert.Empty((await run.ReadAsync()).Entries);
-        Assert.Contains("NoModel", await File.ReadAllTextAsync(run.LogPath));
+        Assert.Contains("NoModel", (await run.ReadLogSnapshotAsync()).ToJsonString());
     }
 
     /// <summary>Checks that validation judging uses the saved provenance and frozen scenario data.</summary>
@@ -523,7 +524,7 @@ public sealed class FactTestRunTests
         Assert.Equal(2, targets); Assert.Equal(1, judgments);
         Assert.Contains("PreviousAttemptRequiresNewTestId", error.ToString());
         Assert.DoesNotContain((await run.ReadAsync()).Entries, e => e.Rating == EvaluationRating.Bad);
-        Assert.Contains("not-json", await File.ReadAllTextAsync(run.LogPath));
+        Assert.Contains("not-json", (await run.ReadLogSnapshotAsync()).ToJsonString());
     }
 
     /// <summary>Checks that a judge failure retains the original response and is not retried on reopen.</summary>
@@ -544,7 +545,7 @@ public sealed class FactTestRunTests
         Assert.Equal(2, entries.Count(e => e.JudgeType == JudgeType.Human));
         Assert.Single(entries, e => e.JudgeType == JudgeType.LLM);
         Assert.DoesNotContain(entries, e => e.Rating == EvaluationRating.Bad);
-        Assert.Contains("ResponseSchema", await File.ReadAllTextAsync(run.LogPath));
+        Assert.Contains("ResponseSchema", (await run.ReadLogSnapshotAsync()).ToJsonString());
         Assert.Equal(2, await Invoke()); Assert.Equal(2, targets); Assert.Equal(2, judges);
     }
 

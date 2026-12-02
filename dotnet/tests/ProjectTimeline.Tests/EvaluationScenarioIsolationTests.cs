@@ -4,14 +4,50 @@ using Xunit;
 namespace ProjectTimeline.Tests;
 
 /// <summary>Exercises isolated scenario persistence and verified cleanup through the public store.</summary>
-public sealed class EvaluationScenarioIsolationTests
+public sealed class EvaluationScenarioIsolationTests : IDisposable
 {
-    private static async Task<EvaluationTestRun> CreateAsync()
+    private readonly List<string> roots = [];
+
+    public void Dispose()
     {
-        var root = Path.Combine(Path.GetTempPath(), "scenario-isolation", Guid.NewGuid().ToString("N"));
+        foreach (var root in roots) if (Directory.Exists(root)) Directory.Delete(root, true);
+    }
+
+    private async Task<EvaluationTestRun> CreateAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "scenario-isolation-" + Guid.NewGuid().ToString("N"));
+        roots.Add(root);
         Directory.CreateDirectory(root);
         foreach (var name in EvaluationTestRun.CorpusFiles.Values)
             await File.WriteAllTextAsync(Path.Combine(root, name), "Number,Question,Category,Type\n1,First,category,scenario\n2,Second,category,scenario\n");
+        return await EvaluationTestRun.OpenAsync(root, "test", "search");
+    }
+
+    private async Task<EvaluationTestRun> CreateLegacyAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "scenario-isolation-legacy-" + Guid.NewGuid().ToString("N"));
+        roots.Add(root);
+        Directory.CreateDirectory(root);
+        const string csv = "Number,Question,Category,Type\n1,First,category,scenario\n2,Second,category,scenario\n";
+        foreach (var name in EvaluationTestRun.CorpusFiles.Values)
+            await File.WriteAllTextAsync(Path.Combine(root, name), csv);
+        var test = Path.Combine(root, "test");
+        var suite = Path.Combine(test, "search");
+        Directory.CreateDirectory(suite);
+        var corpora = new Dictionary<string, string>();
+        foreach (var name in EvaluationTestRun.CorpusFiles.Values)
+        {
+            File.Copy(Path.Combine(root, name), Path.Combine(test, name));
+            corpora[name] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(Path.Combine(test, name))));
+        }
+        foreach (var name in new[] { "human.jsonl", "llm.jsonl", "comparison.jsonl" })
+            await File.WriteAllTextAsync(Path.Combine(suite, name), "");
+        var empty = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData([]));
+        await File.WriteAllTextAsync(Path.Combine(suite, "run.log.json"), System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Format = "evaluation-test-v1", TestId = "test", Suite = "search", CreatedUtc = DateTimeOffset.UtcNow,
+            Corpora = corpora, HumanSha256 = empty, LlmSha256 = empty
+        }));
         return await EvaluationTestRun.OpenAsync(root, "test", "search");
     }
 
@@ -51,8 +87,8 @@ public sealed class EvaluationScenarioIsolationTests
     [Fact]
     public async Task Aggregate_write_failure_preserves_case_data_and_does_not_block_another_case()
     {
-        if (!OperatingSystem.IsWindows()) return; // Windows denies replacing this held destination.
-        var aggregate = await CreateAsync();
+        if (!OperatingSystem.IsWindows()) return; // The explicit v1 fixture still replaces its held destination.
+        var aggregate = await CreateLegacyAsync();
         var first = await aggregate.OpenScenarioAsync(1, ["target-1"]);
         var second = await aggregate.OpenScenarioAsync(2, ["target-2"]);
         await first.PublishCaseAsync(Entry(1));
@@ -90,6 +126,77 @@ public sealed class EvaluationScenarioIsolationTests
         var result = Assert.Single((await aggregate.ReadAsync()).Entries);
         Assert.Equal(EvaluationRating.Bad, result.Rating);
         Assert.Equal("keep", result.Explanation);
+    }
+
+    [Theory]
+    [InlineData("resume")]
+    [InlineData("corrupt")]
+    [InlineData("unknown")]
+    [InlineData("no-marker")]
+    public async Task Checkpointed_cleanup_validates_remaining_owned_files_after_interruption(string mode)
+    {
+        var aggregate = await CreateAsync();
+        var child = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await child.WriteLogSectionAsync("target-1", new { Status = "Completed" });
+        await child.PublishCaseAsync(Entry(1));
+        var extra = Path.Combine(child.DirectoryPath, "test-injected-unknown");
+        await File.WriteAllTextAsync(extra, "foreign");
+        Assert.NotNull(await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1)));
+        var root = Path.GetDirectoryName(child.DirectoryPath)!;
+        Assert.True(File.Exists(Path.Combine(root, "closed")));
+        File.Delete(extra);
+        var store = new EvaluationFileStore(aggregate.ComparisonPath);
+        await store.EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "keep"), (await store.ReadAsync()).Version);
+        File.Delete(child.LogPath);
+        var records = Directory.GetFiles(Path.Combine(child.DirectoryPath, ".run-state"), "*.json", SearchOption.AllDirectories).Order().ToArray();
+        Assert.True(records.Length >= 2);
+        File.Delete(records[0]);
+        if (mode == "corrupt") await File.AppendAllTextAsync(records[1], " ");
+        if (mode == "unknown") await File.WriteAllTextAsync(extra, "foreign");
+        if (mode == "no-marker") File.Delete(Path.Combine(root, "closed"));
+        var aggregateRecords = Directory.GetFiles(Path.Combine(aggregate.DirectoryPath, ".run-state"), "*.json", SearchOption.AllDirectories)
+            .ToDictionary(path => path, File.ReadAllBytes);
+        var before = Directory.GetFiles(root, "*", SearchOption.AllDirectories).ToDictionary(path => path, File.ReadAllBytes);
+        if (mode == "resume")
+        {
+            await aggregate.ConsolidateScenarioAsync(1);
+            Assert.False(Directory.Exists(root));
+            Assert.False(File.Exists(root + ".owner.json"));
+            var entry = Assert.Single((await aggregate.ReadAsync()).Entries);
+            Assert.Equal(EvaluationRating.Bad, entry.Rating);
+            Assert.Equal("keep", entry.Explanation);
+            Assert.Equal("Completed", (await aggregate.ReadLogSectionAsync<System.Text.Json.JsonElement>("target-1")).GetProperty("Status").GetString());
+            Assert.Equal(aggregateRecords.Keys.Order(), Directory.GetFiles(Path.Combine(aggregate.DirectoryPath, ".run-state"), "*.json", SearchOption.AllDirectories).Order());
+            foreach (var item in aggregateRecords) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+            await aggregate.ConsolidateScenarioAsync(1);
+        }
+        else
+        {
+            Assert.NotNull(await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1)));
+            Assert.Equal(before.Keys.Order(), Directory.GetFiles(root, "*", SearchOption.AllDirectories).Order());
+            foreach (var item in before) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+            foreach (var item in aggregateRecords) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+        }
+    }
+
+    [Fact]
+    public async Task Corrupt_child_journal_prevents_resumed_cleanup_without_mutation()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var aggregate = await CreateAsync();
+        var scenario = await aggregate.OpenScenarioAsync(1, ["target-1"]);
+        await scenario.WriteLogSectionAsync("target-1", new { Status = "Completed" });
+        await scenario.PublishCaseAsync(Entry(1));
+        using (var held = new FileStream(scenario.LlmPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            Assert.NotNull(await Record.ExceptionAsync(() => aggregate.ConsolidateScenarioAsync(1)));
+        var journal = Path.Combine(scenario.DirectoryPath, ".run-state");
+        var record = Directory.GetFiles(journal, "*.json", SearchOption.AllDirectories).First();
+        await File.AppendAllTextAsync(record, " ");
+        var root = Path.GetDirectoryName(scenario.DirectoryPath)!;
+        var before = Directory.GetFiles(root, "*", SearchOption.AllDirectories).ToDictionary(path => path, File.ReadAllBytes);
+        await Assert.ThrowsAsync<InvalidDataException>(() => aggregate.ConsolidateScenarioAsync(1));
+        Assert.Equal(before.Keys.Order(), Directory.GetFiles(root, "*", SearchOption.AllDirectories).Order());
+        foreach (var item in before) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
     }
 
     [Fact]
@@ -223,6 +330,40 @@ public sealed class EvaluationScenarioIsolationTests
             Assert.True(File.Exists(Path.Combine(target, "run.log.json")));
         }
         finally { Directory.Delete(child.DirectoryPath); }
+    }
+
+    [Fact]
+    public async Task Reparse_journal_is_rejected_before_publication()
+    {
+        var aggregate = await CreateAsync();
+        await aggregate.WriteLogSectionAsync("scope", "original");
+        var journal = Path.Combine(aggregate.DirectoryPath, ".run-state");
+        var target = journal + "-owned-target";
+        Directory.Move(journal, target);
+        if (OperatingSystem.IsWindows())
+        {
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                $"/c mklink /J \"{journal}\" \"{target}\"")
+                { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+            var stdout = await process.StandardOutput.ReadToEndAsync();
+            var stderr = await process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            Assert.True(process.ExitCode == 0, stdout + stderr);
+        }
+        else Directory.CreateSymbolicLink(journal, target);
+        try
+        {
+            var before = Directory.GetFiles(target, "*", SearchOption.AllDirectories).ToDictionary(path => path, File.ReadAllBytes);
+            var error = await Assert.ThrowsAsync<IOException>(() => aggregate.WriteLogSectionAsync("other", "changed"));
+            Assert.True(EvaluationTestRun.IsPathGuardFailure(error));
+            Assert.Equal(before.Keys.Order(), Directory.GetFiles(target, "*", SearchOption.AllDirectories).Order());
+            foreach (var item in before) Assert.Equal(item.Value, await File.ReadAllBytesAsync(item.Key));
+        }
+        finally
+        {
+            Directory.Delete(journal);
+            Directory.Move(target, journal);
+        }
     }
 
     [Fact]

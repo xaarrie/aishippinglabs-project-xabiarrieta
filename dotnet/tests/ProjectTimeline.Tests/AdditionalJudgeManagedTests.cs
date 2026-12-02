@@ -446,7 +446,7 @@ public sealed class AdditionalJudgeManagedTests
             Task<ComparisonRequest> Target(EvaluationScenario _, CancellationToken __)
             {
                 calls++;
-                held ??= new FileStream(run.LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                if (calls == rows.Count) held = new FileStream(run.LogPath, FileMode.Open, FileAccess.Read, FileShare.None);
                 throw new InvalidOperationException();
             }
             Task<ComparisonJudgment> Judge(ComparisonRequest _, CancellationToken __) => throw new InvalidOperationException();
@@ -454,13 +454,14 @@ public sealed class AdditionalJudgeManagedTests
             try
             {
                 Assert.Equal(2, await AdditionalManagedRunner.RunAsync(root, "test", "reconciliation", output, error, Target, Judge));
-                Assert.Equal(3, calls); Assert.Empty((await run.ReadAsync()).Entries);
+                Assert.Equal(3, calls);
                 Assert.Equal($"Published=0; TechnicalGaps=6; Log={run.LogPath}.{Environment.NewLine}", output.ToString());
                 Assert.Equal(string.Concat(rows.Select(r => $"Technical gap: Number={r.Number}, Code=TargetFailure.{Environment.NewLine}")) +
                     string.Concat(rows.Select(r => $"Technical gap: Number={r.Number}, Code=ConsolidationFailure.{Environment.NewLine}")), error.ToString());
-                foreach (var row in rows) Assert.Equal("Failed", (await run.InspectScenarioAsync(row.Number)).ReadLogSection<JsonElement>($"additional-target-{row.Number}").GetProperty("State").GetString());
             }
             finally { held?.Dispose(); }
+            Assert.Empty((await run.ReadAsync()).Entries);
+            foreach (var row in rows) Assert.Equal("Failed", (await run.InspectScenarioAsync(row.Number)).ReadLogSection<JsonElement>($"additional-target-{row.Number}").GetProperty("State").GetString());
             output.GetStringBuilder().Clear(); error.GetStringBuilder().Clear();
             Assert.Equal(2, await AdditionalManagedRunner.RunAsync(root, "test", "reconciliation", output, error, Target, Judge));
             Assert.Equal(3, calls); Assert.Equal("", error.ToString());

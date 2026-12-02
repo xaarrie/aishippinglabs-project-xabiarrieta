@@ -4,12 +4,20 @@ using Xunit;
 namespace ProjectTimeline.Tests;
 
 /// <summary>Exercises managed test runs, immutable captures, and comparison publication.</summary>
-public sealed class EvaluationTestRunTests
+public sealed class EvaluationTestRunTests : IDisposable
 {
-    /// <summary>Creates an isolated run root with fixture corpora for the supported suites.</summary>
-    private static string Root()
+    private readonly List<string> roots = [];
+
+    public void Dispose()
     {
-        var root = Path.Combine(AppContext.BaseDirectory, "evaluation-test-runs", Guid.NewGuid().ToString("N"));
+        foreach (var root in roots) if (Directory.Exists(root)) Directory.Delete(root, true);
+    }
+
+    /// <summary>Creates an isolated run root with fixture corpora for the supported suites.</summary>
+    private string Root()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "evaluation-test-runs-" + Guid.NewGuid().ToString("N"));
+        roots.Add(root);
         Directory.CreateDirectory(root);
         foreach (var name in EvaluationTestRun.CorpusFiles.Values)
             File.WriteAllText(Path.Combine(root, name), "Number,Question\n1,Original\n");
@@ -75,6 +83,25 @@ public sealed class EvaluationTestRunTests
         await extraction.PublishCaseAsync(Entry(1, answer: "different suite"));
         Assert.Single((await extraction.ReadAsync()).Entries);
         Assert.Equal(3, (await search.ReadAsync()).Entries.Count);
+    }
+
+    [Fact]
+    public async Task Two_annotations_survive_read_and_reopen_without_losing_prior_rating()
+    {
+        var root = Root();
+        var run = await EvaluationTestRun.OpenAsync(root, "annotations", "search");
+        await run.PublishCaseAsync(Entry(1));
+        await run.PublishCaseAsync(Entry(2));
+        var store = new EvaluationFileStore(run.ComparisonPath);
+        var first = await store.EditAnnotationAsync(new HumanRatingEdit(1, EvaluationRating.Bad, "first"), (await store.ReadAsync()).Version);
+        var second = await store.EditAnnotationAsync(new HumanRatingEdit(2, EvaluationRating.Good, "second"), first.Version);
+        var reopened = await EvaluationTestRun.OpenAsync(root, "annotations", "search");
+        var snapshot = await reopened.ReadAsync();
+        Assert.Equal(second.Version, snapshot.Version);
+        Assert.Equal(EvaluationRating.Bad, snapshot.Entries.Single(entry => entry.Number == 1).Rating);
+        Assert.Equal("first", snapshot.Entries.Single(entry => entry.Number == 1).Explanation);
+        Assert.Equal(EvaluationRating.Good, snapshot.Entries.Single(entry => entry.Number == 2).Rating);
+        Assert.Equal("second", snapshot.Entries.Single(entry => entry.Number == 2).Explanation);
     }
 
     /// <summary>Checks that a rerun retains completed responses and their annotations.</summary>
