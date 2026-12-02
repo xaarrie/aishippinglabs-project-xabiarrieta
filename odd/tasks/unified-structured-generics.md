@@ -10,9 +10,9 @@ S3: "Revisar todos los consumidores, conservar sus validaciones y errores, migra
 S4: "hazla y si sale bien haz la modificacion" — offline native SDK generic compatibility probe; modify only if behavior is preserved.
 
 ## Tasks
-T3 | S4 | worker + independent verification | dropped: native SDK adaptation explicitly abandoned by user after compatibility failure; exploratory failing test excluded from delivery | commit pending
-T1 | S1-S3 | worker (context backstop), parent commits | done: unified structured result and shared extraction; RED two reads then GREEN 595 passed / 17 skipped | commit pending
-T2 | S1-S3 | independent verifier + parent | partial: static review and framework differential completed; full suite6164pass/2 Labeler sharing failures/49skip; user explicitly requested commit and local merge with these reported limits | commit pending
+T3 | S4 | worker + independent verification | dropped: native SDK adaptation explicitly abandoned by user after compatibility failure; exploratory failing test excluded from delivery | no implementation commit
+T1 | S1-S3 | worker (context backstop), parent commits | done: unified structured result and shared extraction; RED two reads then GREEN 595 passed / 17 skipped | commit 60ee4cf
+T2 | S1-S3 | independent verifier + parent | partial: static review and framework differential completed; full suite6164pass/2 Labeler sharing failures/49skip; user explicitly requested commit and local merge with these reported limits | implementation commit 60ee4cf
 
 ## Log
 L10: User: "vale olvidalo" — abandon native SDK adaptation, preserve non-generic SDK invocation plus one typed extraction. User: "haz commit de los cambios y merge a main" — explicitly authorize commits and local merge. Exclude abandoned NativeStructuredSdkCompatibilityTests.cs (preserved locally), unrelated caches and generated/raw artifacts. Prior failed checks remain evidence; no claim of full-suite success or independent runtime approval.
