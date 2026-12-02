@@ -10,9 +10,12 @@ public sealed record SearchExecutionFailureDiagnostic
     public string Phase { get; }
     public string Operation { get; }
     public int? NativeCode { get; }
+    public string Target { get; }
 
-    private SearchExecutionFailureDiagnostic(string category, string phase, string operation, int? nativeCode)
-        => (Category, Phase, Operation, NativeCode) = (category, phase, operation, nativeCode);
+    private SearchExecutionFailureDiagnostic(string category, string phase, string operation, int? nativeCode, string target)
+        => (Category, Phase, Operation, NativeCode, Target) = (category, phase, operation, nativeCode, target);
+
+    private static bool ValidTarget(string value) => value is "Human" or "Llm" or "RunLog" or "Unknown";
 
     private static bool ValidPhase(string value) => value is "Unknown" or "HumanPublication" or "LlmPublication";
     private static bool ValidOperation(string value) => value is "Unknown" or "CreateTemporary" or "WriteTemporary" or "FlushTemporary" or "AtomicReplace";
@@ -25,11 +28,19 @@ public sealed record SearchExecutionFailureDiagnostic
             if (exception is OperationCanceledException) return;
             var category = exception is UnauthorizedAccessException ? "AccessDenied" : exception is IOException ? "IO" : "Other";
             var operation = "Unknown";
+            var target = "Unknown";
             if (category != "Other")
             {
                 try
                 {
                     if (exception.Data["Operation"] is string value && ValidOperation(value)) operation = value;
+                    target = exception.Data["TargetFile"] switch
+                    {
+                        "human.jsonl" => "Human",
+                        "llm.jsonl" => "Llm",
+                        "run.log.json" => "RunLog",
+                        _ => "Unknown"
+                    };
                 }
                 catch { /* Arbitrary exception metadata is not a trusted diagnostic source. */ }
             }
@@ -37,7 +48,8 @@ public sealed record SearchExecutionFailureDiagnostic
             {
                 ["failure.category"] = category,
                 ["failure.phase"] = ValidPhase(phase) ? phase : "Unknown",
-                ["failure.operation"] = operation
+                ["failure.operation"] = operation,
+                ["failure.target"] = target
             };
             if (category != "Other") tags["failure.native_code"] = exception.HResult & 0xffff;
             Activity.Current?.AddEvent(new ActivityEvent(EventName, tags: tags));
@@ -54,7 +66,7 @@ public sealed record SearchExecutionFailureDiagnostic
             var values = new Dictionary<string, object?>();
             foreach (var tag in item.Tags)
             {
-                if (tag.Key is not ("failure.category" or "failure.phase" or "failure.operation" or "failure.native_code")
+                if (tag.Key is not ("failure.category" or "failure.phase" or "failure.operation" or "failure.native_code" or "failure.target")
                     || !values.TryAdd(tag.Key, tag.Value)) return null;
             }
             if (!values.TryGetValue("failure.category", out var c) || c is not string category
@@ -68,7 +80,13 @@ public sealed record SearchExecutionFailureDiagnostic
                 code = number;
             }
             if (category != "Other" && code is null) return null;
-            return new(category, phase, operation, code);
+            var target = "Unknown";
+            if (values.TryGetValue("failure.target", out var t))
+            {
+                if (t is not string value || !ValidTarget(value)) return null;
+                target = value;
+            }
+            return new(category, phase, operation, code, target);
         }
         catch { return null; }
     }

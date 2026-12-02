@@ -65,7 +65,7 @@ Legacy `search-evaluate` and `search-judge` subcommands, arbitrary input/compari
 
 ## Search publication failure diagnostics
 
-Managed search emits a best-effort `search.execution.failure` activity event without changing console messages or exit codes. Fields use closed vocabularies: category (`IO`, `AccessDenied`, `Other`), phase (`HumanPublication`, `LlmPublication`, `Unknown`), allowlisted atomic operation, and an optional numeric native code. Cancellation is not reported as a publication failure. Exception messages, paths, payloads, and arbitrary exception metadata are never included.
+Managed search emits a best-effort `search.execution.failure` activity event without changing console messages or exit codes. Fields use closed vocabularies: category (`IO`, `AccessDenied`, `Other`), phase (`HumanPublication`, `LlmPublication`, `Unknown`), allowlisted atomic operation, an optional numeric native code, and target (`Human`, `Llm`, `RunLog`, `Unknown`). Only exact known filenames map to a target; paths and unexpected values map to `Unknown`. Older events without a target remain readable as `Unknown`. Cancellation is not reported as a publication failure. Exception messages, paths, payloads, and arbitrary exception metadata are never included.
 
 A listener must observe case and suite activities, not only the root. `SearchExecutionFailureDiagnostic.Observe` validates event fields and isolates observer failures. The one-off launcher under `odd/evidence/facts-only-search/` retains the first validated event as optional `failureDiagnostic` invocation metadata; it never persists captured console streams. Without a listening activity, diagnostics are unavailable rather than fabricated. Historical invocation metadata without the field remains valid.
 

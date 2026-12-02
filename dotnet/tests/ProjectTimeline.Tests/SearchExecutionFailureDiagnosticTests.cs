@@ -31,6 +31,29 @@ public sealed class SearchExecutionFailureDiagnosticTests
         Assert.Equal("PRIVATE", error.Message);
     }
 
+    [Theory]
+    [InlineData("human.jsonl", "Human")]
+    [InlineData("llm.jsonl", "Llm")]
+    [InlineData("run.log.json", "RunLog")]
+    [InlineData("PRIVATE/human.jsonl", "Unknown")]
+    [InlineData("PRIVATE\\human.jsonl", "Unknown")]
+    [InlineData("HUMAN.JSONL", "Unknown")]
+    [InlineData(null, "Unknown")]
+    public void Target_is_closed_and_never_derived_from_private_paths(string? file, string expected)
+    {
+        var error = new IOException("PRIVATE");
+        error.Data["TargetFile"] = file;
+        using var activity = new Activity("synthetic").Start();
+        SearchExecutionFailureDiagnostic.Report(error);
+        var result = SearchExecutionFailureDiagnostic.Read(Assert.Single(activity.Events));
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(result));
+        Assert.True(json.RootElement.TryGetProperty("Target", out var target));
+        Assert.Equal(expected, target.GetString());
+        Assert.DoesNotContain("PRIVATE", json.RootElement.GetRawText());
+        Assert.Equal(file, error.Data["TargetFile"]);
+        Assert.Equal("PRIVATE", error.Message);
+    }
+
     [Fact]
     public void Unknown_exception_and_failing_observer_remain_safe()
     {
@@ -61,12 +84,26 @@ public sealed class SearchExecutionFailureDiagnosticTests
     [InlineData("failure.native_code", 65536)]
     [InlineData("failure.native_code", "5")]
     [InlineData("message", "PRIVATE")]
+    [InlineData("failure.target", "PRIVATE")]
+    [InlineData("failure.target", 5)]
     public void Parser_rejects_untrusted_event_fields(string key, object value)
     {
         var tags = new ActivityTagsCollection { ["failure.category"] = "IO", ["failure.phase"] = "Unknown",
             ["failure.operation"] = "Unknown", ["failure.native_code"] = 5 };
         tags[key] = value;
         Assert.Null(SearchExecutionFailureDiagnostic.Read(new(SearchExecutionFailureDiagnostic.EventName, tags: tags)));
+    }
+
+    [Fact]
+    public void Legacy_event_without_target_remains_readable()
+    {
+        var tags = new ActivityTagsCollection { ["failure.category"] = "IO", ["failure.phase"] = "Unknown",
+            ["failure.operation"] = "Unknown", ["failure.native_code"] = 5 };
+        var result = SearchExecutionFailureDiagnostic.Read(new(SearchExecutionFailureDiagnostic.EventName, tags: tags));
+        Assert.NotNull(result);
+        Assert.Equal("Unknown", result.Target);
+        Assert.Equal("IO", result.Category);
+        Assert.Equal(5, result.NativeCode);
     }
 
     [Fact]
