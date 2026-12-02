@@ -6,9 +6,9 @@ Keep the original byte-identical; no model, database, network, or historical-run
 S1: "continua"
 
 ## Tasks
-T1 [done] S1 — prepare guarded recovery helper, exclusive copied run and preservation manifest; route: parent/worker; commit: pending.
-T2 [done] S1 — verify helper independently and recover stored publications through public storage APIs; route: parent/verifier; commit: pending.
-T3 [in_progress] S1 — verify recovered pairs, pending gaps and original preservation; route: parent; commit: pending.
+T1 [done] S1 — prepare guarded recovery helper, exclusive copied run and preservation manifest; route: parent/worker; commit: 24ee779,87f2d3c.
+T2 [done] S1 — verify helper independently and recover stored publications through public storage APIs; route: parent/verifier; commit: 87f2d3c.
+T3 [done] S1 — verify recovered pairs, pending gaps and original preservation; route: parent; commit: 24ee779.
 
 ## Log
 L1: "continua"
@@ -28,3 +28,5 @@ L10: Job197 exit1: eight more verification cases consolidated through151, then U
 L11: Job199 exit1 after20more cases, now43verified verification checkpoints. Failure301 precisely AtomicReplace run.log.json/native5; OSactor stillunknown. Parent verified391source hashes/all256originalentries/43checkpointowners-results-phases before rebinding133copyfiles; priorresume manifest retained. Job200 continues remaining data through unchangedpublicAPI, no model calls. This is guarded progress recovery, not an IO root-cause fix.
 
 L12: Job200 exit0 completed allremaining recovery/publicAPI cleanup. Independent read-only verify.py exit0: sourceunchanged391files; alloldentries/manualratings preserved;131Human/129LLM,129matchingpairs,2Human-only (extraction101/106),12capturegaps,2NoModel, onlyverification304child retained. No model/database/network calls. Priorfailedjobs196/197/199 preserved; OSfaultnotfixed. Verification is separate read-only logic executed byparent, not a second-agent actualdata run.
+
+L13: Closed with observed successful recovery and read-only verification. Reviewable slices: 24ee779 (250lines snapshot/verifier/evidence),87f2d3c (385lines guardedhelper/docs). These are isolated work-unit boundaries, not a proposal to publish the entire preexisting branch. No push/merge. Python bytecode created for this task removed; outside typo-workspace build artifacts remain untouched. Remaining live work needs separate authorization. Risk: item2 (recovery path/provenance guards), independent reviews and rejection probes passed; independentbuild notperformed. Full production suite notrerun for this isolated operational helper; prior6144PASS/49skip belongs to typed-response simplification, not this recovery.
