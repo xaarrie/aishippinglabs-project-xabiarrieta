@@ -305,7 +305,149 @@ public sealed class StructuredAgentRunTests
         ICustomAgent agent = fake;
         Assert.Empty((await agent.RunAsync<TimelineFactExtractionResult>("input")).Result.Claims);
         await Assert.ThrowsAsync<NotSupportedException>(() => agent.RunAsync<TimelineFactExtractionResult>("input", null!, default));
+        await Assert.ThrowsAsync<NotSupportedException>(() => agent.RunAsync("input", null!, default));
         Assert.Equal(1, fake.Calls);
+    }
+
+    private sealed class RecordingPolicy : ProjectTimeline.AgentFramework.IAgentRunPolicy
+    {
+        public bool? Budget;
+        public string? Kind;
+        public Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> run, CancellationToken token, string? name, string? model, string kind, bool applyExecutionBudget)
+        {
+            Budget = applyExecutionBudget;
+            Kind = kind;
+            return run(token);
+        }
+    }
+
+    [Fact]
+    public async Task Raw_structured_local_adapter_keeps_host_policy_budget_choice()
+    {
+        var policy = new RecordingPolicy();
+        ICustomAgent agent = new ProjectTimeline.AgentFramework.LocalCustomAgent(Client("{}"), policy);
+        agent.Init("offline", "gpt-4o-mini", "test", []);
+        await agent.RunAsync("input", new StructuredAgentRunOptions
+        {
+            ChatOptions = new ChatOptions(), SerializerOptions = new(), ValidateResponse = _ => { },
+            InvalidResult = () => new InvalidDataException("invalid")
+        }, default);
+        Assert.False(policy.Budget);
+        Assert.Equal("structured", policy.Kind);
+    }
+
+    private sealed class Counted { public string Value { get; set; } = ""; }
+    private sealed class CountedConverter : System.Text.Json.Serialization.JsonConverter<Counted>
+    {
+        public int Reads;
+        public override Counted Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            Reads++;
+            using var document = JsonDocument.ParseValue(ref reader);
+            return new Counted { Value = document.RootElement.GetProperty("value").GetString()! };
+        }
+        public override void Write(Utf8JsonWriter writer, Counted value, JsonSerializerOptions options) => throw new NotSupportedException();
+    }
+
+    /// <summary>Runs a counting converter in admission through each actual SDK adapter, not a mock.</summary>
+    [Theory]
+    [InlineData(false)][InlineData(true)]
+    public async Task Raw_structured_adapter_does_not_deserialize_again(bool harness)
+    {
+        var converter = new CountedConverter();
+        var serializer = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        serializer.Converters.Add(converter);
+        ICustomAgent agent = harness ? new LocalCustomHarnessAgent(Client("{\"value\":\"ok\"}")) : new LocalCustomAgent(Client("{\"value\":\"ok\"}"));
+        agent.Init("offline", "gpt-4o-mini", "test", []);
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
+        var response = await agent.RunAsync("input", new StructuredAgentRunOptions
+        {
+            ChatOptions = new ChatOptions(), SerializerOptions = serializer,
+            ValidateResponse = response => Assert.Equal("ok", JsonSerializer.Deserialize<Counted>(response.Text, serializer)!.Value),
+            InvalidResult = () => new InvalidDataException("invalid")
+        }, default);
+        Assert.Equal("{\"value\":\"ok\"}", response.Text);
+        Assert.Equal(1, converter.Reads);
+    }
+
+    /// <summary>Raw structured cancellation after the transport reply must precede callback admission.</summary>
+    [Theory]
+    [InlineData(false)][InlineData(true)]
+    public async Task Raw_structured_adapter_checks_cancellation_before_admission(bool harness)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var chat = new CancellingChat(cancellation);
+        var client = new CustomOpenAIClient(chat);
+        ICustomAgent agent = harness ? new LocalCustomHarnessAgent(client) : new LocalCustomAgent(client);
+        agent.Init("offline", "gpt-4o-mini", "test", []);
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
+        var admitted = false;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => agent.RunAsync("input", new StructuredAgentRunOptions
+        {
+            ChatOptions = new ChatOptions(), SerializerOptions = new(), ValidateResponse = _ => admitted = true,
+            InvalidResult = () => new InvalidDataException("invalid")
+        }, cancellation.Token));
+        Assert.False(admitted);
+        Assert.True(chat.Token.IsCancellationRequested);
+    }
+
+    /// <summary>Checks raw structured requests retain the exact native schema on both adapters.</summary>
+    [Theory]
+    [InlineData(false)][InlineData(true)]
+    public async Task Raw_structured_adapter_preserves_native_schema_and_rejects_before_events(bool harness)
+    {
+        var schema = JsonSerializer.Deserialize<JsonElement>("{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{},\"required\":[]}");
+        using var handler = new CaptureHandler(_ => Completion("{}"));
+        using var http = new HttpClient(handler);
+        var client = CustomOpenAIClient.CreateReviewClient("fake-offline-credential", http);
+        ICustomAgent agent = harness ? new LocalCustomHarnessAgent(client) : new LocalCustomAgent(client);
+        agent.Init("offline", "gpt-4o-mini", "test", []);
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
+        var events = 0;
+        agent.FunctionCalled += (_, _) => events++;
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => agent.RunAsync("input", new StructuredAgentRunOptions
+        {
+            ChatOptions = CustomOpenAIClient.StrictJsonSchemaOptions(schema, "test_schema"), SerializerOptions = new(),
+            ValidateResponse = _ => throw new InvalidDataException("rejected"), InvalidResult = () => new InvalidDataException("invalid")
+        }, default));
+        Assert.Equal("rejected", error.Message);
+        Assert.Equal(0, events);
+        if (harness) Assert.Equal(1, operation.ProviderCallCount);
+        var format = Assert.Single(handler.Requests).GetProperty("response_format").GetProperty("json_schema");
+        Assert.Equal("test_schema", format.GetProperty("name").GetString());
+        Assert.True(format.GetProperty("strict").GetBoolean());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(schema.GetRawText()), JsonNode.Parse(format.GetProperty("schema").GetRawText())));
+    }
+
+    private sealed class EventChat : IChatClient
+    {
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("{}"), new FunctionResultContent("call1", "result")])));
+        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public object? GetService(Type type, object? key = null) => null;
+        public void Dispose() { }
+    }
+
+    [Theory]
+    [InlineData(false)][InlineData(true)]
+    public async Task Raw_structured_adapter_publishes_events_only_after_admission(bool harness)
+    {
+        var client = new CustomOpenAIClient(new EventChat());
+        ICustomAgent agent = harness ? new LocalCustomHarnessAgent(client) : new LocalCustomAgent(client);
+        agent.Init("offline", "gpt-4o-mini", "test", []);
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
+        var events = 0;
+        agent.FunctionCalled += (_, _) => events++;
+        StructuredAgentRunOptions Options(bool reject) => new()
+        {
+            ChatOptions = new ChatOptions(), SerializerOptions = new(),
+            ValidateResponse = _ => { if (reject) throw new InvalidDataException("rejected"); },
+            InvalidResult = () => new InvalidDataException("invalid")
+        };
+        await Assert.ThrowsAsync<InvalidDataException>(() => agent.RunAsync("input", Options(true), default));
+        Assert.Equal(0, events);
+        await agent.RunAsync("input", Options(false), default);
+        Assert.Equal(1, events);
     }
 
     /// <summary>Provides an admitted review result with every required collection present and empty.</summary>

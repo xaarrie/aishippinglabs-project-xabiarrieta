@@ -65,7 +65,20 @@ public sealed class CapturingStructuredAgent(ICustomAgent inner, FactAttemptCapt
         string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
     {
         Reset();
-        var wrapped = new StructuredAgentRunOptions
+        return inner.RunAsync<T>(message, Wrap(options), ct);
+    }
+
+    /// <summary>Captures and forwards a raw structured request without changing its response.</summary>
+    public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct)
+    {
+        Reset();
+        return inner.RunAsync(message, Wrap(options), ct);
+    }
+
+    /// <summary>Wraps admission once for either structured execution boundary.</summary>
+    private StructuredAgentRunOptions Wrap(StructuredAgentRunOptions options)
+    {
+        return new StructuredAgentRunOptions
         {
             ChatOptions = options.ChatOptions,
             SerializerOptions = options.SerializerOptions,
@@ -89,8 +102,6 @@ public sealed class CapturingStructuredAgent(ICustomAgent inner, FactAttemptCapt
                 }
             }
         };
-        // Do not inspect response.Result: LocalCustomAgent, not this decorator, owns typed parsing.
-        return inner.RunAsync<T>(message, wrapped, ct);
     }
 
     /// <summary>Clears the response and callback count before a new request.</summary>

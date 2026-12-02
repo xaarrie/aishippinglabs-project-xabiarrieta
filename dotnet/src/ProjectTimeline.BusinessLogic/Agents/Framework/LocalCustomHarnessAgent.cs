@@ -115,6 +115,29 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                 }, ct),
                 telemetryAgentName, telemetryModel, harness: true, runKind: "structured");
 
+        /// <summary>Runs the explicit structured contract without a second typed extraction.</summary>
+        public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct) =>
+            AgentTelemetry.RunAsync(
+                () => AgentExecutionBudget.RunAsync(async token =>
+                {
+                    if (agent == null) throw new Exception("agent cannot be null");
+                    string? admittedText = null;
+                    var runOptions = new ChatClientAgentRunOptions(options.ChatOptions)
+                    {
+                        ChatClientFactory = inner => new StructuredResponseClient(inner, response =>
+                        {
+                            options.ValidateResponse(response);
+                            admittedText = response.Text;
+                        })
+                    };
+                    var response = await agent.RunAsync(message, options: runOptions, cancellationToken: token);
+                    token.ThrowIfCancellationRequested();
+                    if (admittedText is null || response.Text != admittedText) throw options.InvalidResult();
+                    AnalyzeContent(response.Messages);
+                    return response;
+                }, ct),
+                telemetryAgentName, telemetryModel, harness: true, runKind: "structured");
+
         /// <summary>Applies the per-run admission callback before returning chat responses to the harness.</summary>
         private sealed class StructuredResponseClient(IChatClient inner, Action<ChatResponse> validate) : DelegatingChatClient(inner)
         {

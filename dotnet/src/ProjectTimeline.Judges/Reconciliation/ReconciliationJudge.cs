@@ -68,7 +68,9 @@ public sealed class ReconciliationJudge(
         MaxDepth = 16,
         RespectNullableAnnotations = true,
         AllowDuplicateProperties = false,
-        PropertyNameCaseInsensitive = false
+        PropertyNameCaseInsensitive = false,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
     };
 
     /// <summary>Admits the input, runs one tool-free reconciliation, and returns only the validated decision.</summary>
@@ -87,6 +89,7 @@ public sealed class ReconciliationJudge(
         // Admit related IDs only from the accepted facts actually supplied in this frame.
         var known = request.EffectiveAccepted.Select(fact => fact.Id).ToHashSet();
         ReconciliationResponse? admitted = null;
+        string? admittedText = null;
         var options = new StructuredAgentRunOptions
         {
             ChatOptions = chat,
@@ -101,66 +104,53 @@ public sealed class ReconciliationJudge(
                     || Encoding.UTF8.GetByteCount(response.Text) > 512 * 1024)
                     throw invalid();
                 admitted = Validate(response.Text, request, known);
+                admittedText = response.Text;
             }
         };
 
         var agent = factory?.Invoke() ?? new LocalCustomAgent(provider(), policy);
         agent.Init("timelineFactReconciliation", model, Instructions, []);
-        var response = await agent.RunAsync<ReconciliationResponse>(payload, options, ct);
+        var response = await agent.RunAsync(payload, options, ct);
         throwIfStopped();
         ct.ThrowIfCancellationRequested();
 
-        // Compare the related IDs by value; the record contains a mutable array.
-        if (admitted is null || response.Result is null
-            || admitted.InputId != response.Result.InputId || admitted.CandidateId != response.Result.CandidateId
-            || admitted.State != response.Result.State || admitted.Reason != response.Result.Reason
-            || response.Result.RelatedIds is null || !admitted.RelatedIds.SequenceEqual(response.Result.RelatedIds))
+        // Only return the object admitted from the exact aggregate text.
+        if (admitted is null || !string.Equals(admittedText, response.Text, StringComparison.Ordinal))
             throw invalid();
         return admitted;
     }
 
-    /// <summary>Checks the exact JSON fields, echoed identities, and state-specific rules before deserializing.</summary>
+    /// <summary>Deserializes the strict contract once and checks identity and state-specific rules.</summary>
     private ReconciliationResponse Validate(string text, ReconciliationRequest request, HashSet<Guid> known)
     {
-        using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 });
-        var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object)
+        ReconciliationResponse? response;
+        try { response = JsonSerializer.Deserialize<ReconciliationResponse>(text, Json); }
+        catch (JsonException)
+        {
+            var validSyntax = false;
+            try { using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 }); validSyntax = true; }
+            catch (JsonException) { }
+            if (!validSyntax) throw;
+            throw invalid();
+        }
+        if (response is null) throw invalid();
+        if (response.InputId != request.InputId || response.CandidateId != request.Candidate.Id.ToString("D")
+            || response.State is not ("Accepted" or "Conflict") || response.RelatedIds is null
+            || response.RelatedIds.Length > 200)
             throw invalid();
 
-        string[] names = ["inputId", "candidateId", "state", "reason", "relatedIds"];
-        var properties = root.EnumerateObject().ToArray();
-        if (properties.Length != names.Length || properties.Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() != names.Length
-            || properties.Any(x => !names.Contains(x.Name, StringComparer.Ordinal)))
-            throw invalid();
-
-        var input = root.GetProperty("inputId");
-        var candidate = root.GetProperty("candidateId");
-        var state = root.GetProperty("state");
-        var reason = root.GetProperty("reason");
-        var related = root.GetProperty("relatedIds");
-        if (input.ValueKind != JsonValueKind.String || input.GetString() != request.InputId
-            || candidate.ValueKind != JsonValueKind.String || candidate.GetString() != request.Candidate.Id.ToString("D")
-            || state.ValueKind != JsonValueKind.String || state.GetString() is not ("Accepted" or "Conflict")
-            || related.ValueKind != JsonValueKind.Array || related.GetArrayLength() > 200)
-            throw invalid();
-
-        // Require canonical GUID text and reject duplicate or out-of-frame references.
         var selected = new HashSet<Guid>();
-        foreach (var value in related.EnumerateArray())
-        {
-            if (value.ValueKind != JsonValueKind.String || !Guid.TryParseExact(value.GetString(), "D", out var id)
-                || value.GetString() != id.ToString("D") || !known.Contains(id) || !selected.Add(id))
+        foreach (var value in response.RelatedIds)
+            if (value is null || !Guid.TryParseExact(value, "D", out var id)
+                || value != id.ToString("D") || !known.Contains(id) || !selected.Add(id))
                 throw invalid();
-        }
 
-        if (state.GetString() == "Accepted")
+        if (response.State == "Accepted")
         {
-            if (reason.ValueKind != JsonValueKind.Null || selected.Count != 0)
-                throw invalid();
+            if (response.Reason is not null || selected.Count != 0) throw invalid();
         }
-        else if (reason.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(reason.GetString())
-            || reason.GetString()!.Length > 4000)
+        else if (string.IsNullOrWhiteSpace(response.Reason) || response.Reason.Length > 4000)
             throw invalid();
-        return JsonSerializer.Deserialize<ReconciliationResponse>(text, Json) ?? throw invalid();
+        return response;
     }
 }

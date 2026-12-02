@@ -58,6 +58,10 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
         Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
             => throw new NotSupportedException("Structured agent runs are not supported.");
 
+        /// <summary>Runs with an explicit structured contract and returns the admitted untyped response. Implementations must opt in.</summary>
+        Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct)
+            => throw new NotSupportedException("Structured agent runs are not supported.");
+
         /// <summary>Reports tool-call information surfaced by the wrapper.</summary>
         public event EventHandler<FunctionCallEventArgs>? FunctionCalled;
     }

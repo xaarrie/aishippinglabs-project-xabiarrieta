@@ -162,6 +162,28 @@ public class LocalCustomAgent : ICustomAgent
             "structured",
             applyExecutionBudget: false);
 
+    /// <summary>Runs the explicit structured contract without a second typed extraction.</summary>
+    public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct) =>
+        policy.RunAsync(async token =>
+        {
+            if (agent == null) throw new Exception("agent cannot be null");
+            token.ThrowIfCancellationRequested();
+            string? admittedText = null;
+            var runOptions = new ChatClientAgentRunOptions(options.ChatOptions)
+            {
+                ChatClientFactory = inner => new StructuredResponseClient(inner, response =>
+                {
+                    options.ValidateResponse(response);
+                    admittedText = response.Text;
+                })
+            };
+            var response = await agent.RunAsync(message, options: runOptions, cancellationToken: token);
+            token.ThrowIfCancellationRequested();
+            if (admittedText is null || response.Text != admittedText) throw options.InvalidResult();
+            AnalyzeContent(response.Messages);
+            return response;
+        }, ct, agentName, model, "structured", applyExecutionBudget: false);
+
     /// <summary>Applies the per-run validator in the non-streaming chat response path.</summary>
     private sealed class StructuredResponseClient(IChatClient inner, Action<ChatResponse> validate)
         : DelegatingChatClient(inner)

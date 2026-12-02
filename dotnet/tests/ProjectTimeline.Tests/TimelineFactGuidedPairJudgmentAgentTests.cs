@@ -99,7 +99,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
     /// <param name="inner">The real agent whose execution the probe forwards.</param>
     private sealed class TypedRunProbe(ICustomAgent inner) : ICustomAgent
     {
-        internal Type? ResultType;
+        internal bool RawStructuredCalled;
         public event EventHandler<ProjectTimeline.BusinessLogic.Agents.Models.FunctionCallEventArgs>? FunctionCalled
         {
             add => inner.FunctionCalled += value;
@@ -116,18 +116,18 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         /// <summary>Passes through the simple typed overload without recording structured execution options.</summary>
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
 
-        /// <summary>Records the exact response type used by the structured overload before forwarding.</summary>
-        public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options,
-            CancellationToken ct) where T : class
+        /// <summary>Records raw structured dispatch before forwarding to the actual adapter.</summary>
+        public Task<Microsoft.Agents.AI.AgentResponse> RunAsync(string message, StructuredAgentRunOptions options,
+            CancellationToken ct)
         {
-            ResultType = typeof(T);
-            return inner.RunAsync<T>(message, options, ct);
+            RawStructuredCalled = true;
+            return inner.RunAsync(message, options, ct);
         }
     }
 
     /// <summary>Verifies the response type at the actual agent dispatch boundary.</summary>
     [Fact]
-    public async Task Guided_pair_execution_uses_the_typed_response_at_the_runtime_boundary()
+    public async Task Guided_pair_execution_uses_the_raw_structured_runtime_boundary()
     {
         var view = Data();
         var handler = new Handler(body => Completion(Reply(body).ToJsonString()));
@@ -137,7 +137,7 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
 
         var result = await judge.JudgeAsync(view, Assert.Single(new TimelineFactGuidedSemanticWorklist(view).Pairs()), default);
 
-        Assert.Equal("ProjectTimeline.Judges.GuidedPair.GuidedPairResponse", probe.ResultType?.FullName);
+        Assert.True(probe.RawStructuredCalled);
         Assert.Equal("Conflict", result.State);
         Assert.Equal(1, handler.Calls);
     }

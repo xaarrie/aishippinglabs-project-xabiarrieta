@@ -77,7 +77,9 @@ public sealed class GuidedPairJudge
         MaxDepth = 16,
         RespectNullableAnnotations = true,
         AllowDuplicateProperties = false,
-        PropertyNameCaseInsensitive = false
+        PropertyNameCaseInsensitive = false,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
     };
 
     /// <summary>The strict output schema for a pair judgment.</summary>
@@ -128,6 +130,7 @@ public sealed class GuidedPairJudge
         admitInput(payload, chat, ct);
 
         GuidedPairResponse? admitted = null;
+        string? admittedText = null;
         var options = new StructuredAgentRunOptions
         {
             ChatOptions = chat,
@@ -145,38 +148,37 @@ public sealed class GuidedPairJudge
                     throw invalid();
                 }
                 admitted = Validate(response.Text, request);
+                admittedText = response.Text;
             }
         };
 
         var agent = factory?.Invoke() ?? new ProjectTimeline.AgentFramework.LocalCustomAgent(provider(), policy);
         agent.Init("timelineFactGuidedPairJudgment", model, Instructions, []);
-        var result = await agent.RunAsync<GuidedPairResponse>(payload, options, ct);
+        var result = await agent.RunAsync(payload, options, ct);
         ct.ThrowIfCancellationRequested();
 
         // Require the structured agent to return the same decision that passed admission.
-        if (admitted is null || result.Result is null || admitted != result.Result)
+        if (admitted is null || !string.Equals(admittedText, result.Text, StringComparison.Ordinal))
         {
             throw invalid();
         }
         return admitted;
     }
 
-    /// <summary>Validates the exact JSON shape and binds the decision to the input nonce and pair IDs.</summary>
+    /// <summary>Deserializes the strict contract once and binds the decision to the input nonce and pair IDs.</summary>
     private GuidedPairResponse Validate(string text, GuidedPairRequest request)
     {
-        using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 });
-        var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object)
-            throw invalid();
-        var fields = root.EnumerateObject().ToArray();
-        string[] names = ["inputId", "viewId", "leftId", "rightId", "state", "rationale"];
-        if (fields.Length != names.Length || fields.Select(x => x.Name).Distinct().Count() != names.Length
-            || fields.Any(x => !names.Contains(x.Name) || x.Value.ValueKind != JsonValueKind.String))
+        GuidedPairResponse? response;
+        try { response = JsonSerializer.Deserialize<GuidedPairResponse>(text, Json); }
+        catch (JsonException)
         {
+            var validSyntax = false;
+            try { using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 }); validSyntax = true; }
+            catch (JsonException) { }
+            if (!validSyntax) throw;
             throw invalid();
         }
-
-        var response = JsonSerializer.Deserialize<GuidedPairResponse>(text, Json) ?? throw invalid();
+        if (response is null) throw invalid();
         if (response.InputId != request.InputId || response.ViewId != request.Pair.SourceView.ViewId.ToString("D")
             || response.LeftId != request.Pair.Left.Value.ToString("D") || response.RightId != request.Pair.Right.Value.ToString("D")
             || response.State is not ("Compatible" or "Conflict" or "Unresolved") || string.IsNullOrWhiteSpace(response.Rationale))
