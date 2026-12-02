@@ -18,7 +18,7 @@ public static class ComparisonHost
         if (options.Port is < 1 or > 65535)
             throw new ArgumentException("Invalid port.");
         var files = new RootedFiles(options.Root);
-
+        Console.WriteLine("Url: http://localhost:" + options.Port + "/");
         // No appsettings, environment configuration, user secrets, production services or static directory.
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions
         {
