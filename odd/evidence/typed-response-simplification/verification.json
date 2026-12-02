@@ -1,0 +1,59 @@
+{
+  "scope": "Reconciliation and guided-pair single typed extraction, strict DTO validation, compatible raw structured adapter overload",
+  "base": "c592999",
+  "risk": [
+    2,
+    3
+  ],
+  "red": {
+    "job": 194,
+    "exit": 1,
+    "passed": 166,
+    "failed": 1
+  },
+  "errorEquivalenceRed": {
+    "source": "worker",
+    "passed": 172,
+    "failed": 8,
+    "exit": 1
+  },
+  "focused": {
+    "source": "worker",
+    "passed": 199,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "independent": {
+    "task": "mx5r0k49-5s-5u6h",
+    "static": "No blockers; S1 and S2 met",
+    "passed": 199,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "mode": "isolated supplied DLL, not independent source build"
+  },
+  "full": {
+    "job": 195,
+    "passed": 6144,
+    "failed": 0,
+    "skipped": 49,
+    "exit": 0,
+    "serial": true,
+    "skipReasons": [
+      "Live model gates",
+      "PostgreSQL gates",
+      "Windows reparse privilege"
+    ]
+  },
+  "earlierFailures": [
+    "job193 NETSDK1004 missing Telemetry assets; corrected isolated cached restore",
+    "worker ambiguous ChatMessage compilation fixed with alias"
+  ],
+  "limits": [
+    "No live model or database runs",
+    "No historical evaluation mutation",
+    "No CLI option or input changes; legacy generic capture covered by full suite",
+    "No replacement of custom schemas with SDK inferred schemas"
+  ]
+}
