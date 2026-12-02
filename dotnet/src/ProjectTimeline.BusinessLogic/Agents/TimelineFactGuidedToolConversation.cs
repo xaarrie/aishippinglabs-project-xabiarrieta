@@ -112,6 +112,7 @@ internal sealed class TimelineFactGuidedToolConversation
     private int replyBytes;
     private int started;
     private string? finalText;
+    private TimelineFactGuidedReviewResult? finalResult;
     private AgentExecutionBudget? budget;
     private TimelineFactReviewRequestCounter? counter;
     private Action<IReadOnlyList<ChatMessage>, ChatOptions, long, CancellationToken>? installedHook;
@@ -1531,6 +1532,8 @@ internal sealed class TimelineFactGuidedToolConversation
                 ChatOptions = chat,
                 SerializerOptions = TimelineFactGuidedReviewContract.Json,
                 ValidateResponse = aggregate => Guard(() => ValidateAggregate(aggregate)),
+                ExtractAdmittedResult = response => response.Text == finalText && finalResult is not null
+                    ? finalResult : throw Invalid(),
                 InvalidResult = Invalid
             };
             await RevalidateAsync(ct);
@@ -1779,7 +1782,7 @@ internal sealed class TimelineFactGuidedToolConversation
         var calls = response.Messages.SelectMany(x => x.Contents).OfType<FunctionCallContent>().ToArray();
         if (calls.Length == 0)
         {
-            TimelineFactGuidedReviewContract.ValidateResponse(response);
+            finalResult = TimelineFactGuidedReviewContract.ValidateResponseCached(response, null);
             finalText = response.Text;
             return;
         }
@@ -1874,7 +1877,7 @@ internal sealed class TimelineFactGuidedToolConversation
         // tool-free leaf validator. That validator already checked the actual final native leaf.
         if (finalText is null || pendingCall is not null || pendingRetention is not null
             || response.Messages.LastOrDefault()?.Role != ChatRole.Assistant || response.Text != finalText) throw Invalid();
-        _ = TimelineFactGuidedReviewContract.Parse(response.Text);
+        _ = TimelineFactGuidedReviewContract.Parse(response.Text, finalResult ?? throw Invalid());
     }
 
     /// <summary>Checks cancellation and verifies that the original budget, counter, and request hook are still installed.</summary>

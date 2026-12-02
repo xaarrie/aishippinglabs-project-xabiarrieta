@@ -115,7 +115,7 @@ public sealed class AgentTelemetryTests
     {
         "text" => await agent.RunAsync(Secret),
         "typed" => await agent.RunAsync<Result>(Secret),
-        _ => await agent.RunAsync<Result>(Secret, options ?? Options(), ct)
+        _ => (await agent.RunAsync<Result>(Secret, options ?? Options(), ct)).Response
     };
 
     /// <summary>Collects visible activity text and metadata for leak checks outside the main tag bag.</summary>

@@ -252,7 +252,7 @@ public sealed class FactCapturingStructuredAgentTests
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => Typed<T>(message, 3, ct);
 
         /// <summary>Executes the scripted validation callbacks before returning the typed response.</summary>
-        public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             Options = options;
             if (BeforeCallbackFailure is not null) throw BeforeCallbackFailure;
@@ -261,7 +261,10 @@ public sealed class FactCapturingStructuredAgentTests
                 try { options.ValidateResponse(response); }
                 catch when (ContinueAfterRejection) { }
             }
-            return Typed<T>(message, 4, ct, options.SerializerOptions);
+            Message = message; Overload = 4; Token = ct;
+            var result = new StructuredAgentResult<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, "{}")), null!);
+            Returned = result;
+            return Task.FromResult(result);
         }
         /// <summary>Records forwarding data and constructs an untyped response.</summary>
         private Task<AgentResponse> Untyped(string message, int overload, CancellationToken ct)

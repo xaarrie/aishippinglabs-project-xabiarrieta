@@ -681,8 +681,15 @@ internal sealed class InformationFakeAgent : ICustomAgent
     public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => RunAsync<T>(message, CancellationToken.None);
 
     /// <summary>Routes the options-bearing interface call through the same cancellable script.</summary>
-    public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class =>
-        RunAsync<T>(message, ct);
+    public async Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+    {
+        var response = await RunAsync<T>(message, ct);
+        // Model the legacy fake's returned response and delayed Result failure without
+        // repeating extraction or moving it into the decorator's execution stage.
+        try { return new StructuredAgentResult<T>(response, response.Result); }
+        catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException)
+        { return StructuredAgentResult<T>.FromException(response, error); }
+    }
 
     /// <summary>Retrieves real evidence before applying the scripted mutation or cancellation and emitting a structured reply.</summary>
     public async Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class

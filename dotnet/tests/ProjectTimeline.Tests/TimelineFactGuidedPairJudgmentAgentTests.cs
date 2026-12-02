@@ -117,11 +117,11 @@ public sealed class TimelineFactGuidedPairJudgmentAgentTests
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
 
         /// <summary>Records raw structured dispatch before forwarding to the actual adapter.</summary>
-        public Task<Microsoft.Agents.AI.AgentResponse> RunAsync(string message, StructuredAgentRunOptions options,
-            CancellationToken ct)
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options,
+            CancellationToken ct) where T : class
         {
             RawStructuredCalled = true;
-            return inner.RunAsync(message, options, ct);
+            return inner.RunAsync<T>(message, options, ct);
         }
     }
 

@@ -15,6 +15,9 @@ public sealed class StructuredAgentRunOptions
     /// <summary>Admission callback that rejects unacceptable responses before SDK result extraction.</summary>
     public required Action<ChatResponse> ValidateResponse { get; init; }
 
+    /// <summary>Optionally returns a value already extracted during admission from the final aggregate.</summary>
+    public Func<Microsoft.Agents.AI.AgentResponse, object>? ExtractAdmittedResult { get; init; }
+
     /// <summary>Creates the exception exposed when typed result extraction fails.</summary>
     public required Func<Exception> InvalidResult { get; init; }
 }

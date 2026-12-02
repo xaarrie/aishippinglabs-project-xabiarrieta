@@ -95,6 +95,8 @@ public sealed class ReconciliationJudge(
             ChatOptions = chat,
             SerializerOptions = new(Json),
             InvalidResult = invalid,
+            ExtractAdmittedResult = response => admitted is not null && string.Equals(admittedText, response.Text, StringComparison.Ordinal)
+                ? admitted : throw invalid(),
             ValidateResponse = response =>
             {
                 if (admitted is not null || response.RawRepresentation is not ChatCompletion raw
@@ -110,7 +112,7 @@ public sealed class ReconciliationJudge(
 
         var agent = factory?.Invoke() ?? new LocalCustomAgent(provider(), policy);
         agent.Init("timelineFactReconciliation", model, Instructions, []);
-        var response = await agent.RunAsync(payload, options, ct);
+        var response = await agent.RunAsync<ReconciliationResponse>(payload, options, ct);
         throwIfStopped();
         ct.ThrowIfCancellationRequested();
 

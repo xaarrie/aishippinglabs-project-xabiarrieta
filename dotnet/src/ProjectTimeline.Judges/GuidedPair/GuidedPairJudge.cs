@@ -136,6 +136,8 @@ public sealed class GuidedPairJudge
             ChatOptions = chat,
             SerializerOptions = new(Json),
             InvalidResult = invalid,
+            ExtractAdmittedResult = response => admitted is not null && string.Equals(admittedText, response.Text, StringComparison.Ordinal)
+                ? admitted : throw invalid(),
             ValidateResponse = response =>
             {
                 // Admit one complete, text-only provider response before using its typed result.
@@ -154,7 +156,7 @@ public sealed class GuidedPairJudge
 
         var agent = factory?.Invoke() ?? new ProjectTimeline.AgentFramework.LocalCustomAgent(provider(), policy);
         agent.Init("timelineFactGuidedPairJudgment", model, Instructions, []);
-        var result = await agent.RunAsync(payload, options, ct);
+        var result = await agent.RunAsync<GuidedPairResponse>(payload, options, ct);
         ct.ThrowIfCancellationRequested();
 
         // Require the structured agent to return the same decision that passed admission.

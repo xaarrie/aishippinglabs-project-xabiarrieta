@@ -61,18 +61,11 @@ public sealed class CapturingStructuredAgent(ICustomAgent inner, FactAttemptCapt
     }
 
     /// <summary>Wraps the validator to record each callback without changing its input.</summary>
-    public Task<AgentResponse<T>> RunAsync<T>(
+    public Task<StructuredAgentResult<T>> RunAsync<T>(
         string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
     {
         Reset();
         return inner.RunAsync<T>(message, Wrap(options), ct);
-    }
-
-    /// <summary>Captures and forwards a raw structured request without changing its response.</summary>
-    public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct)
-    {
-        Reset();
-        return inner.RunAsync(message, Wrap(options), ct);
     }
 
     /// <summary>Wraps admission once for either structured execution boundary.</summary>
@@ -82,6 +75,7 @@ public sealed class CapturingStructuredAgent(ICustomAgent inner, FactAttemptCapt
         {
             ChatOptions = options.ChatOptions,
             SerializerOptions = options.SerializerOptions,
+            ExtractAdmittedResult = options.ExtractAdmittedResult,
             InvalidResult = options.InvalidResult,
             ValidateResponse = response =>
             {

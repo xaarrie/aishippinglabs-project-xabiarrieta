@@ -62,14 +62,14 @@ public sealed class CapturingAgent(ICustomAgent inner) : ICustomAgent
     }
 
     /// <summary>Captures messages returned by a typed run with explicit structured options.</summary>
-    public async Task<AgentResponse<T>> RunAsync<T>(
+    public async Task<StructuredAgentResult<T>> RunAsync<T>(
         string message,
         StructuredAgentRunOptions options,
         CancellationToken ct) where T : class
     {
         var response = await ObserveAsync(() => inner.RunAsync<T>(message, options, ct));
         // The inner structured validator may reject before a response reaches this decorator.
-        // Capture returned messages before touching any lazy Result; retain prior stage messages.
+        // Retain messages from each successfully returned stage.
         Capture(response.Messages);
         return response;
     }

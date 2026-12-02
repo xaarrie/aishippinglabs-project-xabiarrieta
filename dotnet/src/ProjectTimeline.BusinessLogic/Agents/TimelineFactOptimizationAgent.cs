@@ -270,11 +270,20 @@ public sealed class TimelineFactOptimizationAgent(ICustomAgent? customAgent = nu
             ct.ThrowIfCancellationRequested();
             runner.Init("timelineFactOptimization", ReviewModel, request.Instructions, request.Tools);
             // Opt in only the native harness; existing injected agents retain their typed-run seam.
-            var response = runner is LocalCustomHarnessAgent harness
-                ? await harness.RunAsync<TimelineFactReviewResult>(request.Payload, request.Options, ct)
-                : await runner.RunAsync<TimelineFactReviewResult>(request.Payload);
-            ct.ThrowIfCancellationRequested();
-            return response.Result ?? throw new TimelineFactConflictException("Fact planner returned no structured result.");
+            TimelineFactReviewResult? result;
+            if (runner is LocalCustomHarnessAgent harness)
+            {
+                var response = await harness.RunAsync<TimelineFactReviewResult>(request.Payload, request.Options, ct);
+                ct.ThrowIfCancellationRequested();
+                result = response.Result;
+            }
+            else
+            {
+                var response = await runner.RunAsync<TimelineFactReviewResult>(request.Payload);
+                ct.ThrowIfCancellationRequested();
+                result = response.Result;
+            }
+            return result ?? throw new TimelineFactConflictException("Fact planner returned no structured result.");
         }
         finally { gate.Release(); }
     }

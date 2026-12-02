@@ -50,8 +50,16 @@ internal static class TimelineFactGuidedReviewContract
         var chat = CustomOpenAIClient.StrictJsonSchemaOptions(Schema, "timeline_fact_guided_review");
         chat.MaxOutputTokens = TimelineFactReviewOptions.OutputTokens;
         chat.ToolMode = ChatToolMode.None;
+        // Revalidate every callback, reusing only the typed projection of identical text.
+        string? admittedText = null;
+        TimelineFactGuidedReviewResult? admitted = null;
+        void ValidateCached(ChatResponse response)
+        {
+            admitted = ValidateResponseCached(response, response.Text == admittedText ? admitted : null);
+            admittedText = response.Text;
+        }
         // Same actual leaf hook as adjudication: reject BEFORE native SDK aggregation/continuation.
-        CustomOpenAIClient.RequireSearchResponseAdmission(chat, ValidateResponse);
+        CustomOpenAIClient.RequireSearchResponseAdmission(chat, ValidateCached);
         // Bound the assembled request as well as the caller's original envelope.
         limits.RequireBytes(new
         {
@@ -65,30 +73,35 @@ internal static class TimelineFactGuidedReviewContract
         {
             ChatOptions = chat,
             SerializerOptions = Json,
-            ValidateResponse = ValidateResponse,
+            ValidateResponse = ValidateCached,
+            ExtractAdmittedResult = response => response.Text == admittedText && admitted is not null
+                ? admitted : Parse(response.Text),
             InvalidResult = Invalid
         });
     }
 
     /// <summary>Requires a native terminal response without refusal or tool contents, then checks its wire payload.</summary>
-    internal static void ValidateResponse(ChatResponse response)
+    internal static void ValidateResponse(ChatResponse response) => ValidateResponseCached(response, null);
+
+    /// <summary>Checks the envelope and revalidates the wire with an optional existing typed projection.</summary>
+    internal static TimelineFactGuidedReviewResult ValidateResponseCached(ChatResponse response, TimelineFactGuidedReviewResult? parsed)
     {
         if (response.RawRepresentation is not OpenAI.Chat.ChatCompletion raw
             || raw.FinishReason != OpenAI.Chat.ChatFinishReason.Stop || raw.Refusal is not null
             || response.Messages.SelectMany(x => x.Contents).Any(x => x is FunctionCallContent or FunctionResultContent))
             throw Invalid();
-        _ = Parse(response.Text);
+        return Parse(response.Text, parsed);
     }
 
     /// <summary>Checks guided review structure and causal pairs without admitting source references as evidence.</summary>
-    internal static TimelineFactGuidedReviewResult Parse(string text)
+    internal static TimelineFactGuidedReviewResult Parse(string text, TimelineFactGuidedReviewResult? parsed = null)
     {
         if (text is null || Encoding.UTF8.GetByteCount(text) > 512 * 1024) throw Invalid();
         try
         {
             using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 16 });
             CheckShape(document.RootElement, Schema);
-            var result = JsonSerializer.Deserialize<TimelineFactGuidedReviewResult>(text, Json) ?? throw Invalid();
+            var result = parsed ?? JsonSerializer.Deserialize<TimelineFactGuidedReviewResult>(text, Json) ?? throw Invalid();
             foreach (var origin in result.Additions.SelectMany(x => x.Origins)
                 .Concat(result.InvalidationAssessments.SelectMany(x => x.TargetOrigins)))
                 if (origin.Quote.Length != origin.Length || origin.Start > int.MaxValue - origin.Length) throw Invalid();

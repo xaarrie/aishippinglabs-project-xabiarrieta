@@ -54,27 +54,16 @@ public sealed class TypedReconciliationTests
         /// <summary>Rejects typed dispatch that omits structured response options.</summary>
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
 
-        /// <summary>Captures and admits a reply through the raw structured boundary.</summary>
-        public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct)
-        {
-            RawStructuredCalled = true;
-            if (BoundaryAttack == "omitted")
-                return Task.FromResult(new AgentResponse(new ChatMessage(ChatRole.Assistant, "{}")));
-            var response = Admit(message, options);
-            if (BoundaryAttack == "repeated") Admit(message, options);
-            if (BoundaryAttack == "changed")
-                return Task.FromResult(new AgentResponse(new ChatMessage(ChatRole.Assistant, response.Text + " ")));
-            return Task.FromResult(response);
-        }
-
         /// <summary>Captures the request and validates a scripted native reply before constructing the typed response.</summary>
-        public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             ResultType = typeof(T);
-            var response = Admit(message, options);
-            var serializer = new JsonSerializerOptions(options.SerializerOptions);
-            serializer.MakeReadOnly(populateMissingResolver: true);
-            return Task.FromResult(new AgentResponse<T>(response, serializer));
+            RawStructuredCalled = options.ExtractAdmittedResult is not null;
+            var response = BoundaryAttack == "omitted"
+                ? new AgentResponse(new ChatMessage(ChatRole.Assistant, "{}")) : Admit(message, options);
+            if (BoundaryAttack == "repeated") Admit(message, options);
+            if (BoundaryAttack == "changed") response = new AgentResponse(new ChatMessage(ChatRole.Assistant, response.Text + " "));
+            return Task.FromResult(ProjectTimeline.AgentFramework.StructuredAgentExecution.Extract<T>(response, options));
         }
 
         /// <summary>Builds the same native response for both structured boundaries.</summary>
@@ -148,7 +137,7 @@ public sealed class TypedReconciliationTests
             [new(EmittedId, "other", "entity", "type", "quote")]);
         var result = await judge.RunAsync(request, "model", new ChatOptions(), (_, _, _) => { }, () => { }, default);
         Assert.True(agent.RawStructuredCalled);
-        Assert.Null(agent.ResultType);
+        Assert.Equal(typeof(ReconciliationResponse), agent.ResultType);
         Assert.Equal("nonce", agent.Input!["inputId"]!.GetValue<string>());
         Assert.Equal([EmittedId.ToString("D")], result.RelatedIds);
 

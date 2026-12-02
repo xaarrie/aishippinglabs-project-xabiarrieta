@@ -60,7 +60,7 @@ public sealed class StructuredAgentRunTests
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new Xunit.Sdk.XunitException("Legacy typed path called");
 
         /// <summary>Records the request, checks arranged cancellation, and wraps text with the supplied serializer options.</summary>
-        public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             Calls++;
             ResultType = typeof(T);
@@ -69,7 +69,7 @@ public sealed class StructuredAgentRunTests
             Input = message;
             cancel?.Cancel();
             ct.ThrowIfCancellationRequested();
-            return Task.FromResult(new AgentResponse<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, text)), options.SerializerOptions));
+            return Task.FromResult(ProjectTimeline.AgentFramework.StructuredAgentExecution.Extract<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, text)), options));
         }
     }
 
@@ -305,7 +305,6 @@ public sealed class StructuredAgentRunTests
         ICustomAgent agent = fake;
         Assert.Empty((await agent.RunAsync<TimelineFactExtractionResult>("input")).Result.Claims);
         await Assert.ThrowsAsync<NotSupportedException>(() => agent.RunAsync<TimelineFactExtractionResult>("input", null!, default));
-        await Assert.ThrowsAsync<NotSupportedException>(() => agent.RunAsync("input", null!, default));
         Assert.Equal(1, fake.Calls);
     }
 
@@ -327,7 +326,7 @@ public sealed class StructuredAgentRunTests
         var policy = new RecordingPolicy();
         ICustomAgent agent = new ProjectTimeline.AgentFramework.LocalCustomAgent(Client("{}"), policy);
         agent.Init("offline", "gpt-4o-mini", "test", []);
-        await agent.RunAsync("input", new StructuredAgentRunOptions
+        await agent.RunAsync<Dictionary<string, object>>("input", new StructuredAgentRunOptions
         {
             ChatOptions = new ChatOptions(), SerializerOptions = new(), ValidateResponse = _ => { },
             InvalidResult = () => new InvalidDataException("invalid")
@@ -349,6 +348,43 @@ public sealed class StructuredAgentRunTests
         public override void Write(Utf8JsonWriter writer, Counted value, JsonSerializerOptions options) => throw new NotSupportedException();
     }
 
+    /// <summary>The explicit typed contract must not repeat typed extraction after admission.</summary>
+    [Theory]
+    [InlineData(false)][InlineData(true)]
+    public async Task Structured_typed_adapter_deserializes_final_value_once(bool harness)
+    {
+        var converter = new CountedConverter();
+        var serializer = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        serializer.Converters.Add(converter);
+        ICustomAgent agent = harness ? new LocalCustomHarnessAgent(Client("{\"value\":\"ok\"}")) : new LocalCustomAgent(Client("{\"value\":\"ok\"}"));
+        agent.Init("offline", "gpt-4o-mini", "test", []);
+        using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
+        var response = await agent.RunAsync<Counted>("input", new StructuredAgentRunOptions
+        {
+            ChatOptions = new ChatOptions(), SerializerOptions = serializer,
+            ValidateResponse = response => Assert.Equal("{\"value\":\"ok\"}", response.Text),
+            InvalidResult = () => new InvalidDataException("invalid")
+        }, default);
+        Assert.Equal("ok", response.Result.Value);
+        Assert.Equal(1, converter.Reads);
+    }
+
+    /// <summary>A precomputed failure is rethrown without repeating the failed extraction.</summary>
+    [Fact]
+    public void Structured_result_rethrows_same_precomputed_failure_without_reparsing()
+    {
+        var converter = new CountedConverter();
+        var serializer = new JsonSerializerOptions();
+        serializer.Converters.Add(converter);
+        var response = new AgentResponse(new ChatMessage(ChatRole.Assistant, "{}"));
+        var error = Assert.ThrowsAny<Exception>(() => JsonSerializer.Deserialize<Counted>(response.Text, serializer));
+        var result = StructuredAgentResult<Counted>.FromException(response, error);
+        Assert.Same(response, result.Response);
+        Assert.Same(error, Assert.Throws(error.GetType(), () => _ = result.Result));
+        Assert.Same(error, Assert.Throws(error.GetType(), () => _ = result.Result));
+        Assert.Equal(1, converter.Reads);
+    }
+
     /// <summary>Runs a counting converter in admission through each actual SDK adapter, not a mock.</summary>
     [Theory]
     [InlineData(false)][InlineData(true)]
@@ -360,10 +396,12 @@ public sealed class StructuredAgentRunTests
         ICustomAgent agent = harness ? new LocalCustomHarnessAgent(Client("{\"value\":\"ok\"}")) : new LocalCustomAgent(Client("{\"value\":\"ok\"}"));
         agent.Init("offline", "gpt-4o-mini", "test", []);
         using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
-        var response = await agent.RunAsync("input", new StructuredAgentRunOptions
+        Counted? admitted = null;
+        var response = await agent.RunAsync<Counted>("input", new StructuredAgentRunOptions
         {
             ChatOptions = new ChatOptions(), SerializerOptions = serializer,
-            ValidateResponse = response => Assert.Equal("ok", JsonSerializer.Deserialize<Counted>(response.Text, serializer)!.Value),
+            ValidateResponse = response => { admitted = JsonSerializer.Deserialize<Counted>(response.Text, serializer); Assert.Equal("ok", admitted!.Value); },
+            ExtractAdmittedResult = _ => admitted!,
             InvalidResult = () => new InvalidDataException("invalid")
         }, default);
         Assert.Equal("{\"value\":\"ok\"}", response.Text);
@@ -382,7 +420,7 @@ public sealed class StructuredAgentRunTests
         agent.Init("offline", "gpt-4o-mini", "test", []);
         using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
         var admitted = false;
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => agent.RunAsync("input", new StructuredAgentRunOptions
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => agent.RunAsync<Dictionary<string, object>>("input", new StructuredAgentRunOptions
         {
             ChatOptions = new ChatOptions(), SerializerOptions = new(), ValidateResponse = _ => admitted = true,
             InvalidResult = () => new InvalidDataException("invalid")
@@ -405,7 +443,7 @@ public sealed class StructuredAgentRunTests
         using var operation = AgentExecutionBudget.Start(new(4, 4096, TimeSpan.FromSeconds(60)) { InputBudget = new(128000, 2048) });
         var events = 0;
         agent.FunctionCalled += (_, _) => events++;
-        var error = await Assert.ThrowsAsync<InvalidDataException>(() => agent.RunAsync("input", new StructuredAgentRunOptions
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => agent.RunAsync<Dictionary<string, object>>("input", new StructuredAgentRunOptions
         {
             ChatOptions = CustomOpenAIClient.StrictJsonSchemaOptions(schema, "test_schema"), SerializerOptions = new(),
             ValidateResponse = _ => throw new InvalidDataException("rejected"), InvalidResult = () => new InvalidDataException("invalid")
@@ -444,10 +482,47 @@ public sealed class StructuredAgentRunTests
             ValidateResponse = _ => { if (reject) throw new InvalidDataException("rejected"); },
             InvalidResult = () => new InvalidDataException("invalid")
         };
-        await Assert.ThrowsAsync<InvalidDataException>(() => agent.RunAsync("input", Options(true), default));
+        await Assert.ThrowsAsync<InvalidDataException>(() => agent.RunAsync<Dictionary<string, object>>("input", Options(true), default));
         Assert.Equal(0, events);
-        await agent.RunAsync("input", Options(false), default);
+        await agent.RunAsync<Dictionary<string, object>>("input", Options(false), default);
         Assert.Equal(1, events);
+    }
+
+    private sealed class CancelingLegacyReviewAgent(CancellationTokenSource cancellation, bool cancel) : ICustomAgent
+    {
+        public int Calls;
+        public event EventHandler<FunctionCallEventArgs>? FunctionCalled { add { } remove { } }
+        public void Init(string name, string model, string instructions, List<AITool> tools) { }
+        public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
+        public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class
+        {
+            Calls++;
+            if (cancel) cancellation.Cancel();
+            var response = new AgentResponse(new ChatMessage(ChatRole.Assistant, cancel ? "not json" : EmptyReview));
+            var serializer = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+            serializer.MakeReadOnly(populateMissingResolver: true);
+            return Task.FromResult(new AgentResponse<T>(response, serializer));
+        }
+    }
+
+    /// <summary>Cancellation after a legacy response wins over lazy result parsing; the uncanceled seam still returns its result.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Legacy_review_checks_cancellation_before_accessing_result(bool cancel)
+    {
+        await using var fixture = await TimelineFactReviewFixture.CreateAsync();
+        using var cancellation = new CancellationTokenSource();
+        var fake = new CancelingLegacyReviewAgent(cancellation, cancel);
+        var agent = new TimelineFactOptimizationAgent(fake);
+        var run = RunReview(agent, new { }, new TimelineFactReviewTools(fixture.Search), cancellation.Token);
+        if (cancel)
+        {
+            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+            Assert.Equal(cancellation.Token, error.CancellationToken);
+        }
+        else Assert.Empty((await run).Additions);
+        Assert.Equal(1, fake.Calls);
     }
 
     /// <summary>Provides an admitted review result with every required collection present and empty.</summary>

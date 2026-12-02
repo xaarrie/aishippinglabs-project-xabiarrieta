@@ -495,7 +495,7 @@ public sealed class TimelineFactBudgetDiagnosticTests
         public void Init(string name, string model, string instructions, List<AITool> tools) => function = Assert.IsAssignableFrom<AIFunction>(Assert.Single(tools));
         public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
-        public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public async Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             for (var i = 0; i < 4; i++)
             {

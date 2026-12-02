@@ -369,7 +369,7 @@ public sealed class TimelineFactReviewAdjudicationTests
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
 
         /// <summary>Forwards the structured dispatch to the native agent.</summary>
-        public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
             => inner.RunAsync<T>(message, options, ct);
     }
 

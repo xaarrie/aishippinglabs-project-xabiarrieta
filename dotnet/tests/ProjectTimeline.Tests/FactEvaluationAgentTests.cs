@@ -516,7 +516,7 @@ public sealed class FactEvaluationAgentTests
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => inner.RunAsync<T>(message, ct);
 
         /// <summary>Cancels after real structured validation succeeds but before returning the result.</summary>
-        public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public async Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             var result = await inner.RunAsync<T>(message, options, ct);
             cancellation.Cancel();

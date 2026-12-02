@@ -114,7 +114,7 @@ public class LocalCustomAgent : ICustomAgent
     /// typed result with the supplied serializer settings. Uses the host policy without
     /// requesting its execution budget.
     /// </summary>
-    public Task<AgentResponse<T>> RunAsync<T>(
+    public Task<StructuredAgentResult<T>> RunAsync<T>(
         string message,
         StructuredAgentRunOptions options,
         CancellationToken ct)
@@ -135,22 +135,7 @@ public class LocalCustomAgent : ICustomAgent
                 var response = await agent.RunAsync(message, options: runOptions, cancellationToken: token);
                 token.ThrowIfCancellationRequested();
 
-                // Freeze a copy so the caller's serializer settings remain untouched.
-                var serializer = new JsonSerializerOptions(options.SerializerOptions);
-                serializer.MakeReadOnly(populateMissingResolver: true);
-                var typed = new AgentResponse<T>(response, serializer);
-
-                // Read Result now so null and the listed extraction errors use the caller's error factory.
-                try
-                {
-                    _ = typed.Result ?? throw new JsonException();
-                }
-                catch (Exception ex) when (ex is JsonException
-                    or InvalidOperationException
-                    or ArgumentException)
-                {
-                    throw options.InvalidResult();
-                }
+                var typed = StructuredAgentExecution.Extract<T>(response, options);
 
                 token.ThrowIfCancellationRequested();
                 AnalyzeContent(response.Messages);
@@ -161,28 +146,6 @@ public class LocalCustomAgent : ICustomAgent
             model,
             "structured",
             applyExecutionBudget: false);
-
-    /// <summary>Runs the explicit structured contract without a second typed extraction.</summary>
-    public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct) =>
-        policy.RunAsync(async token =>
-        {
-            if (agent == null) throw new Exception("agent cannot be null");
-            token.ThrowIfCancellationRequested();
-            string? admittedText = null;
-            var runOptions = new ChatClientAgentRunOptions(options.ChatOptions)
-            {
-                ChatClientFactory = inner => new StructuredResponseClient(inner, response =>
-                {
-                    options.ValidateResponse(response);
-                    admittedText = response.Text;
-                })
-            };
-            var response = await agent.RunAsync(message, options: runOptions, cancellationToken: token);
-            token.ThrowIfCancellationRequested();
-            if (admittedText is null || response.Text != admittedText) throw options.InvalidResult();
-            AnalyzeContent(response.Messages);
-            return response;
-        }, ct, agentName, model, "structured", applyExecutionBudget: false);
 
     /// <summary>Applies the per-run validator in the non-streaming chat response path.</summary>
     private sealed class StructuredResponseClient(IChatClient inner, Action<ChatResponse> validate)

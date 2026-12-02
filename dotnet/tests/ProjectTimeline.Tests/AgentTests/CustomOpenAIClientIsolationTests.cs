@@ -111,24 +111,30 @@ public sealed class CustomOpenAIClientIsolationTests
         agent.FunctionCalled += (_, args) => notifications.Add(Assert.IsType<FunctionCall>(args.Function));
         using var cancellation = new CancellationTokenSource();
 
+        async Task<AgentResponse> Structured()
+        {
+            var structured = await agent.RunAsync<WireResult>("project control", new StructuredAgentRunOptions
+            {
+                ChatOptions = new ChatOptions { ResponseFormat = ChatResponseFormat.Json },
+                SerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web),
+                ValidateResponse = result => Assert.NotEmpty(result.Messages),
+                InvalidResult = () => new InvalidDataException("Invalid offline structured result.")
+            }, cancellation.Token);
+            Assert.Equal(JsonSerializer.Deserialize<WireResult>(HarnessScriptedTransport.WireResponse)!.Message, structured.Result.Message);
+            return structured.Response;
+        }
         var response = runKind switch
         {
             "text" => await agent.RunAsync("project control"),
             "text-cancellable" => await agent.RunAsync("project control", cancellation.Token),
             "typed" => await agent.RunAsync<WireResult>("project control"),
             "typed-cancellable" => await agent.RunAsync<WireResult>("project control", cancellation.Token),
-            "structured" => await agent.RunAsync<WireResult>("project control", new StructuredAgentRunOptions
-            {
-                ChatOptions = new ChatOptions { ResponseFormat = ChatResponseFormat.Json },
-                SerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web),
-                ValidateResponse = result => Assert.NotEmpty(result.Messages),
-                InvalidResult = () => new InvalidDataException("Invalid offline structured result.")
-            }, cancellation.Token),
+            "structured" => await Structured(),
             _ => throw new ArgumentOutOfRangeException(nameof(runKind))
         };
 
         Assert.Equal(HarnessScriptedTransport.WireResponse, response.Text);
-        if (runKind is "typed" or "typed-cancellable" or "structured")
+        if (runKind is "typed" or "typed-cancellable")
             Assert.Equal(JsonSerializer.Deserialize<WireResult>(HarnessScriptedTransport.WireResponse)!.Message,
                 Assert.IsType<AgentResponse<WireResult>>(response).Result.Message);
         Assert.Equal(1, executions);

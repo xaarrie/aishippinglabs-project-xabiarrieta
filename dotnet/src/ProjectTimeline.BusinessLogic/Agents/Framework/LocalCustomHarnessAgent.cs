@@ -80,7 +80,7 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
         /// <summary>
         /// Runs with an explicit structured response contract. Text and inferred typed runs do not use this contract.
         /// </summary>
-        public Task<AgentResponse<T>> RunAsync<T>(
+        public Task<StructuredAgentResult<T>> RunAsync<T>(
             string message,
             StructuredAgentRunOptions options,
             CancellationToken ct) where T : class =>
@@ -97,44 +97,10 @@ namespace ProjectTimeline.BusinessLogic.Agents.Framework
                     };
                     var response = await agent.RunAsync(message, options: runOptions, cancellationToken: token);
                     token.ThrowIfCancellationRequested();
-                    var serializer = new JsonSerializerOptions(options.SerializerOptions);
-                    serializer.MakeReadOnly(populateMissingResolver: true);
-                    var typed = new AgentResponse<T>(response, serializer);
-                    try
-                    {
-                        // Force deserialization now so an invalid result cannot escape to the caller.
-                        _ = typed.Result ?? throw new JsonException();
-                    }
-                    catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
-                    {
-                        throw options.InvalidResult();
-                    }
+                    var typed = ProjectTimeline.AgentFramework.StructuredAgentExecution.Extract<T>(response, options);
 
                     AnalyzeContent(response.Messages);
                     return typed;
-                }, ct),
-                telemetryAgentName, telemetryModel, harness: true, runKind: "structured");
-
-        /// <summary>Runs the explicit structured contract without a second typed extraction.</summary>
-        public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct) =>
-            AgentTelemetry.RunAsync(
-                () => AgentExecutionBudget.RunAsync(async token =>
-                {
-                    if (agent == null) throw new Exception("agent cannot be null");
-                    string? admittedText = null;
-                    var runOptions = new ChatClientAgentRunOptions(options.ChatOptions)
-                    {
-                        ChatClientFactory = inner => new StructuredResponseClient(inner, response =>
-                        {
-                            options.ValidateResponse(response);
-                            admittedText = response.Text;
-                        })
-                    };
-                    var response = await agent.RunAsync(message, options: runOptions, cancellationToken: token);
-                    token.ThrowIfCancellationRequested();
-                    if (admittedText is null || response.Text != admittedText) throw options.InvalidResult();
-                    AnalyzeContent(response.Messages);
-                    return response;
                 }, ct),
                 telemetryAgentName, telemetryModel, harness: true, runKind: "structured");
 

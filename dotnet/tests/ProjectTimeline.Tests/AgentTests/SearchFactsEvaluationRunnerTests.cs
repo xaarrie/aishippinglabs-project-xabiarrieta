@@ -222,7 +222,7 @@ public sealed class SearchFactsEvaluationRunnerTests
 
     /// <summary>Checks capture keeps both returned stages and forwards the same options and token without persisting rejected content.</summary>
     [Fact]
-    public async Task Structured_capture_forwards_options_and_accumulates_returned_stages_before_lazy_access()
+    public async Task Structured_capture_forwards_options_and_accumulates_returned_stages()
     {
         using var cancellation = new CancellationTokenSource();
         var inner = new StructuredCaptureProbe();
@@ -239,7 +239,7 @@ public sealed class SearchFactsEvaluationRunnerTests
         var first = capture.Messages;
         capture.Init("synthesis", "gpt-4o-mini", "offline", []);
         var synthesis = await capture.RunAsync<TimelineFactInformationResult>("evidence", options, cancellation.Token);
-        Assert.ThrowsAny<Exception>(() => _ = synthesis.Result);
+        Assert.Equal("offline", synthesis.Result.Content);
         Assert.Single(first); Assert.Equal(2, capture.Messages.Count);
         Assert.Same(options, inner.Options); Assert.Equal(cancellation.Token, inner.Token);
         var original = new TimelineFactProviderException("InvalidResponse", "ResponseSchema");
@@ -271,15 +271,16 @@ public sealed class SearchFactsEvaluationRunnerTests
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new Xunit.Sdk.XunitException("Legacy path");
 
         /// <summary>Records the exact request context and distinguishes a returned message from a pre-return failure.</summary>
-        public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             Options = options;
             Token = ct;
             if (Error is not null) throw Error;
-            var text = ++calls == 1 ? "{\"decision\":\"Search\",\"queries\":[\"alice\"],\"refusalReason\":null}" : "not valid json";
+            var text = ++calls == 1 ? "{\"decision\":\"Search\",\"queries\":[\"alice\"],\"refusalReason\":null}" : "{\"content\":\"offline\",\"citedFactIds\":[],\"citedContextEvidenceIds\":[]}";
             var returned = new ChatMessage(ChatRole.Assistant, text) { AdditionalProperties = new() { ["private-header"] = DiagnosticSecret } };
             var response = new AgentResponse(returned) { RawRepresentation = new { secret = DiagnosticSecret } };
-            return Task.FromResult(new AgentResponse<T>(response, options.SerializerOptions));
+            var value = JsonSerializer.Deserialize<T>(text, options.SerializerOptions)!;
+            return Task.FromResult(new StructuredAgentResult<T>(response, value));
         }
     }
 

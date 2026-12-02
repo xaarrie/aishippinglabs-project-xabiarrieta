@@ -24,7 +24,7 @@ public sealed class StructuredJudgeSingleExtractionTests
         public void Init(string name, string model, string instructions, List<AITool> tools) { }
         public Task<AgentResponse> RunAsync(string message) => throw new NotSupportedException();
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
-        public Task<AgentResponse> RunAsync(string message, StructuredAgentRunOptions options, CancellationToken ct)
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             using var input = JsonDocument.Parse(message);
             var pair = input.RootElement.GetProperty("pair");
@@ -48,7 +48,8 @@ public sealed class StructuredJudgeSingleExtractionTests
             var chat = new ChatResponse(messageResponse) { RawRepresentation = raw };
             if (attack != "omitted") options.ValidateResponse(chat);
             if (attack == "repeated") options.ValidateResponse(chat);
-            return Task.FromResult(new AgentResponse(new ChatMessage(ChatRole.Assistant, attack == "changed" ? text + " " : text)));
+            var response = new AgentResponse(new ChatMessage(ChatRole.Assistant, attack == "changed" ? text + " " : text));
+            return Task.FromResult(StructuredAgentExecution.Extract<T>(response, options));
         }
     }
 

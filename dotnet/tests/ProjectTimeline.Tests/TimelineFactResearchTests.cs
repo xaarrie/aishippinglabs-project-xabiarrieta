@@ -1468,7 +1468,7 @@ public sealed class TimelineFactResearchTests
         public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message) where T : class => inner.RunAsync<T>(message);
 
         /// <summary>Forwards admission options and cancellation unchanged to the actual SDK run.</summary>
-        public Task<Microsoft.Agents.AI.AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class => inner.RunAsync<T>(message, options, ct);
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class => inner.RunAsync<T>(message, options, ct);
     }
 
     /// <summary>Observes completed SDK tool calls before the next provider turn without wrapping the registered function.</summary>

@@ -535,7 +535,7 @@ public sealed class FactEvaluationRunnerTests
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => inner.RunAsync<T>(message, ct);
 
         /// <summary>After a provider rejection, waits for caller cancellation or the existing deadline.</summary>
-        public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public async Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             try
             {
@@ -578,7 +578,7 @@ public sealed class FactEvaluationRunnerTests
         public Task<AgentResponse<T>> RunAsync<T>(string message, CancellationToken ct) where T : class => inner.RunAsync<T>(message, ct);
 
         /// <summary>Cancels after the inner agent has returned its structured response.</summary>
-        public async Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public async Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             var result = await inner.RunAsync<T>(message, options, ct);
             cancellation.Cancel();

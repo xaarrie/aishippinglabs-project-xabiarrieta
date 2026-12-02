@@ -257,7 +257,7 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
         public Task<AgentResponse<T>> RunAsync<T>(string message) where T : class => throw new NotSupportedException();
 
         /// <summary>Admits an accepted response, then constructs the typed result with a modified conflict verdict.</summary>
-        public Task<AgentResponse<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
+        public Task<StructuredAgentResult<T>> RunAsync<T>(string message, StructuredAgentRunOptions options, CancellationToken ct) where T : class
         {
             var input = JsonNode.Parse(message)!;
             var reply = new JsonObject
@@ -274,9 +274,7 @@ public sealed class TimelineFactPersistedReconciliationAgentTests
             options.ValidateResponse(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply.ToJsonString())) { RawRepresentation = raw });
             reply["state"] = "Conflict";
             reply["reason"] = "Modified after admission";
-            var serializer = new JsonSerializerOptions(options.SerializerOptions);
-            serializer.MakeReadOnly(populateMissingResolver: true);
-            return Task.FromResult(new AgentResponse<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, reply.ToJsonString())), serializer));
+            return Task.FromResult(ProjectTimeline.AgentFramework.StructuredAgentExecution.Extract<T>(new AgentResponse(new ChatMessage(ChatRole.Assistant, reply.ToJsonString())), options));
         }
     }
 
