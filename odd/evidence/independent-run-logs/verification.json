@@ -1,0 +1,16 @@
+{
+  "implementationCommit": "e75c204",
+  "spec": "odd/tasks/independent-run-logs.md",
+  "fullSuite": { "job": 202, "exitCode": 0, "passed": 6161, "failed": 0, "skipped": 49, "trx": "dotnet/.verification-artifacts/independent-run-logs/full-results-configured/full.trx" },
+  "previousFullSuite": { "job": 201, "exitCode": 1, "passed": 6155, "failed": 6, "skipped": 49, "cause": "Missing SYNTHETIC_PILOT_ROOT for six offline SDK fixture tests; corrected environment, not tests or implementation." },
+  "focusedIntegration": { "passed": 138, "failed": 0 },
+  "red": ["Held manifest: 1 intended failure", "Interrupted cleanup: 1 failed, 3 passed before fix", "Help text assertion before update", "Cancellation left owned temporary before finally cleanup fix"],
+  "differential": { "base": "21975177cdff79e3e1fb7f0b5e0e7cc59f372f0e", "storageAndParserComparisons": 4, "actualCliComparisons": 18, "matched": true, "coverage": "Seven-suite public storage, annotations, legacy/fresh roots, parsers; real CLI help and invalid arguments. Not paid/provider execution.", "rawLocalEvidence": "odd/evidence/independent-run-logs/differential-result.json" },
+  "independentReview": { "task": "mx5zv2j2-6a-fjem", "staticBlockers": 0, "suppliedDllPassed": 93, "preparationFailures": 45, "cause": "Search corpus omitted from verifier scratch; no retry. Independent search execution remains unverified.", "independentBuild": false },
+  "preservation": { "originalFilesUnchanged": 391, "recoveredHuman": 131, "recoveredLlm": 129, "matchingPairs": 129, "manualRatingsPreserved": true },
+  "limitations": ["A complete valid journal suffix removal is not detected by hash chaining alone.", "Unowned crash temporaries remain fail-closed rather than being deleted.", "The historical OS access-denied actor remains unknown; new-format logs avoid replacement, not every filesystem error."],
+  "newModelCalls": 0,
+  "historicalMigration": false,
+  "riskItems": [1, 2, 3, 4],
+  "rawLogs": "Retained locally under odd/evidence/independent-run-logs and the session job logs; original manifest RED has a summary only."
+}
