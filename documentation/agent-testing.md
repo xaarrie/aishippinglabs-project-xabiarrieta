@@ -9,6 +9,10 @@ PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=0 dotnet test dotnet/tests/ProjectTimeline
 
 To run one paid suite later, replace `0` with `1` and use `--filter "Category=LiveModel&FullyQualifiedName~TimelineFactExtractionLiveModelTests"` instead of `--list-tests`. This is POSIX shell syntax. The exact gate is `1`; a key alone does not opt in. Tests use `gpt-4o-mini`, synthetic in-memory data, no PostgreSQL; the older four-suite guide estimates 20 logical model runs for those suites alone, not a current full-run count or billing ceiling. Tool turns and processing can add calls; there is no monetary cap. Consult the linked guide for credentials, scenarios, and per-suite commands.
 
+## Structured execution regression evidence
+
+Offline [structured run tests](../dotnet/tests/ProjectTimeline.Tests/StructuredAgentRunTests.cs) cover counting-converter extraction and cancellation. The [task record](../odd/tasks/unified-structured-generics.md) documents a 24-case parent-run framework differential, not an independent runtime verification. Its final full-suite snapshot was **6,164 passed, 2 failed, 49 skipped**: the failures were Labeler file-sharing locks, not an all-pass result. Independent review was static only; no paid calls were made for that work. These are historical observations, not current test results.
+
 ## Live data flows
 
 Each diagram describes one suite, not a claim that it passed live.

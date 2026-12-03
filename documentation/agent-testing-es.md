@@ -9,6 +9,10 @@ PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=0 dotnet test dotnet/tests/ProjectTimeline
 
 Para ejecutar posteriormente una suite de pago, cambie `0` por `1` y sustituya `--list-tests` por `--filter "Category=LiveModel&FullyQualifiedName~TimelineFactExtractionLiveModelTests"`. Es sintaxis POSIX. Solo el valor exacto `1` habilita la ejecución; tener clave no concede permiso. Se usa `gpt-4o-mini` con datos sintéticos en memoria, sin PostgreSQL. La guía anterior estima 20 ejecuciones lógicas solo para aquellas cuatro suites, no para la suite completa actual ni como techo de coste. Consulte la guía enlazada para credenciales y comandos de cada suite.
 
+## Evidencia de regresión de ejecución estructurada
+
+Las [pruebas estructuradas](../dotnet/tests/ProjectTimeline.Tests/StructuredAgentRunTests.cs) cubren sin red la extracción con un conversor contador y la cancelación. El [registro de la tarea](../odd/tasks/unified-structured-generics.md) documenta un diferencial de 24 casos ejecutado por el coordinador, no una verificación independiente en ejecución. Su instantánea final de la suite completa fue **6.164 aprobadas, 2 fallidas y 49 omitidas**: los fallos fueron bloqueos de archivos de Labeler, no un resultado totalmente satisfactorio. La revisión independiente fue solo estática; no se hicieron llamadas de pago para ese trabajo. Son observaciones históricas, no resultados actuales.
+
 ## Flujos de datos en vivo
 
 Cada diagrama representa una suite, no una afirmación de éxito real.

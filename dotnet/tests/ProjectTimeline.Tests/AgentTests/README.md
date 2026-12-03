@@ -1,6 +1,6 @@
 # Retained business-agent live tests
 
-All four retained agents have real-model suites. **Paid execution has not been performed for T5 and requires separate authorization.** Offline passes, synthetic seeds, discovery, and skips are not evidence of model quality.
+The original four retained agents have real-model suites; this page's four-suite counts and estimates are historical, not current totals. See the [current agent testing guide](../../../../documentation/agent-testing.md) for additional suites. **Paid execution has not been performed for T5 and requires separate authorization.** Offline passes, synthetic seeds, discovery, and skips are not evidence of model quality.
 
 ## Coverage at a glance
 
@@ -57,7 +57,7 @@ PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=0 dotnet test dotnet/tests/ProjectTimeline
 PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=0 dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore --filter "Category=LiveModel" --logger "console;verbosity=normal"
 ```
 
-Expected: **17 discovered, 17 skipped, zero passed/failed live cases**. The gate is default-off, even if an API key exists. It is enabled only by the exact value `1`. Each live scenario has its own gated fact method: xUnit collapses a disabled theory into one skipped group, so separate facts keep every case individually discoverable/skippable without enabling the gate. There are no credential-bearing constructors, static initializers, or `MemberData` providers.
+Historical original-four-suite snapshot: **17 discovered, 17 skipped, zero passed/failed live cases**; do not treat this as the current category-wide count. The gate is default-off, even if an API key exists. It is enabled only by the exact value `1`. Each live scenario has its own gated fact method: xUnit collapses a disabled theory into one skipped group, so separate facts keep every case individually discoverable/skippable without enabling the gate. There are no credential-bearing constructors, static initializers, or `MemberData` providers.
 
 To check just the new Judge case safely (no model calls):
 
@@ -76,7 +76,7 @@ PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=0 dotnet test dotnet/tests/ProjectTimeline
 PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=1 dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore --filter "FullyQualifiedName~TimelineFactExtractionLiveModelTests.Judge_evaluates_real_extraction_against_explicit_criteria"
 # One suite first (Git Bash/POSIX); do not use the obsolete local runsettings.
 PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=1 dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore --filter "Category=LiveModel&FullyQualifiedName~TimelineFactExtractionLiveModelTests"
-# All four suites, only after cost approval:
+# All currently mapped suites, only after cost approval:
 PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=1 dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore --filter "Category=LiveModel"
 ```
 
@@ -84,7 +84,7 @@ Credentials resolve only **inside opted-in method bodies** via `Support/LiveMode
 
 ### Cost and evidence limits
 
-All scenarios currently use `gpt-4o-mini`. A full successful run starts **20 logical model runs**: extraction 9 (including three sequential calls and the Judge case's extraction), judge 1, search 2, optimization 2, semantic verification 6. Search's third case is intentionally local. Tool rounds and SDK structured-result processing can make multiple completions per logical run; **20 is not a request/cost ceiling**. The production planner bounds read tools, not total billing. The explicit-key client disables transport retries and uses a 90-second network timeout; typed extraction/verifier output is bounded by production limits. The Judge case reuses the framework client for grading; there is no embedding model or monetary budget cap. Run a single suite first and monitor billing outside test output; reruns incur cost.
+The original four-suite scenarios use `gpt-4o-mini`. A successful run of those original suites starts **20 logical model runs** (not a current category-wide total): extraction 9 (including three sequential calls and the Judge case's extraction), judge 1, search 2, optimization 2, semantic verification 6. Search's third case is intentionally local. Tool rounds and SDK structured-result processing can make multiple completions per logical run; **20 is not a request/cost ceiling**. The production planner bounds read tools, not total billing. The explicit-key client disables transport retries and uses a 90-second network timeout; typed extraction/verifier output is bounded by production limits. The Judge case reuses the framework client for grading; there is no embedding model or monetary budget cap. Run a single suite first and monitor billing outside test output; reruns incur cost.
 
 Report model/scenario identities, passed/failed/skipped counts, actual call/cost evidence if available, and failures honestly after any authorized execution. T5 verifies implementation, compilation, offline oracles, discovery, and safe skip structure only; **live behavior remains unverified**.
 
