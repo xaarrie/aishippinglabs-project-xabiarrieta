@@ -1,0 +1,9 @@
+{
+  "runId": "search-all",
+  "service": "ProjectTimeline.JudgeTestRunner.facts-only-search",
+  "traceId": "f52de6992f17468ca26c4cf7666b2c0d",
+  "region": "eu",
+  "started": "2026-12-01T12:55:38.5012073+00:00",
+  "completed": "2026-12-01T12:58:12.9930919+00:00",
+  "exit": 2
+}

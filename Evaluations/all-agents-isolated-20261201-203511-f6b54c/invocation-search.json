@@ -1,0 +1,17 @@
+{
+  "runId": "all-agents",
+  "suite": "search",
+  "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+  "traceId": "635b1f5b33bbb993054fda93e9c30267",
+  "region": "eu",
+  "started": "2026-12-01T20:50:06.1723023+00:00",
+  "completed": "2026-12-01T20:56:00.986073+00:00",
+  "exit": 2,
+  "failureDiagnostic": {
+    "Category": "AccessDenied",
+    "Phase": "LlmPublication",
+    "Operation": "AtomicReplace",
+    "NativeCode": 5,
+    "Target": "RunLog"
+  }
+}

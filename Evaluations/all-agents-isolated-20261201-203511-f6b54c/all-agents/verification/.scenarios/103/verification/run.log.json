@@ -1,0 +1,216 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "3819DD91EC0A2EBC7EA40277DD290E45DB63F05C98C1BB4E94162BB0D257DF71",
+  "LlmSha256": "D0B367312C8617F5F5D7E762862C445ECA180CBDEFFA71650F79512636C520BB",
+  "fact-target-103": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:33\u0022,\u0022Number\u0022:103,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022ownership\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002203.ProjectBaseline\u0022,\u0022content\u0022:\u0022Project Harbor Lantern ownership and timeline\\n\\nFor the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\\n\\nThe project has two timelines: Main and Workshop. Throughout the same pilot, Main is the project\\u0027s only main timeline; Workshop is a separate working timeline. Both timelines belong to Harbor Lantern.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the only Harbor Lantern project owner throughout the pilot on 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern\u0022,\u0022entityType\u0022:\u0022project\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "93559b6c-e6cb-4d83-9893-3d53bd4edd25",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "7eae8a26f7da2f70071d494a7cce7b8dbf35ae97de193d23ef8adbb3beb7aa3b",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 103,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "ownership",
+          "ScenarioType": "alternative-positive",
+          "Runtime": {
+            "EntryId": "dea4f4a5-11c7-4dd1-bf47-49c6dd1a65ed",
+            "JobId": "93166b9b-052f-4782-8134-c078d7ac179f",
+            "SourceFingerprint": "44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D",
+            "EffectiveFingerprint": "44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 18,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 140,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Nela is the only Harbor Lantern project owner throughout the pilot on 15 March 2030.",
+                "EntityKey": "Harbor Lantern",
+                "EntityType": "project",
+                "SourceQuote": "For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "f8466c5cfef1217ae257382cd6c6814648d6cf99142059254f2cf315057290d7",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:103": {
+    "SchemaVersion": 2,
+    "RunId": "93559b6c-e6cb-4d83-9893-3d53bd4edd25",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "7eae8a26f7da2f70071d494a7cce7b8dbf35ae97de193d23ef8adbb3beb7aa3b",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 103,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "ownership",
+        "ScenarioType": "alternative-positive",
+        "Runtime": {
+          "EntryId": "dea4f4a5-11c7-4dd1-bf47-49c6dd1a65ed",
+          "JobId": "93166b9b-052f-4782-8134-c078d7ac179f",
+          "SourceFingerprint": "44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D",
+          "EffectiveFingerprint": "44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 18,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 140,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Nela is the only Harbor Lantern project owner throughout the pilot on 15 March 2030.",
+              "EntityKey": "Harbor Lantern",
+              "EntityType": "project",
+              "SourceQuote": "For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "f8466c5cfef1217ae257382cd6c6814648d6cf99142059254f2cf315057290d7",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-103": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:35\u0022,\u0022Number\u0022:103,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022ownership\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La respuesta eval\\u00FAa correctamente como respaldado al candidato 0: la fuente afirma expl\\u00EDcitamente que Nela es la \\u00FAnica propietaria del proyecto Harbor Lantern durante el piloto del 15 de marzo de 2030. La cita proporcionada respalda \\u00EDntegramente esa afirmaci\\u00F3n y no introduce contradicciones ni omite condiciones relevantes para ese candidato.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002203.ProjectBaseline\u0022,\u0022content\u0022:\u0022Project Harbor Lantern ownership and timeline\\n\\nFor the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\\n\\nThe project has two timelines: Main and Workshop. Throughout the same pilot, Main is the project\\u0027s only main timeline; Workshop is a separate working timeline. Both timelines belong to Harbor Lantern.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the only Harbor Lantern project owner throughout the pilot on 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern\u0022,\u0022entityType\u0022:\u0022project\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:dea4f4a511c74dd1bf4749c6dd1a65ed:93166b9b052f47828134c078d7ac179f:44135A1527C2DBF8071646409AB02DD1365FE5D6EC1F15A7FD860CF05B93684D:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

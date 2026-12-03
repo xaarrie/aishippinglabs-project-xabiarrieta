@@ -1,0 +1,39 @@
+[
+  {
+    "suite": "extraction",
+    "exitCode": 0
+  },
+  {
+    "suite": "validation",
+    "exitCode": 0
+  },
+  {
+    "suite": "search",
+    "exitCode": 2
+  },
+  {
+    "suite": "reconciliation",
+    "exitCode": 0,
+    "phase": "continuation"
+  },
+  {
+    "suite": "isolated-reconciliation",
+    "exitCode": 2,
+    "phase": "continuation"
+  },
+  {
+    "suite": "regeneration",
+    "exitCode": 2,
+    "phase": "continuation"
+  },
+  {
+    "suite": "guided-pair",
+    "exitCode": 0,
+    "phase": "continuation"
+  },
+  {
+    "suite": "search",
+    "exitCode": 2,
+    "phase": "continuation"
+  }
+]

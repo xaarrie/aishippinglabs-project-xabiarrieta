@@ -1,0 +1,30 @@
+[
+  {
+    "suite": "extraction",
+    "exitCode": 2
+  },
+  {
+    "suite": "validation",
+    "exitCode": 2
+  },
+  {
+    "suite": "search",
+    "exitCode": 2
+  },
+  {
+    "suite": "reconciliation",
+    "exitCode": 2
+  },
+  {
+    "suite": "isolated-reconciliation",
+    "exitCode": 2
+  },
+  {
+    "suite": "regeneration",
+    "exitCode": 2
+  },
+  {
+    "suite": "guided-pair",
+    "exitCode": 2
+  }
+]

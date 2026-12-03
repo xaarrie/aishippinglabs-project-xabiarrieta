@@ -1,0 +1,4 @@
+Search row failed: Number=10, phase=storage, reasonCode=CaseStorageFailed.
+Search row failed: Number=14, phase=capture, reasonCode=CaptureFailed.
+Search row failed: Number=46, phase=capture, reasonCode=CaptureFailed.
+Search LLM: published=47, failed=3. Results: C:\Data\formacion\aishippinglabs-project-xabiarrieta\Evaluations\all-judges-20261202-134033-7250c6\search

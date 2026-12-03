@@ -1,0 +1,10 @@
+{
+  "runId": "search-failed4capture",
+  "service": "ProjectTimeline.JudgeTestRunner.facts-only-failed4capture",
+  "traceId": "8b7d9f20c437513315f3f66dc45911ac",
+  "region": "eu",
+  "started": "2026-12-01T16:02:54.624232+00:00",
+  "completed": "2026-12-01T16:03:23.0602418+00:00",
+  "exit": 2,
+  "failureDiagnostic": null
+}

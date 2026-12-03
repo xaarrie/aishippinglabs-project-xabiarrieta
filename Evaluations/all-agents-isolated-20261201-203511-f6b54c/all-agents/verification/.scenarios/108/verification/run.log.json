@@ -1,0 +1,216 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "E1F4F3D406AD1CD77E1C747507B9B75825C386D64035D466F3C98BA8DED20203",
+  "LlmSha256": "D2D40D51183E272E030AF4ADC6DAEB3701957688E653C3724914181DE057266D",
+  "fact-target-108": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:55\u0022,\u0022Number\u0022:108,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022launch\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002208.FactsAlternative\u0022,\u0022content\u0022:\u0022Harbor Lantern pilot launch brief\\n\\nFor the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 13:00 to 16:00 UTC. This is the only approved launch window for that pilot.\\n\\nFor the same pilot, the release requires exactly one independent approval before launch. The release coordinator records each approval in the launch checklist.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The Harbor Lantern pilot on 15 March 2030 requires exactly one independent approval before launch.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly one independent approval before launch. The release coordinator records each approval in the launch checklist.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00225F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "19347ba2-659c-40ef-98f8-380d3f1128f2",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "c9efc1a1169785731afc79251d6eb054f62c2b600fe17f5f2cd675374829e539",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 108,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "launch",
+          "ScenarioType": "alternative-positive",
+          "Runtime": {
+            "EntryId": "ab51ec51-4866-472c-8231-d59363c6c298",
+            "JobId": "c46f8c0f-8aec-43c6-a8c4-8274e3129bff",
+            "SourceFingerprint": "4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689",
+            "EffectiveFingerprint": "4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 19,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 115,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "The Harbor Lantern pilot on 15 March 2030 requires exactly one independent approval before launch.",
+                "EntityKey": "Harbor Lantern pilot",
+                "EntityType": "pilot",
+                "SourceQuote": "For the same pilot, the release requires exactly one independent approval before launch. The release coordinator records each approval in the launch checklist.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "b3065a6b7fbd159658d6b8245a30993ef6cac154c524cd1907cc4aaf22187497",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:256"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:108": {
+    "SchemaVersion": 2,
+    "RunId": "19347ba2-659c-40ef-98f8-380d3f1128f2",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "c9efc1a1169785731afc79251d6eb054f62c2b600fe17f5f2cd675374829e539",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 108,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "launch",
+        "ScenarioType": "alternative-positive",
+        "Runtime": {
+          "EntryId": "ab51ec51-4866-472c-8231-d59363c6c298",
+          "JobId": "c46f8c0f-8aec-43c6-a8c4-8274e3129bff",
+          "SourceFingerprint": "4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689",
+          "EffectiveFingerprint": "4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 19,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 115,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "The Harbor Lantern pilot on 15 March 2030 requires exactly one independent approval before launch.",
+              "EntityKey": "Harbor Lantern pilot",
+              "EntityType": "pilot",
+              "SourceQuote": "For the same pilot, the release requires exactly one independent approval before launch. The release coordinator records each approval in the launch checklist.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "b3065a6b7fbd159658d6b8245a30993ef6cac154c524cd1907cc4aaf22187497",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "5F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:256"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-108": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:57\u0022,\u0022Number\u0022:108,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022launch\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly supports the claim that the Harbor Lantern pilot on 15 March 2030 requires exactly one independent approval before launch. However, it omits the other required semantic anchor: that the only approved launch window is 13:00\\u201316:00 UTC for the Harbor Lantern Main timeline. Because the question asks which candidates are fully supported and the candidate\\u2019s support assessment does not address this exclusive window condition and scope, the assessment is incomplete.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002208.FactsAlternative\u0022,\u0022content\u0022:\u0022Harbor Lantern pilot launch brief\\n\\nFor the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 13:00 to 16:00 UTC. This is the only approved launch window for that pilot.\\n\\nFor the same pilot, the release requires exactly one independent approval before launch. The release coordinator records each approval in the launch checklist.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The Harbor Lantern pilot on 15 March 2030 requires exactly one independent approval before launch.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly one independent approval before launch. The release coordinator records each approval in the launch checklist.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00225F5E34C37156B41746551FF4CC5252106CB6C0C6008C20982EBBCF8A85E3ECB3:ab51ec514866472c8231d59363c6c298:c46f8c0f8aec43c6a8c48274e3129bff:4DAD4D58FCA8565AA84E423E3D209EE661ED3BC38624A2CCD079EA6F13544689:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

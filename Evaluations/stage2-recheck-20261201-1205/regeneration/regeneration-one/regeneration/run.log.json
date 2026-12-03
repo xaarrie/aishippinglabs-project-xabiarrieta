@@ -1,0 +1,149 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "regeneration-one",
+  "Suite": "regeneration",
+  "CreatedUtc": "2026-12-01T11:07:31.7762684\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "5E9235D153B7C7074B2AA8C4F7D262F517ED1D8903BDD07CD96BCA07C9F3625D",
+    "extraction_evaluation_scenarios.csv": "5E9235D153B7C7074B2AA8C4F7D262F517ED1D8903BDD07CD96BCA07C9F3625D",
+    "fact_validation_evaluation_scenarios.csv": "5E9235D153B7C7074B2AA8C4F7D262F517ED1D8903BDD07CD96BCA07C9F3625D",
+    "regeneration_scenarios.csv": "C4B561F7BB63FE93147E46334DCD60EFF961D116BC5FBCA8AE87992B4CF55AC8"
+  },
+  "HumanSha256": "B9B32CCAA7786B0D0820BB54A818BBE506EAFE1E9BC18FF6BE4D08FE0FDE8D68",
+  "LlmSha256": "7D166010DC3510335C713F15D4EF76E3B989037FB58D968E86484BFA64132C29",
+  "additional-target-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-11:07:35\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Can the regenerated fact quote the saved entry?\u0022,\u0022Category\u0022:\u0022regeneration\u0022,\u0022ScenarioType\u0022:\u0022entry\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000302\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000311\u0022,\u0022claim\u0022:\u0022The review view starts generation on reload.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022The review view starts generation on reload.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022explanation\u0022:\u0022Use the saved source rather than the old claim.\u0022,\u0022source\u0022:{\u0022title\u0022:\u0022Entry fact generation and clarification\u0022,\u0022content\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022}}},\u0022Response\u0022:{\u0022Claim\u0022:\u0022Reloading the review view reads state; it does not itself start generation.\u0022,\u0022EntityKey\u0022:\u0022review\u0022,\u0022EntityType\u0022:\u0022screen\u0022,\u0022SourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022SourceKind\u0022:\u0022Entry\u0022}}",
+    "Evidence": {
+      "AdditionalSuite": "regeneration",
+      "Question": "Can the regenerated fact quote the saved entry?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000302",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000311",
+          "Claim": "The review view starts generation on reload.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "The review view starts generation on reload.",
+          "SourceKind": "Entry"
+        },
+        "Explanation": "Use the saved source rather than the old claim.",
+        "Source": {
+          "Title": "Entry fact generation and clarification",
+          "Content": "Reloading the view reads state; it does not itself start generation."
+        }
+      },
+      "Runtime": {
+        "InputId": "b80e5576-8c6a-4cec-841b-cd6070dcb06c",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000311",
+          "Claim": "The review view starts generation on reload.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "The review view starts generation on reload.",
+          "SourceKind": "Entry"
+        },
+        "Explanation": "Use the saved source rather than the old claim.",
+        "Source": {
+          "Title": "Entry fact generation and clarification",
+          "Content": "Reloading the view reads state; it does not itself start generation."
+        }
+      },
+      "Expected": {
+        "State": null,
+        "ReasonContainsMeaning": null,
+        "RelatedIds": null,
+        "Invalidations": null,
+        "CandidateId": "00000000-0000-4000-8000-000000000311",
+        "Fact": {
+          "Claim": "Reloading the view reads state and does not itself start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        },
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "Claim": "Reloading the review view reads state; it does not itself start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      },
+      "EmittedFacts": null,
+      "Binding": null,
+      "ProposedResponse": null
+    }
+  },
+  "Case:Human:2": {
+    "AdditionalSuite": "regeneration",
+    "Question": "Can the regenerated fact quote the saved entry?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000302",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000311",
+        "Claim": "The review view starts generation on reload.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "The review view starts generation on reload.",
+        "SourceKind": "Entry"
+      },
+      "Explanation": "Use the saved source rather than the old claim.",
+      "Source": {
+        "Title": "Entry fact generation and clarification",
+        "Content": "Reloading the view reads state; it does not itself start generation."
+      }
+    },
+    "Runtime": {
+      "InputId": "b80e5576-8c6a-4cec-841b-cd6070dcb06c",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000311",
+        "Claim": "The review view starts generation on reload.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "The review view starts generation on reload.",
+        "SourceKind": "Entry"
+      },
+      "Explanation": "Use the saved source rather than the old claim.",
+      "Source": {
+        "Title": "Entry fact generation and clarification",
+        "Content": "Reloading the view reads state; it does not itself start generation."
+      }
+    },
+    "Expected": {
+      "State": null,
+      "ReasonContainsMeaning": null,
+      "RelatedIds": null,
+      "Invalidations": null,
+      "CandidateId": "00000000-0000-4000-8000-000000000311",
+      "Fact": {
+        "Claim": "Reloading the view reads state and does not itself start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      },
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "Claim": "Reloading the review view reads state; it does not itself start generation.",
+      "EntityKey": "review",
+      "EntityType": "screen",
+      "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+      "SourceKind": "Entry"
+    },
+    "EmittedFacts": null,
+    "Binding": null,
+    "ProposedResponse": null
+  },
+  "additional-judge-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-11:07:37\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Can the regenerated fact quote the saved entry?\u0022,\u0022Category\u0022:\u0022regeneration\u0022,\u0022ScenarioType\u0022:\u0022entry\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The captured response matches the expected regenerated fact: it corrects the old claim, quotes the saved Entry source, and preserves the review screen entity.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000302\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000311\u0022,\u0022claim\u0022:\u0022The review view starts generation on reload.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022The review view starts generation on reload.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022explanation\u0022:\u0022Use the saved source rather than the old claim.\u0022,\u0022source\u0022:{\u0022title\u0022:\u0022Entry fact generation and clarification\u0022,\u0022content\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022}}},\u0022Response\u0022:{\u0022Claim\u0022:\u0022Reloading the review view reads state; it does not itself start generation.\u0022,\u0022EntityKey\u0022:\u0022review\u0022,\u0022EntityType\u0022:\u0022screen\u0022,\u0022SourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022SourceKind\u0022:\u0022Entry\u0022}}",
+    "Evidence": null
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "additional-judges-20261130-131730",
+  "Suite": "isolated-reconciliation",
+  "CreatedUtc": "2026-11-30T12:17:32.092957\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "5181D4F330DA469AF6A3A1F9C5CAF31D1EEB52BA96E8F06842CE571064CA2C51",
+  "LlmSha256": "303D593D70BD7712FD550C1E6C08B7E816C484907F7B1BBC851D7A649B089393",
+  "additional-target-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:55\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Can the draft coexist with returned facts?\u0022,\u0022Category\u0022:\u0022isolated-reconciliation\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000201\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000211\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022clarification\u0022:false},\u0022searchFixture\u0022:{\u0022query\u0022:\u0022reload fact review generation\u0022,\u0022successful\u0022:true,\u0022returnedFacts\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022claim\u0022:\u0022Reloading the fact review reads state.\u0022}]}},\u0022Response\u0022:{\u0022State\u0022:\u0022Accepted\u0022,\u0022Reason\u0022:null,\u0022RelatedIds\u0022:[],\u0022Invalidations\u0022:[]}}",
+    "Evidence": {
+      "AdditionalSuite": "isolated-reconciliation",
+      "Question": "Can the draft coexist with returned facts?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000201",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000211",
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        },
+        "Clarification": false
+      },
+      "Runtime": {
+        "InputId": "9065e60a-1d12-4625-b9bd-b61625bbbc96",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000211",
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        },
+        "Clarification": false
+      },
+      "Expected": {
+        "State": "Accepted",
+        "ReasonContainsMeaning": null,
+        "RelatedIds": [],
+        "Invalidations": [],
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "State": "Accepted",
+        "Reason": null,
+        "RelatedIds": [],
+        "Invalidations": []
+      },
+      "EmittedFacts": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000212",
+          "Claim": "Reloading the fact review reads state."
+        }
+      ],
+      "Binding": null
+    }
+  },
+  "Case:Human:1": {
+    "AdditionalSuite": "isolated-reconciliation",
+    "Question": "Can the draft coexist with returned facts?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000201",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000211",
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      },
+      "Clarification": false
+    },
+    "Runtime": {
+      "InputId": "9065e60a-1d12-4625-b9bd-b61625bbbc96",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000211",
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      },
+      "Clarification": false
+    },
+    "Expected": {
+      "State": "Accepted",
+      "ReasonContainsMeaning": null,
+      "RelatedIds": [],
+      "Invalidations": [],
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "State": "Accepted",
+      "Reason": null,
+      "RelatedIds": [],
+      "Invalidations": []
+    },
+    "EmittedFacts": [
+      {
+        "Id": "00000000-0000-4000-8000-000000000212",
+        "Claim": "Reloading the fact review reads state."
+      }
+    ],
+    "Binding": null
+  },
+  "additional-judge-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:57\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Can the draft coexist with returned facts?\u0022,\u0022Category\u0022:\u0022isolated-reconciliation\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response matches the expected Accepted state with no related IDs or invalidations. The emitted fact is compatible with the candidate claim and does not contradict the expected outcome.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000201\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000211\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022clarification\u0022:false},\u0022searchFixture\u0022:{\u0022query\u0022:\u0022reload fact review generation\u0022,\u0022successful\u0022:true,\u0022returnedFacts\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022claim\u0022:\u0022Reloading the fact review reads state.\u0022}]}},\u0022Response\u0022:{\u0022State\u0022:\u0022Accepted\u0022,\u0022Reason\u0022:null,\u0022RelatedIds\u0022:[],\u0022Invalidations\u0022:[]}}",
+    "Evidence": null
+  },
+  "additional-target-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:00\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Does a returned fact contradict the draft?\u0022,\u0022Category\u0022:\u0022isolated-reconciliation\u0022,\u0022ScenarioType\u0022:\u0022negative\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000202\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000211\u0022,\u0022claim\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022clarification\u0022:false},\u0022searchFixture\u0022:{\u0022query\u0022:\u0022reload fact review generation\u0022,\u0022successful\u0022:true,\u0022returnedFacts\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022}]}},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Reason\u0022:\u0022The candidate states that reloading the fact review starts generation, while accepted fact 00000000-0000-4000-8000-000000000212 states that it does not start generation.\u0022,\u0022RelatedIds\u0022:[\u002200000000-0000-4000-8000-000000000212\u0022],\u0022Invalidations\u0022:[]}}",
+    "Evidence": {
+      "AdditionalSuite": "isolated-reconciliation",
+      "Question": "Does a returned fact contradict the draft?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000202",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000211",
+          "Claim": "Reloading the fact review starts generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the fact review starts generation.",
+          "SourceKind": "Entry"
+        },
+        "Clarification": false
+      },
+      "Runtime": {
+        "InputId": "ec6b2b7f-3b4e-4792-ad33-94096e1cb2f5",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000211",
+          "Claim": "Reloading the fact review starts generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the fact review starts generation.",
+          "SourceKind": "Entry"
+        },
+        "Clarification": false
+      },
+      "Expected": {
+        "State": "Conflict",
+        "ReasonContainsMeaning": "The same reload cannot both start and not start generation.",
+        "RelatedIds": [
+          "00000000-0000-4000-8000-000000000212"
+        ],
+        "Invalidations": [],
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "State": "Conflict",
+        "Reason": "The candidate states that reloading the fact review starts generation, while accepted fact 00000000-0000-4000-8000-000000000212 states that it does not start generation.",
+        "RelatedIds": [
+          "00000000-0000-4000-8000-000000000212"
+        ],
+        "Invalidations": []
+      },
+      "EmittedFacts": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000212",
+          "Claim": "Reloading the fact review does not start generation."
+        }
+      ],
+      "Binding": null
+    }
+  },
+  "Case:Human:2": {
+    "AdditionalSuite": "isolated-reconciliation",
+    "Question": "Does a returned fact contradict the draft?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000202",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000211",
+        "Claim": "Reloading the fact review starts generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the fact review starts generation.",
+        "SourceKind": "Entry"
+      },
+      "Clarification": false
+    },
+    "Runtime": {
+      "InputId": "ec6b2b7f-3b4e-4792-ad33-94096e1cb2f5",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000211",
+        "Claim": "Reloading the fact review starts generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the fact review starts generation.",
+        "SourceKind": "Entry"
+      },
+      "Clarification": false
+    },
+    "Expected": {
+      "State": "Conflict",
+      "ReasonContainsMeaning": "The same reload cannot both start and not start generation.",
+      "RelatedIds": [
+        "00000000-0000-4000-8000-000000000212"
+      ],
+      "Invalidations": [],
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "State": "Conflict",
+      "Reason": "The candidate states that reloading the fact review starts generation, while accepted fact 00000000-0000-4000-8000-000000000212 states that it does not start generation.",
+      "RelatedIds": [
+        "00000000-0000-4000-8000-000000000212"
+      ],
+      "Invalidations": []
+    },
+    "EmittedFacts": [
+      {
+        "Id": "00000000-0000-4000-8000-000000000212",
+        "Claim": "Reloading the fact review does not start generation."
+      }
+    ],
+    "Binding": null
+  },
+  "additional-judge-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:02\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Does a returned fact contradict the draft?\u0022,\u0022Category\u0022:\u0022isolated-reconciliation\u0022,\u0022ScenarioType\u0022:\u0022negative\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly identifies a Conflict, explains the direct contradiction between the candidate and emitted fact, and includes the expected related ID. It also correctly leaves invalidations empty.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000202\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000211\u0022,\u0022claim\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022clarification\u0022:false},\u0022searchFixture\u0022:{\u0022query\u0022:\u0022reload fact review generation\u0022,\u0022successful\u0022:true,\u0022returnedFacts\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022}]}},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Reason\u0022:\u0022The candidate states that reloading the fact review starts generation, while accepted fact 00000000-0000-4000-8000-000000000212 states that it does not start generation.\u0022,\u0022RelatedIds\u0022:[\u002200000000-0000-4000-8000-000000000212\u0022],\u0022Invalidations\u0022:[]}}",
+    "Evidence": null
+  },
+  "additional-target-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:08\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022Can an explicit clarification supersede a returned fact?\u0022,\u0022Category\u0022:\u0022isolated-reconciliation\u0022,\u0022ScenarioType\u0022:\u0022clarification\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000203\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000211\u0022,\u0022claim\u0022:\u0022Correction: the review is pending, not accepted.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022Correction: the review is pending, not accepted.\u0022,\u0022sourceKind\u0022:\u0022Clarification\u0022},\u0022clarification\u0022:true},\u0022searchFixture\u0022:{\u0022query\u0022:\u0022review accepted pending\u0022,\u0022successful\u0022:true,\u0022returnedFacts\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022claim\u0022:\u0022The review is accepted.\u0022}]}},\u0022Response\u0022:{\u0022State\u0022:\u0022Accepted\u0022,\u0022Reason\u0022:null,\u0022RelatedIds\u0022:[],\u0022Invalidations\u0022:[{\u0022FactId\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022Reason\u0022:\u0022The clarification supersedes the earlier claim that the review is accepted, correcting the status to pending.\u0022}]}}",
+    "Evidence": {
+      "AdditionalSuite": "isolated-reconciliation",
+      "Question": "Can an explicit clarification supersede a returned fact?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000203",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000211",
+          "Claim": "Correction: the review is pending, not accepted.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "Correction: the review is pending, not accepted.",
+          "SourceKind": "Clarification"
+        },
+        "Clarification": true
+      },
+      "Runtime": {
+        "InputId": "0e130c2a-e705-4fa6-a00f-01cba4cf5b5e",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000211",
+          "Claim": "Correction: the review is pending, not accepted.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "Correction: the review is pending, not accepted.",
+          "SourceKind": "Clarification"
+        },
+        "Clarification": true
+      },
+      "Expected": {
+        "State": "Accepted",
+        "ReasonContainsMeaning": null,
+        "RelatedIds": [],
+        "Invalidations": [
+          {
+            "FactId": "00000000-0000-4000-8000-000000000212",
+            "ReasonContainsMeaning": "The explicit correction supersedes the earlier accepted status."
+          }
+        ],
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "State": "Accepted",
+        "Reason": null,
+        "RelatedIds": [],
+        "Invalidations": [
+          {
+            "FactId": "00000000-0000-4000-8000-000000000212",
+            "Reason": "The clarification supersedes the earlier claim that the review is accepted, correcting the status to pending."
+          }
+        ]
+      },
+      "EmittedFacts": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000212",
+          "Claim": "The review is accepted."
+        }
+      ],
+      "Binding": null
+    }
+  },
+  "Case:Human:3": {
+    "AdditionalSuite": "isolated-reconciliation",
+    "Question": "Can an explicit clarification supersede a returned fact?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000203",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000211",
+        "Claim": "Correction: the review is pending, not accepted.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "Correction: the review is pending, not accepted.",
+        "SourceKind": "Clarification"
+      },
+      "Clarification": true
+    },
+    "Runtime": {
+      "InputId": "0e130c2a-e705-4fa6-a00f-01cba4cf5b5e",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000211",
+        "Claim": "Correction: the review is pending, not accepted.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "Correction: the review is pending, not accepted.",
+        "SourceKind": "Clarification"
+      },
+      "Clarification": true
+    },
+    "Expected": {
+      "State": "Accepted",
+      "ReasonContainsMeaning": null,
+      "RelatedIds": [],
+      "Invalidations": [
+        {
+          "FactId": "00000000-0000-4000-8000-000000000212",
+          "ReasonContainsMeaning": "The explicit correction supersedes the earlier accepted status."
+        }
+      ],
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "State": "Accepted",
+      "Reason": null,
+      "RelatedIds": [],
+      "Invalidations": [
+        {
+          "FactId": "00000000-0000-4000-8000-000000000212",
+          "Reason": "The clarification supersedes the earlier claim that the review is accepted, correcting the status to pending."
+        }
+      ]
+    },
+    "EmittedFacts": [
+      {
+        "Id": "00000000-0000-4000-8000-000000000212",
+        "Claim": "The review is accepted."
+      }
+    ],
+    "Binding": null
+  },
+  "additional-judge-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:11\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022Can an explicit clarification supersede a returned fact?\u0022,\u0022Category\u0022:\u0022isolated-reconciliation\u0022,\u0022ScenarioType\u0022:\u0022clarification\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response matches the expected accepted state, has no related IDs, and invalidates fact 00000000-0000-0000-0000-000000000212 with a reason clearly stating that the clarification supersedes the earlier accepted status and corrects it to pending.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022request\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000203\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000211\u0022,\u0022claim\u0022:\u0022Correction: the review is pending, not accepted.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022Correction: the review is pending, not accepted.\u0022,\u0022sourceKind\u0022:\u0022Clarification\u0022},\u0022clarification\u0022:true},\u0022searchFixture\u0022:{\u0022query\u0022:\u0022review accepted pending\u0022,\u0022successful\u0022:true,\u0022returnedFacts\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022claim\u0022:\u0022The review is accepted.\u0022}]}},\u0022Response\u0022:{\u0022State\u0022:\u0022Accepted\u0022,\u0022Reason\u0022:null,\u0022RelatedIds\u0022:[],\u0022Invalidations\u0022:[{\u0022FactId\u0022:\u002200000000-0000-4000-8000-000000000212\u0022,\u0022Reason\u0022:\u0022The clarification supersedes the earlier claim that the review is accepted, correcting the status to pending.\u0022}]}}",
+    "Evidence": null
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "runId": "all-agents",
+  "suite": "extraction",
+  "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+  "traceId": "f284996cf6796ec1d9f4c03c2cf60569",
+  "region": "eu",
+  "started": "2026-12-01T20:36:22.3202152+00:00",
+  "completed": "2026-12-01T20:41:15.268689+00:00",
+  "exit": 2,
+  "failureDiagnostic": null
+}

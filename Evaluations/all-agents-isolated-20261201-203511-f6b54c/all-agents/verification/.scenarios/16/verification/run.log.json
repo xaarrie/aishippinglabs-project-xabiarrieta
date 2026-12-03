@@ -1,0 +1,184 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "39C2AB3AE416866BBD4337AE56514E44EDED7861E7B326F55D7E47ED419785F3",
+  "LlmSha256": "0767522092A716873B20158D704E81E62832ED93BCF3766E36B084C5C0F67CA5",
+  "fact-target-16": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:19\u0022,\u0022Number\u0022:16,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022snapshots\u0022,\u0022ScenarioType\u0022:\u0022title-only-positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022content\u0022:\u0022\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022entityKey\u0022:\u0022HL-M-07\u0022,\u0022entityType\u0022:\u0022Snapshot\u0022,\u0022sourceQuote\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022269B8F41CAB5C5294FF4108D2ABA85327D5C0A6F5539324F5B15E89F123A5E16:22bac6dfa9da4355bac7557085c63d81:2aab2e3279dc4dd4862bffbee1c4c128:EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207:T:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "a736e2a9-cff9-4ed1-8447-45e4e18f28e8",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "81652ade73218a46ac8df7eb7cc42e4ae5679ede97960a8c761ab7ff7797cf9d",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 16,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "snapshots",
+          "ScenarioType": "title-only-positive",
+          "Runtime": {
+            "EntryId": "22bac6df-a9da-4355-bac7-557085c63d81",
+            "JobId": "2aab2e32-79dc-4dd4-862b-ffbee1c4c128",
+            "SourceFingerprint": "EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207",
+            "EffectiveFingerprint": "EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "269B8F41CAB5C5294FF4108D2ABA85327D5C0A6F5539324F5B15E89F123A5E16:22bac6dfa9da4355bac7557085c63d81:2aab2e3279dc4dd4862bffbee1c4c128:EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 52,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Snapshot HL-M-07 contains exactly entries 12 and 13.",
+                "EntityKey": "HL-M-07",
+                "EntityType": "Snapshot",
+                "SourceQuote": "Snapshot HL-M-07 contains exactly entries 12 and 13.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "06b06204bc749e5a9c2a90ac231fbcab5dccf3f82c5a568e990138b850631567",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "269B8F41CAB5C5294FF4108D2ABA85327D5C0A6F5539324F5B15E89F123A5E16:22bac6dfa9da4355bac7557085c63d81:2aab2e3279dc4dd4862bffbee1c4c128:EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207:T:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:16": {
+    "SchemaVersion": 2,
+    "RunId": "a736e2a9-cff9-4ed1-8447-45e4e18f28e8",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "81652ade73218a46ac8df7eb7cc42e4ae5679ede97960a8c761ab7ff7797cf9d",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 16,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "snapshots",
+        "ScenarioType": "title-only-positive",
+        "Runtime": {
+          "EntryId": "22bac6df-a9da-4355-bac7-557085c63d81",
+          "JobId": "2aab2e32-79dc-4dd4-862b-ffbee1c4c128",
+          "SourceFingerprint": "EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207",
+          "EffectiveFingerprint": "EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "269B8F41CAB5C5294FF4108D2ABA85327D5C0A6F5539324F5B15E89F123A5E16:22bac6dfa9da4355bac7557085c63d81:2aab2e3279dc4dd4862bffbee1c4c128:EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 52,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Snapshot HL-M-07 contains exactly entries 12 and 13.",
+              "EntityKey": "HL-M-07",
+              "EntityType": "Snapshot",
+              "SourceQuote": "Snapshot HL-M-07 contains exactly entries 12 and 13.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "06b06204bc749e5a9c2a90ac231fbcab5dccf3f82c5a568e990138b850631567",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "269B8F41CAB5C5294FF4108D2ABA85327D5C0A6F5539324F5B15E89F123A5E16:22bac6dfa9da4355bac7557085c63d81:2aab2e3279dc4dd4862bffbee1c4c128:EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207:T:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-16": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:22\u0022,\u0022Number\u0022:16,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022snapshots\u0022,\u0022ScenarioType\u0022:\u0022title-only-positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La respuesta clasifica correctamente el \\u00FAnico candidato como respaldado \\u00EDntegramente. La afirmaci\\u00F3n coincide exactamente con el contenido de la fuente: el snapshot HL-M-07 contiene exactamente las entradas 12 y 13, y cita el tramo de evidencia correspondiente. No introduce problemas ni preguntas innecesarias.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022content\u0022:\u0022\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022entityKey\u0022:\u0022HL-M-07\u0022,\u0022entityType\u0022:\u0022Snapshot\u0022,\u0022sourceQuote\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022269B8F41CAB5C5294FF4108D2ABA85327D5C0A6F5539324F5B15E89F123A5E16:22bac6dfa9da4355bac7557085c63d81:2aab2e3279dc4dd4862bffbee1c4c128:EDA71265F0298C8BEAA5030ECB3451AD1A29361925EA3A7599F22CF14CA4E207:T:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

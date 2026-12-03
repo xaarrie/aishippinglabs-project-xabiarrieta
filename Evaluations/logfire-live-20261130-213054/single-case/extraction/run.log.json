@@ -1,0 +1,186 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "single-case",
+  "Suite": "extraction",
+  "CreatedUtc": "2026-11-30T21:56:06.8714057\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "28CACBBC7A4545CC2B4AF22CB3B265E71FD56306FBDA8D05BA0B3429E068A4AF",
+    "extraction_evaluation_scenarios.csv": "28CACBBC7A4545CC2B4AF22CB3B265E71FD56306FBDA8D05BA0B3429E068A4AF",
+    "fact_validation_evaluation_scenarios.csv": "28CACBBC7A4545CC2B4AF22CB3B265E71FD56306FBDA8D05BA0B3429E068A4AF"
+  },
+  "HumanSha256": "9858EC51306999E81B4D46D6192E1EC18102CD3EF923B7A6D9DF5FF32AF27857",
+  "LlmSha256": "679A804CBB4F09517576E404BAD81CE00B82F7C79214764346E01881C9208383",
+  "fact-target-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-21:56:10\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Extract the stated synthetic release fact.\u0022,\u0022Category\u0022:\u0022Synthetic\u0022,\u0022ScenarioType\u0022:\u0022Extraction\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Synthetic release note\u0022,\u0022content\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022},\u0022candidates\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The Aster widget is fictional.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022},{\u0022claim\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "d05df3e0-af93-4d84-bc63-b03515a0ae86",
+      "Mode": "Extract",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "28cacbbc7a4545cc2b4af22cb3b265e71fd56306fbda8d05ba0b3429e068a4af",
+      "HumanContentDigest": "a6c9a86e6f2c1f9ba563cfb70770209f6de8bb8c827ae24f0b927be0a327988e",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 1,
+          "Question": "Extract the stated synthetic release fact.",
+          "Category": "Synthetic",
+          "ScenarioType": "Extraction",
+          "Runtime": {
+            "EntryId": "c5d14902-7a54-4f3e-8e12-ccf770a4ac22",
+            "JobId": "467ada39-3ee7-40b6-be7d-00b43cf47dd5",
+            "SourceFingerprint": "400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0",
+            "EffectiveFingerprint": "400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "A06494ED0A1E86A48BBAC67E75A0FA04950AE39439D9AE9AC4DBA055807E854D:c5d149027a544f3e8e12ccf770a4ac22:467ada393ee740b6be7d00b43cf47dd5:400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 22,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "A06494ED0A1E86A48BBAC67E75A0FA04950AE39439D9AE9AC4DBA055807E854D:c5d149027a544f3e8e12ccf770a4ac22:467ada393ee740b6be7d00b43cf47dd5:400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 51,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": []
+          },
+          "RuntimeDigest": "615f5e5a03c5ff6303ec3389574f59436c437f2c6d6b2d0cc651d2dee466fd03",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Extraction",
+            "Disposition": null,
+            "CandidateCount": 2,
+            "QuestionCount": 0,
+            "Extraction": {
+              "Candidates": [
+                {
+                  "Claim": "The Aster widget is fictional.",
+                  "EntityKey": "aster-widget",
+                  "EntityType": "widget",
+                  "SourceQuote": "The fictional Aster widget will ship on 2030-01-15.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "The fictional Aster widget will ship on 2030-01-15.",
+                  "EntityKey": "aster-widget",
+                  "EntityType": "widget",
+                  "SourceQuote": "The fictional Aster widget will ship on 2030-01-15.",
+                  "SourceKind": "Entry"
+                }
+              ],
+              "Questions": [],
+              "Evidence": [],
+              "Feedback": null
+            },
+            "Verification": null
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:1": {
+    "SchemaVersion": 2,
+    "RunId": "d05df3e0-af93-4d84-bc63-b03515a0ae86",
+    "Mode": "Extract",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "28cacbbc7a4545cc2b4af22cb3b265e71fd56306fbda8d05ba0b3429e068a4af",
+    "HumanContentDigest": "a6c9a86e6f2c1f9ba563cfb70770209f6de8bb8c827ae24f0b927be0a327988e",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 1,
+        "Question": "Extract the stated synthetic release fact.",
+        "Category": "Synthetic",
+        "ScenarioType": "Extraction",
+        "Runtime": {
+          "EntryId": "c5d14902-7a54-4f3e-8e12-ccf770a4ac22",
+          "JobId": "467ada39-3ee7-40b6-be7d-00b43cf47dd5",
+          "SourceFingerprint": "400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0",
+          "EffectiveFingerprint": "400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "A06494ED0A1E86A48BBAC67E75A0FA04950AE39439D9AE9AC4DBA055807E854D:c5d149027a544f3e8e12ccf770a4ac22:467ada393ee740b6be7d00b43cf47dd5:400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 22,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "A06494ED0A1E86A48BBAC67E75A0FA04950AE39439D9AE9AC4DBA055807E854D:c5d149027a544f3e8e12ccf770a4ac22:467ada393ee740b6be7d00b43cf47dd5:400686C506DD9665BFC4C1A1F953322B5E325C059AF32CDDA6A1921969BF50B0:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 51,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": []
+        },
+        "RuntimeDigest": "615f5e5a03c5ff6303ec3389574f59436c437f2c6d6b2d0cc651d2dee466fd03",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Extraction",
+          "Disposition": null,
+          "CandidateCount": 2,
+          "QuestionCount": 0,
+          "Extraction": {
+            "Candidates": [
+              {
+                "Claim": "The Aster widget is fictional.",
+                "EntityKey": "aster-widget",
+                "EntityType": "widget",
+                "SourceQuote": "The fictional Aster widget will ship on 2030-01-15.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "The fictional Aster widget will ship on 2030-01-15.",
+                "EntityKey": "aster-widget",
+                "EntityType": "widget",
+                "SourceQuote": "The fictional Aster widget will ship on 2030-01-15.",
+                "SourceKind": "Entry"
+              }
+            ],
+            "Questions": [],
+            "Evidence": [],
+            "Feedback": null
+          },
+          "Verification": null
+        }
+      }
+    ]
+  },
+  "fact-judge-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-21:56:12\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Extract the stated synthetic release fact.\u0022,\u0022Category\u0022:\u0022Synthetic\u0022,\u0022ScenarioType\u0022:\u0022Extraction\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response includes the required synthetic release fact: the Aster widget will ship on 2030-01-15. It also correctly states the source\\u0027s explicit qualification that the widget is fictional. Both claims are directly supported by the source, with no unsupported additions or omitted date/entity details.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Synthetic release note\u0022,\u0022content\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022},\u0022candidates\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The Aster widget is fictional.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022},{\u0022claim\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget will ship on 2030-01-15.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

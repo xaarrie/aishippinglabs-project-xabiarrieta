@@ -1,0 +1,11 @@
+{
+  "runId": "all-agents",
+  "suite": "validation",
+  "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+  "traceId": "4ae80928c504323ea0639649ef84ce6c",
+  "region": "eu",
+  "started": "2026-12-01T20:43:09.1692864+00:00",
+  "completed": "2026-12-01T20:46:34.1968197+00:00",
+  "exit": 2,
+  "failureDiagnostic": null
+}

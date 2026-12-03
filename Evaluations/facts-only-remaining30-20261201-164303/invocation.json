@@ -1,0 +1,10 @@
+{
+  "runId": "search-remaining30",
+  "service": "ProjectTimeline.JudgeTestRunner.facts-only-remaining30",
+  "traceId": "b61bee11e47fd6344d4213911aa95626",
+  "region": "eu",
+  "started": "2026-12-01T15:43:28.79284+00:00",
+  "completed": "2026-12-01T15:47:18.3845005+00:00",
+  "exit": 2,
+  "failureDiagnostic": null
+}

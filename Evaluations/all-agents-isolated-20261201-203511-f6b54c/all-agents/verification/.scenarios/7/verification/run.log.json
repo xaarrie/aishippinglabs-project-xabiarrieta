@@ -1,0 +1,200 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "58D0ED1F511BD17E3B785624F172A1148554A1BF6AB6CEAF26B7D5274427A83C",
+  "LlmSha256": "63FA6761BE0EB294C78F829F8E03DF99C5A094BD4AB8445FC1E3DB7459C0569E",
+  "fact-target-7": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:42\u0022,\u0022Number\u0022:7,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022schema\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00227.UserRolesMaintenance\u0022,\u0022content\u0022:\u0022The table UserRoles are the roles that are selectable for a user.\\r\\nIt should not have the UserId\\r\\nThe User should have the IDUserRole field with a value selected from UserRole table.\\r\\nIn the existing record the user should have the role Admin\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The User should have the IDUserRole field with a value selected from UserRole table.\u0022,\u0022entityKey\u0022:\u0022User\u0022,\u0022entityType\u0022:\u0022User\u0022,\u0022sourceQuote\u0022:\u0022The User should have the IDUserRole field with a value selected from UserRole table.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "f888d3ee-ca0b-4976-846e-a84fa67ff02d",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "0e019d789ef32673d9d4950aff5996a236f01b12e04f398e34f6aa454761f4ff",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 7,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "schema",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "5c201019-b0c4-4005-8142-614981814981",
+            "JobId": "2a9d396d-223f-4d9e-a062-99fbc66dea40",
+            "SourceFingerprint": "A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48",
+            "EffectiveFingerprint": "A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 22,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 242,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "The User should have the IDUserRole field with a value selected from UserRole table.",
+                "EntityKey": "User",
+                "EntityType": "User",
+                "SourceQuote": "The User should have the IDUserRole field with a value selected from UserRole table.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "531d565e434550aa902fbc54ac330ca4334e15839947e987f4ccd8867271034f",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:C:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:7": {
+    "SchemaVersion": 2,
+    "RunId": "f888d3ee-ca0b-4976-846e-a84fa67ff02d",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "0e019d789ef32673d9d4950aff5996a236f01b12e04f398e34f6aa454761f4ff",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 7,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "schema",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "5c201019-b0c4-4005-8142-614981814981",
+          "JobId": "2a9d396d-223f-4d9e-a062-99fbc66dea40",
+          "SourceFingerprint": "A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48",
+          "EffectiveFingerprint": "A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 22,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 242,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "The User should have the IDUserRole field with a value selected from UserRole table.",
+              "EntityKey": "User",
+              "EntityType": "User",
+              "SourceQuote": "The User should have the IDUserRole field with a value selected from UserRole table.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "531d565e434550aa902fbc54ac330ca4334e15839947e987f4ccd8867271034f",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:C:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-7": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:44\u0022,\u0022Number\u0022:7,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022schema\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022Aunque marca correctamente el candidato como respaldado, la evaluaci\\u00F3n aporta solo un VerifierCandidate con la afirmaci\\u00F3n sobre \\u0060User.IDUserRole\\u0060 y no refleja ni verifica expl\\u00EDcitamente los otros dos anclajes requeridos: que \\u0060UserRoles\\u0060 no debe tener \\u0060UserId\\u0060 y que el usuario del registro existente debe tener el rol Admin. La fuente s\\u00ED respalda \\u00EDntegramente los tres puntos, pero la respuesta no demuestra cobertura completa de la evidencia necesaria.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00227.UserRolesMaintenance\u0022,\u0022content\u0022:\u0022The table UserRoles are the roles that are selectable for a user.\\r\\nIt should not have the UserId\\r\\nThe User should have the IDUserRole field with a value selected from UserRole table.\\r\\nIn the existing record the user should have the role Admin\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The User should have the IDUserRole field with a value selected from UserRole table.\u0022,\u0022entityKey\u0022:\u0022User\u0022,\u0022entityType\u0022:\u0022User\u0022,\u0022sourceQuote\u0022:\u0022The User should have the IDUserRole field with a value selected from UserRole table.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022B777875F64087069F41140DC6015BC8D23351CE6EEB7B989352E06FCD03F99E1:5c201019b0c440058142614981814981:2a9d396d223f4d9ea06299fbc66dea40:A287EF2749A35971913692E66282A08B2FDF4F3D4B92EB6DBEB3C4660F66BE48:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

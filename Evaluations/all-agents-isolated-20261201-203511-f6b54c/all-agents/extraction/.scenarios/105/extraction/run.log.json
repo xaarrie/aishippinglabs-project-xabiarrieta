@@ -1,0 +1,304 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "extraction",
+  "CreatedUtc": "2026-12-01T20:36:23.7866393\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "DD63D5D0BA26BB57515D2938DFB1E11EDE8B518B1876AD18CC68A89829A4E343",
+  "LlmSha256": "D977F6357268B0FDFD3BFF7A4246179B60715292C50F947D6B2C12961A7196C2",
+  "fact-target-105": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:40:15\u0022,\u0022Number\u0022:105,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 hechos y preguntas fundamenta esta fuente?\u0022,\u0022Category\u0022:\u0022snapshots\u0022,\u0022ScenarioType\u0022:\u0022alternative-source\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002205.SnapshotBaseline\u0022,\u0022content\u0022:\u0022Harbor Lantern snapshot record\\n\\nSnapshot HL-M-07 belongs to the Main timeline of Harbor Lantern. It was captured at 10:00 UTC on 15 March 2030 from the saved entries available at that time.\\n\\nThe snapshot contains exactly entries 12 and 13. Entry 14 is not included. Its saved summary is: The team approved a weekday-only launch window.\\n\\nThe snapshot is a record of the selected entries rather than a live view of later edits.\\n\u0022},\u0022candidates\u0022:[],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The source title is \\u002205.SnapshotBaseline\\u0022.\u0022,\u0022entityKey\u0022:\u002205.SnapshotBaseline\u0022,\u0022entityType\u0022:\u0022snapshot record\u0022,\u0022sourceQuote\u0022:\u002205.SnapshotBaseline\u0022},{\u0022claim\u0022:\u0022Harbor Lantern has a snapshot record.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern\u0022,\u0022entityType\u0022:\u0022project\u0022,\u0022sourceQuote\u0022:\u0022Harbor Lantern snapshot record\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 was captured at 10:00 UTC on 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022It was captured at 10:00 UTC on 15 March 2030\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 was captured from the saved entries available at 10:00 UTC on 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022from the saved entries available at that time.\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022The snapshot contains exactly entries 12 and 13.\u0022},{\u0022claim\u0022:\u0022Entry 14 is not included in Snapshot HL-M-07.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022Entry 14 is not included.\u0022},{\u0022claim\u0022:\u0022The saved summary of Entry 14 is: \\u0022The team approved a weekday-only launch window.\\u0022\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/entry-14\u0022,\u0022entityType\u0022:\u0022entry\u0022,\u0022sourceQuote\u0022:\u0022Its saved summary is: The team approved a weekday-only launch window.\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 is a record of the selected entries rather than a live view of later edits.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022The snapshot is a record of the selected entries rather than a live view of later edits.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "d113987d-9ed9-4df2-b64f-32af906bd5a2",
+      "Mode": "Extract",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "e7677ec80dfc75e8b06b59d85403a78ec7d8f5b2686f63aa5f4ea6e0d524b277",
+      "HumanContentDigest": "70a67b98113e6d92753152da860a7e47f30e850c6e1c3b7b97ebbca5dbd9e852",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 105,
+          "Question": "\u00BFQu\u00E9 hechos y preguntas fundamenta esta fuente?",
+          "Category": "snapshots",
+          "ScenarioType": "alternative-source",
+          "Runtime": {
+            "EntryId": "80dbff17-225a-46a5-888a-37c5fd225421",
+            "JobId": "ee86fc15-5bd9-49b7-a9b5-e3587d45f4d9",
+            "SourceFingerprint": "7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF",
+            "EffectiveFingerprint": "7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "7046599CFE49F2EFB2D1EF5E080FE2B5C0EEAA79E7926269CCFAB5203D233A76:80dbff17225a46a5888a37c5fd225421:ee86fc155bd949b7a9b5e3587d45f4d9:7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 19,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "7046599CFE49F2EFB2D1EF5E080FE2B5C0EEAA79E7926269CCFAB5203D233A76:80dbff17225a46a5888a37c5fd225421:ee86fc155bd949b7a9b5e3587d45f4d9:7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "7046599CFE49F2EFB2D1EF5E080FE2B5C0EEAA79E7926269CCFAB5203D233A76:80dbff17225a46a5888a37c5fd225421:ee86fc155bd949b7a9b5e3587d45f4d9:7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 170,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": []
+          },
+          "RuntimeDigest": "f13a0966b1e3a88ef66d4aeb75ad7293b19cdea29e8bb67922b32ba21592383a",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Extraction",
+            "Disposition": null,
+            "CandidateCount": 9,
+            "QuestionCount": 0,
+            "Extraction": {
+              "Candidates": [
+                {
+                  "Claim": "The source title is \u002205.SnapshotBaseline\u0022.",
+                  "EntityKey": "05.SnapshotBaseline",
+                  "EntityType": "snapshot record",
+                  "SourceQuote": "05.SnapshotBaseline",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Harbor Lantern has a snapshot record.",
+                  "EntityKey": "Harbor Lantern",
+                  "EntityType": "project",
+                  "SourceQuote": "Harbor Lantern snapshot record",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.",
+                  "EntityKey": "Harbor Lantern/HL-M-07",
+                  "EntityType": "snapshot",
+                  "SourceQuote": "Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Snapshot HL-M-07 was captured at 10:00 UTC on 15 March 2030.",
+                  "EntityKey": "Harbor Lantern/HL-M-07",
+                  "EntityType": "snapshot",
+                  "SourceQuote": "It was captured at 10:00 UTC on 15 March 2030",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Snapshot HL-M-07 was captured from the saved entries available at 10:00 UTC on 15 March 2030.",
+                  "EntityKey": "Harbor Lantern/HL-M-07",
+                  "EntityType": "snapshot",
+                  "SourceQuote": "from the saved entries available at that time.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Snapshot HL-M-07 contains exactly entries 12 and 13.",
+                  "EntityKey": "Harbor Lantern/HL-M-07",
+                  "EntityType": "snapshot",
+                  "SourceQuote": "The snapshot contains exactly entries 12 and 13.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Entry 14 is not included in Snapshot HL-M-07.",
+                  "EntityKey": "Harbor Lantern/HL-M-07",
+                  "EntityType": "snapshot",
+                  "SourceQuote": "Entry 14 is not included.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "The saved summary of Entry 14 is: \u0022The team approved a weekday-only launch window.\u0022",
+                  "EntityKey": "Harbor Lantern/entry-14",
+                  "EntityType": "entry",
+                  "SourceQuote": "Its saved summary is: The team approved a weekday-only launch window.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "Snapshot HL-M-07 is a record of the selected entries rather than a live view of later edits.",
+                  "EntityKey": "Harbor Lantern/HL-M-07",
+                  "EntityType": "snapshot",
+                  "SourceQuote": "The snapshot is a record of the selected entries rather than a live view of later edits.",
+                  "SourceKind": "Entry"
+                }
+              ],
+              "Questions": [],
+              "Evidence": [],
+              "Feedback": null
+            },
+            "Verification": null
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:105": {
+    "SchemaVersion": 2,
+    "RunId": "d113987d-9ed9-4df2-b64f-32af906bd5a2",
+    "Mode": "Extract",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "e7677ec80dfc75e8b06b59d85403a78ec7d8f5b2686f63aa5f4ea6e0d524b277",
+    "HumanContentDigest": "70a67b98113e6d92753152da860a7e47f30e850c6e1c3b7b97ebbca5dbd9e852",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 105,
+        "Question": "\u00BFQu\u00E9 hechos y preguntas fundamenta esta fuente?",
+        "Category": "snapshots",
+        "ScenarioType": "alternative-source",
+        "Runtime": {
+          "EntryId": "80dbff17-225a-46a5-888a-37c5fd225421",
+          "JobId": "ee86fc15-5bd9-49b7-a9b5-e3587d45f4d9",
+          "SourceFingerprint": "7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF",
+          "EffectiveFingerprint": "7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "7046599CFE49F2EFB2D1EF5E080FE2B5C0EEAA79E7926269CCFAB5203D233A76:80dbff17225a46a5888a37c5fd225421:ee86fc155bd949b7a9b5e3587d45f4d9:7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 19,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "7046599CFE49F2EFB2D1EF5E080FE2B5C0EEAA79E7926269CCFAB5203D233A76:80dbff17225a46a5888a37c5fd225421:ee86fc155bd949b7a9b5e3587d45f4d9:7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "7046599CFE49F2EFB2D1EF5E080FE2B5C0EEAA79E7926269CCFAB5203D233A76:80dbff17225a46a5888a37c5fd225421:ee86fc155bd949b7a9b5e3587d45f4d9:7523AE068E2D5D0F6BDBF3304AD4924B8011BE97DA45191A25E71E0C828A88EF:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 170,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": []
+        },
+        "RuntimeDigest": "f13a0966b1e3a88ef66d4aeb75ad7293b19cdea29e8bb67922b32ba21592383a",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Extraction",
+          "Disposition": null,
+          "CandidateCount": 9,
+          "QuestionCount": 0,
+          "Extraction": {
+            "Candidates": [
+              {
+                "Claim": "The source title is \u002205.SnapshotBaseline\u0022.",
+                "EntityKey": "05.SnapshotBaseline",
+                "EntityType": "snapshot record",
+                "SourceQuote": "05.SnapshotBaseline",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Harbor Lantern has a snapshot record.",
+                "EntityKey": "Harbor Lantern",
+                "EntityType": "project",
+                "SourceQuote": "Harbor Lantern snapshot record",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.",
+                "EntityKey": "Harbor Lantern/HL-M-07",
+                "EntityType": "snapshot",
+                "SourceQuote": "Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Snapshot HL-M-07 was captured at 10:00 UTC on 15 March 2030.",
+                "EntityKey": "Harbor Lantern/HL-M-07",
+                "EntityType": "snapshot",
+                "SourceQuote": "It was captured at 10:00 UTC on 15 March 2030",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Snapshot HL-M-07 was captured from the saved entries available at 10:00 UTC on 15 March 2030.",
+                "EntityKey": "Harbor Lantern/HL-M-07",
+                "EntityType": "snapshot",
+                "SourceQuote": "from the saved entries available at that time.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Snapshot HL-M-07 contains exactly entries 12 and 13.",
+                "EntityKey": "Harbor Lantern/HL-M-07",
+                "EntityType": "snapshot",
+                "SourceQuote": "The snapshot contains exactly entries 12 and 13.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Entry 14 is not included in Snapshot HL-M-07.",
+                "EntityKey": "Harbor Lantern/HL-M-07",
+                "EntityType": "snapshot",
+                "SourceQuote": "Entry 14 is not included.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "The saved summary of Entry 14 is: \u0022The team approved a weekday-only launch window.\u0022",
+                "EntityKey": "Harbor Lantern/entry-14",
+                "EntityType": "entry",
+                "SourceQuote": "Its saved summary is: The team approved a weekday-only launch window.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "Snapshot HL-M-07 is a record of the selected entries rather than a live view of later edits.",
+                "EntityKey": "Harbor Lantern/HL-M-07",
+                "EntityType": "snapshot",
+                "SourceQuote": "The snapshot is a record of the selected entries rather than a live view of later edits.",
+                "SourceKind": "Entry"
+              }
+            ],
+            "Questions": [],
+            "Evidence": [],
+            "Feedback": null
+          },
+          "Verification": null
+        }
+      }
+    ]
+  },
+  "fact-judge-105": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:40:17\u0022,\u0022Number\u0022:105,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 hechos y preguntas fundamenta esta fuente?\u0022,\u0022Category\u0022:\u0022snapshots\u0022,\u0022ScenarioType\u0022:\u0022alternative-source\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response accurately extracts all material facts from the source: the snapshot\\u2019s Main-timeline scope, capture time and basis, exact inclusion of entries 12 and 13, exclusion of entry 14 with its weekday-only launch-window summary, and the distinction between a fixed record and later live edits. The additional title and general record claims are also supported by the source. No unsupported questions, forbidden weekend-only interpretation, or semantic omissions are present.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002205.SnapshotBaseline\u0022,\u0022content\u0022:\u0022Harbor Lantern snapshot record\\n\\nSnapshot HL-M-07 belongs to the Main timeline of Harbor Lantern. It was captured at 10:00 UTC on 15 March 2030 from the saved entries available at that time.\\n\\nThe snapshot contains exactly entries 12 and 13. Entry 14 is not included. Its saved summary is: The team approved a weekday-only launch window.\\n\\nThe snapshot is a record of the selected entries rather than a live view of later edits.\\n\u0022},\u0022candidates\u0022:[],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The source title is \\u002205.SnapshotBaseline\\u0022.\u0022,\u0022entityKey\u0022:\u002205.SnapshotBaseline\u0022,\u0022entityType\u0022:\u0022snapshot record\u0022,\u0022sourceQuote\u0022:\u002205.SnapshotBaseline\u0022},{\u0022claim\u0022:\u0022Harbor Lantern has a snapshot record.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern\u0022,\u0022entityType\u0022:\u0022project\u0022,\u0022sourceQuote\u0022:\u0022Harbor Lantern snapshot record\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022Snapshot HL-M-07 belongs to the Main timeline of Harbor Lantern.\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 was captured at 10:00 UTC on 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022It was captured at 10:00 UTC on 15 March 2030\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 was captured from the saved entries available at 10:00 UTC on 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022from the saved entries available at that time.\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 13.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022The snapshot contains exactly entries 12 and 13.\u0022},{\u0022claim\u0022:\u0022Entry 14 is not included in Snapshot HL-M-07.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022Entry 14 is not included.\u0022},{\u0022claim\u0022:\u0022The saved summary of Entry 14 is: \\u0022The team approved a weekday-only launch window.\\u0022\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/entry-14\u0022,\u0022entityType\u0022:\u0022entry\u0022,\u0022sourceQuote\u0022:\u0022Its saved summary is: The team approved a weekday-only launch window.\u0022},{\u0022claim\u0022:\u0022Snapshot HL-M-07 is a record of the selected entries rather than a live view of later edits.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern/HL-M-07\u0022,\u0022entityType\u0022:\u0022snapshot\u0022,\u0022sourceQuote\u0022:\u0022The snapshot is a record of the selected entries rather than a live view of later edits.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

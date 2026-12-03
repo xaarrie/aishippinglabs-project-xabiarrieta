@@ -1,0 +1,9 @@
+{
+  "runId": "search-fourteen",
+  "service": "ProjectTimeline.JudgeTestRunner.stage3-search",
+  "traceId": "9338134c8090243bf8979cb06f487c39",
+  "region": "eu",
+  "started": "2026-12-01T11:58:07.1923343+00:00",
+  "completed": "2026-12-01T11:59:33.7709256+00:00",
+  "exit": 2
+}

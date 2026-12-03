@@ -1,0 +1,81 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "LlmSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "fact-target-15": {
+    "State": "NoModel",
+    "Entry": null,
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "54591d69-6e33-4630-ba68-2a2d54444e45",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": false,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 15,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "empty",
+          "ScenarioType": "title-only-empty-batch",
+          "Runtime": {
+            "EntryId": "2ef2aeeb-4ca8-4724-80a4-18c6574d7394",
+            "JobId": "fcc6c1d7-ba55-4aaf-be02-34a5a98152ba",
+            "SourceFingerprint": "F7004BC87C6F3264B32B56DF0688AD139E71DE885A7DAF1F258DDA47B272D73D",
+            "EffectiveFingerprint": "F7004BC87C6F3264B32B56DF0688AD139E71DE885A7DAF1F258DDA47B272D73D",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "CDE0C1751C0777F99FB389C8119E0036531485C10D75FFF00EEB6BAD11F73BA4:2ef2aeeb4ca8472480a418c6574d7394:fcc6c1d7ba554aafbe0234a5a98152ba:F7004BC87C6F3264B32B56DF0688AD139E71DE885A7DAF1F258DDA47B272D73D:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 28,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": []
+          },
+          "RuntimeDigest": "f2639e8465b87d9a01e90a89d0dbfa9883065f3d788f5e3aa46e55b2285f8ca3",
+          "Status": "NoModel",
+          "Failure": null,
+          "Capture": {
+            "Stage": "NoResponse",
+            "CallbackCount": 0,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 0,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

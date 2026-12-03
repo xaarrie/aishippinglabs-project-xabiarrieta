@@ -1,0 +1,4 @@
+"number,question,""category"",""type"""
+"1,How do the specified password-recovery request and password-reset screens differ, and should they have separate URLs?,""authentication"",""happy_path"""
+"14,Which ProjectRole values are specified for participants, and can a participant's assigned project role be changed?,""project_participants"",""happy_path"""
+"41,Compare ProjectTimeline's snapshot design with GitHub's current pricing plans and recommend a subscription.,""external_product_research"",""out_of_scope"""

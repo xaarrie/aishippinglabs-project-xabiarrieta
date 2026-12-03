@@ -1,0 +1,216 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "9FD73C869C867617C0362F0AA7C90EB73CB7954BB37D2E59D3808F50B391261A",
+  "LlmSha256": "CCB9B66A7AB91116E9023D4521A6909C65B20F425A31569A4E515907D6483070",
+  "fact-target-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:23\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022authentication\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00222.LoginScreen\u0022,\u0022content\u0022:\u0022The login screen should show only Login information and links to Access to Password Recovery\\r\\nPassword Recovery should have two steps:\\r\\nRequest password recovery to an email\\r\\nAnd reset the password with the token sent\\r\\nBoth should be different urls and screens the user Will acces.\\r\\nBoth should not be showed on the login screen\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The login screen should show only Login information and links to Access to Password Recovery\u0022,\u0022entityKey\u0022:\u0022login screen\u0022,\u0022entityType\u0022:\u0022login screen\u0022,\u0022sourceQuote\u0022:\u0022The login screen should show only Login information and links to Access to Password Recovery\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00224497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "d9bbe497-a5f9-48aa-89c2-04d5a76f44a4",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "ce7c7f183bbfa98ef27ef4e3b5c4befe5be33fe6df2d9c7290fdddfb094a4910",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 2,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "authentication",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "96c0ea19-11a7-4c58-bae6-d9a4747d03f4",
+            "JobId": "1f7d8374-44d1-4b21-9a3a-70237c132787",
+            "SourceFingerprint": "DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72",
+            "EffectiveFingerprint": "DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 13,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 72,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "The login screen should show only Login information and links to Access to Password Recovery",
+                "EntityKey": "login screen",
+                "EntityType": "login screen",
+                "SourceQuote": "The login screen should show only Login information and links to Access to Password Recovery",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "debc52ad3c49278a4059c28b0099d3652ed545970721143ce87557ada6711fd6",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:2": {
+    "SchemaVersion": 2,
+    "RunId": "d9bbe497-a5f9-48aa-89c2-04d5a76f44a4",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "ce7c7f183bbfa98ef27ef4e3b5c4befe5be33fe6df2d9c7290fdddfb094a4910",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 2,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "authentication",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "96c0ea19-11a7-4c58-bae6-d9a4747d03f4",
+          "JobId": "1f7d8374-44d1-4b21-9a3a-70237c132787",
+          "SourceFingerprint": "DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72",
+          "EffectiveFingerprint": "DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 13,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 72,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "The login screen should show only Login information and links to Access to Password Recovery",
+              "EntityKey": "login screen",
+              "EntityType": "login screen",
+              "SourceQuote": "The login screen should show only Login information and links to Access to Password Recovery",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "debc52ad3c49278a4059c28b0099d3652ed545970721143ce87557ada6711fd6",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "4497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:25\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022authentication\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La evaluaci\\u00F3n marca correctamente al candidato como respaldado, pero su evidencia solo cita la parte sobre la pantalla de login y omite el requisito esencial de que recuperaci\\u00F3n de contrase\\u00F1a tiene dos pasos separados, con distintas URLs y pantallas: solicitar el correo y restablecer con el token. Por tanto, la justificaci\\u00F3n/evidencia no cubre \\u00EDntegramente los RequiredAnchors, aunque la conclusi\\u00F3n de \\u0060supported: true\\u0060 sea correcta.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00222.LoginScreen\u0022,\u0022content\u0022:\u0022The login screen should show only Login information and links to Access to Password Recovery\\r\\nPassword Recovery should have two steps:\\r\\nRequest password recovery to an email\\r\\nAnd reset the password with the token sent\\r\\nBoth should be different urls and screens the user Will acces.\\r\\nBoth should not be showed on the login screen\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The login screen should show only Login information and links to Access to Password Recovery\u0022,\u0022entityKey\u0022:\u0022login screen\u0022,\u0022entityType\u0022:\u0022login screen\u0022,\u0022sourceQuote\u0022:\u0022The login screen should show only Login information and links to Access to Password Recovery\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00224497E004677E6BD1EB60361B817E171CFCC71BC7DBED8806C948EAB78034AB40:96c0ea1911a74c58bae6d9a4747d03f4:1f7d837444d14b219a3a70237c132787:DC69177BA67312B50ED5CA3FD925D4AC282023B7803327E8EAD8E0259B458C72:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

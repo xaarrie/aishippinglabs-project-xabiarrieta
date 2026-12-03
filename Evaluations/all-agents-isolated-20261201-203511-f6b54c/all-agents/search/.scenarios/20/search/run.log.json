@@ -1,0 +1,124 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "search",
+  "CreatedUtc": "2026-12-01T20:36:23.7590489\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "8939CD886389A02F5529FE654DC61910BDC7D8D4A8E4B0F19C2F56328EA43D85",
+  "LlmSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "search-target-20": {
+    "Status": "Completed",
+    "Response": {
+      "Content": "The supplied accepted facts do not specify a storage-path pattern for TimeLineArtifact files or maximum lengths for the Name and Path fields. The available evidence only confirms that TimeLine Maintenance supports PDF, Word, Excel, and .md uploads, and that artifact download links appear on the full entry screen.",
+      "Facts": [
+        {
+          "Id": "1aa7eed8-7118-455f-b9f8-0a9bad1aff1c",
+          "EntryId": "0332b9f2-75b5-470d-8777-2182940e9aa2",
+          "EntryNumber": 5,
+          "Claim": "In TimeLine Maintenance, supported documents for uploads are: PDF, Word, Excel, and .md files.",
+          "EntityKey": "timeline_maintenance_supported_documents",
+          "EntityType": "Supported Documents",
+          "SourceQuote": "When we enter a Project we Will see it\u0027s timeline as a conversation.\nWe should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline \nand a link to download the artifacts that generated th",
+          "SourceKind": "Entry",
+          "SourceFingerprint": "1CED46AB38A22C3129287EE1E8AFF8B78462E3D9E14828EF1DD7DE7AA5DD91BE",
+          "ClarificationEvidence": "",
+          "CreationReviewId": "4343d7f2-9cc8-4480-aa8d-949c7428380c",
+          "ExtractionJobId": null,
+          "ClarificationEvidenceReference": null,
+          "AdditionId": null,
+          "CandidateKey": null
+        },
+        {
+          "Id": "a1a8a514-b8f9-491b-8277-e4d079c8656f",
+          "EntryId": "0332b9f2-75b5-470d-8777-2182940e9aa2",
+          "EntryNumber": 5,
+          "Claim": "In TimeLine Maintenance, on the full entry screen, users will see links to download the artifacts (files) that created that entry.",
+          "EntityKey": "timeline_maintenance_entry_artifacts_links",
+          "EntityType": "Artifacts Links",
+          "SourceQuote": "When we enter a Project we Will see it\u0027s timeline as a conversation.\nWe should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline \nand a link to download the artifacts that generated th",
+          "SourceKind": "Entry",
+          "SourceFingerprint": "1CED46AB38A22C3129287EE1E8AFF8B78462E3D9E14828EF1DD7DE7AA5DD91BE",
+          "ClarificationEvidence": "",
+          "CreationReviewId": "4343d7f2-9cc8-4480-aa8d-949c7428380c",
+          "ExtractionJobId": null,
+          "ClarificationEvidenceReference": null,
+          "AdditionId": null,
+          "CandidateKey": null
+        }
+      ],
+      "Citations": [
+        {
+          "FactId": "1aa7eed8-7118-455f-b9f8-0a9bad1aff1c",
+          "EntryId": "0332b9f2-75b5-470d-8777-2182940e9aa2",
+          "EntryNumber": 5,
+          "CreationReviewId": "4343d7f2-9cc8-4480-aa8d-949c7428380c",
+          "ExtractionJobId": null
+        },
+        {
+          "FactId": "a1a8a514-b8f9-491b-8277-e4d079c8656f",
+          "EntryId": "0332b9f2-75b5-470d-8777-2182940e9aa2",
+          "EntryNumber": 5,
+          "CreationReviewId": "4343d7f2-9cc8-4480-aa8d-949c7428380c",
+          "ExtractionJobId": null
+        }
+      ],
+      "Coverage": {
+        "Entries": 11,
+        "EntriesWithoutCompletedExtraction": 0,
+        "PendingReviews": 0,
+        "AcceptedValidFacts": 86,
+        "Truncated": false,
+        "Warnings": [
+          "Timeline-wide latest-valid extracted or accepted-review facts only; lexical/entity matching is not exhaustive or contradiction detection.",
+          "Matching uses PostgreSQL simple whole lexemes from any of the first 12 distinct searchable terms (at least two characters each), ranked by relevance; no stemming, typo tolerance, synonyms or accent folding.",
+          "Grounded direct extraction is effective immediately. Pending reviews are excluded. Fact search is facts-only; separately verified source-entry context is not fact proof."
+        ]
+      },
+      "SourceContexts": [],
+      "ContextCitations": [],
+      "Research": {
+        "Status": "Complete",
+        "StopReason": null,
+        "ModelCalls": 3,
+        "ToolCalls": 4,
+        "SearchQueries": 4,
+        "EvidenceTruncated": false,
+        "BudgetExhausted": false,
+        "Warnings": [],
+        "Limits": {
+          "MaxModelCalls": 20,
+          "MaxToolCalls": 20,
+          "MaxSearchQueries": 4,
+          "MaxDistinctFacts": 40,
+          "MaxHitsPerSearch": 10,
+          "MaxSourceContexts": 40,
+          "MaxCharsPerContext": 32000,
+          "MaxTotalSourceContextChars": 32000,
+          "MaxTotalSerializedToolEvidenceChars": 32000,
+          "MaxOutputTokens": 1500,
+          "DeadlineSeconds": 60
+        }
+      }
+    },
+    "FailureCode": null
+  },
+  "search-LLM-20-judge": {
+    "Status": "Completed",
+    "Rating": 0,
+    "Explanation": "The response appropriately states that the supplied evidence does not specify the requested storage-path pattern or maximum lengths for Name and Path. The cited facts only support upload file types and artifact download links, so declining to invent the missing specifications is accurate and well grounded."
+  },
+  "Pending": {
+    "File": "llm.jsonl",
+    "Content": "{\u0022Date\u0022:\u002220261201-20:52:36\u0022,\u0022Number\u0022:20,\u0022Question\u0022:\u0022What storage path pattern is specified for TimeLineArtifact files, and what are the maximum lengths of Name and Path?\u0022,\u0022Category\u0022:\u0022entry_artifact_schema\u0022,\u0022ScenarioType\u0022:\u0022happy_path\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response appropriately states that the supplied evidence does not specify the requested storage-path pattern or maximum lengths for Name and Path. The cited facts only support upload file types and artifact download links, so declining to invent the missing specifications is accurate and well grounded.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:null,\u0022Response\u0022:{\u0022Content\u0022:\u0022The supplied accepted facts do not specify a storage-path pattern for TimeLineArtifact files or maximum lengths for the Name and Path fields. The available evidence only confirms that TimeLine Maintenance supports PDF, Word, Excel, and .md uploads, and that artifact download links appear on the full entry screen.\u0022,\u0022Facts\u0022:[{\u0022Id\u0022:\u00221aa7eed8-7118-455f-b9f8-0a9bad1aff1c\u0022,\u0022EntryId\u0022:\u00220332b9f2-75b5-470d-8777-2182940e9aa2\u0022,\u0022EntryNumber\u0022:5,\u0022Claim\u0022:\u0022In TimeLine Maintenance, supported documents for uploads are: PDF, Word, Excel, and .md files.\u0022,\u0022EntityKey\u0022:\u0022timeline_maintenance_supported_documents\u0022,\u0022EntityType\u0022:\u0022Supported Documents\u0022,\u0022SourceQuote\u0022:\u0022When we enter a Project we Will see it\\u0027s timeline as a conversation.\\nWe should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline \\nand a link to download the artifacts that generated th\u0022,\u0022SourceKind\u0022:\u0022Entry\u0022,\u0022SourceFingerprint\u0022:\u00221CED46AB38A22C3129287EE1E8AFF8B78462E3D9E14828EF1DD7DE7AA5DD91BE\u0022,\u0022ClarificationEvidence\u0022:\u0022\u0022,\u0022CreationReviewId\u0022:\u00224343d7f2-9cc8-4480-aa8d-949c7428380c\u0022,\u0022ExtractionJobId\u0022:null,\u0022ClarificationEvidenceReference\u0022:null,\u0022AdditionId\u0022:null,\u0022CandidateKey\u0022:null},{\u0022Id\u0022:\u0022a1a8a514-b8f9-491b-8277-e4d079c8656f\u0022,\u0022EntryId\u0022:\u00220332b9f2-75b5-470d-8777-2182940e9aa2\u0022,\u0022EntryNumber\u0022:5,\u0022Claim\u0022:\u0022In TimeLine Maintenance, on the full entry screen, users will see links to download the artifacts (files) that created that entry.\u0022,\u0022EntityKey\u0022:\u0022timeline_maintenance_entry_artifacts_links\u0022,\u0022EntityType\u0022:\u0022Artifacts Links\u0022,\u0022SourceQuote\u0022:\u0022When we enter a Project we Will see it\\u0027s timeline as a conversation.\\nWe should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline \\nand a link to download the artifacts that generated th\u0022,\u0022SourceKind\u0022:\u0022Entry\u0022,\u0022SourceFingerprint\u0022:\u00221CED46AB38A22C3129287EE1E8AFF8B78462E3D9E14828EF1DD7DE7AA5DD91BE\u0022,\u0022ClarificationEvidence\u0022:\u0022\u0022,\u0022CreationReviewId\u0022:\u00224343d7f2-9cc8-4480-aa8d-949c7428380c\u0022,\u0022ExtractionJobId\u0022:null,\u0022ClarificationEvidenceReference\u0022:null,\u0022AdditionId\u0022:null,\u0022CandidateKey\u0022:null}],\u0022Citations\u0022:[{\u0022FactId\u0022:\u00221aa7eed8-7118-455f-b9f8-0a9bad1aff1c\u0022,\u0022EntryId\u0022:\u00220332b9f2-75b5-470d-8777-2182940e9aa2\u0022,\u0022EntryNumber\u0022:5,\u0022CreationReviewId\u0022:\u00224343d7f2-9cc8-4480-aa8d-949c7428380c\u0022,\u0022ExtractionJobId\u0022:null},{\u0022FactId\u0022:\u0022a1a8a514-b8f9-491b-8277-e4d079c8656f\u0022,\u0022EntryId\u0022:\u00220332b9f2-75b5-470d-8777-2182940e9aa2\u0022,\u0022EntryNumber\u0022:5,\u0022CreationReviewId\u0022:\u00224343d7f2-9cc8-4480-aa8d-949c7428380c\u0022,\u0022ExtractionJobId\u0022:null}],\u0022Coverage\u0022:{\u0022Entries\u0022:11,\u0022EntriesWithoutCompletedExtraction\u0022:0,\u0022PendingReviews\u0022:0,\u0022AcceptedValidFacts\u0022:86,\u0022Truncated\u0022:false,\u0022Warnings\u0022:[\u0022Timeline-wide latest-valid extracted or accepted-review facts only; lexical/entity matching is not exhaustive or contradiction detection.\u0022,\u0022Matching uses PostgreSQL simple whole lexemes from any of the first 12 distinct searchable terms (at least two characters each), ranked by relevance; no stemming, typo tolerance, synonyms or accent folding.\u0022,\u0022Grounded direct extraction is effective immediately. Pending reviews are excluded. Fact search is facts-only; separately verified source-entry context is not fact proof.\u0022]},\u0022SourceContexts\u0022:[],\u0022ContextCitations\u0022:[],\u0022Research\u0022:{\u0022Status\u0022:\u0022Complete\u0022,\u0022StopReason\u0022:null,\u0022ModelCalls\u0022:3,\u0022ToolCalls\u0022:4,\u0022SearchQueries\u0022:4,\u0022EvidenceTruncated\u0022:false,\u0022BudgetExhausted\u0022:false,\u0022Warnings\u0022:[],\u0022Limits\u0022:{\u0022MaxModelCalls\u0022:20,\u0022MaxToolCalls\u0022:20,\u0022MaxSearchQueries\u0022:4,\u0022MaxDistinctFacts\u0022:40,\u0022MaxHitsPerSearch\u0022:10,\u0022MaxSourceContexts\u0022:40,\u0022MaxCharsPerContext\u0022:32000,\u0022MaxTotalSourceContextChars\u0022:32000,\u0022MaxTotalSerializedToolEvidenceChars\u0022:32000,\u0022MaxOutputTokens\u0022:1500,\u0022DeadlineSeconds\u0022:60}}}}\n",
+    "EvidenceKey": null,
+    "Evidence": null
+  }
+}

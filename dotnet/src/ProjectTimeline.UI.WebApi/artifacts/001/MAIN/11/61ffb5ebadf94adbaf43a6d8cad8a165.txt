@@ -1,0 +1,22 @@
+Entry fact generation and clarification
+
+Saving an entry creates durable extraction work. Generation is associated with the saved source, not an unsaved editor draft.
+The fact review screen displays the original saved source, generation state, evidence, processing state and coverage. Reloading the view reads state; it does not itself start generation.
+Generation may fail, wait for retry, need clarification, or require correction after semantic verification. Explicit regeneration can supersede the current draft and uses the observed generation identity to guard against concurrent changes.
+Model calls may incur billing. Verification feedback is displayed as feedback, not as source evidence.
+The background processing poller is disabled by default and must be enabled in deployment. Enqueuing a job alone does not guarantee that it runs.
+
+Extraction clarification is separate from reconciliation questions.
+When extraction is awaiting clarification, a permitted writer can save answers to current questions. Saved answers are immutable; saving an answer does not run a model or rewrite the entry.
+After all required answers are saved, the user explicitly chooses to extract using answers. Current questions and carried answers are distinguished from read-only history, which is limited to the newest 100 historical rows in the view.
+If the source, generation or evidence changes, the user must refresh; unsaved answer drafts are not evidence.
+
+Historical entries can require explicit bounded backfill. The API pages through entry numbers and does not silently replace existing work or proposals. Incomplete extraction coverage must not be interpreted as proof that no conflicting information exists.
+
+Source references
+- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactProcessing.cs
+- dotnet/src/ProjectTimeline.BusinessLogic/TimelineEntryClarificationService.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactEndpoints.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactHosting.cs
+- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx
+- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryClarifications.jsx

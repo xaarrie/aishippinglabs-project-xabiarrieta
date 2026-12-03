@@ -1,0 +1,298 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "6116051040789B8E90EDED2AC2EFEFEDB3A834CB26A57872B1D3EC215DB79549",
+  "LlmSha256": "AAA8CCB1B0DFA719BB5203C04B7597EF1CE2CFFE5A3F4381CE566E4C12758F37",
+  "fact-target-12": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:06\u0022,\u0022Number\u0022:12,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022source-protection\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002212.FactReconciliation\u0022,\u0022content\u0022:\u0022Fact reconciliation and source protection\\n\\nThe entry fact review presents a current generation and allows a writer to request reconciliation against existing facts. The preview separates proposed additions from facts to invalidate, includes source quotations and reasons, and can ask questions.\\nA user can submit answers for a subsequent proposal. A proposal must be explicitly accepted; accepting uses the server proposal identifier and the acceptance request has no body.\\nThe screen shows pending and accepted proposals, stored facts, invalidation explanations and processing status. Proposal history is read-only.\\nAcceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.\\nChanged evidence or concurrent updates can produce a conflict. Refresh before creating or accepting another proposal.\\n\\nImportant distinction\\nA pending reconciliation proposal is not an accepted proposal. Timeline information search also includes grounded direct extraction that is already effective, as well as accepted-review facts. Do not assume all searchable facts require proposal acceptance.\\nSearch and review coverage can be incomplete, and displayed lists can be truncated. A lack of a listed conflict is not proof that no conflict exists.\\n\\nSource references\\n- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx\\n- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactEndpoints.cs\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactProcessing.cs\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Accepted reconciliation does not rewrite the entry title or content and locks editing even with empty accepted evidence.\u0022,\u0022entityKey\u0022:\u0022reconciliation\u0022,\u0022entityType\u0022:\u0022reconciliation\u0022,\u0022sourceQuote\u0022:\u0022Acceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:512\u0022,\u0022774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:768\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "8e357ca7-1818-42e2-9f74-88174aaa019f",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "bcc44f81da8afc374c948c755e255f6bd42368da45f381594afda5715168600b",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 12,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "source-protection",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "cdf5b17c-8e9b-4f5c-b263-86e4450b1d16",
+            "JobId": "bb3758ef-16e7-4bcb-9e40-93955f7af2e7",
+            "SourceFingerprint": "FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6",
+            "EffectiveFingerprint": "FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 21,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:512",
+                "Field": "Content",
+                "Utf16Start": 512,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:768",
+                "Field": "Content",
+                "Utf16Start": 768,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:1024",
+                "Field": "Content",
+                "Utf16Start": 1024,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:1280",
+                "Field": "Content",
+                "Utf16Start": 1280,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:1536",
+                "Field": "Content",
+                "Utf16Start": 1536,
+                "Utf16Length": 106,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Accepted reconciliation does not rewrite the entry title or content and locks editing even with empty accepted evidence.",
+                "EntityKey": "reconciliation",
+                "EntityType": "reconciliation",
+                "SourceQuote": "Acceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "47d8b62ab688e68ca36d6529e0ec0da6d9e7302eabd0a4558bfb25697f0a4785",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:512",
+                      "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:768"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:12": {
+    "SchemaVersion": 2,
+    "RunId": "8e357ca7-1818-42e2-9f74-88174aaa019f",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "bcc44f81da8afc374c948c755e255f6bd42368da45f381594afda5715168600b",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 12,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "source-protection",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "cdf5b17c-8e9b-4f5c-b263-86e4450b1d16",
+          "JobId": "bb3758ef-16e7-4bcb-9e40-93955f7af2e7",
+          "SourceFingerprint": "FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6",
+          "EffectiveFingerprint": "FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 21,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:512",
+              "Field": "Content",
+              "Utf16Start": 512,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:768",
+              "Field": "Content",
+              "Utf16Start": 768,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:1024",
+              "Field": "Content",
+              "Utf16Start": 1024,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:1280",
+              "Field": "Content",
+              "Utf16Start": 1280,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:1536",
+              "Field": "Content",
+              "Utf16Start": 1536,
+              "Utf16Length": 106,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Accepted reconciliation does not rewrite the entry title or content and locks editing even with empty accepted evidence.",
+              "EntityKey": "reconciliation",
+              "EntityType": "reconciliation",
+              "SourceQuote": "Acceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "47d8b62ab688e68ca36d6529e0ec0da6d9e7302eabd0a4558bfb25697f0a4785",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:512",
+                    "774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:768"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-12": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:09\u0022,\u0022Number\u0022:12,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022source-protection\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022El candidato est\\u00E1 respaldado por la fuente en cuanto a que la aceptaci\\u00F3n no reescribe el t\\u00EDtulo o contenido y bloquea la edici\\u00F3n incluso con evidencia vac\\u00EDa. Sin embargo, la evaluaci\\u00F3n omite otros anclajes requeridos: que las propuestas pendientes no est\\u00E1n aceptadas y la aceptaci\\u00F3n es expl\\u00EDcita, que la extracci\\u00F3n directa fundamentada puede ser buscable sin aceptaci\\u00F3n, y que la ausencia de conflictos listados no demuestra que no existan. Por tanto, no cubre \\u00EDntegramente los criterios esperados.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002212.FactReconciliation\u0022,\u0022content\u0022:\u0022Fact reconciliation and source protection\\n\\nThe entry fact review presents a current generation and allows a writer to request reconciliation against existing facts. The preview separates proposed additions from facts to invalidate, includes source quotations and reasons, and can ask questions.\\nA user can submit answers for a subsequent proposal. A proposal must be explicitly accepted; accepting uses the server proposal identifier and the acceptance request has no body.\\nThe screen shows pending and accepted proposals, stored facts, invalidation explanations and processing status. Proposal history is read-only.\\nAcceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.\\nChanged evidence or concurrent updates can produce a conflict. Refresh before creating or accepting another proposal.\\n\\nImportant distinction\\nA pending reconciliation proposal is not an accepted proposal. Timeline information search also includes grounded direct extraction that is already effective, as well as accepted-review facts. Do not assume all searchable facts require proposal acceptance.\\nSearch and review coverage can be incomplete, and displayed lists can be truncated. A lack of a listed conflict is not proof that no conflict exists.\\n\\nSource references\\n- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx\\n- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactEndpoints.cs\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactProcessing.cs\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Accepted reconciliation does not rewrite the entry title or content and locks editing even with empty accepted evidence.\u0022,\u0022entityKey\u0022:\u0022reconciliation\u0022,\u0022entityType\u0022:\u0022reconciliation\u0022,\u0022sourceQuote\u0022:\u0022Acceptance does not rewrite the entry title or content. An accepted reconciliation locks source editing, including when accepted evidence is empty; corrections require a new entry.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:512\u0022,\u0022774BC796BCE38E70E7344E1B48BA5B13ACF4D1C21CCD1A3170F357902D6469E2:cdf5b17c8e9b4f5cb26386e4450b1d16:bb3758ef16e74bcb9e4093955f7af2e7:FD6BF55CE5389E216BC4EFD43A1E9C2364836C2B2F05B25ED747E371BD9866F6:C:768\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

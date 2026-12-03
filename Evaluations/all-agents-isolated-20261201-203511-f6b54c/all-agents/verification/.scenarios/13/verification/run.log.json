@@ -1,0 +1,314 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "AED185D3B987E76F1F4870FC705E57DA9C68FDD678951A204A74024DF585FB89",
+  "LlmSha256": "B470136656D030FA02A1DEC0DEA3F4E705A55CCF399FF9DD0BB3796F1F4DC430",
+  "fact-target-13": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:11\u0022,\u0022Number\u0022:13,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022search\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002213.TimelineFactSearch\u0022,\u0022content\u0022:\u0022Timeline fact search and research\\n\\nThe timeline workspace has a search for information in the current timeline. Access is checked against the active user\\u0027s current project permissions.\\nThe search operates on latest valid grounded direct-extraction or accepted-review facts, not arbitrary entry body text. Pending reviews are excluded. The current UI labels the control \\u0027Search accepted facts\\u0027, although the backend also includes effective direct extraction.\\nMatching is bounded lexical full-text search: PostgreSQL simple whole lexemes from up to the first 12 distinct searchable terms, at least two characters each. It has no stemming, typo tolerance, synonyms or accent folding. Matches are ranked, with deterministic chronology and identifier tie-breaks.\\nThe endpoint rejects invalid questions and reports a maximum question length of 300 characters. It reports conflicts if fact evidence changes during the operation.\\n\\nThe result view can show an agent summary and cited facts, distinguishing entry source from clarification source. Coverage shows entry count, incomplete extractions, pending reviews, effective fact count, retrieved facts, truncation and warnings.\\nResearch status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.\\nIncomplete: this is not exhaustive contradiction detection or general document RAG. Missing extraction, excluded pending reviews and bounded retrieval can all limit the answer.\\n\\nSource references\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactFullTextSearch.cs\\n- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs\\n- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/TimelineSearchResults.jsx\\n- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/App.jsx\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.\u0022,\u0022entityKey\u0022:\u0022Research\u0022,\u0022entityType\u0022:\u0022Research\u0022,\u0022sourceQuote\u0022:\u0022Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00223B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1024\u0022,\u00223B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1280\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "9cd6f02a-0750-4257-b1b3-319ac412309d",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "2da6f0d12f8aaef09c10dfc387824c6168e353233cac5b92c8a499a265ab1c2a",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 13,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "search",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "ec2c7d22-984e-4b19-803b-b1758d475900",
+            "JobId": "d042307e-ef90-4c24-b41b-8c74c0dc433f",
+            "SourceFingerprint": "8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F",
+            "EffectiveFingerprint": "8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 21,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:512",
+                "Field": "Content",
+                "Utf16Start": 512,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:768",
+                "Field": "Content",
+                "Utf16Start": 768,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1024",
+                "Field": "Content",
+                "Utf16Start": 1024,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1280",
+                "Field": "Content",
+                "Utf16Start": 1280,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1536",
+                "Field": "Content",
+                "Utf16Start": 1536,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1792",
+                "Field": "Content",
+                "Utf16Start": 1792,
+                "Utf16Length": 94,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.",
+                "EntityKey": "Research",
+                "EntityType": "Research",
+                "SourceQuote": "Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "f7da175b17aecff3ad4ea3f7d18c6b8d07cfde0c528cc8d55a0514753b56d6e6",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1024",
+                      "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1280"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:13": {
+    "SchemaVersion": 2,
+    "RunId": "9cd6f02a-0750-4257-b1b3-319ac412309d",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "2da6f0d12f8aaef09c10dfc387824c6168e353233cac5b92c8a499a265ab1c2a",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 13,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "search",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "ec2c7d22-984e-4b19-803b-b1758d475900",
+          "JobId": "d042307e-ef90-4c24-b41b-8c74c0dc433f",
+          "SourceFingerprint": "8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F",
+          "EffectiveFingerprint": "8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 21,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:512",
+              "Field": "Content",
+              "Utf16Start": 512,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:768",
+              "Field": "Content",
+              "Utf16Start": 768,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1024",
+              "Field": "Content",
+              "Utf16Start": 1024,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1280",
+              "Field": "Content",
+              "Utf16Start": 1280,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1536",
+              "Field": "Content",
+              "Utf16Start": 1536,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1792",
+              "Field": "Content",
+              "Utf16Start": 1792,
+              "Utf16Length": 94,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.",
+              "EntityKey": "Research",
+              "EntityType": "Research",
+              "SourceQuote": "Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "f7da175b17aecff3ad4ea3f7d18c6b8d07cfde0c528cc8d55a0514753b56d6e6",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1024",
+                    "3B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1280"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-13": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:13\u0022,\u0022Number\u0022:13,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022search\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly marks the sole candidate as supported. Its cited claim\\u2014that research status includes model, tool and search attempts, budget exhaustion, evidence truncation, and that complete status does not imply exhaustive coverage\\u2014is directly supported by the source. No unsupported or forbidden semantics are introduced.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002213.TimelineFactSearch\u0022,\u0022content\u0022:\u0022Timeline fact search and research\\n\\nThe timeline workspace has a search for information in the current timeline. Access is checked against the active user\\u0027s current project permissions.\\nThe search operates on latest valid grounded direct-extraction or accepted-review facts, not arbitrary entry body text. Pending reviews are excluded. The current UI labels the control \\u0027Search accepted facts\\u0027, although the backend also includes effective direct extraction.\\nMatching is bounded lexical full-text search: PostgreSQL simple whole lexemes from up to the first 12 distinct searchable terms, at least two characters each. It has no stemming, typo tolerance, synonyms or accent folding. Matches are ranked, with deterministic chronology and identifier tie-breaks.\\nThe endpoint rejects invalid questions and reports a maximum question length of 300 characters. It reports conflicts if fact evidence changes during the operation.\\n\\nThe result view can show an agent summary and cited facts, distinguishing entry source from clarification source. Coverage shows entry count, incomplete extractions, pending reviews, effective fact count, retrieved facts, truncation and warnings.\\nResearch status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.\\nIncomplete: this is not exhaustive contradiction detection or general document RAG. Missing extraction, excluded pending reviews and bounded retrieval can all limit the answer.\\n\\nSource references\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs\\n- dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactFullTextSearch.cs\\n- dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs\\n- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/TimelineSearchResults.jsx\\n- dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/App.jsx\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.\u0022,\u0022entityKey\u0022:\u0022Research\u0022,\u0022entityType\u0022:\u0022Research\u0022,\u0022sourceQuote\u0022:\u0022Research status also shows model, tool and search attempts, budget exhaustion and evidence truncation. A complete status does not mean exhaustive coverage.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00223B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1024\u0022,\u00223B24DE486C62DAAE2FD4A4EEDB960233A06B379740DAB57B17B3FD75B0BC4AB3:ec2c7d22984e4b19803bb1758d475900:d042307eef904c24b41b8c74c0dc433f:8FBD0E7C1560046A5B28BD75B9F85B5F6962EBAAB8DB7E2111BB93BB8DEF0C3F:C:1280\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

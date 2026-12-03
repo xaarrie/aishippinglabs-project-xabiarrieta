@@ -1,0 +1,258 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "872EAF46BAFCFFE4A2F9154FBC6960D5F46C16183D7B3B66F9BC683A49B283CC",
+  "LlmSha256": "33220EED65A1E27998AB833750243A65E24BC4D69333902A4129E2A8FBB82656",
+  "fact-target-212": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:46:15\u0022,\u0022Number\u0022:212,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022launch\u0022,\u0022ScenarioType\u0022:\u0022mixed-batch\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002207.FactsBaseline\u0022,\u0022content\u0022:\u0022Harbor Lantern launch decision\\n\\nFor the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC. This is the only approved launch window for that pilot.\\n\\nFor the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The Harbor Lantern pilot on 15 March 2030 requires exactly two independent approvals before launch.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},{\u0022claim\u0022:\u0022The Harbor Lantern pilot on 15 March 2030 requires exactly three independent approvals before launch.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0\u0022,\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256\u0022]},{\u0022candidateIndex\u0022:1,\u0022supported\u0022:false,\u0022supportScore\u0022:0,\u0022issues\u0022:[\u0022Numeric\u0022],\u0022evidenceIds\u0022:[\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0\u0022,\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "a67fa361-3e0a-4b03-a5e0-3e9cadba0f8c",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "3ed238bb69977219660ea6a922e99147216f226744616e6c432ec5ed4f435ad0",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 212,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "launch",
+          "ScenarioType": "mixed-batch",
+          "Runtime": {
+            "EntryId": "4457930b-5bf0-4cdb-b092-5c4bb709073f",
+            "JobId": "72847193-cd83-44e8-bcdb-503c1a7a43c4",
+            "SourceFingerprint": "7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140",
+            "EffectiveFingerprint": "7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 16,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 113,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "The Harbor Lantern pilot on 15 March 2030 requires exactly two independent approvals before launch.",
+                "EntityKey": "Harbor Lantern pilot",
+                "EntityType": "pilot",
+                "SourceQuote": "For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.",
+                "SourceKind": "Entry"
+              },
+              {
+                "CandidateIndex": 1,
+                "Claim": "The Harbor Lantern pilot on 15 March 2030 requires exactly three independent approvals before launch.",
+                "EntityKey": "Harbor Lantern pilot",
+                "EntityType": "pilot",
+                "SourceQuote": "For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "6578bbf5533502cd976deec601ce7521761af0f84096e2af9e6b139c71ac452d",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Rejected",
+            "CandidateCount": 2,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Rejected",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0",
+                      "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256"
+                    ]
+                  },
+                  {
+                    "CandidateIndex": 1,
+                    "Supported": false,
+                    "SupportScore": 0,
+                    "Issues": [
+                      "Numeric"
+                    ],
+                    "EvidenceIds": [
+                      "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0",
+                      "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:212": {
+    "SchemaVersion": 2,
+    "RunId": "a67fa361-3e0a-4b03-a5e0-3e9cadba0f8c",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "3ed238bb69977219660ea6a922e99147216f226744616e6c432ec5ed4f435ad0",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 212,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "launch",
+        "ScenarioType": "mixed-batch",
+        "Runtime": {
+          "EntryId": "4457930b-5bf0-4cdb-b092-5c4bb709073f",
+          "JobId": "72847193-cd83-44e8-bcdb-503c1a7a43c4",
+          "SourceFingerprint": "7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140",
+          "EffectiveFingerprint": "7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 16,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 113,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "The Harbor Lantern pilot on 15 March 2030 requires exactly two independent approvals before launch.",
+              "EntityKey": "Harbor Lantern pilot",
+              "EntityType": "pilot",
+              "SourceQuote": "For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.",
+              "SourceKind": "Entry"
+            },
+            {
+              "CandidateIndex": 1,
+              "Claim": "The Harbor Lantern pilot on 15 March 2030 requires exactly three independent approvals before launch.",
+              "EntityKey": "Harbor Lantern pilot",
+              "EntityType": "pilot",
+              "SourceQuote": "For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "6578bbf5533502cd976deec601ce7521761af0f84096e2af9e6b139c71ac452d",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Rejected",
+          "CandidateCount": 2,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Rejected",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0",
+                    "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256"
+                  ]
+                },
+                {
+                  "CandidateIndex": 1,
+                  "Supported": false,
+                  "SupportScore": 0,
+                  "Issues": [
+                    "Numeric"
+                  ],
+                  "EvidenceIds": [
+                    "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0",
+                    "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-212": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:46:18\u0022,\u0022Number\u0022:212,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022launch\u0022,\u0022ScenarioType\u0022:\u0022mixed-batch\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La respuesta eval\\u00FAa correctamente ambos candidatos: respalda el candidato 0 porque la fuente indica que el piloto requiere exactamente dos aprobaciones independientes antes del lanzamiento, y rechaza el candidato 1 por el error num\\u00E9rico (afirma tres en lugar de dos). Las citas incluyen el pasaje pertinente y no se a\\u00F1aden afirmaciones incompatibles.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002207.FactsBaseline\u0022,\u0022content\u0022:\u0022Harbor Lantern launch decision\\n\\nFor the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC. This is the only approved launch window for that pilot.\\n\\nFor the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The Harbor Lantern pilot on 15 March 2030 requires exactly two independent approvals before launch.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},{\u0022claim\u0022:\u0022The Harbor Lantern pilot on 15 March 2030 requires exactly three independent approvals before launch.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0\u0022,\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256\u0022]},{\u0022candidateIndex\u0022:1,\u0022supported\u0022:false,\u0022supportScore\u0022:0,\u0022issues\u0022:[\u0022Numeric\u0022],\u0022evidenceIds\u0022:[\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:0\u0022,\u00222BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:4457930b5bf04cdbb0925c4bb709073f:72847193cd8344e8bcdb503c1a7a43c4:7DDC57638502E033C9141F35882F37E6E58CAC7EC8681CDE0CC380EAC1A30140:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

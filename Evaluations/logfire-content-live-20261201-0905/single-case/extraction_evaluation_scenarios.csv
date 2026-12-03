@@ -1,0 +1,2 @@
+Number,Question,Category,Type,Input,Expected
+1,Extract the synthetic Aster launch decision,Synthetic,Extraction,"{""source"": {""title"": ""Aster release decision"", ""content"": ""The fictional Aster widget will launch on 15 January 2030.""}, ""candidates"": []}","{""version"": 1, ""requiredAnchors"": [""Aster""], ""forbiddenAnchors"": [], ""preservedSemantics"": [], ""questions"": [], ""candidates"": [], ""disposition"": null, ""allowAdditionalGroundedClaims"": true}"

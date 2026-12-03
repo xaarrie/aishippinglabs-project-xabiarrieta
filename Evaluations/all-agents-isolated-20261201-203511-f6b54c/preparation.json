@@ -1,0 +1,84 @@
+{
+  "root": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\Evaluations\\all-agents-isolated-20261201-203511-f6b54c",
+  "launcher": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Launcher.dll",
+  "testId": "all-agents",
+  "corpora": {
+    "extraction_evaluation_scenarios.csv": {
+      "count": 30,
+      "sha256": "e7677ec80dfc75e8b06b59d85403a78ec7d8f5b2686f63aa5f4ea6e0d524b277"
+    },
+    "fact_validation_evaluation_scenarios.csv": {
+      "count": 53,
+      "sha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f"
+    },
+    "search_facts_evaluation_scenarios.csv": {
+      "count": 50,
+      "sha256": "3f7410fcc394868a44fa3db854ff208a3e7eb120839d36f2806f741ad1afb5bc"
+    },
+    "reconciliation_judgment_scenarios.csv": {
+      "count": 3,
+      "sha256": "5b6f27bfc40e57f3fd7fd2fac7647e5423643687322326b982ebe59422be9d53"
+    },
+    "isolated_reconciliation_scenarios.csv": {
+      "count": 3,
+      "sha256": "9bbcfbad4567b99af30b3a473507df62218e5e0781ad3c97adeebca7bdd78ba9"
+    },
+    "regeneration_scenarios.csv": {
+      "count": 3,
+      "sha256": "8f439f1868a87a56eb1907c8ddd853dcd592c004ebb70f4ec0b219c5b385d57c"
+    },
+    "guided_pair_judgment_scenarios.csv": {
+      "count": 3,
+      "sha256": "0be52d74ab12b7a829c9e43290e3b0a91712e6b7419010097e8f6c099aab7af2"
+    }
+  },
+  "binaries": {
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\DocumentConversion.dll": "2fab5cb20d2fe09ecce08e2ef0865ecd611ba8e7c86aab90024cb2c9b38ecfbb",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Google.Protobuf.dll": "bf6545a2f705e45724257cee1abe554c2c5dbea5cc4252dfc414fe6d92953cd2",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Launcher.dll": "59c55f98f7a7cca3a1bde71605c08d2c575fde73628d7533e53aeffa93960866",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Agents.AI.Abstractions.dll": "f2d937fd7f20952d03fd7cdb045e86e7b7605d5c5bdc64a5ab43f947dff310eb",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Agents.AI.dll": "c3ef3276bf3d3ca556c864f06360da4e5b162736de865f1f0b2059814870d9c7",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Agents.AI.Harness.dll": "3e154271974bcb1c62b1512b996655370951a7b007234ead641ae477ff01c307",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Agents.AI.OpenAI.dll": "916946cf654466f737081a711cea44eeda0692a154cf21747958d61a1c701465",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.EntityFrameworkCore.Abstractions.dll": "ce76bce9dcc06fc6e22d6c4abebb4ea816a0079b10485c5c080d6ea9f0fd818e",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.EntityFrameworkCore.dll": "785aaebff28acdafc80f4fd2a7521392bb67afd8069b89b3aa8d7c5627f49c60",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.EntityFrameworkCore.Relational.dll": "68803fa0a71d4a9d58325ddde1d1709451094a20b01cbdb3b73d69f42d115197",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Extensions.AI.Abstractions.dll": "869943128c2b7c7ecc94b7a2e631d472942b67fe267ede78106f8ad9101e631c",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Extensions.AI.dll": "07fea98f4e160feff87ad275e6de769adcc8ffd390a868b32b6db87d5a7f0b63",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Extensions.AI.Evaluation.dll": "6efe08bbeea4e782341941e4714133fa47c131c5e4e349e31293cea3bfef4147",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Extensions.AI.OpenAI.dll": "5c884955ad41a8748c191481f525a2202b1a3128ee45d6dbee33c6a1cad52567",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Extensions.Compliance.Abstractions.dll": "b99d010d6b9e5bb863399959d6140bc59ed29ef921957bea3f666ada7995aa50",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.Extensions.VectorData.Abstractions.dll": "9a978aedcb83ff5c5a1f8f3b2137dca8608db2a1030e28b6f281a91046c869ed",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Microsoft.ML.Tokenizers.dll": "04b9cb9a6bce333071e071c6735a8914bb55e1ea1f197707ed71bf4cabf6ca77",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Npgsql.dll": "9d8db086e9eda5ff20c4a7f83fa3eae7689198f57277ff9ceea1ee3526f5fcf8",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Npgsql.EntityFrameworkCore.PostgreSQL.dll": "0b8ca4484e12f1cd119fc6b4711015ba6ce2364f9890504f6f4f13036c2075bf",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenAI.dll": "b2975e294082b8613f70a9f77e773faa740e175ec2f9e9de3047cf8b934350be",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenTelemetry.Api.dll": "ca5ddb7a51bcbb1ab8bcc6484603c70a4077142a8745d521c4bd2363f9e7c217",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenTelemetry.Api.ProviderBuilderExtensions.dll": "5c5727de149a0232825774a8ee75b60581ce19ce8b944d422bd545e2e3d7f915",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenTelemetry.dll": "edc9799efd614cb083193d90eafcd99abf70496738c3065933093cf99d162cae",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenTelemetry.Exporter.OpenTelemetryProtocol.dll": "20bf20b94e2e92a73d20d97b81d9cd3b26ef0967ff29f80d84b421c4317ac77e",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenTelemetry.Extensions.Hosting.dll": "a627ebf2a7d14e0f0b3c2568e6ee37773397de25c90ee89d4560422c42d8b945",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\OpenTelemetry.Instrumentation.AspNetCore.dll": "247771e79186a704722510e03aefb2f09c10286ff3fc658dcd4bb81ba347f6c3",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Pgvector.dll": "7fc7b8619b0137b6b8043c77f4c307b6b1f239ce90f9a24e8d9d56f29a50b636",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\Pgvector.EntityFrameworkCore.dll": "826bb1cd986ce914b6a8b5b8e5ec65e5a2e5d49f5d352f69b95aa214f2846f90",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.AgentFramework.dll": "4ffa7f3321abcd662bdfb1789acba07553c7df6450959b76070447ffce3061f2",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.BusinessLogic.dll": "a8167bd131c305cb2d8da62d97153c2a009bf4dbe6c9b4526bf319250337a862",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.DataAccessLogic.dll": "572b453a3ec31c878da8df1112c14a6afe6346798d29bb48b04d59a2df964b07",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.Evaluation.dll": "78be1be67f3580ff9324f405f41952f6930e06fa6a3179f5d946c8bfcb7b807b",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.EvaluationAgents.dll": "6dc2d5aada20c62edf6a8d7826fe898f2df233e3d41f25c2c31f7ddc96359bee",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.EvaluationLabeler.dll": "b3248121fa4dfead896d4a92a95a92f5e33275fb29302e479bf9de280d1a2598",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.Judges.dll": "e6e043a9dbc00d9187dfefc025f3bed5f943362e6bbaefb082466967d5960dca",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.JudgeTestRunner.dll": "f0191ed680d92fedcc016190a6d32a33a50e9dff2b9a59862dbd1375b822e7b4",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\ProjectTimeline.Telemetry.dll": "37dcd9efc0579ac51eb411d230f200bc564f941a909a5d4aa870938734a43651",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\System.ClientModel.dll": "3ac50655d4da4ec391bde666a4a3a8622be723f1db700319f5ee2751f550d1e4",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\System.Memory.Data.dll": "5864e9b77732b6210689e529e5bdaec8016f96c2e26f81f9800eaa23156907b6",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\System.Numerics.Tensors.dll": "5831a67bfb44d2034d76cde54bd349f8479160b4fd20b8fa6ffe5a94230d5352",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.Core.dll": "cbdd1809ee0f4ba617900845d182e5e67183377fe5848a8d9d1222b3c395116b",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.dll": "c47abebdffebb6e48a1d40f4c22ce5f673c57558ecdb3187841b728112dea279",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.DocumentLayoutAnalysis.dll": "c0d1e237eabcb2c741fc7ab7b26c255af6f5751d1cd7e86d7ae613611f79bc88",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.Fonts.dll": "30521d2aa02252c0097cd3a9b12832368d5c925e1ccb4bc3a5735671bd3d2e1e",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.Package.dll": "3227f79347329b57e50745d2ade1deb7ccdfe57da1d382796283832aae6ea41a",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.Tokenization.dll": "539d0ca2c7981b9eaf8541e17434911042f7cc73d3abc24962994bb99472ed3c",
+    "dotnet\\.verification-artifacts\\all-agent-scenarios\\build\\bin\\Launcher\\debug\\UglyToad.PdfPig.Tokens.dll": "d6fbd73a520bb961ffcc98030ab686f43c88b03f5b059ba11e3781e0f091433d"
+  }
+}

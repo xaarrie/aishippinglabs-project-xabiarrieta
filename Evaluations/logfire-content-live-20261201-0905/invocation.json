@@ -1,0 +1,9 @@
+{
+  "runId": "single-case",
+  "service": "ProjectTimeline.JudgeTestRunner.logfire-content-live-20261201-0905",
+  "traceId": "881db43c63a4b92e9fadfddc650de2f9",
+  "region": "eu",
+  "started": "2026-12-01T09:06:59.1169668+00:00",
+  "completed": "2026-12-01T09:07:06.3448419+00:00",
+  "exit": 0
+}

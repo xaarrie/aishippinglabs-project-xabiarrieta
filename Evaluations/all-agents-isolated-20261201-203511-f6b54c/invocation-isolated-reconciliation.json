@@ -1,0 +1,11 @@
+{
+  "runId": "all-agents",
+  "suite": "isolated-reconciliation",
+  "service": "ProjectTimeline.JudgeTestRunner.all-agents",
+  "traceId": "3c54fae486f5f03b8522abc9e9df135f",
+  "region": "eu",
+  "started": "2026-12-01T20:56:41.3070643+00:00",
+  "completed": "2026-12-01T20:56:59.908211+00:00",
+  "exit": 0,
+  "failureDiagnostic": null
+}

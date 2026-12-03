@@ -1,0 +1,248 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "extraction",
+  "CreatedUtc": "2026-12-01T20:36:23.7866393\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "4A28366461EA297FA9CC1D9FBAF46E31E44BFA313BA7EC0D196A66506FCDBBF5",
+  "LlmSha256": "4A70564BAF3C8B9A4D3188AC2D4B97597A3A948B44A75A05C8E1AA2E967BBDB3",
+  "fact-target-107": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:40:25\u0022,\u0022Number\u0022:107,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 hechos y preguntas fundamenta esta fuente?\u0022,\u0022Category\u0022:\u0022launch\u0022,\u0022ScenarioType\u0022:\u0022alternative-source\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002207.FactsBaseline\u0022,\u0022content\u0022:\u0022Harbor Lantern launch decision\\n\\nFor the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC. This is the only approved launch window for that pilot.\\n\\nFor the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\\n\u0022},\u0022candidates\u0022:[],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The Harbor Lantern pilot is scheduled for 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030\u0022},{\u0022claim\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-main-timeline-launch-window\u0022,\u0022entityType\u0022:\u0022launch window\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.\u0022},{\u0022claim\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030, 09:00 to 12:00 UTC is the only approved launch window.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-approved-launch-windows\u0022,\u0022entityType\u0022:\u0022launch window policy\u0022,\u0022sourceQuote\u0022:\u0022This is the only approved launch window for that pilot.\u0022},{\u0022claim\u0022:\u0022The Harbor Lantern pilot release requires exactly two independent approvals before launch.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-release-approvals\u0022,\u0022entityType\u0022:\u0022release requirement\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly two independent approvals before launch.\u0022},{\u0022claim\u0022:\u0022The release coordinator records each approval for the Harbor Lantern pilot release in the launch checklist.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-release-coordinator\u0022,\u0022entityType\u0022:\u0022role and procedure\u0022,\u0022sourceQuote\u0022:\u0022The release coordinator records each approval in the launch checklist.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "90057a49-3e8e-4f22-b3c8-b4d9d2a150c2",
+      "Mode": "Extract",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "e7677ec80dfc75e8b06b59d85403a78ec7d8f5b2686f63aa5f4ea6e0d524b277",
+      "HumanContentDigest": "f503b72be8e1c76b9e1823c13934632f609655472c7d768d845d98c3070980cd",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 107,
+          "Question": "\u00BFQu\u00E9 hechos y preguntas fundamenta esta fuente?",
+          "Category": "launch",
+          "ScenarioType": "alternative-source",
+          "Runtime": {
+            "EntryId": "f7d9c66f-9ebc-411f-98e8-638d65fe5f1f",
+            "JobId": "03c39791-7aaa-4c20-82f6-0711ad8a4570",
+            "SourceFingerprint": "9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097",
+            "EffectiveFingerprint": "9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:f7d9c66f9ebc411f98e8638d65fe5f1f:03c397917aaa4c2082f60711ad8a4570:9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 16,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:f7d9c66f9ebc411f98e8638d65fe5f1f:03c397917aaa4c2082f60711ad8a4570:9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:f7d9c66f9ebc411f98e8638d65fe5f1f:03c397917aaa4c2082f60711ad8a4570:9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 113,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": []
+          },
+          "RuntimeDigest": "baa8d24d565a9e889a166793b58527dc6c0f3aa9ca90d14883fc96a3a5eb7b13",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Extraction",
+            "Disposition": null,
+            "CandidateCount": 5,
+            "QuestionCount": 0,
+            "Extraction": {
+              "Candidates": [
+                {
+                  "Claim": "The Harbor Lantern pilot is scheduled for 15 March 2030.",
+                  "EntityKey": "harbor-lantern-pilot",
+                  "EntityType": "pilot",
+                  "SourceQuote": "For the Harbor Lantern pilot on 15 March 2030",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.",
+                  "EntityKey": "harbor-lantern-pilot-main-timeline-launch-window",
+                  "EntityType": "launch window",
+                  "SourceQuote": "For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "For the Harbor Lantern pilot on 15 March 2030, 09:00 to 12:00 UTC is the only approved launch window.",
+                  "EntityKey": "harbor-lantern-pilot-approved-launch-windows",
+                  "EntityType": "launch window policy",
+                  "SourceQuote": "This is the only approved launch window for that pilot.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "The Harbor Lantern pilot release requires exactly two independent approvals before launch.",
+                  "EntityKey": "harbor-lantern-pilot-release-approvals",
+                  "EntityType": "release requirement",
+                  "SourceQuote": "For the same pilot, the release requires exactly two independent approvals before launch.",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "The release coordinator records each approval for the Harbor Lantern pilot release in the launch checklist.",
+                  "EntityKey": "harbor-lantern-pilot-release-coordinator",
+                  "EntityType": "role and procedure",
+                  "SourceQuote": "The release coordinator records each approval in the launch checklist.",
+                  "SourceKind": "Entry"
+                }
+              ],
+              "Questions": [],
+              "Evidence": [],
+              "Feedback": null
+            },
+            "Verification": null
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:107": {
+    "SchemaVersion": 2,
+    "RunId": "90057a49-3e8e-4f22-b3c8-b4d9d2a150c2",
+    "Mode": "Extract",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "e7677ec80dfc75e8b06b59d85403a78ec7d8f5b2686f63aa5f4ea6e0d524b277",
+    "HumanContentDigest": "f503b72be8e1c76b9e1823c13934632f609655472c7d768d845d98c3070980cd",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 107,
+        "Question": "\u00BFQu\u00E9 hechos y preguntas fundamenta esta fuente?",
+        "Category": "launch",
+        "ScenarioType": "alternative-source",
+        "Runtime": {
+          "EntryId": "f7d9c66f-9ebc-411f-98e8-638d65fe5f1f",
+          "JobId": "03c39791-7aaa-4c20-82f6-0711ad8a4570",
+          "SourceFingerprint": "9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097",
+          "EffectiveFingerprint": "9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:f7d9c66f9ebc411f98e8638d65fe5f1f:03c397917aaa4c2082f60711ad8a4570:9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 16,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:f7d9c66f9ebc411f98e8638d65fe5f1f:03c397917aaa4c2082f60711ad8a4570:9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "2BE090B2DDBB1A42EA3C6CFC73C3E6534ABD9CEC9B147ED8F749ED72CD4660CD:f7d9c66f9ebc411f98e8638d65fe5f1f:03c397917aaa4c2082f60711ad8a4570:9CBBA9608C2AE85F0AFFC94C4B8A5E635B37143BF90318A17D72A71F39EF5097:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 113,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": []
+        },
+        "RuntimeDigest": "baa8d24d565a9e889a166793b58527dc6c0f3aa9ca90d14883fc96a3a5eb7b13",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Extraction",
+          "Disposition": null,
+          "CandidateCount": 5,
+          "QuestionCount": 0,
+          "Extraction": {
+            "Candidates": [
+              {
+                "Claim": "The Harbor Lantern pilot is scheduled for 15 March 2030.",
+                "EntityKey": "harbor-lantern-pilot",
+                "EntityType": "pilot",
+                "SourceQuote": "For the Harbor Lantern pilot on 15 March 2030",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.",
+                "EntityKey": "harbor-lantern-pilot-main-timeline-launch-window",
+                "EntityType": "launch window",
+                "SourceQuote": "For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "For the Harbor Lantern pilot on 15 March 2030, 09:00 to 12:00 UTC is the only approved launch window.",
+                "EntityKey": "harbor-lantern-pilot-approved-launch-windows",
+                "EntityType": "launch window policy",
+                "SourceQuote": "This is the only approved launch window for that pilot.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "The Harbor Lantern pilot release requires exactly two independent approvals before launch.",
+                "EntityKey": "harbor-lantern-pilot-release-approvals",
+                "EntityType": "release requirement",
+                "SourceQuote": "For the same pilot, the release requires exactly two independent approvals before launch.",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "The release coordinator records each approval for the Harbor Lantern pilot release in the launch checklist.",
+                "EntityKey": "harbor-lantern-pilot-release-coordinator",
+                "EntityType": "role and procedure",
+                "SourceQuote": "The release coordinator records each approval in the launch checklist.",
+                "SourceKind": "Entry"
+              }
+            ],
+            "Questions": [],
+            "Evidence": [],
+            "Feedback": null
+          },
+          "Verification": null
+        }
+      }
+    ]
+  },
+  "fact-judge-107": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:40:28\u0022,\u0022Number\u0022:107,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 hechos y preguntas fundamenta esta fuente?\u0022,\u0022Category\u0022:\u0022launch\u0022,\u0022ScenarioType\u0022:\u0022alternative-source\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La respuesta extrae correctamente los hechos centrales de la fuente: fecha del piloto, ventana aprobada de 09:00\\u201312:00 UTC para la l\\u00EDnea Main, exclusividad de esa ventana y requisito de exactamente dos aprobaciones independientes antes del lanzamiento. Tambi\\u00E9n incluye correctamente el procedimiento de registro por parte del coordinador en la lista de lanzamiento. No introduce la afirmaci\\u00F3n prohibida de una sola aprobaci\\u00F3n ni preguntas no fundamentadas. Aunque la frase sobre que el piloto est\\u00E1 \\u201Cscheduled\\u201D es una par\\u00E1frasis algo m\\u00E1s fuerte que el texto, en contexto no altera materialmente los hechos relevantes.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002207.FactsBaseline\u0022,\u0022content\u0022:\u0022Harbor Lantern launch decision\\n\\nFor the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC. This is the only approved launch window for that pilot.\\n\\nFor the same pilot, the release requires exactly two independent approvals before launch. The release coordinator records each approval in the launch checklist.\\n\u0022},\u0022candidates\u0022:[],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The Harbor Lantern pilot is scheduled for 15 March 2030.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030\u0022},{\u0022claim\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-main-timeline-launch-window\u0022,\u0022entityType\u0022:\u0022launch window\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030, the approved launch window for the Main timeline is 09:00 to 12:00 UTC.\u0022},{\u0022claim\u0022:\u0022For the Harbor Lantern pilot on 15 March 2030, 09:00 to 12:00 UTC is the only approved launch window.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-approved-launch-windows\u0022,\u0022entityType\u0022:\u0022launch window policy\u0022,\u0022sourceQuote\u0022:\u0022This is the only approved launch window for that pilot.\u0022},{\u0022claim\u0022:\u0022The Harbor Lantern pilot release requires exactly two independent approvals before launch.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-release-approvals\u0022,\u0022entityType\u0022:\u0022release requirement\u0022,\u0022sourceQuote\u0022:\u0022For the same pilot, the release requires exactly two independent approvals before launch.\u0022},{\u0022claim\u0022:\u0022The release coordinator records each approval for the Harbor Lantern pilot release in the launch checklist.\u0022,\u0022entityKey\u0022:\u0022harbor-lantern-pilot-release-coordinator\u0022,\u0022entityType\u0022:\u0022role and procedure\u0022,\u0022sourceQuote\u0022:\u0022The release coordinator records each approval in the launch checklist.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

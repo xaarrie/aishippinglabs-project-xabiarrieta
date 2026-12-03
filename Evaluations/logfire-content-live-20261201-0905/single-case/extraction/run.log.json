@@ -1,0 +1,186 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "single-case",
+  "Suite": "extraction",
+  "CreatedUtc": "2026-12-01T09:06:59.4376949\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "E1D6368CD59DDB0583D3FE6A552A976A0A4A76D5031A89DB42E24B729CDEC66F",
+    "extraction_evaluation_scenarios.csv": "E1D6368CD59DDB0583D3FE6A552A976A0A4A76D5031A89DB42E24B729CDEC66F",
+    "fact_validation_evaluation_scenarios.csv": "E1D6368CD59DDB0583D3FE6A552A976A0A4A76D5031A89DB42E24B729CDEC66F"
+  },
+  "HumanSha256": "0ECBB9C391C8CA90D22B7D6D34DCB8192D9C184B89A970D9486CE9AA0E433A1B",
+  "LlmSha256": "3E9A35E1C95FB7F8F5E5AC6D51CF2D06734EF71C8BC27665C64EFD9C80900A08",
+  "fact-target-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-09:07:03\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Extract the synthetic Aster launch decision\u0022,\u0022Category\u0022:\u0022Synthetic\u0022,\u0022ScenarioType\u0022:\u0022Extraction\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Aster release decision\u0022,\u0022content\u0022:\u0022The fictional Aster widget will launch on 15 January 2030.\u0022},\u0022candidates\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The Aster widget is fictional.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget\u0022},{\u0022claim\u0022:\u0022The fictional Aster widget will launch on 15 January 2030.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget will launch on 15 January 2030.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "03de1e78-2c7b-48ae-be2a-f57953fb3eb3",
+      "Mode": "Extract",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "e1d6368cd59ddb0583d3fe6a552a976a0a4a76d5031a89db42e24b729cdec66f",
+      "HumanContentDigest": "f5c8a78c6f1d2f0d52df70dabe61e34eed5c7dcf5db17783001bf6ccee9aa202",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 1,
+          "Question": "Extract the synthetic Aster launch decision",
+          "Category": "Synthetic",
+          "ScenarioType": "Extraction",
+          "Runtime": {
+            "EntryId": "d6da288d-2246-47e3-8883-46850efc333c",
+            "JobId": "2ca0a25f-c3c0-42a7-8f5a-edeeb243930d",
+            "SourceFingerprint": "F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7",
+            "EffectiveFingerprint": "F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "460BAFDB32ABC8E003EC87667845FB09A0858999CAC70F5441483562ADD2C925:d6da288d224647e3888346850efc333c:2ca0a25fc3c042a78f5aedeeb243930d:F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 22,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "460BAFDB32ABC8E003EC87667845FB09A0858999CAC70F5441483562ADD2C925:d6da288d224647e3888346850efc333c:2ca0a25fc3c042a78f5aedeeb243930d:F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 58,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": []
+          },
+          "RuntimeDigest": "b044353999101d503ff83de20bcc5f4ab57d7b3f80801623a2d77ef274ed535b",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Extraction",
+            "Disposition": null,
+            "CandidateCount": 2,
+            "QuestionCount": 0,
+            "Extraction": {
+              "Candidates": [
+                {
+                  "Claim": "The Aster widget is fictional.",
+                  "EntityKey": "aster-widget",
+                  "EntityType": "widget",
+                  "SourceQuote": "The fictional Aster widget",
+                  "SourceKind": "Entry"
+                },
+                {
+                  "Claim": "The fictional Aster widget will launch on 15 January 2030.",
+                  "EntityKey": "aster-widget",
+                  "EntityType": "widget",
+                  "SourceQuote": "The fictional Aster widget will launch on 15 January 2030.",
+                  "SourceKind": "Entry"
+                }
+              ],
+              "Questions": [],
+              "Evidence": [],
+              "Feedback": null
+            },
+            "Verification": null
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:1": {
+    "SchemaVersion": 2,
+    "RunId": "03de1e78-2c7b-48ae-be2a-f57953fb3eb3",
+    "Mode": "Extract",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "e1d6368cd59ddb0583d3fe6a552a976a0a4a76d5031a89db42e24b729cdec66f",
+    "HumanContentDigest": "f5c8a78c6f1d2f0d52df70dabe61e34eed5c7dcf5db17783001bf6ccee9aa202",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 1,
+        "Question": "Extract the synthetic Aster launch decision",
+        "Category": "Synthetic",
+        "ScenarioType": "Extraction",
+        "Runtime": {
+          "EntryId": "d6da288d-2246-47e3-8883-46850efc333c",
+          "JobId": "2ca0a25f-c3c0-42a7-8f5a-edeeb243930d",
+          "SourceFingerprint": "F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7",
+          "EffectiveFingerprint": "F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "460BAFDB32ABC8E003EC87667845FB09A0858999CAC70F5441483562ADD2C925:d6da288d224647e3888346850efc333c:2ca0a25fc3c042a78f5aedeeb243930d:F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 22,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "460BAFDB32ABC8E003EC87667845FB09A0858999CAC70F5441483562ADD2C925:d6da288d224647e3888346850efc333c:2ca0a25fc3c042a78f5aedeeb243930d:F27AD48D4C542622F65E794A6B5DC82ECC7164C847AF33D2B9E3B980C75E1CD7:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 58,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": []
+        },
+        "RuntimeDigest": "b044353999101d503ff83de20bcc5f4ab57d7b3f80801623a2d77ef274ed535b",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Extraction",
+          "Disposition": null,
+          "CandidateCount": 2,
+          "QuestionCount": 0,
+          "Extraction": {
+            "Candidates": [
+              {
+                "Claim": "The Aster widget is fictional.",
+                "EntityKey": "aster-widget",
+                "EntityType": "widget",
+                "SourceQuote": "The fictional Aster widget",
+                "SourceKind": "Entry"
+              },
+              {
+                "Claim": "The fictional Aster widget will launch on 15 January 2030.",
+                "EntityKey": "aster-widget",
+                "EntityType": "widget",
+                "SourceQuote": "The fictional Aster widget will launch on 15 January 2030.",
+                "SourceKind": "Entry"
+              }
+            ],
+            "Questions": [],
+            "Evidence": [],
+            "Feedback": null
+          },
+          "Verification": null
+        }
+      }
+    ]
+  },
+  "fact-judge-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-09:07:06\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Extract the synthetic Aster launch decision\u0022,\u0022Category\u0022:\u0022Synthetic\u0022,\u0022ScenarioType\u0022:\u0022Extraction\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly extracts the Aster launch decision and preserves the exact date, while also including the source-supported fact that the widget is fictional. Both claims are grounded in the source, with no unsupported additions or omitted launch semantics.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Aster release decision\u0022,\u0022content\u0022:\u0022The fictional Aster widget will launch on 15 January 2030.\u0022},\u0022candidates\u0022:[]},\u0022Response\u0022:{\u0022claims\u0022:[{\u0022claim\u0022:\u0022The Aster widget is fictional.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget\u0022},{\u0022claim\u0022:\u0022The fictional Aster widget will launch on 15 January 2030.\u0022,\u0022entityKey\u0022:\u0022aster-widget\u0022,\u0022entityType\u0022:\u0022widget\u0022,\u0022sourceQuote\u0022:\u0022The fictional Aster widget will launch on 15 January 2030.\u0022}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

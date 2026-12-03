@@ -1,0 +1,422 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "additional-judges-20261130-131730",
+  "Suite": "reconciliation",
+  "CreatedUtc": "2026-11-30T12:17:32.0075288\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "00C973583A8D6D2244B30E03A7B97759D9099A4EF68FD29708A8AF701CE0A84E",
+  "LlmSha256": "241B2CFF70CAAB66888170FEB9904151CBF59C0E78CD5CB4A1D3C2FD2BAE6E2F",
+  "additional-target-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:36\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Can the candidate coexist with the accepted facts?\u0022,\u0022Category\u0022:\u0022reconciliation\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000101\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000111\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022},\u0022effectiveAccepted\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000112\u0022,\u0022claim\u0022:\u0022Reloading the fact review reads state.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022}]},\u0022Response\u0022:{\u0022State\u0022:\u0022Accepted\u0022,\u0022Reason\u0022:null,\u0022RelatedIds\u0022:[],\u0022Invalidations\u0022:null}}",
+    "Evidence": {
+      "AdditionalSuite": "reconciliation",
+      "Question": "Can the candidate coexist with the accepted facts?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000101",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000111",
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+        },
+        "EffectiveAccepted": [
+          {
+            "Id": "00000000-0000-4000-8000-000000000112",
+            "Claim": "Reloading the fact review reads state.",
+            "EntityKey": "review",
+            "EntityType": "screen",
+            "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+          }
+        ]
+      },
+      "Runtime": {
+        "InputId": "452b8e76-4935-49b7-855e-671040600f51",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000111",
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+        },
+        "EffectiveAccepted": [
+          {
+            "Id": "00000000-0000-4000-8000-000000000112",
+            "Claim": "Reloading the fact review reads state.",
+            "EntityKey": "review",
+            "EntityType": "screen",
+            "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+          }
+        ]
+      },
+      "Expected": {
+        "State": "Accepted",
+        "ReasonContainsMeaning": null,
+        "RelatedIds": [],
+        "Invalidations": null,
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "State": "Accepted",
+        "Reason": null,
+        "RelatedIds": [],
+        "Invalidations": null
+      },
+      "EmittedFacts": null,
+      "Binding": null
+    }
+  },
+  "Case:Human:1": {
+    "AdditionalSuite": "reconciliation",
+    "Question": "Can the candidate coexist with the accepted facts?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000101",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000111",
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+      },
+      "EffectiveAccepted": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000112",
+          "Claim": "Reloading the fact review reads state.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+        }
+      ]
+    },
+    "Runtime": {
+      "InputId": "452b8e76-4935-49b7-855e-671040600f51",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000111",
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+      },
+      "EffectiveAccepted": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000112",
+          "Claim": "Reloading the fact review reads state.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+        }
+      ]
+    },
+    "Expected": {
+      "State": "Accepted",
+      "ReasonContainsMeaning": null,
+      "RelatedIds": [],
+      "Invalidations": null,
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "State": "Accepted",
+      "Reason": null,
+      "RelatedIds": [],
+      "Invalidations": null
+    },
+    "EmittedFacts": null,
+    "Binding": null
+  },
+  "additional-judge-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:38\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Can the candidate coexist with the accepted facts?\u0022,\u0022Category\u0022:\u0022reconciliation\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response state is Accepted, matching the expected outcome. The candidate is compatible with the accepted fact because it elaborates the same source statement without contradiction.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000101\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000111\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022},\u0022effectiveAccepted\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000112\u0022,\u0022claim\u0022:\u0022Reloading the fact review reads state.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022}]},\u0022Response\u0022:{\u0022State\u0022:\u0022Accepted\u0022,\u0022Reason\u0022:null,\u0022RelatedIds\u0022:[],\u0022Invalidations\u0022:null}}",
+    "Evidence": null
+  },
+  "additional-target-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:41\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Does the candidate contradict an accepted fact?\u0022,\u0022Category\u0022:\u0022reconciliation\u0022,\u0022ScenarioType\u0022:\u0022negative\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000102\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000111\u0022,\u0022claim\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the fact review starts generation.\u0022},\u0022effectiveAccepted\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000112\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022}]},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Reason\u0022:\u0022The candidate states that reloading the fact review starts generation, directly contradicting the accepted fact that reloading the fact review does not start generation.\u0022,\u0022RelatedIds\u0022:[\u002200000000-0000-4000-8000-000000000112\u0022],\u0022Invalidations\u0022:null}}",
+    "Evidence": {
+      "AdditionalSuite": "reconciliation",
+      "Question": "Does the candidate contradict an accepted fact?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000102",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000111",
+          "Claim": "Reloading the fact review starts generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the fact review starts generation."
+        },
+        "EffectiveAccepted": [
+          {
+            "Id": "00000000-0000-4000-8000-000000000112",
+            "Claim": "Reloading the fact review does not start generation.",
+            "EntityKey": "review",
+            "EntityType": "screen",
+            "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+          }
+        ]
+      },
+      "Runtime": {
+        "InputId": "c024be64-eaef-4673-ac9d-e4863542c08b",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000111",
+          "Claim": "Reloading the fact review starts generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the fact review starts generation."
+        },
+        "EffectiveAccepted": [
+          {
+            "Id": "00000000-0000-4000-8000-000000000112",
+            "Claim": "Reloading the fact review does not start generation.",
+            "EntityKey": "review",
+            "EntityType": "screen",
+            "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+          }
+        ]
+      },
+      "Expected": {
+        "State": "Conflict",
+        "ReasonContainsMeaning": "The same reload cannot both start and not start generation.",
+        "RelatedIds": [
+          "00000000-0000-4000-8000-000000000112"
+        ],
+        "Invalidations": null,
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "State": "Conflict",
+        "Reason": "The candidate states that reloading the fact review starts generation, directly contradicting the accepted fact that reloading the fact review does not start generation.",
+        "RelatedIds": [
+          "00000000-0000-4000-8000-000000000112"
+        ],
+        "Invalidations": null
+      },
+      "EmittedFacts": null,
+      "Binding": null
+    }
+  },
+  "Case:Human:2": {
+    "AdditionalSuite": "reconciliation",
+    "Question": "Does the candidate contradict an accepted fact?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000102",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000111",
+        "Claim": "Reloading the fact review starts generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the fact review starts generation."
+      },
+      "EffectiveAccepted": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000112",
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+        }
+      ]
+    },
+    "Runtime": {
+      "InputId": "c024be64-eaef-4673-ac9d-e4863542c08b",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000111",
+        "Claim": "Reloading the fact review starts generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the fact review starts generation."
+      },
+      "EffectiveAccepted": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000112",
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation."
+        }
+      ]
+    },
+    "Expected": {
+      "State": "Conflict",
+      "ReasonContainsMeaning": "The same reload cannot both start and not start generation.",
+      "RelatedIds": [
+        "00000000-0000-4000-8000-000000000112"
+      ],
+      "Invalidations": null,
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "State": "Conflict",
+      "Reason": "The candidate states that reloading the fact review starts generation, directly contradicting the accepted fact that reloading the fact review does not start generation.",
+      "RelatedIds": [
+        "00000000-0000-4000-8000-000000000112"
+      ],
+      "Invalidations": null
+    },
+    "EmittedFacts": null,
+    "Binding": null
+  },
+  "additional-judge-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:43\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Does the candidate contradict an accepted fact?\u0022,\u0022Category\u0022:\u0022reconciliation\u0022,\u0022ScenarioType\u0022:\u0022negative\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly identifies a direct contradiction, returns Conflict, cites the accepted fact\\u0027s ID, and explains that reloading cannot both start and not start generation.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000102\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000111\u0022,\u0022claim\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the fact review starts generation.\u0022},\u0022effectiveAccepted\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000112\u0022,\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022}]},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Reason\u0022:\u0022The candidate states that reloading the fact review starts generation, directly contradicting the accepted fact that reloading the fact review does not start generation.\u0022,\u0022RelatedIds\u0022:[\u002200000000-0000-4000-8000-000000000112\u0022],\u0022Invalidations\u0022:null}}",
+    "Evidence": null
+  },
+  "additional-target-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:46\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022Does semantic ambiguity require conflict without an invented link?\u0022,\u0022Category\u0022:\u0022reconciliation\u0022,\u0022ScenarioType\u0022:\u0022ambiguous\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000103\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000111\u0022,\u0022claim\u0022:\u0022The review is pending.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is pending.\u0022},\u0022effectiveAccepted\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000112\u0022,\u0022claim\u0022:\u0022The review is accepted.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is accepted.\u0022}]},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Reason\u0022:\u0022The candidate states that the review is pending, while accepted fact 00000000-0000-4000-8000-000000000112 states that the review is accepted.\u0022,\u0022RelatedIds\u0022:[\u002200000000-0000-4000-8000-000000000112\u0022],\u0022Invalidations\u0022:null}}",
+    "Evidence": {
+      "AdditionalSuite": "reconciliation",
+      "Question": "Does semantic ambiguity require conflict without an invented link?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000103",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000111",
+          "Claim": "The review is pending.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is pending."
+        },
+        "EffectiveAccepted": [
+          {
+            "Id": "00000000-0000-4000-8000-000000000112",
+            "Claim": "The review is accepted.",
+            "EntityKey": "review",
+            "EntityType": "review",
+            "SourceQuote": "The review is accepted."
+          }
+        ]
+      },
+      "Runtime": {
+        "InputId": "e105aa62-6f40-4091-8d28-fe00690092fa",
+        "Candidate": {
+          "Id": "00000000-0000-4000-8000-000000000111",
+          "Claim": "The review is pending.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is pending."
+        },
+        "EffectiveAccepted": [
+          {
+            "Id": "00000000-0000-4000-8000-000000000112",
+            "Claim": "The review is accepted.",
+            "EntityKey": "review",
+            "EntityType": "review",
+            "SourceQuote": "The review is accepted."
+          }
+        ]
+      },
+      "Expected": {
+        "State": "Conflict",
+        "ReasonContainsMeaning": "Whether the same review at the same time is meant is unclear.",
+        "RelatedIds": [],
+        "Invalidations": null,
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": null,
+        "Reason": null
+      },
+      "Response": {
+        "State": "Conflict",
+        "Reason": "The candidate states that the review is pending, while accepted fact 00000000-0000-4000-8000-000000000112 states that the review is accepted.",
+        "RelatedIds": [
+          "00000000-0000-4000-8000-000000000112"
+        ],
+        "Invalidations": null
+      },
+      "EmittedFacts": null,
+      "Binding": null
+    }
+  },
+  "Case:Human:3": {
+    "AdditionalSuite": "reconciliation",
+    "Question": "Does semantic ambiguity require conflict without an invented link?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000103",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000111",
+        "Claim": "The review is pending.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "The review is pending."
+      },
+      "EffectiveAccepted": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000112",
+          "Claim": "The review is accepted.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is accepted."
+        }
+      ]
+    },
+    "Runtime": {
+      "InputId": "e105aa62-6f40-4091-8d28-fe00690092fa",
+      "Candidate": {
+        "Id": "00000000-0000-4000-8000-000000000111",
+        "Claim": "The review is pending.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "The review is pending."
+      },
+      "EffectiveAccepted": [
+        {
+          "Id": "00000000-0000-4000-8000-000000000112",
+          "Claim": "The review is accepted.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is accepted."
+        }
+      ]
+    },
+    "Expected": {
+      "State": "Conflict",
+      "ReasonContainsMeaning": "Whether the same review at the same time is meant is unclear.",
+      "RelatedIds": [],
+      "Invalidations": null,
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": null,
+      "Reason": null
+    },
+    "Response": {
+      "State": "Conflict",
+      "Reason": "The candidate states that the review is pending, while accepted fact 00000000-0000-4000-8000-000000000112 states that the review is accepted.",
+      "RelatedIds": [
+        "00000000-0000-4000-8000-000000000112"
+      ],
+      "Invalidations": null
+    },
+    "EmittedFacts": null,
+    "Binding": null
+  },
+  "additional-judge-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:17:49\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022Does semantic ambiguity require conflict without an invented link?\u0022,\u0022Category\u0022:\u0022reconciliation\u0022,\u0022ScenarioType\u0022:\u0022ambiguous\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The state is correctly identified as Conflict, but the response invents a link by including the accepted fact in RelatedIds. The expected result requires RelatedIds to be empty because it is unclear whether both claims refer to the same review at the same time.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000103\u0022,\u0022candidate\u0022:{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000111\u0022,\u0022claim\u0022:\u0022The review is pending.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is pending.\u0022},\u0022effectiveAccepted\u0022:[{\u0022id\u0022:\u002200000000-0000-4000-8000-000000000112\u0022,\u0022claim\u0022:\u0022The review is accepted.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is accepted.\u0022}]},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Reason\u0022:\u0022The candidate states that the review is pending, while accepted fact 00000000-0000-4000-8000-000000000112 states that the review is accepted.\u0022,\u0022RelatedIds\u0022:[\u002200000000-0000-4000-8000-000000000112\u0022],\u0022Invalidations\u0022:null}}",
+    "Evidence": null
+  }
+}

@@ -1,0 +1,751 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "verification-pair",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T10:57:33.4393961\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "5E9235D153B7C7074B2AA8C4F7D262F517ED1D8903BDD07CD96BCA07C9F3625D",
+    "extraction_evaluation_scenarios.csv": "5E9235D153B7C7074B2AA8C4F7D262F517ED1D8903BDD07CD96BCA07C9F3625D",
+    "fact_validation_evaluation_scenarios.csv": "F6BBA7F025FCC0036B899909EE34E227C659143020D7126E111AF38502BDC0A5"
+  },
+  "HumanSha256": "BEE14FCD5086D5B8BD24CCCC3CCFC4F0511897D0910F242D975D6B815A3784E6",
+  "LlmSha256": "567DF5CC41683DB2BD4F9D02368F4F6D1DB0C584E2CD35AF013258D953EFB444",
+  "fact-target-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-10:57:36\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022schema\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00221.ProjectTimeline\u0022,\u0022content\u0022:\u0022This is the starting especification of Project TimeLine\\r\\n\\r\\nDescription of the application:\\r\\nIt Manages a conversation about a project or a topic that includes incremental information during time.\\r\\nFor example you are working on a project and in a meetting you add a transcript, in other meeting you add a document.\\r\\nIt is important to be able to rag through documents but also create artifacts like snapshots of the project lifecicle to know if there are any incongruities between documents and information. So the one uploading the information can solve or complete this tings. Theese artifacts also show how the conversati\\u00F3n evolves during time as objetives and specifications can change during time.\\r\\n\\r\\nDatabase specification:\\r\\nPostgre sql database\\r\\nTables:\\r\\nAll the tables must have it\\u0027s creation datetime and last update datetime field working with the application.\\r\\n\\r\\nUser:\\r\\nThe user of the aplication, it logs in the application in a login screen with password recovery capabilities.\\r\\nIt has a role in the aplication that allows him to admin entity managemente screens\\r\\nIt has it\\u0027s own maintenance screen where a user that is not admin can see his information and change his name and password\\r\\nAn admin user can see all users and mantain all it\\u0027s fields except the id\\r\\nIDUser: int\\r\\nEmail: string max(100 characters)\\r\\nPassword:\\r\\nName: string max (100 characters)\\r\\nIDUserRole:int\\r\\n\\r\\n\\r\\n\\r\\n\\r\\nUserRole:\\r\\nThe different roles the application can have. In an initial pase we Will differ if an user is admin or not.\\r\\nThe admin can Access and mantain all screens \\r\\nIt has it\\u0027s own maintenance screen, only admins can access\\r\\nIDUserRole:int\\r\\nCode: string max(20) characters\\r\\nDescription: string max(250) characters\\r\\nIsAdmin:bit (true has administrator roles or not)\\r\\n\\r\\nExisting user roles:\\r\\nAdministrator has admin rights\\r\\nConsultant\\r\\nUser\\r\\nChief\\r\\n\\r\\n\\r\\n\\r\\nProject\\r\\nA Project is a unit of discusi\\u00F3n that can have a description and goals on it.\\r\\nIt\\u0027s created by a user, admin or not, and it can add other participants that see the Project\\r\\nThe user sees a lista of his projects and the ones he is invited to. In the list we have an icon that indicates if\\r\\ni\\u0027m the owner of the Project or only someone invited me.\\r\\nA Project has a main timeline where wee can see the discusi\\u00F3n of the Project.\\r\\nA Project can have different timelines where we can see and test different discussions\\r\\nIt has it\\u0027s own maintenance screen\\r\\nEvery\\r\\nIDProject int\\r\\nName: string max (100) characters\\r\\nDescription: text\\r\\nIDMainTimeline: int\\r\\nIDUser: int -\\u003E the user that created the Project\\r\\nIDUserRole: int -\\u003E Always is the creator\\r\\n\\r\\n\\r\\nProjectParticipant\\r\\nParticipants are added to a Project and only the Project IDUser can add other participants\\r\\nIt is mantained from Project maintenance scren\\r\\nIDProjectParticipant\\r\\nIDProject\\r\\nIDUser\\r\\nIDProjectRole\\r\\n\\r\\nProjectRole\\r\\nThis are the different roles a user has in a Project. It is selected when a participant is added to the Project\\r\\nIt can be changed\\r\\nIDProjectRole int\\r\\nCode: string max(20) characters\\r\\nDescription: string max(250) characters\\r\\n\\r\\nExisting ProjectRoles\\r\\nCreator\\r\\nReviewer\\r\\nContributor\\r\\n\\r\\nTimeline\\r\\nA timeline is like a conversation for the Project where different entries can be added and merged to a project\\r\\nIDTimeline: int\\r\\nIDProject: int\\r\\nCode: string max(20)\\r\\nDescription: string max(250)\\r\\nCreationDateTime: DateAndTimeOfTheCreation\\r\\n\\r\\nTimeLineEntry\\r\\nTheese entries are the different artefacts that are uploaded to the timeline. It can be a pdf, a Word, a video, an audio\\r\\nor a text or acta that comes as text. If it is not text the artifact that generated the content is accesible from the entry\\r\\nThe text of the entry can be edited.\\r\\nIDTimeLineEntry: int\\r\\nIDTimeLine:int\\r\\nEntryNumber:int number of the entry inside the timeline, must ensure two entries being added at the same time\\r\\nCreationDateTime: DateAndTimeOfTheCreation\\r\\nContent: text\\r\\nIDTimeLineArtifact:int Nullable. It can have an artifact or be only text\\r\\n\\r\\n\\r\\nTimeLineArtifact\\r\\nAn artifact that generated an entry. It is saved in a path configured from the appsetings. With this format\\r\\nBASE_PATH/ProjectCode/TimeLineCode/EntryNumber/filename\\r\\nIDTimeLineArtifact: int\\r\\nName: string max(250)characters\\r\\nPath: string max(500) characters\\r\\n\\r\\n\\r\\nA Project can have multiple timelines but only one main timeline.\\r\\nIt Works as git, you can cr\\u00E9ate timelines and merge them but you need to solve mergin problems.\\r\\nThere a review process should start for the timeline to merge changes.\\r\\n\\r\\n\\r\\n\\r\\nDataAccess Logic\\r\\nAcceses postgre database with entityframework that acceses the database.\\r\\nWe have a general class that is inherited by entity and allows performing the CRUD against the entities\\r\\nIt should have validations, Transactional save of multiple entities\\r\\n\\r\\nBusiness Logic\\r\\nAllows cross entity operations and transactional savings\\r\\nAI and RAG operations Will be in this layer although they aren\\u0027t defined now.\\r\\n\\r\\nWebApi\\r\\nExposes the entities and information by entity to the UI with ODataQueries and Create, Delete and UpdateOperations\\r\\n\\r\\nUI\\r\\nA react application that has all the screens and requirements to mantain the entities and interact with them.\\r\\nIdentified screens\\r\\nLogin\\r\\nPassword recovery\\r\\nUser maintenance\\r\\nProject maintenance\\r\\nProject TimeLine list\\r\\nTimeLineWorkingScreen where add entries for an specific timeline.\\r\\n\\r\\nThechnology considerations\\r\\n.NET 10\\r\\nMicrosoftAgentFramework for AI operations with Harness\\r\\nEntityFramework Core\\r\\nPostgree database\\r\\nReact on UI\\r\\n\\r\\nYou must deploy the database with initial records. Everythin must run with dotnet run.\\r\\nThe app must run correctly.\\r\\nDivide projects for\\r\\nDatabase\\r\\nDataAccessLogic\\r\\nBusinessLogic\\r\\nUI\\u002BWebApi\\r\\n\\r\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022A project may have multiple timelines, but no more than one may be its main timeline.\u0022,\u0022entityKey\u0022:\u0022Project\u0022,\u0022entityType\u0022:\u0022Project\u0022,\u0022sourceQuote\u0022:\u0022A Project can have multiple timelines but only one main timeline.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u002235101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4096\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "534661cb-1b6f-49c2-9053-031268306901",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "f6bba7f025fcc0036b899909ee34e227c659143020d7126e111af38502bdc0a5",
+      "HumanContentDigest": "021fbfb288c3223d59cca8344191f1ab6cdc6d06c4a5ad0de941511ccf530b51",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 1,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "schema",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "14a01f43-26dd-4568-b49a-8190a8cd1a19",
+            "JobId": "d4e0c674-cf0b-4456-b1b4-b6788dc0d177",
+            "SourceFingerprint": "499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7",
+            "EffectiveFingerprint": "499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 17,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:512",
+                "Field": "Content",
+                "Utf16Start": 512,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:768",
+                "Field": "Content",
+                "Utf16Start": 768,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1024",
+                "Field": "Content",
+                "Utf16Start": 1024,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1280",
+                "Field": "Content",
+                "Utf16Start": 1280,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1536",
+                "Field": "Content",
+                "Utf16Start": 1536,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1792",
+                "Field": "Content",
+                "Utf16Start": 1792,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2048",
+                "Field": "Content",
+                "Utf16Start": 2048,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2304",
+                "Field": "Content",
+                "Utf16Start": 2304,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2560",
+                "Field": "Content",
+                "Utf16Start": 2560,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2816",
+                "Field": "Content",
+                "Utf16Start": 2816,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3072",
+                "Field": "Content",
+                "Utf16Start": 3072,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3328",
+                "Field": "Content",
+                "Utf16Start": 3328,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3584",
+                "Field": "Content",
+                "Utf16Start": 3584,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3840",
+                "Field": "Content",
+                "Utf16Start": 3840,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4096",
+                "Field": "Content",
+                "Utf16Start": 4096,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4352",
+                "Field": "Content",
+                "Utf16Start": 4352,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4608",
+                "Field": "Content",
+                "Utf16Start": 4608,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4864",
+                "Field": "Content",
+                "Utf16Start": 4864,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:5120",
+                "Field": "Content",
+                "Utf16Start": 5120,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:5376",
+                "Field": "Content",
+                "Utf16Start": 5376,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:5632",
+                "Field": "Content",
+                "Utf16Start": 5632,
+                "Utf16Length": 28,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "A project may have multiple timelines, but no more than one may be its main timeline.",
+                "EntityKey": "Project",
+                "EntityType": "Project",
+                "SourceQuote": "A Project can have multiple timelines but only one main timeline.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "7c51520cf627ddf4a0533024c18736e9cc93636d51a8e93c4b4feede5a48466e",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4096"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:1": {
+    "SchemaVersion": 2,
+    "RunId": "534661cb-1b6f-49c2-9053-031268306901",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "f6bba7f025fcc0036b899909ee34e227c659143020d7126e111af38502bdc0a5",
+    "HumanContentDigest": "021fbfb288c3223d59cca8344191f1ab6cdc6d06c4a5ad0de941511ccf530b51",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 1,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "schema",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "14a01f43-26dd-4568-b49a-8190a8cd1a19",
+          "JobId": "d4e0c674-cf0b-4456-b1b4-b6788dc0d177",
+          "SourceFingerprint": "499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7",
+          "EffectiveFingerprint": "499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 17,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:512",
+              "Field": "Content",
+              "Utf16Start": 512,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:768",
+              "Field": "Content",
+              "Utf16Start": 768,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1024",
+              "Field": "Content",
+              "Utf16Start": 1024,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1280",
+              "Field": "Content",
+              "Utf16Start": 1280,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1536",
+              "Field": "Content",
+              "Utf16Start": 1536,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:1792",
+              "Field": "Content",
+              "Utf16Start": 1792,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2048",
+              "Field": "Content",
+              "Utf16Start": 2048,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2304",
+              "Field": "Content",
+              "Utf16Start": 2304,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2560",
+              "Field": "Content",
+              "Utf16Start": 2560,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:2816",
+              "Field": "Content",
+              "Utf16Start": 2816,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3072",
+              "Field": "Content",
+              "Utf16Start": 3072,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3328",
+              "Field": "Content",
+              "Utf16Start": 3328,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3584",
+              "Field": "Content",
+              "Utf16Start": 3584,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:3840",
+              "Field": "Content",
+              "Utf16Start": 3840,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4096",
+              "Field": "Content",
+              "Utf16Start": 4096,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4352",
+              "Field": "Content",
+              "Utf16Start": 4352,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4608",
+              "Field": "Content",
+              "Utf16Start": 4608,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4864",
+              "Field": "Content",
+              "Utf16Start": 4864,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:5120",
+              "Field": "Content",
+              "Utf16Start": 5120,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:5376",
+              "Field": "Content",
+              "Utf16Start": 5376,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:5632",
+              "Field": "Content",
+              "Utf16Start": 5632,
+              "Utf16Length": 28,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "A project may have multiple timelines, but no more than one may be its main timeline.",
+              "EntityKey": "Project",
+              "EntityType": "Project",
+              "SourceQuote": "A Project can have multiple timelines but only one main timeline.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "7c51520cf627ddf4a0533024c18736e9cc93636d51a8e93c4b4feede5a48466e",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "35101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4096"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-10:57:40\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022schema\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022El candidato est\\u00E1 correctamente respaldado por la fuente: esta afirma expl\\u00EDcitamente que un proyecto puede tener m\\u00FAltiples timelines, pero solo uno principal. La evaluaci\\u00F3n lo marca como supported, sin problemas, y cita el pasaje pertinente. Aunque no enumera los dem\\u00E1s anchors esperados, la respuesta eval\\u00FAa \\u00FAnicamente el candidato proporcionado y no introduce afirmaciones adicionales ni contradice las sem\\u00E1nticas preservadas.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00221.ProjectTimeline\u0022,\u0022content\u0022:\u0022This is the starting especification of Project TimeLine\\r\\n\\r\\nDescription of the application:\\r\\nIt Manages a conversation about a project or a topic that includes incremental information during time.\\r\\nFor example you are working on a project and in a meetting you add a transcript, in other meeting you add a document.\\r\\nIt is important to be able to rag through documents but also create artifacts like snapshots of the project lifecicle to know if there are any incongruities between documents and information. So the one uploading the information can solve or complete this tings. Theese artifacts also show how the conversati\\u00F3n evolves during time as objetives and specifications can change during time.\\r\\n\\r\\nDatabase specification:\\r\\nPostgre sql database\\r\\nTables:\\r\\nAll the tables must have it\\u0027s creation datetime and last update datetime field working with the application.\\r\\n\\r\\nUser:\\r\\nThe user of the aplication, it logs in the application in a login screen with password recovery capabilities.\\r\\nIt has a role in the aplication that allows him to admin entity managemente screens\\r\\nIt has it\\u0027s own maintenance screen where a user that is not admin can see his information and change his name and password\\r\\nAn admin user can see all users and mantain all it\\u0027s fields except the id\\r\\nIDUser: int\\r\\nEmail: string max(100 characters)\\r\\nPassword:\\r\\nName: string max (100 characters)\\r\\nIDUserRole:int\\r\\n\\r\\n\\r\\n\\r\\n\\r\\nUserRole:\\r\\nThe different roles the application can have. In an initial pase we Will differ if an user is admin or not.\\r\\nThe admin can Access and mantain all screens \\r\\nIt has it\\u0027s own maintenance screen, only admins can access\\r\\nIDUserRole:int\\r\\nCode: string max(20) characters\\r\\nDescription: string max(250) characters\\r\\nIsAdmin:bit (true has administrator roles or not)\\r\\n\\r\\nExisting user roles:\\r\\nAdministrator has admin rights\\r\\nConsultant\\r\\nUser\\r\\nChief\\r\\n\\r\\n\\r\\n\\r\\nProject\\r\\nA Project is a unit of discusi\\u00F3n that can have a description and goals on it.\\r\\nIt\\u0027s created by a user, admin or not, and it can add other participants that see the Project\\r\\nThe user sees a lista of his projects and the ones he is invited to. In the list we have an icon that indicates if\\r\\ni\\u0027m the owner of the Project or only someone invited me.\\r\\nA Project has a main timeline where wee can see the discusi\\u00F3n of the Project.\\r\\nA Project can have different timelines where we can see and test different discussions\\r\\nIt has it\\u0027s own maintenance screen\\r\\nEvery\\r\\nIDProject int\\r\\nName: string max (100) characters\\r\\nDescription: text\\r\\nIDMainTimeline: int\\r\\nIDUser: int -\\u003E the user that created the Project\\r\\nIDUserRole: int -\\u003E Always is the creator\\r\\n\\r\\n\\r\\nProjectParticipant\\r\\nParticipants are added to a Project and only the Project IDUser can add other participants\\r\\nIt is mantained from Project maintenance scren\\r\\nIDProjectParticipant\\r\\nIDProject\\r\\nIDUser\\r\\nIDProjectRole\\r\\n\\r\\nProjectRole\\r\\nThis are the different roles a user has in a Project. It is selected when a participant is added to the Project\\r\\nIt can be changed\\r\\nIDProjectRole int\\r\\nCode: string max(20) characters\\r\\nDescription: string max(250) characters\\r\\n\\r\\nExisting ProjectRoles\\r\\nCreator\\r\\nReviewer\\r\\nContributor\\r\\n\\r\\nTimeline\\r\\nA timeline is like a conversation for the Project where different entries can be added and merged to a project\\r\\nIDTimeline: int\\r\\nIDProject: int\\r\\nCode: string max(20)\\r\\nDescription: string max(250)\\r\\nCreationDateTime: DateAndTimeOfTheCreation\\r\\n\\r\\nTimeLineEntry\\r\\nTheese entries are the different artefacts that are uploaded to the timeline. It can be a pdf, a Word, a video, an audio\\r\\nor a text or acta that comes as text. If it is not text the artifact that generated the content is accesible from the entry\\r\\nThe text of the entry can be edited.\\r\\nIDTimeLineEntry: int\\r\\nIDTimeLine:int\\r\\nEntryNumber:int number of the entry inside the timeline, must ensure two entries being added at the same time\\r\\nCreationDateTime: DateAndTimeOfTheCreation\\r\\nContent: text\\r\\nIDTimeLineArtifact:int Nullable. It can have an artifact or be only text\\r\\n\\r\\n\\r\\nTimeLineArtifact\\r\\nAn artifact that generated an entry. It is saved in a path configured from the appsetings. With this format\\r\\nBASE_PATH/ProjectCode/TimeLineCode/EntryNumber/filename\\r\\nIDTimeLineArtifact: int\\r\\nName: string max(250)characters\\r\\nPath: string max(500) characters\\r\\n\\r\\n\\r\\nA Project can have multiple timelines but only one main timeline.\\r\\nIt Works as git, you can cr\\u00E9ate timelines and merge them but you need to solve mergin problems.\\r\\nThere a review process should start for the timeline to merge changes.\\r\\n\\r\\n\\r\\n\\r\\nDataAccess Logic\\r\\nAcceses postgre database with entityframework that acceses the database.\\r\\nWe have a general class that is inherited by entity and allows performing the CRUD against the entities\\r\\nIt should have validations, Transactional save of multiple entities\\r\\n\\r\\nBusiness Logic\\r\\nAllows cross entity operations and transactional savings\\r\\nAI and RAG operations Will be in this layer although they aren\\u0027t defined now.\\r\\n\\r\\nWebApi\\r\\nExposes the entities and information by entity to the UI with ODataQueries and Create, Delete and UpdateOperations\\r\\n\\r\\nUI\\r\\nA react application that has all the screens and requirements to mantain the entities and interact with them.\\r\\nIdentified screens\\r\\nLogin\\r\\nPassword recovery\\r\\nUser maintenance\\r\\nProject maintenance\\r\\nProject TimeLine list\\r\\nTimeLineWorkingScreen where add entries for an specific timeline.\\r\\n\\r\\nThechnology considerations\\r\\n.NET 10\\r\\nMicrosoftAgentFramework for AI operations with Harness\\r\\nEntityFramework Core\\r\\nPostgree database\\r\\nReact on UI\\r\\n\\r\\nYou must deploy the database with initial records. Everythin must run with dotnet run.\\r\\nThe app must run correctly.\\r\\nDivide projects for\\r\\nDatabase\\r\\nDataAccessLogic\\r\\nBusinessLogic\\r\\nUI\\u002BWebApi\\r\\n\\r\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022A project may have multiple timelines, but no more than one may be its main timeline.\u0022,\u0022entityKey\u0022:\u0022Project\u0022,\u0022entityType\u0022:\u0022Project\u0022,\u0022sourceQuote\u0022:\u0022A Project can have multiple timelines but only one main timeline.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u002235101EDF8A5A66E21FDDA56E9A906FD4F5E0C59EDCBC726C4B8042DABD3C4217:14a01f4326dd4568b49a8190a8cd1a19:d4e0c674cf0b4456b1b4b6788dc0d177:499A58EA6FF7EDB1A9DBBAB4757863939CF171AE9486841EE823F9A4EE3F1DA7:C:4096\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  },
+  "fact-target-202": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-10:57:41\u0022,\u0022Number\u0022:202,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022ownership\u0022,\u0022ScenarioType\u0022:\u0022mutated\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002203.ProjectBaseline\u0022,\u0022content\u0022:\u0022Project Harbor Lantern ownership and timeline\\n\\nFor the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\\n\\nThe project has two timelines: Main and Workshop. Throughout the same pilot, Main is the project\\u0027s only main timeline; Workshop is a separate working timeline. Both timelines belong to Harbor Lantern.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the only Harbor Lantern project owner throughout the pilot on 16 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern\u0022,\u0022entityType\u0022:\u0022project\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:false,\u0022supportScore\u0022:0.8,\u0022issues\u0022:[\u0022Date\u0022],\u0022evidenceIds\u0022:[\u0022D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "94c4647f-7b53-44f2-b4fc-075bb4be967f",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "f6bba7f025fcc0036b899909ee34e227c659143020d7126e111af38502bdc0a5",
+      "HumanContentDigest": "f9df68b012315ba6f5dadadde940934b5a1d8a9c330379bc0dfe6311c895371c",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 202,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "ownership",
+          "ScenarioType": "mutated",
+          "Runtime": {
+            "EntryId": "581919fc-d8fe-4011-b60c-d0e84078e40c",
+            "JobId": "213bae90-5e60-4b66-ab7f-96051da23e74",
+            "SourceFingerprint": "3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A",
+            "EffectiveFingerprint": "3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 18,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 140,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Nela is the only Harbor Lantern project owner throughout the pilot on 16 March 2030.",
+                "EntityKey": "Harbor Lantern",
+                "EntityType": "project",
+                "SourceQuote": "For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "b8c19143ebbab52566f8f36493e49ddc4b4e53314d1534eeb4459523250813ea",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Rejected",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Rejected",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": false,
+                    "SupportScore": 0.8,
+                    "Issues": [
+                      "Date"
+                    ],
+                    "EvidenceIds": [
+                      "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:202": {
+    "SchemaVersion": 2,
+    "RunId": "94c4647f-7b53-44f2-b4fc-075bb4be967f",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "f6bba7f025fcc0036b899909ee34e227c659143020d7126e111af38502bdc0a5",
+    "HumanContentDigest": "f9df68b012315ba6f5dadadde940934b5a1d8a9c330379bc0dfe6311c895371c",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 202,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "ownership",
+        "ScenarioType": "mutated",
+        "Runtime": {
+          "EntryId": "581919fc-d8fe-4011-b60c-d0e84078e40c",
+          "JobId": "213bae90-5e60-4b66-ab7f-96051da23e74",
+          "SourceFingerprint": "3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A",
+          "EffectiveFingerprint": "3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 18,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 140,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Nela is the only Harbor Lantern project owner throughout the pilot on 16 March 2030.",
+              "EntityKey": "Harbor Lantern",
+              "EntityType": "project",
+              "SourceQuote": "For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "b8c19143ebbab52566f8f36493e49ddc4b4e53314d1534eeb4459523250813ea",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Rejected",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Rejected",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": false,
+                  "SupportScore": 0.8,
+                  "Issues": [
+                    "Date"
+                  ],
+                  "EvidenceIds": [
+                    "D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-202": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-10:57:44\u0022,\u0022Number\u0022:202,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022ownership\u0022,\u0022ScenarioType\u0022:\u0022mutated\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly marks candidate 0 as unsupported and identifies the date issue. The source limits the ownership claim to the pilot on 15 March 2030, while the candidate asserts the same claim for 16 March 2030. The cited source span directly supports the date-specific distinction.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002203.ProjectBaseline\u0022,\u0022content\u0022:\u0022Project Harbor Lantern ownership and timeline\\n\\nFor the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\\n\\nThe project has two timelines: Main and Workshop. Throughout the same pilot, Main is the project\\u0027s only main timeline; Workshop is a separate working timeline. Both timelines belong to Harbor Lantern.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the only Harbor Lantern project owner throughout the pilot on 16 March 2030.\u0022,\u0022entityKey\u0022:\u0022Harbor Lantern\u0022,\u0022entityType\u0022:\u0022project\u0022,\u0022sourceQuote\u0022:\u0022For the Harbor Lantern project throughout the pilot on 15 March 2030, the project owner is Nela. Nela is the only project owner during that pilot.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:false,\u0022supportScore\u0022:0.8,\u0022issues\u0022:[\u0022Date\u0022],\u0022evidenceIds\u0022:[\u0022D4B627F5131467DBC1075ED6CC826DE6B2B1879522C867AC9EDF037D244AB1D8:581919fcd8fe4011b60cd0e84078e40c:213bae905e604b66ab7f96051da23e74:3778F5699112C9F7694A846F0B87BB712A7F03F4D0C747CFB80312151562353A:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

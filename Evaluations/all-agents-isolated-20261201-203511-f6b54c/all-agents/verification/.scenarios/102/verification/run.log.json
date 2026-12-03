@@ -1,0 +1,234 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "5DA231A015A66CCADC9B4DA929B4A1C10A7850AADA0DE517C0A2D616212F94F6",
+  "LlmSha256": "876FBB5A3642E5E31E970E53FAB1CCE47F102A4C6D0F4AAAA511ACFC0823F252",
+  "fact-target-102": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:29\u0022,\u0022Number\u0022:102,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022permissions\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002202.AccessAlternative\u0022,\u0022content\u0022:\u0022Project Harbor Lantern pilot access notes\\n\\nThese notes apply to the Harbor Lantern project, its Main timeline, and its active participants throughout the pilot on 15 March 2030.\\n\\nMira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira can create an entry on the Main timeline during the pilot, even when the project owner is present.\\n\\nThe project owner maintains the participant list and records role assignments. The participant list is visible to project administrators.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Mira can create an entry on Harbor Lantern Main during the pilot on 15 March 2030, even when the project owner is present.\u0022,\u0022entityKey\u0022:\u0022Mira\u0022,\u0022entityType\u0022:\u0022Reviewer\u0022,\u0022sourceQuote\u0022:\u0022Mira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira can create an entry on the Main timeline during the pilot, even when the project owner is present.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00223E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:0\u0022,\u00223E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "75e487f4-a303-40f7-98f5-8db5cab7fc3c",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "716a28d82f1ab9211385551c213bb44abcc9f862a864624a528d82441f1bf21b",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 102,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "permissions",
+          "ScenarioType": "alternative-positive",
+          "Runtime": {
+            "EntryId": "194a3c53-e771-4fd8-810b-d3b2b574f0a8",
+            "JobId": "970a1a7d-cf12-4726-bc30-ca7d601186da",
+            "SourceFingerprint": "5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392",
+            "EffectiveFingerprint": "5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 20,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:512",
+                "Field": "Content",
+                "Utf16Start": 512,
+                "Utf16Length": 30,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Mira can create an entry on Harbor Lantern Main during the pilot on 15 March 2030, even when the project owner is present.",
+                "EntityKey": "Mira",
+                "EntityType": "Reviewer",
+                "SourceQuote": "Mira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira can create an entry on the Main timeline during the pilot, even when the project owner is present.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "9baf18a33f6d4d09a1cb1b08330ada1495b1fb244bf8487580b9d5557d97fe51",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:0",
+                      "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:256"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:102": {
+    "SchemaVersion": 2,
+    "RunId": "75e487f4-a303-40f7-98f5-8db5cab7fc3c",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "716a28d82f1ab9211385551c213bb44abcc9f862a864624a528d82441f1bf21b",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 102,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "permissions",
+        "ScenarioType": "alternative-positive",
+        "Runtime": {
+          "EntryId": "194a3c53-e771-4fd8-810b-d3b2b574f0a8",
+          "JobId": "970a1a7d-cf12-4726-bc30-ca7d601186da",
+          "SourceFingerprint": "5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392",
+          "EffectiveFingerprint": "5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 20,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:512",
+              "Field": "Content",
+              "Utf16Start": 512,
+              "Utf16Length": 30,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Mira can create an entry on Harbor Lantern Main during the pilot on 15 March 2030, even when the project owner is present.",
+              "EntityKey": "Mira",
+              "EntityType": "Reviewer",
+              "SourceQuote": "Mira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira can create an entry on the Main timeline during the pilot, even when the project owner is present.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "9baf18a33f6d4d09a1cb1b08330ada1495b1fb244bf8487580b9d5557d97fe51",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:0",
+                    "3E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:256"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-102": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:31\u0022,\u0022Number\u0022:102,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022permissions\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La evaluaci\\u00F3n marca correctamente al candidato como respaldado \\u00EDntegramente. La afirmaci\\u00F3n sobre que Mira puede crear una entrada en la l\\u00EDnea Main de Harbor Lantern durante el piloto del 15 de marzo de 2030, incluso con el propietario presente, est\\u00E1 expl\\u00EDcitamente sustentada por la fuente. No introduce problemas ni contradice la negaci\\u00F3n prohibida.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002202.AccessAlternative\u0022,\u0022content\u0022:\u0022Project Harbor Lantern pilot access notes\\n\\nThese notes apply to the Harbor Lantern project, its Main timeline, and its active participants throughout the pilot on 15 March 2030.\\n\\nMira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira can create an entry on the Main timeline during the pilot, even when the project owner is present.\\n\\nThe project owner maintains the participant list and records role assignments. The participant list is visible to project administrators.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Mira can create an entry on Harbor Lantern Main during the pilot on 15 March 2030, even when the project owner is present.\u0022,\u0022entityKey\u0022:\u0022Mira\u0022,\u0022entityType\u0022:\u0022Reviewer\u0022,\u0022sourceQuote\u0022:\u0022Mira is an active participant with the Reviewer project role. Mira can read entries and snapshots on the Main timeline. Mira can create an entry on the Main timeline during the pilot, even when the project owner is present.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00223E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:0\u0022,\u00223E893EEC0C14C74472B506C08C39E8E53D9143DC9ACA72F6E826A3E40E7DB94A:194a3c53e7714fd8810bd3b2b574f0a8:970a1a7dcf124726bc30ca7d601186da:5A398B72391F593141E365C40BBAB755985C06B741E1234EA2EC7789346B5392:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

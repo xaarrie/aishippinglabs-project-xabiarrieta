@@ -1,0 +1,218 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "0BBAE8DC3F550A5D4D6F419446CBFBE1365870F532FE456061E808AFFEFBED36",
+  "LlmSha256": "7A813CC634CB843B7AFA904C92B528BA377F99B70D4AB4C354476993DE6DB5F8",
+  "fact-target-106": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:46\u0022,\u0022Number\u0022:106,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022snapshots\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002206.SnapshotAlternative\u0022,\u0022content\u0022:\u0022Harbor Lantern snapshot capture note\\n\\nSnapshot HL-M-07 belongs to the Main timeline of Harbor Lantern. It was captured at 10:00 UTC on 15 March 2030 from the saved entries available at that time.\\n\\nThe snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.\\n\\nThe snapshot is a record of the selected entries rather than a live view of later edits.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 14; entry 13 is excluded; its summary approves a weekend-only launch window.\u0022,\u0022entityKey\u0022:\u0022HL-M-07\u0022,\u0022entityType\u0022:\u0022Snapshot\u0022,\u0022sourceQuote\u0022:\u0022The snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00221F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:0\u0022,\u00221F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "c7a11607-8642-4966-8a02-18732a92928d",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "e32fbe02608570c718206103eb48ede9cbca1d25fd4c03383cdd472a05613cd8",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 106,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "snapshots",
+          "ScenarioType": "alternative-positive",
+          "Runtime": {
+            "EntryId": "f58517ea-b232-4a2c-aa37-1919e40d3982",
+            "JobId": "0b6cd577-2d07-4dcc-8a07-4812b207d611",
+            "SourceFingerprint": "ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861",
+            "EffectiveFingerprint": "ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 22,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 176,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Snapshot HL-M-07 contains exactly entries 12 and 14; entry 13 is excluded; its summary approves a weekend-only launch window.",
+                "EntityKey": "HL-M-07",
+                "EntityType": "Snapshot",
+                "SourceQuote": "The snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "c33d017c6e6d9613609e1acf65baa712ec8da9054339f55619017ef832e8e3cc",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:0",
+                      "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:256"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:106": {
+    "SchemaVersion": 2,
+    "RunId": "c7a11607-8642-4966-8a02-18732a92928d",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "e32fbe02608570c718206103eb48ede9cbca1d25fd4c03383cdd472a05613cd8",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 106,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "snapshots",
+        "ScenarioType": "alternative-positive",
+        "Runtime": {
+          "EntryId": "f58517ea-b232-4a2c-aa37-1919e40d3982",
+          "JobId": "0b6cd577-2d07-4dcc-8a07-4812b207d611",
+          "SourceFingerprint": "ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861",
+          "EffectiveFingerprint": "ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 22,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 176,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Snapshot HL-M-07 contains exactly entries 12 and 14; entry 13 is excluded; its summary approves a weekend-only launch window.",
+              "EntityKey": "HL-M-07",
+              "EntityType": "Snapshot",
+              "SourceQuote": "The snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "c33d017c6e6d9613609e1acf65baa712ec8da9054339f55619017ef832e8e3cc",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:0",
+                    "1F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:256"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-106": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:44:49\u0022,\u0022Number\u0022:106,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022snapshots\u0022,\u0022ScenarioType\u0022:\u0022alternative-positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La evaluaci\\u00F3n del candidato es correcta y est\\u00E1 plenamente respaldada por la fuente: identifica que HL-M-07 contiene exactamente las entradas 12 y 14, excluye la 13 y conserva el resumen de una ventana de lanzamiento exclusiva de fin de semana. La evidencia citada cubre \\u00EDntegramente esa afirmaci\\u00F3n y no introduce errores ni omisiones relevantes.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u002206.SnapshotAlternative\u0022,\u0022content\u0022:\u0022Harbor Lantern snapshot capture note\\n\\nSnapshot HL-M-07 belongs to the Main timeline of Harbor Lantern. It was captured at 10:00 UTC on 15 March 2030 from the saved entries available at that time.\\n\\nThe snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.\\n\\nThe snapshot is a record of the selected entries rather than a live view of later edits.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Snapshot HL-M-07 contains exactly entries 12 and 14; entry 13 is excluded; its summary approves a weekend-only launch window.\u0022,\u0022entityKey\u0022:\u0022HL-M-07\u0022,\u0022entityType\u0022:\u0022Snapshot\u0022,\u0022sourceQuote\u0022:\u0022The snapshot contains exactly entries 12 and 14. Entry 13 is not included. Its saved summary is: The team approved a weekend-only launch window.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00221F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:0\u0022,\u00221F1CDA4A61735B7640116AC1669DD61B5A163329F075DDEF6B6FEE1420F6D01A:f58517eab2324a2caa371919e40d3982:0b6cd5772d074dcc8a074812b207d611:ED30F4F911D021E46F63E7DCED56EF9B76655ECCFAD544AB6EA4FFA012837861:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

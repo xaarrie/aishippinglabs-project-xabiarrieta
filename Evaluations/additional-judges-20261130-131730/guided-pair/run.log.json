@@ -1,0 +1,584 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "additional-judges-20261130-131730",
+  "Suite": "guided-pair",
+  "CreatedUtc": "2026-11-30T12:17:32.258046\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "7FFC47CB496EB35D159E91956A7DDAC59DEDA423230CEF13B59D1C394845E257",
+  "LlmSha256": "EA1EC5BC1AEE433163D196E9D18E99DD510CA47D6D53F0A87E458B2170095084",
+  "additional-target-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:34\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Can the two claims coexist?\u0022,\u0022Category\u0022:\u0022guided-pair\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000001\u0022,\u0022pair\u0022:{\u0022sourceView\u0022:{\u0022anchorId\u0022:\u002200000000-0000-4000-8000-000000000010\u0022,\u0022viewId\u0022:\u002200000000-0000-4000-8000-000000000011\u0022,\u0022version\u0022:1},\u0022left\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000013\u0022},\u0022right\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000014\u0022}},\u0022left\u0022:{\u0022claim\u0022:\u0022Reloading the fact review reads state.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022right\u0022:{\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}},\u0022Response\u0022:{\u0022State\u0022:\u0022Compatible\u0022,\u0022Rationale\u0022:\u0022The claims address different aspects of the same reload operation: it reads state and does not itself start generation. The quoted source explicitly supports both.\u0022}}",
+    "Evidence": {
+      "AdditionalSuite": "guided-pair",
+      "Question": "Can the two claims coexist?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000001",
+        "Pair": {
+          "SourceView": {
+            "AnchorId": "00000000-0000-4000-8000-000000000010",
+            "ViewId": "00000000-0000-4000-8000-000000000011",
+            "Version": 1
+          },
+          "Left": {
+            "SessionId": "00000000-0000-4000-8000-000000000012",
+            "Value": "00000000-0000-4000-8000-000000000013"
+          },
+          "Right": {
+            "SessionId": "00000000-0000-4000-8000-000000000012",
+            "Value": "00000000-0000-4000-8000-000000000014"
+          }
+        },
+        "Left": {
+          "Claim": "Reloading the fact review reads state.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        },
+        "Right": {
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        }
+      },
+      "Runtime": {
+        "InputId": "bd331c94-66ba-41d5-8951-89a7006c18d8",
+        "Pair": {
+          "SourceView": {
+            "AnchorId": "5d9a29a9-31c1-487c-ae27-3b3b3f294892",
+            "ViewId": "38cf564e-011f-4d67-844a-5413ceef8a45",
+            "Version": 1
+          },
+          "Left": {
+            "SessionId": "d84433b6-6155-47f4-9be2-b3073cf8236a",
+            "Value": "ced33399-90b2-4767-a151-a80d658b1e63"
+          },
+          "Right": {
+            "SessionId": "d84433b6-6155-47f4-9be2-b3073cf8236a",
+            "Value": "41aa7488-50fe-4bcf-bfc5-b254e2973048"
+          }
+        },
+        "Left": {
+          "Claim": "Reloading the fact review reads state.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        },
+        "Right": {
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        }
+      },
+      "Expected": {
+        "State": "Compatible",
+        "ReasonContainsMeaning": null,
+        "RelatedIds": null,
+        "Invalidations": null,
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": "Both statements can hold together.",
+        "Reason": null
+      },
+      "Response": {
+        "State": "Compatible",
+        "Rationale": "The claims address different aspects of the same reload operation: it reads state and does not itself start generation. The quoted source explicitly supports both."
+      },
+      "EmittedFacts": null,
+      "Binding": {
+        "AuthoredLeftId": "00000000-0000-4000-8000-000000000013",
+        "RuntimeLeftId": "ced33399-90b2-4767-a151-a80d658b1e63",
+        "AuthoredRightId": "00000000-0000-4000-8000-000000000014",
+        "RuntimeRightId": "41aa7488-50fe-4bcf-bfc5-b254e2973048"
+      }
+    }
+  },
+  "Case:Human:1": {
+    "AdditionalSuite": "guided-pair",
+    "Question": "Can the two claims coexist?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000001",
+      "Pair": {
+        "SourceView": {
+          "AnchorId": "00000000-0000-4000-8000-000000000010",
+          "ViewId": "00000000-0000-4000-8000-000000000011",
+          "Version": 1
+        },
+        "Left": {
+          "SessionId": "00000000-0000-4000-8000-000000000012",
+          "Value": "00000000-0000-4000-8000-000000000013"
+        },
+        "Right": {
+          "SessionId": "00000000-0000-4000-8000-000000000012",
+          "Value": "00000000-0000-4000-8000-000000000014"
+        }
+      },
+      "Left": {
+        "Claim": "Reloading the fact review reads state.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      },
+      "Right": {
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      }
+    },
+    "Runtime": {
+      "InputId": "bd331c94-66ba-41d5-8951-89a7006c18d8",
+      "Pair": {
+        "SourceView": {
+          "AnchorId": "5d9a29a9-31c1-487c-ae27-3b3b3f294892",
+          "ViewId": "38cf564e-011f-4d67-844a-5413ceef8a45",
+          "Version": 1
+        },
+        "Left": {
+          "SessionId": "d84433b6-6155-47f4-9be2-b3073cf8236a",
+          "Value": "ced33399-90b2-4767-a151-a80d658b1e63"
+        },
+        "Right": {
+          "SessionId": "d84433b6-6155-47f4-9be2-b3073cf8236a",
+          "Value": "41aa7488-50fe-4bcf-bfc5-b254e2973048"
+        }
+      },
+      "Left": {
+        "Claim": "Reloading the fact review reads state.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      },
+      "Right": {
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      }
+    },
+    "Expected": {
+      "State": "Compatible",
+      "ReasonContainsMeaning": null,
+      "RelatedIds": null,
+      "Invalidations": null,
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": "Both statements can hold together.",
+      "Reason": null
+    },
+    "Response": {
+      "State": "Compatible",
+      "Rationale": "The claims address different aspects of the same reload operation: it reads state and does not itself start generation. The quoted source explicitly supports both."
+    },
+    "EmittedFacts": null,
+    "Binding": {
+      "AuthoredLeftId": "00000000-0000-4000-8000-000000000013",
+      "RuntimeLeftId": "ced33399-90b2-4767-a151-a80d658b1e63",
+      "AuthoredRightId": "00000000-0000-4000-8000-000000000014",
+      "RuntimeRightId": "41aa7488-50fe-4bcf-bfc5-b254e2973048"
+    }
+  },
+  "additional-judge-1": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:36\u0022,\u0022Number\u0022:1,\u0022Question\u0022:\u0022Can the two claims coexist?\u0022,\u0022Category\u0022:\u0022guided-pair\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly marks the claims as compatible, and its rationale matches the source quote: reloading reads state while not itself starting generation. It also satisfies the expected rationale meaning that both statements can hold together.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000001\u0022,\u0022pair\u0022:{\u0022sourceView\u0022:{\u0022anchorId\u0022:\u002200000000-0000-4000-8000-000000000010\u0022,\u0022viewId\u0022:\u002200000000-0000-4000-8000-000000000011\u0022,\u0022version\u0022:1},\u0022left\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000013\u0022},\u0022right\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000014\u0022}},\u0022left\u0022:{\u0022claim\u0022:\u0022Reloading the fact review reads state.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022right\u0022:{\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}},\u0022Response\u0022:{\u0022State\u0022:\u0022Compatible\u0022,\u0022Rationale\u0022:\u0022The claims address different aspects of the same reload operation: it reads state and does not itself start generation. The quoted source explicitly supports both.\u0022}}",
+    "Evidence": null
+  },
+  "additional-target-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:40\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Can the two claims coexist?\u0022,\u0022Category\u0022:\u0022guided-pair\u0022,\u0022ScenarioType\u0022:\u0022negative\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000002\u0022,\u0022pair\u0022:{\u0022sourceView\u0022:{\u0022anchorId\u0022:\u002200000000-0000-4000-8000-000000000010\u0022,\u0022viewId\u0022:\u002200000000-0000-4000-8000-000000000011\u0022,\u0022version\u0022:1},\u0022left\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000013\u0022},\u0022right\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000014\u0022}},\u0022left\u0022:{\u0022claim\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022right\u0022:{\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Rationale\u0022:\u0022Both claims address reloading the same fact review and whether that action starts generation under the stated conditions. One says reloading starts generation, while the other explicitly says reloading does not itself start generation; they cannot both hold for that same action and scope.\u0022}}",
+    "Evidence": {
+      "AdditionalSuite": "guided-pair",
+      "Question": "Can the two claims coexist?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000002",
+        "Pair": {
+          "SourceView": {
+            "AnchorId": "00000000-0000-4000-8000-000000000010",
+            "ViewId": "00000000-0000-4000-8000-000000000011",
+            "Version": 1
+          },
+          "Left": {
+            "SessionId": "00000000-0000-4000-8000-000000000012",
+            "Value": "00000000-0000-4000-8000-000000000013"
+          },
+          "Right": {
+            "SessionId": "00000000-0000-4000-8000-000000000012",
+            "Value": "00000000-0000-4000-8000-000000000014"
+          }
+        },
+        "Left": {
+          "Claim": "Reloading the fact review starts generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the fact review starts generation.",
+          "SourceKind": "Entry"
+        },
+        "Right": {
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        }
+      },
+      "Runtime": {
+        "InputId": "38b45110-9b8c-40a0-ade6-999332446a26",
+        "Pair": {
+          "SourceView": {
+            "AnchorId": "bd663530-ae3a-41d7-a49e-ef053ac15de8",
+            "ViewId": "e1a585d2-9b80-4df1-a620-8c2718001712",
+            "Version": 1
+          },
+          "Left": {
+            "SessionId": "0545ba24-3632-4a97-9729-a2bcc0b54510",
+            "Value": "1d83d796-6e1f-48b2-b1b4-06ff8619e4a3"
+          },
+          "Right": {
+            "SessionId": "0545ba24-3632-4a97-9729-a2bcc0b54510",
+            "Value": "f7bac728-00d5-48fd-a471-1b4c76790b3f"
+          }
+        },
+        "Left": {
+          "Claim": "Reloading the fact review starts generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the fact review starts generation.",
+          "SourceKind": "Entry"
+        },
+        "Right": {
+          "Claim": "Reloading the fact review does not start generation.",
+          "EntityKey": "review",
+          "EntityType": "screen",
+          "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+          "SourceKind": "Entry"
+        }
+      },
+      "Expected": {
+        "State": "Conflict",
+        "ReasonContainsMeaning": null,
+        "RelatedIds": null,
+        "Invalidations": null,
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": "The same reload both starts and does not start generation.",
+        "Reason": null
+      },
+      "Response": {
+        "State": "Conflict",
+        "Rationale": "Both claims address reloading the same fact review and whether that action starts generation under the stated conditions. One says reloading starts generation, while the other explicitly says reloading does not itself start generation; they cannot both hold for that same action and scope."
+      },
+      "EmittedFacts": null,
+      "Binding": {
+        "AuthoredLeftId": "00000000-0000-4000-8000-000000000013",
+        "RuntimeLeftId": "1d83d796-6e1f-48b2-b1b4-06ff8619e4a3",
+        "AuthoredRightId": "00000000-0000-4000-8000-000000000014",
+        "RuntimeRightId": "f7bac728-00d5-48fd-a471-1b4c76790b3f"
+      }
+    }
+  },
+  "Case:Human:2": {
+    "AdditionalSuite": "guided-pair",
+    "Question": "Can the two claims coexist?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000002",
+      "Pair": {
+        "SourceView": {
+          "AnchorId": "00000000-0000-4000-8000-000000000010",
+          "ViewId": "00000000-0000-4000-8000-000000000011",
+          "Version": 1
+        },
+        "Left": {
+          "SessionId": "00000000-0000-4000-8000-000000000012",
+          "Value": "00000000-0000-4000-8000-000000000013"
+        },
+        "Right": {
+          "SessionId": "00000000-0000-4000-8000-000000000012",
+          "Value": "00000000-0000-4000-8000-000000000014"
+        }
+      },
+      "Left": {
+        "Claim": "Reloading the fact review starts generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the fact review starts generation.",
+        "SourceKind": "Entry"
+      },
+      "Right": {
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      }
+    },
+    "Runtime": {
+      "InputId": "38b45110-9b8c-40a0-ade6-999332446a26",
+      "Pair": {
+        "SourceView": {
+          "AnchorId": "bd663530-ae3a-41d7-a49e-ef053ac15de8",
+          "ViewId": "e1a585d2-9b80-4df1-a620-8c2718001712",
+          "Version": 1
+        },
+        "Left": {
+          "SessionId": "0545ba24-3632-4a97-9729-a2bcc0b54510",
+          "Value": "1d83d796-6e1f-48b2-b1b4-06ff8619e4a3"
+        },
+        "Right": {
+          "SessionId": "0545ba24-3632-4a97-9729-a2bcc0b54510",
+          "Value": "f7bac728-00d5-48fd-a471-1b4c76790b3f"
+        }
+      },
+      "Left": {
+        "Claim": "Reloading the fact review starts generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the fact review starts generation.",
+        "SourceKind": "Entry"
+      },
+      "Right": {
+        "Claim": "Reloading the fact review does not start generation.",
+        "EntityKey": "review",
+        "EntityType": "screen",
+        "SourceQuote": "Reloading the view reads state; it does not itself start generation.",
+        "SourceKind": "Entry"
+      }
+    },
+    "Expected": {
+      "State": "Conflict",
+      "ReasonContainsMeaning": null,
+      "RelatedIds": null,
+      "Invalidations": null,
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": "The same reload both starts and does not start generation.",
+      "Reason": null
+    },
+    "Response": {
+      "State": "Conflict",
+      "Rationale": "Both claims address reloading the same fact review and whether that action starts generation under the stated conditions. One says reloading starts generation, while the other explicitly says reloading does not itself start generation; they cannot both hold for that same action and scope."
+    },
+    "EmittedFacts": null,
+    "Binding": {
+      "AuthoredLeftId": "00000000-0000-4000-8000-000000000013",
+      "RuntimeLeftId": "1d83d796-6e1f-48b2-b1b4-06ff8619e4a3",
+      "AuthoredRightId": "00000000-0000-4000-8000-000000000014",
+      "RuntimeRightId": "f7bac728-00d5-48fd-a471-1b4c76790b3f"
+    }
+  },
+  "additional-judge-2": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:42\u0022,\u0022Number\u0022:2,\u0022Question\u0022:\u0022Can the two claims coexist?\u0022,\u0022Category\u0022:\u0022guided-pair\u0022,\u0022ScenarioType\u0022:\u0022negative\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly classifies the claims as a Conflict and explains that they concern the same reload action and scope, with directly opposing assertions about whether generation starts. This matches the expected rationale.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000002\u0022,\u0022pair\u0022:{\u0022sourceView\u0022:{\u0022anchorId\u0022:\u002200000000-0000-4000-8000-000000000010\u0022,\u0022viewId\u0022:\u002200000000-0000-4000-8000-000000000011\u0022,\u0022version\u0022:1},\u0022left\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000013\u0022},\u0022right\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000014\u0022}},\u0022left\u0022:{\u0022claim\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the fact review starts generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022right\u0022:{\u0022claim\u0022:\u0022Reloading the fact review does not start generation.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022screen\u0022,\u0022sourceQuote\u0022:\u0022Reloading the view reads state; it does not itself start generation.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Rationale\u0022:\u0022Both claims address reloading the same fact review and whether that action starts generation under the stated conditions. One says reloading starts generation, while the other explicitly says reloading does not itself start generation; they cannot both hold for that same action and scope.\u0022}}",
+    "Evidence": null
+  },
+  "additional-target-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:45\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022Is the scope sufficiently clear?\u0022,\u0022Category\u0022:\u0022guided-pair\u0022,\u0022ScenarioType\u0022:\u0022ambiguous\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000003\u0022,\u0022pair\u0022:{\u0022sourceView\u0022:{\u0022anchorId\u0022:\u002200000000-0000-4000-8000-000000000010\u0022,\u0022viewId\u0022:\u002200000000-0000-4000-8000-000000000011\u0022,\u0022version\u0022:1},\u0022left\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000013\u0022},\u0022right\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000014\u0022}},\u0022left\u0022:{\u0022claim\u0022:\u0022The review is accepted.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is accepted.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022right\u0022:{\u0022claim\u0022:\u0022The review is pending.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is pending.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Rationale\u0022:\u0022For the same entity, \\u0022The review is accepted.\\u0022 and \\u0022The review is pending.\\u0022 assert incompatible statuses under the supplied scope and conditions.\u0022}}",
+    "Evidence": {
+      "AdditionalSuite": "guided-pair",
+      "Question": "Is the scope sufficiently clear?",
+      "Authored": {
+        "InputId": "00000000-0000-4000-8000-000000000003",
+        "Pair": {
+          "SourceView": {
+            "AnchorId": "00000000-0000-4000-8000-000000000010",
+            "ViewId": "00000000-0000-4000-8000-000000000011",
+            "Version": 1
+          },
+          "Left": {
+            "SessionId": "00000000-0000-4000-8000-000000000012",
+            "Value": "00000000-0000-4000-8000-000000000013"
+          },
+          "Right": {
+            "SessionId": "00000000-0000-4000-8000-000000000012",
+            "Value": "00000000-0000-4000-8000-000000000014"
+          }
+        },
+        "Left": {
+          "Claim": "The review is accepted.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is accepted.",
+          "SourceKind": "Entry"
+        },
+        "Right": {
+          "Claim": "The review is pending.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is pending.",
+          "SourceKind": "Entry"
+        }
+      },
+      "Runtime": {
+        "InputId": "fbfec20b-7df7-4224-8f05-1c413b3cc9fb",
+        "Pair": {
+          "SourceView": {
+            "AnchorId": "d3139790-ebb3-4ccb-9760-47e863c264b6",
+            "ViewId": "339f32eb-a53a-4d56-89fe-6b40117831d4",
+            "Version": 1
+          },
+          "Left": {
+            "SessionId": "75f88e5f-b3c6-448b-bc38-e57f883a3eb2",
+            "Value": "085ae2a0-8cb9-4ccc-ba19-bdc90b05b8bf"
+          },
+          "Right": {
+            "SessionId": "75f88e5f-b3c6-448b-bc38-e57f883a3eb2",
+            "Value": "2966476b-788d-4dcc-8644-ecae94e45d6f"
+          }
+        },
+        "Left": {
+          "Claim": "The review is accepted.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is accepted.",
+          "SourceKind": "Entry"
+        },
+        "Right": {
+          "Claim": "The review is pending.",
+          "EntityKey": "review",
+          "EntityType": "review",
+          "SourceQuote": "The review is pending.",
+          "SourceKind": "Entry"
+        }
+      },
+      "Expected": {
+        "State": "Unresolved",
+        "ReasonContainsMeaning": null,
+        "RelatedIds": null,
+        "Invalidations": null,
+        "CandidateId": null,
+        "Fact": null,
+        "Admitted": null,
+        "RationaleContainsMeaning": "The claims do not establish whether they refer to the same review at the same time.",
+        "Reason": null
+      },
+      "Response": {
+        "State": "Conflict",
+        "Rationale": "For the same entity, \u0022The review is accepted.\u0022 and \u0022The review is pending.\u0022 assert incompatible statuses under the supplied scope and conditions."
+      },
+      "EmittedFacts": null,
+      "Binding": {
+        "AuthoredLeftId": "00000000-0000-4000-8000-000000000013",
+        "RuntimeLeftId": "085ae2a0-8cb9-4ccc-ba19-bdc90b05b8bf",
+        "AuthoredRightId": "00000000-0000-4000-8000-000000000014",
+        "RuntimeRightId": "2966476b-788d-4dcc-8644-ecae94e45d6f"
+      }
+    }
+  },
+  "Case:Human:3": {
+    "AdditionalSuite": "guided-pair",
+    "Question": "Is the scope sufficiently clear?",
+    "Authored": {
+      "InputId": "00000000-0000-4000-8000-000000000003",
+      "Pair": {
+        "SourceView": {
+          "AnchorId": "00000000-0000-4000-8000-000000000010",
+          "ViewId": "00000000-0000-4000-8000-000000000011",
+          "Version": 1
+        },
+        "Left": {
+          "SessionId": "00000000-0000-4000-8000-000000000012",
+          "Value": "00000000-0000-4000-8000-000000000013"
+        },
+        "Right": {
+          "SessionId": "00000000-0000-4000-8000-000000000012",
+          "Value": "00000000-0000-4000-8000-000000000014"
+        }
+      },
+      "Left": {
+        "Claim": "The review is accepted.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "The review is accepted.",
+        "SourceKind": "Entry"
+      },
+      "Right": {
+        "Claim": "The review is pending.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "The review is pending.",
+        "SourceKind": "Entry"
+      }
+    },
+    "Runtime": {
+      "InputId": "fbfec20b-7df7-4224-8f05-1c413b3cc9fb",
+      "Pair": {
+        "SourceView": {
+          "AnchorId": "d3139790-ebb3-4ccb-9760-47e863c264b6",
+          "ViewId": "339f32eb-a53a-4d56-89fe-6b40117831d4",
+          "Version": 1
+        },
+        "Left": {
+          "SessionId": "75f88e5f-b3c6-448b-bc38-e57f883a3eb2",
+          "Value": "085ae2a0-8cb9-4ccc-ba19-bdc90b05b8bf"
+        },
+        "Right": {
+          "SessionId": "75f88e5f-b3c6-448b-bc38-e57f883a3eb2",
+          "Value": "2966476b-788d-4dcc-8644-ecae94e45d6f"
+        }
+      },
+      "Left": {
+        "Claim": "The review is accepted.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "The review is accepted.",
+        "SourceKind": "Entry"
+      },
+      "Right": {
+        "Claim": "The review is pending.",
+        "EntityKey": "review",
+        "EntityType": "review",
+        "SourceQuote": "The review is pending.",
+        "SourceKind": "Entry"
+      }
+    },
+    "Expected": {
+      "State": "Unresolved",
+      "ReasonContainsMeaning": null,
+      "RelatedIds": null,
+      "Invalidations": null,
+      "CandidateId": null,
+      "Fact": null,
+      "Admitted": null,
+      "RationaleContainsMeaning": "The claims do not establish whether they refer to the same review at the same time.",
+      "Reason": null
+    },
+    "Response": {
+      "State": "Conflict",
+      "Rationale": "For the same entity, \u0022The review is accepted.\u0022 and \u0022The review is pending.\u0022 assert incompatible statuses under the supplied scope and conditions."
+    },
+    "EmittedFacts": null,
+    "Binding": {
+      "AuthoredLeftId": "00000000-0000-4000-8000-000000000013",
+      "RuntimeLeftId": "085ae2a0-8cb9-4ccc-ba19-bdc90b05b8bf",
+      "AuthoredRightId": "00000000-0000-4000-8000-000000000014",
+      "RuntimeRightId": "2966476b-788d-4dcc-8644-ecae94e45d6f"
+    }
+  },
+  "additional-judge-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261130-12:18:48\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022Is the scope sufficiently clear?\u0022,\u0022Category\u0022:\u0022guided-pair\u0022,\u0022ScenarioType\u0022:\u0022ambiguous\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The captured response labels the claims as a Conflict, but the expected state is Unresolved because the scope does not establish that the claims refer to the same review at the same time. Its rationale incorrectly assumes incompatible statuses under a sufficiently shared scope.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022inputId\u0022:\u002200000000-0000-4000-8000-000000000003\u0022,\u0022pair\u0022:{\u0022sourceView\u0022:{\u0022anchorId\u0022:\u002200000000-0000-4000-8000-000000000010\u0022,\u0022viewId\u0022:\u002200000000-0000-4000-8000-000000000011\u0022,\u0022version\u0022:1},\u0022left\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000013\u0022},\u0022right\u0022:{\u0022sessionId\u0022:\u002200000000-0000-4000-8000-000000000012\u0022,\u0022value\u0022:\u002200000000-0000-4000-8000-000000000014\u0022}},\u0022left\u0022:{\u0022claim\u0022:\u0022The review is accepted.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is accepted.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022right\u0022:{\u0022claim\u0022:\u0022The review is pending.\u0022,\u0022entityKey\u0022:\u0022review\u0022,\u0022entityType\u0022:\u0022review\u0022,\u0022sourceQuote\u0022:\u0022The review is pending.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}},\u0022Response\u0022:{\u0022State\u0022:\u0022Conflict\u0022,\u0022Rationale\u0022:\u0022For the same entity, \\u0022The review is accepted.\\u0022 and \\u0022The review is pending.\\u0022 assert incompatible statuses under the supplied scope and conditions.\u0022}}",
+    "Evidence": null
+  }
+}

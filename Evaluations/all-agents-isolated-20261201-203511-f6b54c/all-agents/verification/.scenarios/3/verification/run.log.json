@@ -1,0 +1,218 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "894D8E87CB6344B4280518B37084D062EDEB1CD8AC2131B2CAB489357A33C12F",
+  "LlmSha256": "4D52FBE8B487204AB3F2BEFFAA7B4380D3A0EA97994B9BAB346D9D460CBC8F44",
+  "fact-target-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:27\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022navigation\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00223.LandingPage\u0022,\u0022content\u0022:\u0022In the landing page we should have a left tool bar  with the different menus the user can Access.\\r\\nThat men\\u00FA bar can be shown and hided with the hamburger button. So the screen can be used in mobile.\\r\\nThe User Profile should be on it\\u0027s own page and be accesed from the toolbar\\r\\nThe Users sceeen should be on it\\u0027s own page and be accesed from the toolbar\\r\\nThe Projects screen should be on it\\u0027s own page and be accesed from the toolbar\\r\\n\\r\\n\\r\\n\\r\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The User Profile should be on it\\u0027s own page and be accesed from the toolbar\u0022,\u0022entityKey\u0022:\u0022User Profile\u0022,\u0022entityType\u0022:\u0022User Profile\u0022,\u0022sourceQuote\u0022:\u0022The User Profile should be on it\\u0027s own page and be accesed from the toolbar\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:0\u0022,\u0022465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "f4557827-1984-40dd-9bdb-8476bd576b35",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "9ec850f95bf7c355ea7b2d8e424bd11ee4b57761a54c19239cca15ad176322cf",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 3,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "navigation",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "e9b38732-70d5-4fef-be15-63aead6059e3",
+            "JobId": "0d412406-bc1f-469d-9411-7dbafb431e10",
+            "SourceFingerprint": "5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE",
+            "EffectiveFingerprint": "5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 13,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 185,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "The User Profile should be on it\u0027s own page and be accesed from the toolbar",
+                "EntityKey": "User Profile",
+                "EntityType": "User Profile",
+                "SourceQuote": "The User Profile should be on it\u0027s own page and be accesed from the toolbar",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "8f3684f545020727775d85a41238540bc3903fdb6f9f65b434b56b6fdec3de15",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:0",
+                      "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:256"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:3": {
+    "SchemaVersion": 2,
+    "RunId": "f4557827-1984-40dd-9bdb-8476bd576b35",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "9ec850f95bf7c355ea7b2d8e424bd11ee4b57761a54c19239cca15ad176322cf",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 3,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "navigation",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "e9b38732-70d5-4fef-be15-63aead6059e3",
+          "JobId": "0d412406-bc1f-469d-9411-7dbafb431e10",
+          "SourceFingerprint": "5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE",
+          "EffectiveFingerprint": "5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 13,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 185,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "The User Profile should be on it\u0027s own page and be accesed from the toolbar",
+              "EntityKey": "User Profile",
+              "EntityType": "User Profile",
+              "SourceQuote": "The User Profile should be on it\u0027s own page and be accesed from the toolbar",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "8f3684f545020727775d85a41238540bc3903fdb6f9f65b434b56b6fdec3de15",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:0",
+                    "465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:256"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-3": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:30\u0022,\u0022Number\u0022:3,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022navigation\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La evaluaci\\u00F3n marca correctamente al candidato como respaldado: la fuente afirma que el perfil de usuario debe estar en su propia p\\u00E1gina y ser accesible desde la barra de herramientas. Las citas proporcionadas cubren adem\\u00E1s el contexto relevante de la barra lateral, el bot\\u00F3n hamburguesa para uso m\\u00F3vil y las p\\u00E1ginas separadas de Users y Projects. No se introducen afirmaciones incompatibles ni preguntas innecesarias.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00223.LandingPage\u0022,\u0022content\u0022:\u0022In the landing page we should have a left tool bar  with the different menus the user can Access.\\r\\nThat men\\u00FA bar can be shown and hided with the hamburger button. So the screen can be used in mobile.\\r\\nThe User Profile should be on it\\u0027s own page and be accesed from the toolbar\\r\\nThe Users sceeen should be on it\\u0027s own page and be accesed from the toolbar\\r\\nThe Projects screen should be on it\\u0027s own page and be accesed from the toolbar\\r\\n\\r\\n\\r\\n\\r\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022The User Profile should be on it\\u0027s own page and be accesed from the toolbar\u0022,\u0022entityKey\u0022:\u0022User Profile\u0022,\u0022entityType\u0022:\u0022User Profile\u0022,\u0022sourceQuote\u0022:\u0022The User Profile should be on it\\u0027s own page and be accesed from the toolbar\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:0\u0022,\u0022465C75A9B7482C6B49680029626DC31CF91AD74D4C489281678ECF567A4FCB91:e9b3873270d54fefbe1563aead6059e3:0d412406bc1f469d94117dbafb431e10:5EDABC9DFB2456E18AF0C2CBAC61DC7FC4C51E6799724DAA37A6CF59DB0E3CCE:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

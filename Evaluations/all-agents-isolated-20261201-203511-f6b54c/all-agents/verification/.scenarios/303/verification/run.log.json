@@ -1,0 +1,226 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "223AF8664D4F0689BFE7AEB7BA339E2AFC9B3CEE7438DE816434B47ED2FE24B4",
+  "LlmSha256": "0A1D96AE158DFB4BBCA41EABF19BB19FDD39AD730440D09E026B30D491E12435",
+  "fact-target-303": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:46:31\u0022,\u0022Number\u0022:303,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022clarifications\u0022,\u0022ScenarioType\u0022:\u0022answer-backed\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Pilot ownership\u0022,\u0022content\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the pilot owner.\u0022,\u0022entityKey\u0022:\u0022pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022Nela is the pilot owner.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[{\u0022key\u0022:\u0022owner\u0022,\u0022question\u0022:\u0022Who owns the pilot?\u0022,\u0022answer\u0022:\u0022Nela is the pilot owner.\u0022}]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:A:be644469ef9d405dbb2624a327c0b8ab:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "6f5dd764-cdb8-492f-8367-2dd2bc3f78ab",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "df5638fda4dc0342908305aec5a69e115623d982b323e8a1d2902c4612c05176",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 303,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "clarifications",
+          "ScenarioType": "answer-backed",
+          "Runtime": {
+            "EntryId": "b3e6c43f-fffa-408b-a30d-6c70929b331b",
+            "JobId": "88064f68-9ef6-4edf-939e-ae4f6e9599fa",
+            "SourceFingerprint": "D365BDEB3D4B41AF27B2FB27498C1C0626DE05C49E6D5A6526E22E2B06BEA376",
+            "EffectiveFingerprint": "B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA",
+            "AnswerIdentities": [
+              {
+                "AnswerId": "be644469-ef9d-405d-bb26-24a327c0b8ab",
+                "ClarificationKey": "owner"
+              }
+            ],
+            "SourceSpans": [
+              {
+                "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 15,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 71,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:A:be644469ef9d405dbb2624a327c0b8ab:0",
+                "Field": "Answer",
+                "Utf16Start": 0,
+                "Utf16Length": 24,
+                "Kind": "Clarification",
+                "AnswerId": "be644469-ef9d-405d-bb26-24a327c0b8ab"
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Nela is the pilot owner.",
+                "EntityKey": "pilot",
+                "EntityType": "pilot",
+                "SourceQuote": "Nela is the pilot owner.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "a62f335b253539136e1debe8f5f859d56723a9936de223efd16e636720f6a4ed",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:A:be644469ef9d405dbb2624a327c0b8ab:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:303": {
+    "SchemaVersion": 2,
+    "RunId": "6f5dd764-cdb8-492f-8367-2dd2bc3f78ab",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "df5638fda4dc0342908305aec5a69e115623d982b323e8a1d2902c4612c05176",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 303,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "clarifications",
+        "ScenarioType": "answer-backed",
+        "Runtime": {
+          "EntryId": "b3e6c43f-fffa-408b-a30d-6c70929b331b",
+          "JobId": "88064f68-9ef6-4edf-939e-ae4f6e9599fa",
+          "SourceFingerprint": "D365BDEB3D4B41AF27B2FB27498C1C0626DE05C49E6D5A6526E22E2B06BEA376",
+          "EffectiveFingerprint": "B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA",
+          "AnswerIdentities": [
+            {
+              "AnswerId": "be644469-ef9d-405d-bb26-24a327c0b8ab",
+              "ClarificationKey": "owner"
+            }
+          ],
+          "SourceSpans": [
+            {
+              "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 15,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 71,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:A:be644469ef9d405dbb2624a327c0b8ab:0",
+              "Field": "Answer",
+              "Utf16Start": 0,
+              "Utf16Length": 24,
+              "Kind": "Clarification",
+              "AnswerId": "be644469-ef9d-405d-bb26-24a327c0b8ab"
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Nela is the pilot owner.",
+              "EntityKey": "pilot",
+              "EntityType": "pilot",
+              "SourceQuote": "Nela is the pilot owner.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "a62f335b253539136e1debe8f5f859d56723a9936de223efd16e636720f6a4ed",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:A:be644469ef9d405dbb2624a327c0b8ab:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-303": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:46:33\u0022,\u0022Number\u0022:303,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022clarifications\u0022,\u0022ScenarioType\u0022:\u0022answer-backed\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La respuesta eval\\u00FAa correctamente al candidato como respaldado \\u00EDntegramente. La afirmaci\\u00F3n \\u201CNela is the pilot owner.\\u201D coincide exactamente con la respuesta guardada de la aclaraci\\u00F3n, que es evidencia v\\u00E1lida, y no a\\u00F1ade problemas ni preguntas innecesarias.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Pilot ownership\u0022,\u0022content\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the pilot owner.\u0022,\u0022entityKey\u0022:\u0022pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022Nela is the pilot owner.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[{\u0022key\u0022:\u0022owner\u0022,\u0022question\u0022:\u0022Who owns the pilot?\u0022,\u0022answer\u0022:\u0022Nela is the pilot owner.\u0022}]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u0022350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:b3e6c43ffffa408ba30d6c70929b331b:88064f689ef64edf939eae4f6e9599fa:B0B16B66CB8E98EC0816F438763490B6D90663A93613D908C60CB94D4E2887CA:A:be644469ef9d405dbb2624a327c0b8ab:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

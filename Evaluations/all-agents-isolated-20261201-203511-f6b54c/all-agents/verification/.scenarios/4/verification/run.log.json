@@ -1,0 +1,218 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "EA2E4C3FC9CFC21297DC067658953F1A9F83B1EAA555812FC93072598E97A77D",
+  "LlmSha256": "BD25851F7A35781458FBE0BE3A6B3852116775A2AB209566BE15FAB33FA9F082",
+  "fact-target-4": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:32\u0022,\u0022Number\u0022:4,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022maintenance\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00224.PantallasMantenimiento\u0022,\u0022content\u0022:\u0022The screen maintenance should work this way:\\r\\nWhen you enter them a grid with existing data should be shown.\\r\\nFrom the grid you can delete a record or navigate to one to update it\\r\\nAlso you can push a button to cr\\u00E9ate a new record.\\r\\nBoth editing and creating screens are different from the consult screen where the grid is shown.\\r\\n\\r\\nThis applies to projects, users, and timelines screens\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Project, user and timeline maintenance screens show an existing-record grid for consultation, with separate screens for editing and creating records.\u0022,\u0022entityKey\u0022:\u0022screens\u0022,\u0022entityType\u0022:\u0022screens\u0022,\u0022sourceQuote\u0022:\u0022The screen maintenance should work this way:\\r\\nWhen you enter them a grid with existing data should be shown.\\r\\nFrom the grid you can delete a record or navigate to one to update it\\r\\nAlso you can push a button to cr\\u00E9ate a new record.\\r\\nBoth editing and creating screens are different from the consult screen where the grid is shown.\\r\\n\\r\\nThis applies to projects, users, and timelines screens\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00228E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:0\u0022,\u00228E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "2477e5ed-a257-4f31-a883-00cf6e26e9e2",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "2ebe53c8949d1557b560a0ff2e80d63afad8759c75ae82a61fb48bedf9983c3b",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 4,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "maintenance",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "81bf736e-1b72-4877-a0ea-3d1b833d90f2",
+            "JobId": "758b41c4-639b-4bc8-86bd-616d39e4563b",
+            "SourceFingerprint": "9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34",
+            "EffectiveFingerprint": "9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 24,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 131,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Project, user and timeline maintenance screens show an existing-record grid for consultation, with separate screens for editing and creating records.",
+                "EntityKey": "screens",
+                "EntityType": "screens",
+                "SourceQuote": "The screen maintenance should work this way:\r\nWhen you enter them a grid with existing data should be shown.\r\nFrom the grid you can delete a record or navigate to one to update it\r\nAlso you can push a button to cr\u00E9ate a new record.\r\nBoth editing and creating screens are different from the consult screen where the grid is shown.\r\n\r\nThis applies to projects, users, and timelines screens",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "7c8739a12e8ea4f713dce885587ff9186c268a90208ab91f561ac7b747f390d1",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:0",
+                      "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:256"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:4": {
+    "SchemaVersion": 2,
+    "RunId": "2477e5ed-a257-4f31-a883-00cf6e26e9e2",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "2ebe53c8949d1557b560a0ff2e80d63afad8759c75ae82a61fb48bedf9983c3b",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 4,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "maintenance",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "81bf736e-1b72-4877-a0ea-3d1b833d90f2",
+          "JobId": "758b41c4-639b-4bc8-86bd-616d39e4563b",
+          "SourceFingerprint": "9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34",
+          "EffectiveFingerprint": "9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 24,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 131,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Project, user and timeline maintenance screens show an existing-record grid for consultation, with separate screens for editing and creating records.",
+              "EntityKey": "screens",
+              "EntityType": "screens",
+              "SourceQuote": "The screen maintenance should work this way:\r\nWhen you enter them a grid with existing data should be shown.\r\nFrom the grid you can delete a record or navigate to one to update it\r\nAlso you can push a button to cr\u00E9ate a new record.\r\nBoth editing and creating screens are different from the consult screen where the grid is shown.\r\n\r\nThis applies to projects, users, and timelines screens",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "7c8739a12e8ea4f713dce885587ff9186c268a90208ab91f561ac7b747f390d1",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:0",
+                    "8E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:256"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-4": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:34\u0022,\u0022Number\u0022:4,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022maintenance\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly marks candidate 0 as fully supported. The cited source states that projects, users, and timelines have a consultation screen showing a grid of existing data, with deletion and navigation to update records, plus a button to create records. It also explicitly distinguishes the editing and creation screens from the consultation grid, satisfying the required and forbidden semantics.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00224.PantallasMantenimiento\u0022,\u0022content\u0022:\u0022The screen maintenance should work this way:\\r\\nWhen you enter them a grid with existing data should be shown.\\r\\nFrom the grid you can delete a record or navigate to one to update it\\r\\nAlso you can push a button to cr\\u00E9ate a new record.\\r\\nBoth editing and creating screens are different from the consult screen where the grid is shown.\\r\\n\\r\\nThis applies to projects, users, and timelines screens\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Project, user and timeline maintenance screens show an existing-record grid for consultation, with separate screens for editing and creating records.\u0022,\u0022entityKey\u0022:\u0022screens\u0022,\u0022entityType\u0022:\u0022screens\u0022,\u0022sourceQuote\u0022:\u0022The screen maintenance should work this way:\\r\\nWhen you enter them a grid with existing data should be shown.\\r\\nFrom the grid you can delete a record or navigate to one to update it\\r\\nAlso you can push a button to cr\\u00E9ate a new record.\\r\\nBoth editing and creating screens are different from the consult screen where the grid is shown.\\r\\n\\r\\nThis applies to projects, users, and timelines screens\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u00228E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:0\u0022,\u00228E9083803FCFC4DE5EF1BAC5288C114E8080429560DA7DE69E5D321614DB93AB:81bf736e1b724877a0ea3d1b833d90f2:758b41c4639b4bc886bd616d39e4563b:9474058547BF12C10A779A4C16CF9478135668A4A120755371B18F2DA75D0C34:C:256\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

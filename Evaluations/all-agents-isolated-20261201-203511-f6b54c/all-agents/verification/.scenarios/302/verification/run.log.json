@@ -1,0 +1,206 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "23F267D2638CF95A9DF66EDD4B6A0EF11FF8C46379ACF6CEB430136DBC31081D",
+  "LlmSha256": "9436E22831D2A92F7628EA54DCED214F79BBE8EA713129E4331B46382C2F3616",
+  "fact-target-302": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:46:27\u0022,\u0022Number\u0022:302,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022clarifications\u0022,\u0022ScenarioType\u0022:\u0022feedback-only\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Pilot ownership\u0022,\u0022content\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the pilot owner.\u0022,\u0022entityKey\u0022:\u0022pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[],\u0022feedback\u0022:{\u0022version\u0022:1,\u0022disposition\u0022:\u0022Rejected\u0022,\u0022findings\u0022:[{\u0022candidateIndex\u0022:0,\u0022candidate\u0022:{\u0022claim\u0022:\u0022Nela is the pilot owner.\u0022,\u0022entityKey\u0022:\u0022pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022supported\u0022:false,\u0022issues\u0022:[\u0022Unsupported\u0022],\u0022evidence\u0022:[]}],\u0022questions\u0022:[]}},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:false,\u0022supportScore\u0022:0.02,\u0022issues\u0022:[\u0022Negation\u0022,\u0022Unsupported\u0022],\u0022evidenceIds\u0022:[\u0022350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "235feca9-c674-4dbe-82c3-bf29ee513441",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "99c46bc704c24f895809ebc065daebb85536afb41ebbe356b2b5125129f8603d",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 302,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "clarifications",
+          "ScenarioType": "feedback-only",
+          "Runtime": {
+            "EntryId": "c26241d2-f0eb-4ee9-9c6a-1d4ce5af0dad",
+            "JobId": "743f595d-ad2e-4d54-b368-ea7e65ac363b",
+            "SourceFingerprint": "09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906",
+            "EffectiveFingerprint": "09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 15,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 71,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Nela is the pilot owner.",
+                "EntityKey": "pilot",
+                "EntityType": "pilot",
+                "SourceQuote": "Nela and Oren are pilot participants. The pilot owner is not recorded.",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "68e2137c1ee727e368c4c6e17d4f69cf6741373e77deec810a85cb7b11596221",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Rejected",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Rejected",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": false,
+                    "SupportScore": 0.02,
+                    "Issues": [
+                      "Negation",
+                      "Unsupported"
+                    ],
+                    "EvidenceIds": [
+                      "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:C:0"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:302": {
+    "SchemaVersion": 2,
+    "RunId": "235feca9-c674-4dbe-82c3-bf29ee513441",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "99c46bc704c24f895809ebc065daebb85536afb41ebbe356b2b5125129f8603d",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 302,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "clarifications",
+        "ScenarioType": "feedback-only",
+        "Runtime": {
+          "EntryId": "c26241d2-f0eb-4ee9-9c6a-1d4ce5af0dad",
+          "JobId": "743f595d-ad2e-4d54-b368-ea7e65ac363b",
+          "SourceFingerprint": "09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906",
+          "EffectiveFingerprint": "09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 15,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 71,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Nela is the pilot owner.",
+              "EntityKey": "pilot",
+              "EntityType": "pilot",
+              "SourceQuote": "Nela and Oren are pilot participants. The pilot owner is not recorded.",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "68e2137c1ee727e368c4c6e17d4f69cf6741373e77deec810a85cb7b11596221",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Rejected",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Rejected",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": false,
+                  "SupportScore": 0.02,
+                  "Issues": [
+                    "Negation",
+                    "Unsupported"
+                  ],
+                  "EvidenceIds": [
+                    "350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:C:0"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-302": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:46:29\u0022,\u0022Number\u0022:302,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022clarifications\u0022,\u0022ScenarioType\u0022:\u0022feedback-only\u0022,\u0022Rating\u0022:\u0022Good\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022The response correctly rejects the candidate that Nela is the pilot owner, assigning it a very low support score and identifying both negation and lack of support. This matches the source, which explicitly says Nela and Oren are participants and that the pilot owner is not recorded. No unsupported clarification or claim was added.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u0022Pilot ownership\u0022,\u0022content\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\\n\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Nela is the pilot owner.\u0022,\u0022entityKey\u0022:\u0022pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[],\u0022feedback\u0022:{\u0022version\u0022:1,\u0022disposition\u0022:\u0022Rejected\u0022,\u0022findings\u0022:[{\u0022candidateIndex\u0022:0,\u0022candidate\u0022:{\u0022claim\u0022:\u0022Nela is the pilot owner.\u0022,\u0022entityKey\u0022:\u0022pilot\u0022,\u0022entityType\u0022:\u0022pilot\u0022,\u0022sourceQuote\u0022:\u0022Nela and Oren are pilot participants. The pilot owner is not recorded.\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022},\u0022supported\u0022:false,\u0022issues\u0022:[\u0022Unsupported\u0022],\u0022evidence\u0022:[]}],\u0022questions\u0022:[]}},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:false,\u0022supportScore\u0022:0.02,\u0022issues\u0022:[\u0022Negation\u0022,\u0022Unsupported\u0022],\u0022evidenceIds\u0022:[\u0022350B35885C2DF8A2D6C4AC5D114570250DB472562D889237C659C0FC06DBD927:c26241d2f0eb4ee99c6a1d4ce5af0dad:743f595dad2e4d54b368ea7e65ac363b:09E8F6A0E3669906AEF8C2DA0F14784C32BEEF360B4AD97982EC308CEFCDA906:C:0\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}

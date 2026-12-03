@@ -1,0 +1,232 @@
+{
+  "Format": "evaluation-test-v1",
+  "TestId": "all-agents",
+  "Suite": "verification",
+  "CreatedUtc": "2026-12-01T20:36:23.7907541\u002B00:00",
+  "Corpora": {
+    "search_facts_evaluation_scenarios.csv": "3F7410FCC394868A44FA3DB854FF208A3E7EB120839D36F2806F741AD1AFB5BC",
+    "extraction_evaluation_scenarios.csv": "E7677EC80DFC75E8B06B59D85403A78EC7D8F5B2686F63AA5F4EA6E0D524B277",
+    "fact_validation_evaluation_scenarios.csv": "160EE2BF5F7C2DC75617F593210ED109C1C1688E391C9F759B78CD986721C13F",
+    "reconciliation_judgment_scenarios.csv": "5B6F27BFC40E57F3FD7FD2FAC7647E5423643687322326B982EBE59422BE9D53",
+    "isolated_reconciliation_scenarios.csv": "9BBCFBAD4567B99AF30B3A473507DF62218E5E0781AD3C97ADEEBCA7BDD78BA9",
+    "regeneration_scenarios.csv": "8F439F1868A87A56EB1907C8DDD853DCD592C004EBB70F4EC0B219C5B385D57C",
+    "guided_pair_judgment_scenarios.csv": "0BE52D74AB12B7A829C9E43290E3B0A91712E6B7419010097E8F6C099AAB7AF2"
+  },
+  "HumanSha256": "7AF7EF9E2E2757C20D0D9BA0ADB8EA57B15FAE77E0F6F962F3FB431B2BD13888",
+  "LlmSha256": "324BB03C15B1868AB8D0269CD035219997C8939F5B1F5B3B01CE812BCC64B2F7",
+  "fact-target-5": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:36\u0022,\u0022Number\u0022:5,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022entries\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:null,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022\u0022,\u0022JudgeType\u0022:\u0022Human\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00225.TimeLineMaintenance\u0022,\u0022content\u0022:\u0022When we enter a Project we Will see it\\u0027s timeline as a conversation.\\r\\nWe should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline \\r\\nand a link to download the artifacts that generated that text if they are available.\\r\\nWe could click on it to navigate to a full entry screen where we Will see:\\r\\nFull text of the entry\\r\\nThe user that created that entry\\r\\nLinks to download the artifacts(files) that created that entry\\r\\nAn option to add a new file to the entry\\r\\n\\r\\nWe Will see the same when creating the entry.\\r\\nSupported documents are: PDF, Word, Excel, .md files\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Timeline entry maintenance supports PDF, Word, Excel and .md documents.\u0022,\u0022entityKey\u0022:\u0022documents\u0022,\u0022entityType\u0022:\u0022documents\u0022,\u0022sourceQuote\u0022:\u0022Supported documents are: PDF, Word, Excel, .md files\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u002276CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:512\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": {
+      "SchemaVersion": 2,
+      "RunId": "ed0280b0-e065-4f41-bc3c-230b49ae9eaf",
+      "Mode": "Validate",
+      "Status": "Completed",
+      "Published": true,
+      "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+      "HumanContentDigest": "458d60941686bef6f5111abb83b3ba1da4be573580fe8253e2ff324dbeec3ab8",
+      "ScenarioCount": 1,
+      "Rows": [
+        {
+          "Number": 5,
+          "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+          "Category": "entries",
+          "ScenarioType": "positive",
+          "Runtime": {
+            "EntryId": "8b896bb1-c613-4fef-82a8-09e1ee2010b5",
+            "JobId": "0daa896d-53b2-4c93-a8a9-a878e0da0c62",
+            "SourceFingerprint": "B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E",
+            "EffectiveFingerprint": "B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E",
+            "AnswerIdentities": [],
+            "SourceSpans": [
+              {
+                "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:T:0",
+                "Field": "Title",
+                "Utf16Start": 0,
+                "Utf16Length": 21,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:0",
+                "Field": "Content",
+                "Utf16Start": 0,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:256",
+                "Field": "Content",
+                "Utf16Start": 256,
+                "Utf16Length": 256,
+                "Kind": "Entry",
+                "AnswerId": null
+              },
+              {
+                "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:512",
+                "Field": "Content",
+                "Utf16Start": 512,
+                "Utf16Length": 119,
+                "Kind": "Entry",
+                "AnswerId": null
+              }
+            ],
+            "VerifierCandidates": [
+              {
+                "CandidateIndex": 0,
+                "Claim": "Timeline entry maintenance supports PDF, Word, Excel and .md documents.",
+                "EntityKey": "documents",
+                "EntityType": "documents",
+                "SourceQuote": "Supported documents are: PDF, Word, Excel, .md files",
+                "SourceKind": "Entry"
+              }
+            ]
+          },
+          "RuntimeDigest": "2fbf9ce765ccba5f7ea3b8a9aaa5462e819ddd52cf3dc4489a3d39c048093025",
+          "Status": "Answer",
+          "Failure": null,
+          "Capture": {
+            "Stage": "CallbackAdmitted",
+            "CallbackCount": 1,
+            "TextTruncated": false,
+            "CallbackAdmittedJson": null,
+            "UnadmittedRawText": null
+          },
+          "Outcome": {
+            "Kind": "Verification",
+            "Disposition": "Approved",
+            "CandidateCount": 1,
+            "QuestionCount": 0,
+            "Extraction": null,
+            "Verification": {
+              "Disposition": "Approved",
+              "Result": {
+                "Assessments": [
+                  {
+                    "CandidateIndex": 0,
+                    "Supported": true,
+                    "SupportScore": 1,
+                    "Issues": [],
+                    "EvidenceIds": [
+                      "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:512"
+                    ]
+                  }
+                ],
+                "Questions": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "Case:Human:5": {
+    "SchemaVersion": 2,
+    "RunId": "ed0280b0-e065-4f41-bc3c-230b49ae9eaf",
+    "Mode": "Validate",
+    "Status": "Completed",
+    "Published": true,
+    "CsvSha256": "160ee2bf5f7c2dc75617f593210ed109c1c1688e391c9f759b78cd986721c13f",
+    "HumanContentDigest": "458d60941686bef6f5111abb83b3ba1da4be573580fe8253e2ff324dbeec3ab8",
+    "ScenarioCount": 1,
+    "Rows": [
+      {
+        "Number": 5,
+        "Question": "\u00BFQu\u00E9 candidatos est\u00E1n respaldados \u00EDntegramente por esta fuente?",
+        "Category": "entries",
+        "ScenarioType": "positive",
+        "Runtime": {
+          "EntryId": "8b896bb1-c613-4fef-82a8-09e1ee2010b5",
+          "JobId": "0daa896d-53b2-4c93-a8a9-a878e0da0c62",
+          "SourceFingerprint": "B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E",
+          "EffectiveFingerprint": "B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E",
+          "AnswerIdentities": [],
+          "SourceSpans": [
+            {
+              "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:T:0",
+              "Field": "Title",
+              "Utf16Start": 0,
+              "Utf16Length": 21,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:0",
+              "Field": "Content",
+              "Utf16Start": 0,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:256",
+              "Field": "Content",
+              "Utf16Start": 256,
+              "Utf16Length": 256,
+              "Kind": "Entry",
+              "AnswerId": null
+            },
+            {
+              "SpanId": "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:512",
+              "Field": "Content",
+              "Utf16Start": 512,
+              "Utf16Length": 119,
+              "Kind": "Entry",
+              "AnswerId": null
+            }
+          ],
+          "VerifierCandidates": [
+            {
+              "CandidateIndex": 0,
+              "Claim": "Timeline entry maintenance supports PDF, Word, Excel and .md documents.",
+              "EntityKey": "documents",
+              "EntityType": "documents",
+              "SourceQuote": "Supported documents are: PDF, Word, Excel, .md files",
+              "SourceKind": "Entry"
+            }
+          ]
+        },
+        "RuntimeDigest": "2fbf9ce765ccba5f7ea3b8a9aaa5462e819ddd52cf3dc4489a3d39c048093025",
+        "Status": "Answer",
+        "Failure": null,
+        "Capture": {
+          "Stage": "CallbackAdmitted",
+          "CallbackCount": 1,
+          "TextTruncated": false,
+          "CallbackAdmittedJson": null,
+          "UnadmittedRawText": null
+        },
+        "Outcome": {
+          "Kind": "Verification",
+          "Disposition": "Approved",
+          "CandidateCount": 1,
+          "QuestionCount": 0,
+          "Extraction": null,
+          "Verification": {
+            "Disposition": "Approved",
+            "Result": {
+              "Assessments": [
+                {
+                  "CandidateIndex": 0,
+                  "Supported": true,
+                  "SupportScore": 1,
+                  "Issues": [],
+                  "EvidenceIds": [
+                    "76CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:512"
+                  ]
+                }
+              ],
+              "Questions": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fact-judge-5": {
+    "State": "Ready",
+    "Entry": "{\u0022Date\u0022:\u002220261201-20:43:39\u0022,\u0022Number\u0022:5,\u0022Question\u0022:\u0022\\u00BFQu\\u00E9 candidatos est\\u00E1n respaldados \\u00EDntegramente por esta fuente?\u0022,\u0022Category\u0022:\u0022entries\u0022,\u0022ScenarioType\u0022:\u0022positive\u0022,\u0022Rating\u0022:\u0022Bad\u0022,\u0022Correction\u0022:null,\u0022Explanation\u0022:\u0022La evaluaci\\u00F3n marca correctamente al candidato como respaldado, pero la evidencia y el alcance son insuficientes: solo cita la lista de documentos compatibles. La fuente tambi\\u00E9n exige que el candidato est\\u00E9 \\u00EDntegramente respaldado por los detalles de la l\\u00EDnea temporal: vista previa de 500 caracteres con enlaces condicionales a artefactos disponibles, y pantalla completa con texto completo, creador, descargas y opci\\u00F3n de a\\u00F1adir archivos. La respuesta no aporta evidencia de esos requisitos ni verifica la condici\\u00F3n de disponibilidad o la prohibici\\u00F3n de mostrar la entrada completa en la vista previa.\u0022,\u0022JudgeType\u0022:\u0022LLM\u0022,\u0022Input\u0022:{\u0022source\u0022:{\u0022title\u0022:\u00225.TimeLineMaintenance\u0022,\u0022content\u0022:\u0022When we enter a Project we Will see it\\u0027s timeline as a conversation.\\r\\nWe should see the different entries of the timeline: By each entry we Will see the firs 500 characters of the entry of the timeline \\r\\nand a link to download the artifacts that generated that text if they are available.\\r\\nWe could click on it to navigate to a full entry screen where we Will see:\\r\\nFull text of the entry\\r\\nThe user that created that entry\\r\\nLinks to download the artifacts(files) that created that entry\\r\\nAn option to add a new file to the entry\\r\\n\\r\\nWe Will see the same when creating the entry.\\r\\nSupported documents are: PDF, Word, Excel, .md files\u0022},\u0022candidates\u0022:[{\u0022claim\u0022:\u0022Timeline entry maintenance supports PDF, Word, Excel and .md documents.\u0022,\u0022entityKey\u0022:\u0022documents\u0022,\u0022entityType\u0022:\u0022documents\u0022,\u0022sourceQuote\u0022:\u0022Supported documents are: PDF, Word, Excel, .md files\u0022,\u0022sourceKind\u0022:\u0022Entry\u0022}],\u0022clarifications\u0022:[]},\u0022Response\u0022:{\u0022assessments\u0022:[{\u0022candidateIndex\u0022:0,\u0022supported\u0022:true,\u0022supportScore\u0022:1,\u0022issues\u0022:[],\u0022evidenceIds\u0022:[\u002276CCD8C0CE6316F567A7C17352AAB8C2AC62FBE33E8F861D3E95ABC127B16E43:8b896bb1c6134fef82a809e1ee2010b5:0daa896d53b24c93a8a9a878e0da0c62:B8DCEA3A59311F6736C431BE2E255ADD4FC7DDADA2FA36A02985725C4BDA7C0E:C:512\u0022]}],\u0022questions\u0022:[]}}",
+    "Report": null
+  }
+}
