@@ -13,7 +13,8 @@ function Conversation({ timeline }) {
   const lastQuestion = useRef(''), input = useRef(null), transcript = useRef(null);
   useLayoutEffect(() => {
     const region = transcript.current;
-    if (region) region.scrollTop = region.scrollHeight;
+    const latest = region?.querySelector('.conversation-turns > li:last-child');
+    if (region && latest) region.scrollTop = latest.offsetTop;
   }, [state.turns.length]);
   const questionId = useId(), hintId = useId();
   useLayoutEffect(() => () => session.dispose(), [session]);
@@ -23,9 +24,11 @@ function Conversation({ timeline }) {
   };
   const reset = () => { session.reset(); setQuestion(''); lastQuestion.current = ''; input.current?.focus(); };
   return <section aria-label="Project conversation" className="project-conversation">
-    <p className="muted">Timeline: {timeline.name}. Each question searches fresh accepted evidence. History stays in this screen only.</p>
-    <div className="action-bar"><button className="secondary" type="button" onClick={reset}>Reset conversation</button>
-      {state.pending && <button className="secondary" type="button" onClick={() => session.cancel()}>Cancel search</button>}</div>
+    <div className="conversation-context">
+      <p className="muted">Timeline: {timeline.name}. Fresh accepted evidence; history stays on this screen.</p>
+      <div className="action-bar"><button className="secondary" type="button" onClick={reset}>Reset conversation</button>
+        {state.pending && <button className="secondary" type="button" onClick={() => session.cancel()}>Cancel search</button>}</div>
+    </div>
     <div ref={transcript} role="region" aria-label="Conversation history" className="conversation-history" tabIndex={0}>
     {!state.turns.length && <p className="muted">Ask about this project, then follow up using the completed conversation. The timeline sidebar search remains available separately.</p>}
     <ol aria-label="Conversation turns" className="conversation-turns">
@@ -68,15 +71,17 @@ export default function GlobalSearch() {
     return () => { active = false; controller.abort(); };
   }, [revision]);
   return <section className="card global-search" aria-labelledby="global-search-title">
-    <h1 id="global-search-title">Project conversation</h1>
-    <p>Choose a project and ask text questions about its accepted facts. Changing project clears and cancels the conversation.</p>
+    <header className="conversation-header">
+      <h1 id="global-search-title">Project conversation</h1>
+      <p>Ask about accepted facts. Changing project clears and cancels the conversation.</p>
+    </header>
     {status === 'loading' && <p role="status">Loading projects...</p>}
     {status === 'error' && <><p role="alert">Projects could not be loaded.</p><button className="secondary" type="button" onClick={() => setRevision(v => v + 1)}>Retry projects</button></>}
     {status === 'ready' && <>
-      <label htmlFor={selectId}>Project</label>
+      <div className="conversation-project"><label htmlFor={selectId}>Project</label>
       <select id={selectId} value={projectId} onChange={event => setProjectId(event.target.value)}>
         <option value="">Select a project</option>{projects.map(project => <option key={project.id} value={project.id}>{project.code ? `${project.code}: ` : ''}{project.name}</option>)}
-      </select>
+      </select></div>
       {!projects.length && <p role="status">No accessible projects are available.</p>}
       {projectId && <ProjectTimelineSetup key={projectId} projectId={projectId}>{timeline =>
         <Conversation key={`${projectId}:${timeline.id}`} projectId={projectId} timeline={timeline} />}</ProjectTimelineSetup>}

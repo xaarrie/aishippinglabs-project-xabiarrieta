@@ -1,29 +1,41 @@
 /* Conversation-only layout: the timeline sidebar keeps its existing presentation. */
-.content:has(.global-search) { display: flex; flex-direction: column; overflow: hidden; }
-.global-search { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-bottom: 0; }
+.content:has(.global-search) { display: flex; flex-direction: column; overflow: hidden; padding: var(--ui-space-4); }
+.content .global-search { display: flex; flex-direction: column; flex: 1; width: 100%; min-height: 0; margin-bottom: 0; padding: var(--ui-space-4); }
 .global-search > * { flex-shrink: 0; }
 .global-search > .project-conversation { flex: 1; min-height: 0; }
+.conversation-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-4); }
+.conversation-header h1 { font-size: var(--ui-font-subtitle); margin: 0; }
+.conversation-header p { color: var(--ui-muted); font-size: var(--ui-font-xs); margin: 0; }
+.conversation-project { display: flex; align-items: center; gap: var(--ui-space-2); margin: var(--ui-space-2) 0; }
+.conversation-project label { flex: none; }
+.conversation-project select { flex: 1; width: auto; max-width: 360px; }
 .project-conversation { display: flex; flex-direction: column; }
-.project-conversation > .muted { margin: var(--ui-space-2) 0; font-size: var(--ui-font-sm); }
-.project-conversation > .action-bar { flex-shrink: 0; margin: 0 0 var(--ui-space-2); }
-/* The history scrolls independently so the composer remains reachable. */
-.conversation-history {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--ui-space-1);
-}
+.conversation-context { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); flex-wrap: wrap; }
+.conversation-context p { margin: 0; font-size: var(--ui-font-xs); }
+.conversation-context .action-bar { flex-shrink: 0; margin: 0; }
+.conversation-history { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ui-space-1); }
 .conversation-turns { list-style: none; padding: 0; margin: 0; }
-.conversation-turns > .card { padding: var(--ui-space-4); }
+.conversation-turns > .card { padding: var(--ui-space-3); margin-bottom: var(--ui-space-3); }
+.conversation-turns > .card h3 { margin-bottom: var(--ui-space-1); }
+.conversation-turns > .card > .entry-content { margin-bottom: var(--ui-space-2); }
+.conversation-turns .conversation-answer .request-feedback { margin: 0 0 var(--ui-space-2); padding: var(--ui-space-2); }
 .conversation-composer { flex-shrink: 0; border-top: var(--ui-size-border) solid var(--ui-border); padding-top: var(--ui-space-2); background: var(--ui-surface); }
-.conversation-composer form { gap: var(--ui-space-2); margin: 0; }
-.conversation-composer textarea { min-height: 60px; height: 60px; max-height: 100px; field-sizing: fixed; }
+.conversation-composer form { grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-space-1) var(--ui-space-2); margin: 0; align-items: end; }
+.conversation-composer label { grid-column: 1 / -1; grid-row: 1; }
+.conversation-composer textarea { grid-column: 1; grid-row: 2; min-height: 44px; height: 44px; max-height: 100px; field-sizing: fixed; }
+.conversation-composer form button { grid-column: 2; grid-row: 2; }
+.conversation-composer form p { grid-column: 1 / -1; grid-row: 3; }
 .conversation-composer p { margin: 0; font-size: var(--ui-font-xs); }
 .conversation-composer .request-feedback { margin-bottom: var(--ui-space-2); padding: var(--ui-space-2); }
-@media (max-width: 700px), (max-height: 700px) {
-  .global-search { padding: var(--ui-space-3); }
-  .global-search > h1 { font-size: var(--ui-font-subtitle); }
-  .global-search > p { font-size: var(--ui-font-xs); margin-bottom: var(--ui-space-2); }
-  .project-conversation > .muted { font-size: var(--ui-font-xs); }
+@media (max-width: 700px) {
+  .content:has(.global-search) { padding: var(--ui-space-2); }
+  .content .global-search { padding: var(--ui-space-2); }
+  .conversation-header p { line-height: var(--ui-line-height-caption); }
+  .conversation-context { flex-wrap: nowrap; }
+  .conversation-context p { min-width: 0; }
+}
+/* When space is exceptionally short, let the page scroll rather than clip controls. */
+@media (max-height: 480px) {
+  .content:has(.global-search) { overflow: auto; }
+  .global-search { flex: none; min-height: 480px; }
 }

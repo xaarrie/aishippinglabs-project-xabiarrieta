@@ -1,0 +1,27 @@
+{
+  "title": "Project conversation",
+  "brief": "Prioritize readable conversation while keeping project context and composer available.",
+  "artboards": [
+    {
+      "file": "01-reading-first.html",
+      "title": "Reading first",
+      "tradeoff": "Maximizes reading space; context shares a compact row.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-context-rail.html",
+      "title": "Context rail",
+      "tradeoff": "Persistent context is clear on wide screens; less width for the answer.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-stacked-turns.html",
+      "title": "Stacked turns",
+      "tradeoff": "A chronological overview aids orientation; less room for long evidence.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // Real React with strict offline API mocks; never starts the backend or reads its configuration.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,8 +10,9 @@ import react from '../node_modules/@vitejs/plugin-react/dist/index.js';
 const { chromium } = await import(pathToFileURL(process.argv[2]).href);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const origin = 'http://127.0.0.1:5190';
+const cacheDir = join(tmpdir(), `conversation-${randomUUID()}`);
 const server = await createServer({ root, configFile: false, envDir: false, envFile: false, plugins: [react()],
-  cacheDir: join(tmpdir(), `conversation-${randomUUID()}`), server: { host: '127.0.0.1', port: 5190, strictPort: true, hmr: false } });
+  cacheDir, server: { host: '127.0.0.1', port: 5190, strictPort: true, hmr: false } });
 const evidence = JSON.parse(readFileSync(new URL('./timelineFactResearch.fixtures.json', import.meta.url), 'utf8')).mixed;
 let browser;
 try {
@@ -61,6 +62,16 @@ try {
   assert.deepEqual(calls[1].body.history, [{ role: 'user', content: 'Which team?' }, { role: 'assistant', content: evidence.content }]);
   const turns = page.getByRole('list', { name: 'Conversation turns' }).locator('li.card');
   const first = turns.nth(0), second = turns.nth(1);
+  const scroll = page.getByRole('region', { name: 'Conversation history', exact: true });
+  // A new long answer should start at its question, not at trailing evidence notices.
+  const initial = await scroll.evaluate(el => {
+    const turn = el.querySelector('li.card:last-child');
+    const bounds = el.getBoundingClientRect(), answer = turn.querySelector('[role="tabpanel"] .entry-content').getBoundingClientRect();
+    return { top: turn.getBoundingClientRect().top - bounds.top, height: el.clientHeight, answerTop: answer.top - bounds.top };
+  });
+  assert.ok(initial.top >= 0 && initial.top < initial.height / 2, 'Latest question must be readable on arrival');
+  assert.ok(initial.answerTop < initial.height, 'Latest answer must begin within the reading area');
+  assert.ok(await page.getByRole('button', { name: 'Reset conversation', exact: true }).isVisible());
   assert.equal(await first.getByRole('tab', { name: 'Summary', exact: true }).getAttribute('aria-selected'), 'true');
   await first.getByRole('tab', { name: 'Summary', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
@@ -70,12 +81,23 @@ try {
   assert.equal(await page.getByRole('region', { name: 'Cited source context' }).count(), 0);
   assert.equal(await page.locator('a[href*="/entries/"]').count(), 0);
   for (const context of evidence.sourceContexts ?? []) assert.ok(!(await page.locator('body').textContent()).includes(context.text));
-  const scroll = page.getByRole('region', { name: 'Conversation history', exact: true });
-  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 640 }]) {
-    await page.setViewportSize(viewport);
+  for (const viewport of [{ width: 1280, height: 800, minimum: 300 }, { width: 390, height: 640, minimum: 180 }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const latestVisible = await scroll.evaluate(el => {
+      const turn = el.querySelector('li.card:last-child');
+      el.scrollTop = turn.offsetTop;
+      const bounds = el.getBoundingClientRect();
+      return { questionTop: turn.getBoundingClientRect().top,
+        answerTop: turn.querySelector('[role="tabpanel"] .entry-content').getBoundingClientRect().top, bottom: bounds.bottom };
+    });
+    assert.ok(latestVisible.questionTop < latestVisible.bottom && latestVisible.answerTop < latestVisible.bottom, 'Latest question and answer begin within the reading area');
+    const screenshot = join(tmpdir(), `conversation-${viewport.width}-${randomUUID()}.png`);
+    await page.screenshot({ path: screenshot }); console.log(`Screenshot: ${screenshot}`);
     const before = await question.boundingBox();
+    const ask = await page.getByRole('button', { name: 'Ask question', exact: true }).boundingBox();
+    assert.equal(ask.y, before.y, 'Ask button shares the composer input row');
     const metrics = await scroll.evaluate(el => { el.scrollTop = 0; return { height: el.clientHeight, total: el.scrollHeight }; });
-    assert.ok(metrics.height > 0 && metrics.total > metrics.height, 'Transcript must scroll independently');
+    assert.ok(metrics.height >= viewport.minimum && metrics.total > metrics.height, `Transcript must have useful independent scrolling space: ${JSON.stringify({ viewport, metrics })}`);
     await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
     const after = await question.boundingBox();
     assert.equal(after.y, before.y);
@@ -108,4 +130,4 @@ try {
   assert.deepEqual(unexpected, []); assert.deepEqual(errors, []);
   console.log('PASS: project selection, two turns, keyboard submit, evidence links, safe retry, reset, stale scope isolation and narrow viewport.');
   await context.close();
-} finally { await browser?.close(); await server.close(); }
+} finally { await browser?.close(); await server.close(); rmSync(cacheDir, { recursive: true, force: true }); }
