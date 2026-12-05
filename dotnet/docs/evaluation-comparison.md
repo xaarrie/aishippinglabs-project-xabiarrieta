@@ -171,9 +171,9 @@ Use **one canonical file per suite**: Number pairs identities only within that f
 record ComparisonJudgment(EvaluationRating Rating, string Explanation);
 ComparisonJudgment ComparisonJudgment.Parse(string json);
 StructuredComparisonJudge(IChatClient client, string instructions,
-    string model = "gpt-4o-mini", TimeSpan? timeout = null);
+    string model = AgentModelPolicy.ChatModel, TimeSpan? timeout = null);
 static StructuredComparisonJudge StructuredComparisonJudge.CreateOpenAI(string apiKey,
-    string instructions, string model = "gpt-4o-mini", TimeSpan? timeout = null,
+    string instructions, string model = AgentModelPolicy.ChatModel, TimeSpan? timeout = null,
     HttpClient? transport = null);
 Task<ComparisonJudgment> StructuredComparisonJudge.JudgeAsync(
     JsonElement projectedTrustedInput, CancellationToken ct = default);
@@ -242,10 +242,10 @@ FactAttemptCapture(); // Snapshot is readable even after cancellation; setter is
 record FactResponseCapture(FactCaptureStage Stage, int CallbackCount, string? Text, bool TextTruncated);
 // Stage: NoResponse, Captured (validator in progress), CallbackRejected, CallbackAdmitted.
 
-FactEvaluationAgents(ICustomChatClient client, string model = "gpt-4o-mini",
+FactEvaluationAgents(ICustomChatClient client, string model = AgentModelPolicy.ChatModel,
     Func<ICustomAgent>? agentFactory = null);
 static FactEvaluationAgents FactEvaluationAgents.CreateOpenAI(string apiKey,
-    string model = "gpt-4o-mini", HttpClient? transport = null);
+    string model = AgentModelPolicy.ChatModel, HttpClient? transport = null);
 Task<FactAgentAttempt<TimelineFactExtractionOutcome>> ExtractAsync(MaterializedFactScenario scenario,
     FactAttemptCapture? capture = null, CancellationToken ct = default);
 Task<FactAgentAttempt<TimelineFactVerificationOutcome>> VerifyAsync(MaterializedFactScenario scenario,

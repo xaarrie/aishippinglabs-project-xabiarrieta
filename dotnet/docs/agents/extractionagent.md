@@ -72,7 +72,7 @@ El worker comprueba fuente, modelo asignado, ausencia de facts/propuestas incomp
 
 - Con preguntas del extractor guarda `AwaitingClarification`; con NeedsClarification del verificador guarda **feedback + preguntas + pausa atómicamente**. Deriva claves vinculadas a generación y no publica candidatos provisionales. Guardar respuestas hace cero llamadas; reanudar exige todas las respuestas requeridas y crea un sucesor con respuestas vinculadas y feedback no probatorio [E5, E6, E9, E19].
 - Con Rejected sin preguntas guarda feedback, libera lease y termina `Failed`, expuesto por `/facts` como **NeedsCorrection**. Solo **Regenerate pending facts** explícito crea un sucesor correctivo. No programa Retry semántico ni reparación pagada automática [E5, E19].
-- Solo con aprobación sin preguntas (o extracción vacía válida), `CompleteGeneratedExtractionAsync` guarda una propuesta **`Generated`**, additions y soporte duradero, registra hash del resultado y deja el job **`Completed`**. **No inserta `TimelineFacts` ni jobs de embedding aquí.** Esos efectos pertenecen a la aceptación posterior de una propuesta reconciliada [E10].
+- Solo con aprobación sin preguntas (o extracción vacía válida), `CompleteGeneratedExtractionAsync` guarda una propuesta **`Generated`**, additions y soporte duradero, registra hash del resultado y deja el job **`Completed`**. Inserta un `TimelineFact` físico con estado `Draft` por addition, pero no crea jobs de embedding ni activa esos facts. La reconciliación y aceptación posteriores son etapas separadas [E10].
 - Una extracción vacía sin preguntas es válida; puede producir un borrador vacío completado. La aplicación la presenta como `Empty`, distinto de un fallo [E5].
 
 ### 2.4. Persistencia y linaje del feedback
@@ -109,7 +109,7 @@ La cita literal canónica es el intervalo contiguo del campo/respuesta primario,
 
 ## 5. Límites activos: invocación, lote y job
 
-El host lee `TimelineFacts:ExtractionModel`, default **`gpt-4o-mini`**, y usa el mismo valor para extracción y verificación; el identificador debe ser no vacío y de hasta **100 caracteres**. Esto es configuración por código, no constatación de un valor desplegado [E1:9–14, E7:22–30].
+El host lee `TimelineFacts:ExtractionModel`, cuyo default es `AgentModelPolicy.ChatModel` (**`gpt-5.6-luna`** en la fuente actual); y usa el mismo valor para extracción y verificación; el identificador debe ser no vacío y de hasta **100 caracteres**. Esto es configuración por código, no constatación de un valor desplegado [E1:9–14, E7:22–30].
 
 | Nivel / recurso | Límite actual | Detalle |
 |---|---:|---|

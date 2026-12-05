@@ -1,10 +1,10 @@
 # Unknown-ID handling: recovery retired
 
-## Current single-pass behavior
+## Current search behavior
 
-Research exposes only `search_facts_batch` and `fetch_source_entry(entryIds)`. The model must use the complete entry set from emitted facts; duplicate source entry IDs are normalized in first-occurrence order before distinct-count validation, producing at most one context per entry. All emitted facts for each entry become validated anchors. Unknown/unemitted/foreign IDs, missing entries, excessive distinct counts and malformed binding remain fatal, sanitized errors, not `RecoverableError` responses. There is no correction allowance or retry pathway.
+`SearchEntriesAgent` gives the model the read-only `search_accepted_facts` tool, not source/detail fetch tools. The model receives fact IDs from successful tool responses and must cite only those in the operation's emitted ledger. Before release, the server revalidates the ledger and rejects unknown fact citations, duplicate citations and any context citations. It does not repair or replace an invented ID.
 
-The operation gate consumes the attempted phase before SDK argument binding. Errors remain fatal after state restoration and stop the SDK loop; final validation rejects early synthesis or missing phases. Only nonfatal resource clipping may continue to the required aggregate fetch and partial synthesis under remaining global capacity. No-eligible-facts and zero-emitted-fact shortcuts do not require fetching. Authorization, revision, fingerprint, provenance and real citation ID checks remain unchanged.
+Tool and search attempts are bounded; binding and retrieval failures are counted. Fatal tool errors are retained even if the SDK catches them. The compatibility `search_facts_batch` and `fetch_source_entry` APIs remain separate from this model loop; they do not grant the model a recovery allowance for unknown IDs. See `SearchEntriesAgent.cs`, `TimelineFactInformationTools.cs` and `TimelineFactResearchOptions.cs`. These are source observations, not proof of deployed behavior.
 
 ## Historical behavior (superseded)
 
@@ -14,7 +14,7 @@ The remaining sections record the old adaptive correction protocol and its obser
 
 Only fact IDs already emitted by `search_facts` in the current operation may be fetched. Unknown IDs never expand that allowlist. They do not trigger a fact or source lookup.
 
-The SDK-facing tools now return a JSON `RecoverableError` with code `UnknownFactId` for an unknown source or detail ID. The message asks the model to use an emitted fact ID, not an entry or context ID. It contains no submitted ID, fact, source text, fingerprint, or exception details. It is not an empty search result.
+The former SDK-facing tools returned a JSON `RecoverableError` with code `UnknownFactId` for an unknown source or detail ID. The message asks the model to use an emitted fact ID, not an entry or context ID. It contains no submitted ID, fact, source text, fingerprint, or exception details. It is not an empty search result.
 
 Two unknown-ID errors are recoverable per operation. They count against the existing tool-call and serialized-output budgets. A successful fetch with an emitted ID is required before final output can be released. Searching alone or ignoring the error does not clear that requirement. A third unknown-ID error permanently fails final validation, even if a later fetch succeeds or the provider-call limit is reached.
 
@@ -46,7 +46,7 @@ Commands run:
 
 The first implementation did not retain failures thrown inside the unknown-ID recovery handler. Its authorization check could fail, the SDK could capture that exception, and restored access/scope/revision could allow the old ledger to pass final validation. Six new actual-SDK cases reproduced this: both source and detail fetches with unknown IDs incorrectly succeeded after each state restoration.
 
-Fatal retention now surrounds the whole sanitized invocation, including the recovery handler. Non-budget failures stay fatal after state restoration. Cancellation propagation and existing budget-only partial handling are unchanged. A concurrent source/detail unknown-ID test also confirms exact call/output accounting, the shared two-error allowance, required correction, and permanent failure on the third unknown ID even after a successful correction.
+At that checkpoint, fatal retention surrounded the whole sanitized invocation, including the recovery handler. Non-budget failures stay fatal after state restoration. Cancellation propagation and existing budget-only partial handling are unchanged. A concurrent source/detail unknown-ID test also confirms exact call/output accounting, the shared two-error allowance, required correction, and permanent failure on the third unknown ID even after a successful correction.
 
 The six scope-test fixtures now include a correctly bound semantic assessment using the existing context-reconciliation helper. Their exact `authorized effective scope` assertion is unchanged; they now reach the intended scope guard instead of the earlier missing-assessment guard. No production scope rules changed.
 
@@ -62,4 +62,4 @@ Correction commands:
 
 ## Limits
 
-The real offending ID's origin is still unknown. These deterministic tests prove the configured SDK loop can recover; they do not prove how a live model will respond. No live calls, app restart, migrations, UI assets, shared harness edits, staging, or commits were performed. The remaining known oversized review-batch failure is untouched and still prevents a fully green suite.
+The real offending ID's origin is still unknown. These historical deterministic tests demonstrated recovery in the former SDK loop; they do not prove how a live model will respond. No live calls, app restart, migrations, UI assets, shared harness edits, staging, or commits were performed. The remaining known oversized review-batch failure is untouched and still prevents a fully green suite.

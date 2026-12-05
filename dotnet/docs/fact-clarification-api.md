@@ -8,7 +8,7 @@ A Conflict persists its changed content, reason and related facts without invali
 
 ## Historical review: partial implementation
 
-The historical delivery path remains separate from the verified isolated operation. Its `Clarified_generated_historical_context_delivers_full_authenticated_explanation` test still fails with `Fact review serialized byte limit exceeded`; the delivery contract below is not a claim that this path is complete.
+The historical delivery path is separate from the isolated operation. A prior check of `Clarified_generated_historical_context_delivers_full_authenticated_explanation` failed with `Fact review serialized byte limit exceeded`; it was not rerun for this documentation review, so its current result is unverified. The delivery contract below is not proof that this path is complete.
 
 For a later historical review, each applicable clarification explanation is delivered as literal Answer passages, separately from the original extraction answers. The ordinary passage's `AnswerReference` labels the same fact, original generation and addition, audit attempt and its revision (`none` for an attempt against the original version); its enclosing context identifies the entry and source fingerprint. Guided historical passages also carry these values in `clarificationOrigin`. Complete historical scope requires all passages in the same conversation. The origin is authenticated against the immutable revision chain and is not an extraction-answer or Accepted-review identity; existing byte and request limits still apply.
 

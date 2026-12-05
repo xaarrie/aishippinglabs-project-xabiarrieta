@@ -1,14 +1,14 @@
 # Optimization Agent: planificación de reconciliación con revisión explícita
 
-`TimelineFactOptimizationAgent` **no optimiza ni reescribe una entrada**. Planifica additions, invalidations y preguntas comparando una fuente con facts efectivos de su timeline. Tiene **tres tools de lectura** y puede consultarlas repetidamente dentro de un presupuesto de **60 lecturas backend contabilizadas**. La aplicación valida y guarda una propuesta; solo una aceptación explícita posterior activa los cambios.
+`TimelineFactOptimizationAgent` **no optimiza ni reescribe una entrada**. Planifica additions, invalidations y preguntas comparando una fuente con facts efectivos de su timeline. Tiene **cuatro tools de lectura**; comparte hasta **60 lecturas backend contabilizadas** y un máximo de **cuatro intentos de búsqueda** por operación. La aplicación valida y guarda una propuesta; solo una aceptación explícita posterior activa los cambios.
 
 ## 1. Alcance y contratos
 
-**Raíz del repositorio inspeccionado:** `C:/Data/formacion/aishippinglabs-project-xabiarrieta`. Las rutas con líneas son relativas a esa raíz, no a esta copia del informe. Se describe el árbol de trabajo actual con feedback de extracción/verificación, incluidos cambios sin commit; **Optimization mantiene sus tres tools y no fue convertido al protocolo single-pass**. Fuente inspeccionada no equivale a funcionalidad desplegada.
+**Raíz del repositorio inspeccionado:** `C:/Data/formacion/aishippinglabs-project-xabiarrieta`. Las rutas con líneas son relativas a esa raíz, no a esta copia del informe. Se describe el árbol de trabajo actual con feedback de extracción/verificación, incluidos cambios sin commit; **Optimization utiliza cuatro tools para planificar por lotes y ampliar evidencia**. Fuente inspeccionada no equivale a funcionalidad desplegada.
 
 | Dimensión | Implementación real |
 |---|---|
-| Agente / ejecución | `TimelineFactOptimizationAgent` / `timelineFactOptimization`, `gpt-4o-mini` fijo |
+| Agente / ejecución | `TimelineFactOptimizationAgent` / `timelineFactOptimization`, con `AgentModelPolicy.ChatModel` (`gpt-5.6-luna` en la fuente actual) |
 | Entrada interna | Envelope del planner: entrada original, cobertura, candidatos no aceptados, propuesta anterior, respuestas humanas, evidencia de aclaración, seed terms/facts/contexts |
 | Salida del modelo | `Additions`, `Invalidations`, `Questions`, `InvalidationAssessments` |
 | Salida del planner | `TimelineFactReviewPlan`: draft validado, revisión esperada, fingerprint, cobertura, status y propuesta previa |
@@ -21,7 +21,7 @@ Firma interna del agente, no una tool pública:
 Task<TimelineFactReviewResult> RunAsync(object envelope, TimelineFactReviewTools tools, CancellationToken ct)
 ```
 
-El hosting inyecta `LocalCustomHarnessAgent` con capacidades locales aisladas. El constructor sin inyección usa otro camino, `new CustomOpenAIClient()`, sin ese aislamiento explícito; no se toma ese default alternativo por wiring de la Web API. `JudgeAgent` es auxiliar de evaluación, y `SearchTools` no es el catálogo activo [O1, O2].
+El agente construye de forma diferida un `LocalCustomHarnessAgent` con `CreateReviewClient` cuando no recibe una implementación inyectada. La selección adjudicada tiene una receta separada sin tools. `JudgeAgent` es auxiliar de evaluación, y `SearchTools` no es el catálogo activo [O1, O2].
 
 ## 2. Recorrido ordenado desde el llamador
 
@@ -29,9 +29,9 @@ El hosting inyecta `LocalCustomHarnessAgent` con capacidades locales aisladas. E
 POST /api/entries/{entryId}/fact-proposals
   → autenticar + autorizar escritura + exigir generación actual
   → planner: fijar revisión/fingerprint y comprobar evidencia previa
-  → búsqueda seed ≤50 facts (fuera del contador de tools)
-  → fetch seed_contexts (consume 1 de 60 lecturas)
-  → modelo Harness + 3 tools de lectura, repetibles
+  → captura congelada y búsqueda seed dentro del presupuesto de intentos
+  → preparar lotes y contextos; medir admisión sin enviar
+  → modelo Harness + 4 tools de lectura bajo límites compartidos
   → validar additions, preguntas y comparación de cada invalidation
   → revalidar fuente/revisión/generación/respuestas
   → aplicación: PrepareAsync → propuesta Pending
@@ -53,9 +53,9 @@ Las peticiones cuyo path contiene `/fact-` tienen límite de **65.536 bytes**, t
 1. El planner exige un DbContext sin cambios pendientes, autoriza lectura de la fuente, captura fingerprint/revisión y calcula cobertura hasta el número de entrada actual.
 2. Carga propuesta `Pending` previa, si existe, validando ámbito, vigencia, preguntas, IDs de generación/respuesta y respuestas efectivamente suministradas. No consume una propuesta fabricada por el cliente.
 3. Lee los candidatos `Generated` y su ledger/hash duradero. Son borradores no aceptados, nunca facts históricos autoritativos. Importa solo respuestas humanas vinculadas/revalidadas; el feedback del verificador no se importa como fuente, respuesta, spans o fact. Aprobación semántica solo permite Generated/Completed, sin facts activos ni embeddings [O11, O16].
-4. Construye seed terms desde hasta 12 entity keys y el texto original, toma hasta 12 términos y recorta a 300 caracteres. Ejecuta una búsqueda inicial de hasta **50 facts**. Esta búsqueda ocurre antes de crear `TimelineFactReviewTools`, por tanto **no debita sus 60 lecturas**.
-5. Pide contextos de esos seeds por `fetch_fact_contexts`: **sí debita una lectura**, incluso con array vacío. En la ruta normal el modelo empieza con **59 lecturas restantes**.
-6. El agente serializa el envelope e inicia el run estructurado. Un gate por instancia impide mezclar ejecuciones reutilizadas. Otro gate serializa las tools y su caché. No hay máquina que fuerce una sola búsqueda ni una sola recuperación: se permite investigar repetidamente dentro de las cotas [O1:147–174, O4:28–76, O6].
+4. Congela el baseline, prepara los lotes y realiza la búsqueda seed bajo el presupuesto común de intentos. El planner mide cada request localmente antes de enviarlo; una medida que no cabe no provoca un reenvío pagado.
+5. Cada conversación recibe su propia vista de entrega de evidencia, aunque comparta catálogo, caché y presupuesto con las demás. Los contextos históricos se entregan por páginas cuando corresponda.
+6. El agente serializa el envelope e inicia el run estructurado. Un gate por instancia impide mezclar ejecuciones reutilizadas; las tools comparten límites de búsqueda, lecturas y estado de fallo [O1, O4, O6].
 
 ### 2.3. Validación y persistencia, fuera del modelo
 
@@ -93,7 +93,8 @@ Firmas C# actuales; el token está capturado en el constructor de `TimelineFactR
 ```csharp
 Task<IReadOnlyList<TimelineFactSearchGroup>> search_facts_batch(string[] queries, int limit = 20)
 Task<IReadOnlyList<TimelineFactSearchHit>> fetch_facts(Guid[] ids)
-Task<IReadOnlyList<TimelineFactSourceContext>> fetch_fact_contexts(Guid[] ids)
+Task<IReadOnlyList<TimelineFactSourceContext>> fetch_fact_contexts(Guid[] ids, int passageStart = -1, int passageCount = 16)
+Task<object> expand_current_source(int passageStart, int passageCount = 16)
 ```
 
 El método escalar de compatibilidad `search_facts(string terms, int limit = 20)` existe en la clase, pero **no está registrado para el modelo**. Tampoco está registrada `fetch_source_entry`. No aplicar a estas tools las firmas, allowlists o fases de Search [O1:163–165, O6:24–26].
@@ -108,10 +109,10 @@ El método escalar de compatibilidad `search_facts(string terms, int limit = 20)
 | Matching | Primeros **12 términos distintos** buscables; PostgreSQL `simple`, lexemas completos **OR**, solo claim/entity key/type |
 | Orden | Relevancia, número de entrada descendente, GUID |
 | Caché | Por consulta normalizada en espacios/minúsculas y `limit`; no deduplica sinónimos, lexemas reordenados ni substrings |
-| Presupuesto | Cada consulta no cacheada consume una lectura; duplicados cacheados conservan su grupo sin otra lectura |
+| Presupuesto | Hasta cuatro intentos en toda la operación, incluidos seed, inválidos y cacheados; cada consulta no cacheada también consume una lectura |
 | Admisión | Valida todo el batch y capacidad para todas sus claves nuevas antes de ejecutar; no entrega una cola parcial por quedarse sin lecturas |
 
-Las búsquedas son secuenciales dentro del gate. Lecturas backend fallidas **consumen** presupuesto y no rellenan caché. Un batch inválido antes de la lectura no consume esos intentos. La caché reutiliza resultados exitosos, también vacíos, sin la revalidación por-hit que sí implementa Search; las invalidaciones se validan posteriormente contra estado actual [O6:28–63, O9, O10].
+Las búsquedas son secuenciales dentro del gate. Lecturas backend fallidas **consumen** presupuesto y no rellenan caché. Un batch inválido también consume un intento de búsqueda. La caché reutiliza resultados exitosos, también vacíos, sin la revalidación por-hit que sí implementa Search; las invalidaciones se validan posteriormente contra estado actual [O6:28–63, O9, O10].
 
 ### 4.2. `fetch_facts`
 
@@ -121,23 +122,21 @@ Cada intento de fetch consume **una lectura**, aunque sea repetido, vacío o fal
 
 ### 4.3. `fetch_fact_contexts`
 
-Toma también **hasta 50 fact IDs distintos** dentro del scope efectivo; no entry IDs. Recupera facts y sus entradas en una lectura contabilizada de nivel herramienta, aunque internamente realice varias consultas SQL. Devuelve elementos `TimelineFactSourceContext(Fact, Title, Content)` solo si la entrada existe y su fingerprint coincide. Contexto ausente/cambiado se **excluye**: no se usa como prueba de contradicción. En tests/inyección sin `db` devuelve `[]`; la ruta del planner de producción sí pasa el DbContext [O6:70–89].
-
-Conserva los contextos entregados por fact ID para validar invalidaciones. Varios facts de una entrada pueden repetir su título/contenido: no es la proyección deduplicada de una entrada por contexto de Search. No implementa clipping textual, lista `OmittedEntryIds` ni flags de truncamiento por contexto.
+Toma hasta **50 fact IDs distintos** dentro del scope efectivo, no entry IDs, y consume una lectura. Entrega pasajes atribuidos y estado `Complete`, `Partial` o `Unavailable`; el llamador puede paginar con `passageStart` y `passageCount`. La evidencia entregada pertenece a esa conversación: compartir caché no equivale a haberla recibido. Una invalidación requiere contexto histórico completo y verificado. `expand_current_source` entrega por separado pasajes de la fuente actual [O6].
 
 ### 4.4. Alcance, estados y errores
 
 Las tools no reciben proyecto, timeline o identidad del modelo. Todas las búsquedas/fetch reautorizan lectura, actor activo y fuente anclada al scope; las fuentes históricas no pueden superar el número de entrada actual. El filtro `Effective` exige procedencia de extracción histórica o revisión aceptada, excluyendo drafts y facts inválidos [O9, O11].
 
-No hay sobre `Available/Partial` ni recuperación especial `UnknownFactId`: las tools devuelven listas o excepciones (`ArgumentException`, `ArgumentOutOfRangeException`, presupuesto agotado con `InvalidOperationException`, acceso/ámbito/cancelación). Un ID inexistente no es por sí mismo un error recuperable explícito: simplemente falta en el fetch. La forma en que Harness pueda presentar una excepción al modelo no está definida aquí como protocolo de reparación [O6, O9].
+Las respuestas de contexto pueden indicar `Partial` o `Unavailable`; no hay recuperación especial `UnknownFactId`: las tools devuelven listas o excepciones (`ArgumentException`, `ArgumentOutOfRangeException`, presupuesto agotado con `InvalidOperationException`, acceso/ámbito/cancelación). Un ID inexistente no es por sí mismo un error recuperable explícito: simplemente falta en el fetch. La forma en que Harness pueda presentar una excepción al modelo no está definida aquí como protocolo de reparación [O6, O9].
 
 ## 5. Límites activos y ausentes
 
 | Recurso | Valor actual | Nivel y salvedad |
 |---|---:|---|
 | Lecturas backend de tools | **60** por planificación | Consultas nuevas + cada fetch; no cuenta invocaciones SDK ni cada SQL |
-| Disponible al inicio del modelo | **59** en ruta normal | El fetch de seed contexts ya consumió 1; la búsqueda seed queda fuera |
-| Consultas por batch | **20** | Puede haber varios batches; no es un máximo global de expresiones igual a 20 |
+| Intentos de búsqueda | **4** por operación | Incluye seed, intentos inválidos y cacheados |
+| Consultas por batch | **20** | El límite compartido de cuatro intentos sigue aplicándose |
 | Hits por consulta | Default 20, máximo **50** | Seed usa 50; no se pide un hit extra para señalar truncamiento |
 | IDs por fetch | **50 distintos** | No hay cupo global de 40 facts emitidos |
 | Additions por salida | **200** como máximo | Distinto de extracción/verificación, que rechazan llegar a 200 |
@@ -152,14 +151,11 @@ Fuentes: [O1:19–69, O3, O4:113–251, O5, O6]. Las longitudes C# de texto son 
 
 ### No trasladar las protecciones de Search a esta ruta
 
-- **No se inicia un `AgentExecutionBudget`** en aplicación/planner/agente. Su decorador solo actúa si un llamador externo instala un scope; en el wiring aquí inspeccionado es transparente. No hay techo propio configurado de admisiones al proveedor, tokens de salida por llamada o deadline global. **20 / 1.500 / 60 s de Search no se aplican** [O1, O2, O12].
-- `ReviewOptions` configura formato estricto, serializer y admisión de respuesta, **no `MaxOutputTokens`**. No se afirma un default del proveedor como límite local garantizado.
-- El host crea `CustomOpenAIClient(bool isolateHarnessFacilities, ...)`, que usa posteriormente `new OpenAIClient(openaikey)`; **no** el constructor de clave explícita con transporte acotado. Por ello no están configurados aquí `ClientRetryPolicy(0)`, timeout de red 90 s ni guard HTTP de 512 KiB/profundidad 32. El límite de 512 KiB anterior se comprueba sobre **texto final estructurado**, no sobre todos los cuerpos HTTP ni turnos de tools [O1:41–69, O2:33–36, O8:117–129, O8:205–210].
-- No hay un tope propio de tamaño del envelope interno, acumulado de JSON de tools, longitud de contexto por tool o facts distintos por run. Las entradas nacen con validación general título ≤200/contenido ≤20.000, pero no hay una reserva global equivalente a la de Search [O4:49–61, O6, O13].
+El planner inicia un `AgentExecutionBudget` compartido para los batches y la adjudicación: hasta 32 solicitudes al proveedor, 4.096 tokens de salida por llamada y cinco minutos. `AgentModelPolicy.InputBudget()` añade admisión de entrada y reserva de seguridad. Son límites de la operación de revisión, no las cifras de Search. El cliente de revisión usa `CreateReviewClient`; las cotas de captura, catálogo y respuesta de tools se describen en `token-bounded-reconciliation.md` [O1, O4, O8, O12].
 - Las repeticiones cacheadas de búsquedas no gastan lecturas y pueden seguir causando turnos del modelo. **60 lecturas no equivale a 60 llamadas al proveedor ni a 60 invocaciones de tool**. No se fijan en la fuente límites numéricos de iteraciones/reintentos finales internos de Harness **1.24.0**; no se infieren de su binario [O6, O8, O14].
 - Es ejecución a demanda, no job duradero de Optimization: no tiene política propia de ocho intentos/backoff/lease como el worker de extracción. Resolver preguntas provoca otra planificación con propuesta anterior y un presupuesto nuevo.
 
-El run de producción transmite `ct` al Harness y tools; la cancelación es cooperativa, no un deadline cuantificado. La rama de agente custom no Harness usa el seam tipado sin pasar explícitamente `ct` a ese run y comprueba cancelación al volver; no debe prometerse la misma propagación a una inyección arbitraria [O1:167–172].
+El run de producción transmite `ct` al Harness y tools; la cancelación es cooperativa y el presupuesto de planificación incluye un plazo de cinco minutos. La rama de agente custom no Harness usa el seam tipado sin pasar explícitamente `ct` a ese run y comprueba cancelación al volver; no debe prometerse la misma propagación a una inyección arbitraria [O1:167–172].
 
 ## 6. Estados, fallos y flujo recomendado
 
@@ -183,7 +179,7 @@ No existe un resultado `Partial` de Optimization equivalente a Search: recall li
 
 - El código valida vínculos y literalidad, no la verdad del juicio de contradicción. El assessment es transitorio del planner y no una evaluación independiente por el SemanticVerifier.
 - Los datos de entrada, contexto histórico, propuestas anteriores y respuestas son no confiables como instrucciones. El aislamiento del Harness deshabilita web search, file memory, skills, listas de tareas (`TodoProvider`) y modo; acceso a archivos y agentes background no se configuran. Eso limita capacidades, no prueba resistencia universal a prompt injection [O8:156–184].
-- A diferencia de la proyección model-visible de Search, las tools de revisión serializan facts con fingerprints/procedencia y contextos completos. No hay anonimización general del texto autorizado [O6, O9].
+- Las tools de revisión entregan proyecciones y pasajes de evidencia autorizada, que pueden ser parciales. No hay anonimización general del texto autorizado [O6, O9].
 - El ciclo de extracción guarda respuestas con **cero llamadas** y crea sucesor solo por resume/regeneración explícitos. NeedsClarification persiste feedback/preguntas atómicamente; Rejected sin preguntas termina Failed/NeedsCorrection, sin Retry semántico ni reparación automática. Detalle y edición muestran controles con dirty/stale/save/review/clarification busy, drafts y refrescos GET seguros. Esto no sustituye las preguntas de reconciliación ni cambia las tools/presupuesto del planner [O16].
 - `20261026000100_ExtractionGenerationFeedback` añade **una columna nullable text**, `ExtractionFeedbackJson`, ligada al predecesor exacto y no probatoria. Está **PREPARADA, NO APLICADA**; DB persistente exige aplicarla con autorización humana. No hubo reinicio ni despliegue [O16].
 - Captura de contenido de telemetría tiene default `true`; la política del host puede exportar prompts, mensajes y herramientas. Contabilizar uso no es imponer presupuesto monetario ni probar coste o rendimiento de producción [O15].
@@ -200,14 +196,14 @@ T3 solo inspeccionó código y estructura/referencias: documentación pasiva sin
 
 | Ref. | Ruta desde la raíz | Evidencia |
 |---|---|---|
-| O1 | `dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactOptimizationAgent.cs:13–176` | Prompt, esquema, gates, tres registros y ejecución |
+| O1 | `dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactOptimizationAgent.cs:13–176` | Prompt, esquema, gates, cuatro registros y ejecución |
 | O2 | `dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactHosting.cs:19–40` | Inyección de Harness aislado y separación respecto al provider de extracción |
 | O3 | `dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactApplication.cs:96–135`; `dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactApplication.cs:225–259` | Precondiciones, preparación, aceptación, DTO y warnings |
 | O4 | `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewPlanner.cs:28–278` | Seeds, evidencia, validación, estados y ausencia de guardado |
 | O5 | `dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactEndpoints.cs:15–92` | Body acotado, endpoints, aceptación ID-only y traducción de errores |
 | O6 | `dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tools/TimelineFactReviewTools.cs:7–108` | Firmas, caché, 60 lecturas y contextos entregados |
 | O7 | `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactService.cs:27–119`; `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactService.cs:140–164`; `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactService.cs:218–261` | Persistencia y aceptación transaccionales, autorización y causas |
-| O8 | `dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/CustomOpenAIClient.cs:20–35`; `dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/CustomOpenAIClient.cs:117–210` | Diferencias de constructor, transporte no acotado en esta ruta y capacidades |
+| O8 | `dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/CustomOpenAIClient.cs:20–35`; `dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/CustomOpenAIClient.cs:117–210` | Cliente de revisión, transporte y capacidades |
 | O9 | `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactSearch.cs:7–75` | Scope cronológico, fetch, límites, proyección y autorización |
 | O10 | `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactFullTextSearch.cs:12–58` | Léxico PostgreSQL y aproximación InMemory |
 | O11 | `dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFacts.cs:11–40`; `dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactExtractionInputs.cs:112–169` | Fingerprints, elegibilidad y generación durable |
@@ -217,4 +213,4 @@ T3 solo inspeccionó código y estructura/referencias: documentación pasiva sin
 | O15 | `dotnet/src/ProjectTimeline.UI.WebApi/LogfireTelemetry.cs:63–65`; `dotnet/src/ProjectTimeline.UI.WebApi/LogfireAgentPrivacyProcessor.cs:36–48`; `dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentTelemetry.cs:55–84` | Captura y contabilidad, sin tope de gasto |
 | O16 | `dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactOpenAIProvider.cs:15–66`; `dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactGenerationFeedback.cs:7–163`; `dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/App.jsx:411–525`; `dotnet/src/ProjectTimeline.Database/Migrations/20261026000100_ExtractionGenerationFeedback.cs:8–16` | Nuevo ciclo humano y persistencia, fuera del contrato de tools del planner |
 
-**Conclusión:** Optimization prepara decisiones revisables y causalmente vinculadas, no modifica fuentes ni activa facts por sí mismo. Su presupuesto es de lecturas backend y su comparación sigue siendo juicio del modelo; no hereda los límites ni las fases single-pass de Search.
+**Conclusión:** Optimization prepara decisiones revisables y causalmente vinculadas, no modifica fuentes ni activa facts por sí mismo. Sus presupuestos abarcan lecturas backend y ejecución del proveedor, y su comparación sigue siendo juicio del modelo; no hereda los límites del bucle de Search.

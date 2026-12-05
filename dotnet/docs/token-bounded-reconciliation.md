@@ -29,6 +29,8 @@ R1 supplies per-request admission and retry-zero review transport; R2 supplies a
 
 ## Opt in around one operation
 
+The review planner starts one shared execution budget using `AgentModelPolicy.InputBudget()`, which supplies a separate maximum-input ceiling. The example below illustrates a generic caller-owned scope, not the review planner's configured values. See `TimelineFactReviewPlanner.cs` and `AgentModelPolicy.cs`.
+
 Use an agent created by `CustomOpenAIClient.CreateAgent` or `CreateHarnessAgent`. Initialization may precede the operation scope:
 
 ```csharp
@@ -51,7 +53,7 @@ Admission requires:
 counted request + effective output allowance + safety margin <= context window
 ```
 
-There is no separate input-only ceiling that could accidentally omit the output reserve. A trusted `IAgentRequestTokenCounter` can be injected through `AgentInputBudgetOptions.Counter`, including deterministic counters in tests. Such implementations own the upper-bound and supported-content contract; they must not return average estimates or silently ignore unsupported fields. Counters are trusted infrastructure, not untrusted callbacks: they must not mutate or retain request graphs supplied for counting.
+The policy may also specify a separate input-only ceiling. Admission enforces that ceiling as well as the context-window rule above; the output reserve still applies. A trusted `IAgentRequestTokenCounter` can be injected through `AgentInputBudgetOptions.Counter`, including deterministic counters in tests. Such implementations own the upper-bound and supported-content contract; they must not return average estimates or silently ignore unsupported fields. Counters are trusted infrastructure, not untrusted callbacks: they must not mutate or retain request graphs supplied for counting.
 
 ## What the default policy counts
 
@@ -161,12 +163,12 @@ These are serialized UTF-8 **byte** limits, not provider token limits or exact C
 | Small complete body preference | 2,048 UTF-16 units, including actual answers |
 | Explicit expansion passages per fact | 16 |
 | Shared counted tool-read attempts | 60 |
-| Queries per search batch / hits per query | 20 / 50 |
+| Queries per search batch / hits per query | 20 / 50; the shared four-attempt search budget still applies |
 | Generated candidates / output additions / invalidations / questions | 200 / 200 / 50 / 100 |
 
 Capture overflow rejects the operation explicitly; a `Take` limit is never presented as a complete snapshot. Tool/catalogue overflow fails rather than shrinking hit counts or truncating evidence. The reply cap applies to the tool-result JSON value before provider-message wrapping; current entry, instructions, schema, tools, accumulated messages and protocol/output reserves also pass Stage B's actual leaf admission.
 
-A counted read is an uncached tool query or a fact/context fetch attempt, including explicit expansion and failed attempts—not each internal SQL command. Capture/revalidation and the initial seed search are outside that tool-read counter. The seed-context fetch consumes one read, leaving 59 at model start. Cached queries do not consume another read. These finite counts are not coverage guarantees, and a large context may be impossible to deliver completely within them.
+A counted read is an uncached tool query or a fact/context fetch attempt, including explicit expansion and failed attempts—not each internal SQL command. A separate limit permits four search attempts across the operation, including the seed, cached and invalid searches. Cached queries avoid another backend read but still consume search attempts. These finite counts are not coverage guarantees, and a large context may be impossible to deliver completely within them.
 
 Every tool body records its first exception in operation-owned terminal failure state, including validation, byte-bound, budget, backend and cancellation errors. `ThrowIfFailed()` rethrows that failure even if SDK dispatch or an injected agent caught it. Creating another conversation cannot clear it. Subsequent diagnostic reads cannot restore publishability. Expected partial/unavailable context is normal data, not automatically a poisoned operation. The planner checks failure immediately after the agent and before returning; provider exceptions and request cancellation still propagate. Each new `PlanAsync` creates a fresh operation and budget.
 

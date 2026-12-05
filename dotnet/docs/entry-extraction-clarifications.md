@@ -53,7 +53,7 @@ The original three nullable, additive input/support columns on `TimelineFactJobs
 
 New jobs freeze their input at creation; legacy no-answer jobs freeze at their first acquisition. Input fields cannot subsequently change, including during retries, cancellation or supersession. Legacy completed jobs remain untouched. The original `SourceFingerprint` continues identifying the original source, not Q&A.
 
-A successful answer-aware result is only a `Generated` proposal keyed by job ID, with immutable additions and supporting provenance on the job. It creates **no** facts or embeddings. Its `QuestionsJson` remains `[]` and review-owned `ClarificationEvidence` remains empty: entry Q&A is not forged into reviewed evidence by C2b.
+A successful answer-aware result is a `Generated` proposal keyed by job ID, with additions, supporting provenance on the job and one physical `Draft` fact per addition. Drafts are not effective facts, and extraction creates no embeddings. Its `QuestionsJson` remains `[]` and review-owned `ClarificationEvidence` remains empty: entry Q&A is not forged into reviewed evidence by C2b.
 
 Normal `TimelineFactReviewPlanner.PlanAsync` reads the complete Generated ledger through `ReadReconciliationEvidenceAsync`: job/proposal identity, full result hash, durable input/actual answer/lineage authorization and every supporting span are revalidated. Support resolves by **AdditionId**, not database enumeration. Exact unique Claim/EntityKey/EntityType/SourceKind identity may restore the canonical SourceQuote for Entry or verified Clarification candidates; ambiguity or changed identity never receives repair.
 

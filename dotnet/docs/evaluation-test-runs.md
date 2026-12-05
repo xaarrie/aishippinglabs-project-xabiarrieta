@@ -27,9 +27,9 @@ Each role file contains all completed scenarios for that suite. Suite separation
 - Completed cases are published one at a time. Other cases and the other role are preserved.
 - Publishing the same response again is a no-op and retains annotations. A different response for a completed identity is rejected; use a new test identifier for a new experiment.
 - Human and LLM runs may happen separately. Empty role files are valid; a missing role file on reopening is an error, not permission to erase its previous results.
-- Source files are authoritative. A recoverable publication intent and source hashes live in the existing log. If a process stops while publishing, the next managed read finishes that intent and regenerates the comparison. Invalid UTF-8 in the disposable comparison does not prevent recovery.
+- Source files are authoritative. Recoverable publication intent and source hashes are part of logical run state. New managed runs keep `run.log.json` as a stable manifest and later state in immutable `.run-state/` records; legacy v1 runs retain their mutable log. A managed read can finish a valid pending publication and regenerate the comparison. Invalid UTF-8 in the disposable comparison does not prevent recovery.
 - The entire initial test, all three frozen CSV checksums, and empty files for all suites are published together. A copied CSV changed before a suite's first execution is rejected too.
-- Failed execution is not a Good/Bad judgment. Diagnostics belong in `run.log.json`, which supports separate named sections for target and judge evidence.
+- Failed execution is not a Good/Bad judgment. Logical run state supports separate named sections for target and judge evidence. Use `ReadLogSnapshotAsync` or `ReadLogSectionAsync` rather than reading the manifest alone for current journaled state.
 - The persistent `.lock` file coordinates all cooperating readers and writers for one suite. Keep it; deleting a held lock can permit conflicting writers. Stale web versions are rejected rather than silently overwriting another editor.
 - Identifiers use 1–64 ASCII letters, digits, hyphens or underscores, starting with a letter or digit. Device names and path traversal are rejected. Test paths must not traverse symbolic links.
 

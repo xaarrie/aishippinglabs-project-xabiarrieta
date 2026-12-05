@@ -8,6 +8,10 @@ dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.
 
 Choose one suite and a fresh test ID. The runner captures one response per case, creates an unrated Human entry for **manual** review, and judges that same captured response for the LLM entry. It never performs the Human rating for you.
 
+Think of capture and judging as separate steps: the target agent produces an answer, and a judge evaluates that saved answer against the scenario. Comparing human and LLM ratings is useful only after a person has supplied a human rating; an unrated entry is not a negative verdict. A judge's assessment is another model output, not proof that the answer is true. Technical failures can leave gaps rather than a quality rating.
+
+The framework's `JudgeAgent` is a separate evaluator used by agent tests, not the production semantic verifier. It builds a prompt from criteria, the previous output and formatted tool call names and arguments, and requests structured feedback. It is created without tools of its own. Its feedback includes per-criterion judgments and an overall assessment; those judgments should be read with their evidence, not treated as an independent guarantee of correctness.
+
 | Suite | Scenario CSV under `Evaluations/` |
 | --- | --- |
 | `extraction` | `extraction_evaluation_scenarios.csv` |

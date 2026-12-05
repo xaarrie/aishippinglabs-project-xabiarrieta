@@ -1,6 +1,6 @@
 # Ranked fact search with PostgreSQL
 
-Fact information search, research tools and chronological review search now use PostgreSQL full-text search with the fixed `simple` configuration. Only **Claim, EntityKey and EntityType** are searchable. Entry bodies, source quotes, clarification evidence and embeddings are excluded.
+The lexical channel of fact information search, research tools and chronological review search uses PostgreSQL full-text search with the fixed `simple` configuration. It searches only **Claim, EntityKey and EntityType**, not entry bodies, source quotes, clarification evidence or embeddings. Hosted information search can additionally use a separate semantic channel when an embedding client is available; see [hybrid retrieval](conversation-search-api.md#hybrid-retrieval).
 
 ## Search behavior
 

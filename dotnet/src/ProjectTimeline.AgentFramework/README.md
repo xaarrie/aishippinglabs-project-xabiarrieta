@@ -1,5 +1,9 @@
 # Structured agent execution
 
+This component is the adapter between an application's agent interface and the SDK. The host supplies a provider to create the agent and a run policy to surround execution. Initialization gives the provider the model, instructions and tools; a run then uses the policy's cancellation token, which may differ from the caller's token. Tool-call and tool-result events are reported from the completed response messages, so a call event is not itself proof that the tool succeeded.
+
+A structured run is useful when the caller needs a typed value rather than only response text. The response still needs admission checks: valid JSON alone does not establish that its contents satisfy the caller's contract. The original response remains available alongside the extracted value, allowing callers to inspect messages without extracting the value again.
+
 Explicit structured runs use `ICustomAgent.RunAsync<T>(message, options, cancellationToken)` and return a `StructuredAgentResult<T>`. Its `Result` is extracted once before the run returns; `Response`, `Messages`, and `Text` expose the original SDK response. The simpler typed overloads without `StructuredAgentRunOptions` retain the SDK's `AgentResponse<T>` behavior.
 
 Custom implementations that already captured an extraction exception can use `StructuredAgentResult<T>.FromException` to expose that same failure on `Result` without re-running extraction; the built-in adapters continue to reject extraction failures before returning.

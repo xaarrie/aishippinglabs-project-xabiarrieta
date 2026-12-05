@@ -52,7 +52,7 @@ Petición de generación o job Extraction autorizado
 
 ### 2.1. Hosting y ámbito autorizado
 
-La Web API registra el par Extraction/SemanticVerifier en `AddTimelineFacts`, sobre el mismo cliente de clave explícita. Ambos usan `TimelineFacts:ExtractionModel`, default **`gpt-4o-mini`**; el nombre admite hasta **100 caracteres**, no vacío. Aunque el cliente del provider tiene `isolateHarnessFacilities: false`, esta ruta crea un **`LocalCustomAgent` normal**, no un Harness: no se activan por ello tools locales de Harness [V3, V4].
+La Web API registra el par Extraction/SemanticVerifier en `AddTimelineFacts`, sobre el mismo cliente de clave explícita. Ambos usan `TimelineFacts:ExtractionModel`, cuyo default es `AgentModelPolicy.ChatModel` (**`gpt-5.6-luna`** en la fuente actual); el nombre admite hasta **100 caracteres**, no vacío. Aunque el cliente del provider tiene `isolateHarnessFacilities: false`, esta ruta crea un **`LocalCustomAgent` normal**, no un Harness: no se activan por ello tools locales de Harness [V3, V4].
 
 El verificador no tiene endpoint propio ni decide el proyecto. La aplicación autoriza escritura al pedir generación; el worker vuelve a comprobar la fuente, usuario autor activo con escritura, modelo y estado del job. Usa una identidad de input duradera y el mismo snapshot para extracción y verificación. El inicializador explícito también construye el mismo par de agentes; no es un cuarto tipo de verificación distinto [V5, V6, V15].
 
