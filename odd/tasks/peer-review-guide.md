@@ -17,163 +17,13 @@ S5: You can make me suggestsions to improve the documentation and it's content. 
 
 S6: The documentation will be written into a readme file in the root of the git repository. Also
 
-S7: it must be spread by the code with references between the readme file and the code. I will exaplaine now
-
-S8: what will be evaluated for the documentation quality:
-
-S9: # Problem Description
-
-S10: This criterion evaluates how well you describe the problem your project solves.
-
-S11: oring:
-
-S12: The problem is not described in README.md: 0 points
-
-S13: The problem is described briefly or unclearly: 1 point
-
-S14: README.md contains a well-described problem statement and it's clear what the project is solving: 2 points
-
-S15: # Knowledge Base and Retrieval
-
-S16: This criterion evaluates your use of a knowledge base and retrieval methods. In our case the postgre database
-
-S17: is the knowledge base.
-
-S18: No knowledge database is used in the project: 0 points
-
-S19: A knowledge base is used: 1 point
-
-S20: A knowledge base is used, retrieval is properly evaluated, the best performing search approach is used, and everything is documented: 2 points
-
-S21: # Agents and LLM
-
-S22: This criterion evaluates how you use LLMs and tools in your agent.
-
-S23: Scoring:
-
-S24: No LLM is used: 0 points
-
-S25: LLM is used with no tools: 1 point
-
-S26: LLM is used with one tool or with a pre-defined workflow like RAG, documented: 2 points
-
-S27: LLM is used with multiple tools, the tools are documented: 3 points
-
-S28: # Code Organization
-
-S29: This criterion evaluates how well your code is organized.
-
-S30: Scoring:
-
-S31: No clear code organization: 0 points
-
-S32: All the code is only in Jupyter notebooks but README.md describes well which notebook contains what: 1 point
-
-S33: The code is organized into a Python project with a clear and well-described structure in README or other docs: 2 points
-
-S34: # Testing regarding agents.
-
-S35: This criterion evaluates your testing strategy.
-
-S36: Scoring:
-
-S37: No tests: 0 points
-
-S38: Unit tests only: 1 point
-
-S39: Unit tests and judge tests (with or without a framework), clearly documented how to run them: 2 points
-
-S40: # Evaluation
-
-S41: This criterion evaluates how you evaluate your agent performance.
-
-S42: Scoring:
-
-S43: No evaluation: 0 points
-
-S44: LLM-based evaluation based on a ground truth dataset, README describes how to run evaluation: 2 points
-
-S45: LLM-based evaluation based on a ground truth dataset plus evaluation used for tuning parameters like prompt, chunking, or model, with or without a framework, all documented: 3 points
-
-S46: Evaluation bonus points (checklist):
-
-S47: [ ] Hand-crafted ground truth dataset instead of an LLM-generated one, documented: 2 points
-
-S48: [ ] Manual evaluation against the ground truth dataset, documented: 2 points
-
-S49: # Monitoring
-
-S50: This criterion evaluates your monitoring setup.
-
-S51: Scoring:
-
-S52: No monitoring: 0 points
-
-S53: Logs are collected: 1 point
-
-S54: Logs are collected and displayed in a monitoring dashboard, the process is described in the README, it's clear how logs are processed and how to access the monitoring dashboard: 2 points
-
-S55: You can use frameworks including OpenTelemetry backends or implement monitoring without frameworks.
-
-S56: Monitoring bonus points (checklist):
-
-S57: [ ] User feedback is collected and documented: 1 point
-
-S58: [ ] It's possible to automatically turn some logs into a ground truth dataset and run evaluations on them: 2 points
-
-S59: # Reproducibility
-
-S60: This criterion evaluates how easy it is to reproduce your project.
-
-S61: Scoring:
-
-S62: No instructions how to run the code, data is missing or not accessible: 0 points
-
-S63: Instructions are incomplete, or instructions are complete but data is missing or not accessible: 1 point
-
-S64: Instructions are clear and complete: README describes how to set up the project, install dependencies, run the main application, and the data is accessible: 2 points
-
-S65: # Best Coding Practices
-
-S66: These are bonus points for following best coding practices.
-
-S67: Bonus points (checklist):
-
-S68: [ ] Containerization: Docker and/or docker-compose are used for all the dependencies: 1 point
-
-S69: [ ] Docker-compose up starts the entire system with the main agent application and all the other dependencies: 2 points
-
-S70: [ ] Makefile: there is a makefile that makes running things easier: 1 point
-
-S71: [ ] Dependency management and virtual environment: uv or a similar tool is used: 1 point
-
-S72: [ ] CI/CD for running tests, evaluations, and/or deployment: 2 points
-
-S73: # Documentation tips
-
-S74: ## Target Readers
-
-S75: When you create your documentation, keep two target readers in mind:
-
-S76: Your peers who will review your project
-
-S77: ## Peers as Reviewers
-
-S78: Peers will review your code to evaluate your project fairly. Some reviewers will want to run your code to reproduce it entirely. Make sure your README contains all the important information for all the criteria. Otherwise some people may miss your evaluations if they take long to discover them.
-
-S79: A few things to keep in mind:
-
-S80: Include self-evaluation at the end
-
-S81: ## Making Your Project Easy to Evaluate
+S7: it must be spread by the code with references between the readme file and the code.
 
 S82: Running many things will require an API key. Not everyone will want to spend their money on doing it.
 
 S83: Make it simpler to evaluate your project by recording a small video or including screenshots. Show these parts of your running application:
 
 S84: User prompt and the agent response
-
-S85: Evaluation results in README
 
 S86: Your monitoring dashboard
 
@@ -333,8 +183,6 @@ S163: # Another tasks not related with documentation
 
 S164: ## Execute the search judge to generate the json file for the human and the llm with the csv in evaluations.
 
-S165: ## Show me in a message an estimated calification for my project with all the requirements that you saw in the documentation process.
-
 ## Tasks
 
 T1 | all applicable S# above | inline sequential | done | commit: 7b3cabf | Document problem, reviewer path and repository structure
@@ -343,7 +191,7 @@ T3 | all applicable S# above | sequential integration, bounded parallel document
 T4 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 024bdb1 | Document database dictionary and safe installation
 T5 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 1dacfa4 | Document agent tests, judges and evaluation workflows
 T6 | all applicable S# above | sequential integration, bounded parallel documentation writers | blocked | commit: 98cc525, dfc77aa; partial execution exit 2, runtime diagnosis required outside documentation | Generate search judge human and LLM artifacts
-T7 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 6534969 | Document monitoring and evidence-based rubric assessment
+T7 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: 6534969 | Document monitoring and agent evaluation evidence
 T8 | all applicable S# above | sequential integration, bounded parallel documentation writers | done | commit: final integration commit | Complete Spanish copies and verify documentation links
 
 ## Log
@@ -358,120 +206,11 @@ Divde the documentation in smaller task and complete it one by one
 
 You can make me suggestsions to improve the documentation and it's content. We can review together.
 The documentation will be written into a readme file in the root of the git repository. Also
-it must be spread by the code with references between the readme file and the code. I will exaplaine now
-what will be evaluated for the documentation quality:
-
-# Problem Description
-This criterion evaluates how well you describe the problem your project solves.
-oring:
-
-The problem is not described in README.md: 0 points
-The problem is described briefly or unclearly: 1 point
-README.md contains a well-described problem statement and it's clear what the project is solving: 2 points
-
-# Knowledge Base and Retrieval
-This criterion evaluates your use of a knowledge base and retrieval methods. In our case the postgre database
-is the knowledge base.
-No knowledge database is used in the project: 0 points
-A knowledge base is used: 1 point
-A knowledge base is used, retrieval is properly evaluated, the best performing search approach is used, and everything is documented: 2 points
-
-# Agents and LLM
-This criterion evaluates how you use LLMs and tools in your agent.
-
-Scoring:
-
-No LLM is used: 0 points
-LLM is used with no tools: 1 point
-LLM is used with one tool or with a pre-defined workflow like RAG, documented: 2 points
-LLM is used with multiple tools, the tools are documented: 3 points
-
-# Code Organization
-This criterion evaluates how well your code is organized.
-
-Scoring:
-
-No clear code organization: 0 points
-All the code is only in Jupyter notebooks but README.md describes well which notebook contains what: 1 point
-The code is organized into a Python project with a clear and well-described structure in README or other docs: 2 points
-
-# Testing regarding agents.
-This criterion evaluates your testing strategy.
-
-Scoring:
-
-No tests: 0 points
-Unit tests only: 1 point
-Unit tests and judge tests (with or without a framework), clearly documented how to run them: 2 points
-
-# Evaluation
-This criterion evaluates how you evaluate your agent performance.
-
-Scoring:
-
-No evaluation: 0 points
-LLM-based evaluation based on a ground truth dataset, README describes how to run evaluation: 2 points
-LLM-based evaluation based on a ground truth dataset plus evaluation used for tuning parameters like prompt, chunking, or model, with or without a framework, all documented: 3 points
-Evaluation bonus points (checklist):
-
-[ ] Hand-crafted ground truth dataset instead of an LLM-generated one, documented: 2 points
-[ ] Manual evaluation against the ground truth dataset, documented: 2 points
-
-# Monitoring
-This criterion evaluates your monitoring setup.
-
-Scoring:
-
-No monitoring: 0 points
-Logs are collected: 1 point
-Logs are collected and displayed in a monitoring dashboard, the process is described in the README, it's clear how logs are processed and how to access the monitoring dashboard: 2 points
-You can use frameworks including OpenTelemetry backends or implement monitoring without frameworks.
-
-Monitoring bonus points (checklist):
-
-[ ] User feedback is collected and documented: 1 point
-[ ] It's possible to automatically turn some logs into a ground truth dataset and run evaluations on them: 2 points
-
-# Reproducibility
-This criterion evaluates how easy it is to reproduce your project.
-
-Scoring:
-
-No instructions how to run the code, data is missing or not accessible: 0 points
-Instructions are incomplete, or instructions are complete but data is missing or not accessible: 1 point
-Instructions are clear and complete: README describes how to set up the project, install dependencies, run the main application, and the data is accessible: 2 points
-
-# Best Coding Practices
-These are bonus points for following best coding practices.
-
-Bonus points (checklist):
-
-[ ] Containerization: Docker and/or docker-compose are used for all the dependencies: 1 point
-[ ] Docker-compose up starts the entire system with the main agent application and all the other dependencies: 2 points
-[ ] Makefile: there is a makefile that makes running things easier: 1 point
-[ ] Dependency management and virtual environment: uv or a similar tool is used: 1 point
-[ ] CI/CD for running tests, evaluations, and/or deployment: 2 points
-
-# Documentation tips
-
-## Target Readers
-When you create your documentation, keep two target readers in mind:
-
-Your peers who will review your project
-
-## Peers as Reviewers
-Peers will review your code to evaluate your project fairly. Some reviewers will want to run your code to reproduce it entirely. Make sure your README contains all the important information for all the criteria. Otherwise some people may miss your evaluations if they take long to discover them.
-
-A few things to keep in mind:
-
-Include self-evaluation at the end
-
-## Making Your Project Easy to Evaluate
+it must be spread by the code with references between the readme file and the code.
 Running many things will require an API key. Not everyone will want to spend their money on doing it.
 
 Make it simpler to evaluate your project by recording a small video or including screenshots. Show these parts of your running application:
 User prompt and the agent response
-Evaluation results in README
 Your monitoring dashboard
 If you deployed your project, you don't have to keep it running until evaluation finishes. You can record a demo or include screenshots instead.
 
@@ -567,8 +306,6 @@ localy draw.io or how to see the diagrams in web.
 # Another tasks not related with documentation
 
 ## Execute the search judge to generate the json file for the human and the llm with the csv in evaluations.
-
-## Show me in a message an estimated calification for my project with all the requirements that you saw in the documentation process.
 
 
 L2 — Exploration: .NET primary implementation, Python prototype; database contains account hashes and authored content. Search runner requires authorized actor/timeline/project IDs. Existing dirty files are out of scope.

@@ -77,8 +77,4 @@ This is a conceptual flow, not a claim that every model autonomously calls tools
 | Live tests, judges and new CSV scenarios | [Testing guide with per-case diagrams](documentation/agent-testing.md) |
 | Telemetry, dashboard and feedback | [Monitoring](documentation/monitoring.md) |
 | Requested search run | [Partial results and failure evidence](documentation/search-run.md) |
-| Rubric and historical measurements | [Evaluation evidence](eval.md) |
-
-## Project evaluation
-
-The rubric assessment, results, limitations and estimated score are in [eval.md](eval.md) ([Español](eval-es.md)).
+| Human and model measurements | [Evaluation evidence](documentation/evaluation-evidence.md) |

@@ -71,8 +71,4 @@ El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicac
 - [Pruebas, jueces y nuevos CSV](documentation/agent-testing-es.md).
 - [Monitorización y feedback](documentation/monitoring-es.md).
 - [Ejecución de búsqueda: resultados parciales](documentation/search-run-es.md).
-- [Evidencia y rúbrica](eval-es.md).
-
-## Evaluación del proyecto
-
-La valoración de la rúbrica, resultados, limitaciones y calificación estimada están en [eval-es.md](eval-es.md) ([English](eval.md)).
+- [Evidencia de evaluación humana y LLM](documentation/evaluation-evidence-es.md).
