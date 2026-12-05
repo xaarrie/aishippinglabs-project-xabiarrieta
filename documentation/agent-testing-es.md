@@ -1,7 +1,7 @@
 # Pruebas de agentes y jueces
 [English](agent-testing.md) · [Inicio](../README-es.md) · [Evidencia](evaluation-evidence-es.md)
 
-Las pruebas en vivo invocan agentes de producción; las pruebas unitarias y los datos sintéticos no miden por sí solos la calidad del modelo. La [guía anterior](../dotnet/tests/ProjectTimeline.Tests/AgentTests/README.md) describe 17 casos originales; el [mapa actual](../dotnet/tests/ProjectTimeline.Tests/AgentTests/LiveModelCoverageTests.cs) incluye además cuatro suites de reconciliación y revisión. No se ejecutaron para esta guía. Las llamadas cuestan dinero: consiga autorización y configure `OPENAI_API_KEY` de forma privada, nunca en argumentos. Desde la raíz, con compilación y dependencias existentes, inspeccione sin llamadas de red:
+Las pruebas en vivo invocan agentes de producción; las pruebas unitarias y los datos sintéticos no miden por sí solos la calidad del modelo. La [guía anterior](../dotnet/tests/ProjectTimeline.Tests/AgentTests/README-es.md) describe 17 casos originales; el [mapa actual](../dotnet/tests/ProjectTimeline.Tests/AgentTests/LiveModelCoverageTests.cs) incluye además cuatro suites de reconciliación y revisión. No se ejecutaron para esta guía. Las llamadas cuestan dinero: consiga autorización y configure `OPENAI_API_KEY` de forma privada, nunca en argumentos. Desde la raíz, con compilación y dependencias existentes, inspeccione sin llamadas de red:
 
 ```sh
 PROJECT_TIMELINE_RUN_LIVE_AGENT_TESTS=0 dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore --list-tests --filter "Category=LiveModel"
@@ -11,7 +11,7 @@ Para ejecutar posteriormente una suite de pago, cambie `0` por `1` y sustituya `
 
 ## Evidencia de regresión de ejecución estructurada
 
-Las [pruebas estructuradas](../dotnet/tests/ProjectTimeline.Tests/StructuredAgentRunTests.cs) cubren sin red la extracción con un conversor contador y la cancelación. El [registro de la tarea](../odd/tasks/unified-structured-generics.md) documenta un diferencial de 24 casos ejecutado por el coordinador, no una verificación independiente en ejecución. Su instantánea final de la suite completa fue **6.164 aprobadas, 2 fallidas y 49 omitidas**: los fallos fueron bloqueos de archivos de Labeler, no un resultado totalmente satisfactorio. La revisión independiente fue solo estática; no se hicieron llamadas de pago para ese trabajo. Son observaciones históricas, no resultados actuales.
+Las [pruebas estructuradas](../dotnet/tests/ProjectTimeline.Tests/StructuredAgentRunTests.cs) cubren sin red la extracción con un conversor contador y la cancelación. El [registro original de la tarea (en inglés)](../odd/tasks/unified-structured-generics.md) documenta un diferencial de 24 casos ejecutado por el coordinador, no una verificación independiente en ejecución. Su instantánea final de la suite completa fue **6.164 aprobadas, 2 fallidas y 49 omitidas**: los fallos fueron bloqueos de archivos de Labeler, no un resultado totalmente satisfactorio. La revisión independiente fue solo estática; no se hicieron llamadas de pago para ese trabajo. Son observaciones históricas, no resultados actuales.
 
 ## Flujos de datos en vivo
 
@@ -149,7 +149,7 @@ La CLI pública selecciona una suite, captura respuestas faltantes y después ev
 
 Un escenario es una pregunta con material y expectativas, no la respuesta misma. Primero el agente evaluado produce una respuesta; después el juez del escenario evalúa esa respuesta capturada frente al material y la rúbrica. Human identifica la copia destinada a una anotación humana posterior, no un juicio humano ya realizado. El juicio del modelo y la valoración humana son observaciones separadas.
 
-El juez de extracción compara fuente, anclas, respuesta y evidencia vinculada. El de validación evalúa candidatos indexados y admite rechazo o aclaración correctos; un lote vacío puede terminar sin respuesta de modelo. El de búsqueda juzga la respuesta capturada y su evidencia sin regenerarla. El contenido incrustado es dato no confiable. La [especificación detallada](../dotnet/docs/evaluation-comparison.md) explica vínculos, huecos y límites.
+El juez de extracción compara fuente, anclas, respuesta y evidencia vinculada. El de validación evalúa candidatos indexados y admite rechazo o aclaración correctos; un lote vacío puede terminar sin respuesta de modelo. El de búsqueda juzga la respuesta capturada y su evidencia sin regenerarla. El contenido incrustado es dato no confiable. La [especificación detallada](../dotnet/docs/evaluation-comparison-es.md) explica vínculos, huecos y límites.
 
 Ayuda sin red (puede requerir compilación/restauración):
 ```sh
@@ -161,11 +161,11 @@ dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.
 dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- validation --test-id example --evaluations-root Evaluations
 dotnet run --project dotnet/src/ProjectTimeline.JudgeTestRunner/ProjectTimeline.JudgeTestRunner.csproj -p:SkipClientBuild=true -- search --test-id example --evaluations-root Evaluations --actor-id 11111111-1111-1111-1111-111111111111 --timeline-id 22222222-2222-2222-2222-222222222222 --expected-project-id 33333333-3333-3333-3333-333333333333
 ```
-La [ejecución solicitada](search-run-es.md) produjo archivos parciales y terminó con código 2 (13 capturas Human y 12 juicios LLM). Los comandos históricos `search-evaluate`, `search-judge`, `extract`, `validate`, `judge-extract` y `judge-validate` no son la interfaz pública actual. Consulte la [guía actual](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md).
+La [ejecución solicitada](search-run-es.md) produjo archivos parciales y terminó con código 2 (13 capturas Human y 12 juicios LLM). Los comandos históricos `search-evaluate`, `search-judge`, `extract`, `validate`, `judge-extract` y `judge-validate` no son la interfaz pública actual. Consulte la [guía actual](../dotnet/src/ProjectTimeline.JudgeTestRunner/README-es.md).
 
 ## CSV y casos nuevos
 
-Los nombres gestionados son [extracción](../Evaluations/extraction_evaluation_scenarios.csv), [validación](../Evaluations/fact_validation_evaluation_scenarios.csv) y [búsqueda](../Evaluations/search_facts_evaluation_scenarios.csv). Los CSV de hechos tienen `Number,Question,Category,Type,Input,Expected,SourceReferences,Assertions`: Input y Expected son JSON dentro de celdas CSV con comillas duplicadas. Input contiene fuente/candidatos/aclaraciones y Expected la rúbrica semántica. Validación requiere expectativas de candidatos; use las filas y el [formato tipado](../dotnet/docs/evaluation-comparison.md) como plantilla. `Number` es un identificador positivo único. El CSV actual de búsqueda usa el formato antiguo de **registro entero entrecomillado**, de cuatro columnas; también se acepta CSV convencional `Number,Question,Category,Type` con comillas CSV correctas.
+Los nombres gestionados son [extracción](../Evaluations/extraction_evaluation_scenarios.csv), [validación](../Evaluations/fact_validation_evaluation_scenarios.csv) y [búsqueda](../Evaluations/search_facts_evaluation_scenarios.csv). Los CSV de hechos tienen `Number,Question,Category,Type,Input,Expected,SourceReferences,Assertions`: Input y Expected son JSON dentro de celdas CSV con comillas duplicadas. Input contiene fuente/candidatos/aclaraciones y Expected la rúbrica semántica. Validación requiere expectativas de candidatos; use las filas y el [formato tipado](../dotnet/docs/evaluation-comparison-es.md) como plantilla. `Number` es un identificador positivo único. El CSV actual de búsqueda usa el formato antiguo de **registro entero entrecomillado**, de cuatro columnas; también se acepta CSV convencional `Number,Question,Category,Type` con comillas CSV correctas.
 
 Para casos nuevos, cree una raíz de evaluaciones aislada con los tres nombres de CSV esperados; adapte el correspondiente y conserve los demás necesarios para el congelado inicial. Use datos sintéticos no sensibles, JSON válido y una rúbrica significativa; no sustituya ejecuciones existentes. Elija otro test ID, obtenga autorización de coste/base de datos si corresponde, ejecute el comando con esa raíz e inspeccione salida y registros para detectar huecos. El ejecutor genera captura y juicio del modelo; no acepta una ruta CSV arbitraria. En búsqueda, una pregunta de cuatro columnas no es por sí sola verdad de referencia: establezca corpus autorizado y referencia humana aparte.
 
@@ -173,7 +173,7 @@ Para casos nuevos, cree una raíz de evaluaciones aislada con los tres nombres d
 
 Una ejecución gestionada guarda los CSV congelados en `<evaluations-root>/<test-id>/` y, por suite, `human.jsonl`, `llm.jsonl`, `comparison.jsonl` y `run.log.json` dentro de `extraction/`, `verification/` o `search/`. Las suites adicionales tienen sus propios directorios cuando están incluidas. La comparación es una proyección derivada. En ejecuciones gestionadas nuevas, el registro es un manifiesto estable y el estado lógico posterior reside en registros inmutables de `.run-state/`; el manifiesto por sí solo no representa el estado actual. Conserve los archivos de roles, el manifiesto y el diario, y consulte el [código de almacenamiento](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.cs) antes de modificar artefactos gestionados.
 
-[EvaluationWeb](../dotnet/docs/evaluation-comparison.md) abre JSONL locales del servidor, no subidas. Con compilación actual y raíz existente:
+[EvaluationWeb](../dotnet/docs/evaluation-comparison-es.md) abre JSONL locales del servidor, no subidas. Con compilación actual y raíz existente:
 ```sh
 dotnet run --no-build --no-restore --no-launch-profile --project dotnet/src/ProjectTimeline.EvaluationWeb/ProjectTimeline.EvaluationWeb.csproj -- --root Evaluations/JsonFiles --port 7733
 ```

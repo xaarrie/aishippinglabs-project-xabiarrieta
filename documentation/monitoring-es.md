@@ -1,7 +1,7 @@
 # Monitorización y feedback
 [English](monitoring.md) · [Inicio](../README-es.md) · [Pruebas](agent-testing-es.md)
 
-El host web integra trazas OpenTelemetry con Logfire mediante OTLP HTTP/protobuf. La exportación está **desactivada salvo que se configuren endpoint y token**; la instrumentación compartida no demuestra que una ejecución haya llegado al panel. Véanse [configuración y privacidad](../dotnet/docs/agent-telemetry-logfire.md), [registro](../dotnet/src/ProjectTimeline.UI.WebApi/LogfireTelemetry.cs) y [framework](agent-framework-es.md).
+El host web integra trazas OpenTelemetry con Logfire mediante OTLP HTTP/protobuf. La exportación está **desactivada salvo que se configuren endpoint y token**; la instrumentación compartida no demuestra que una ejecución haya llegado al panel. Véanse [configuración y privacidad](../dotnet/docs/agent-telemetry-logfire-es.md), [registro](../dotnet/src/ProjectTimeline.UI.WebApi/LogfireTelemetry.cs) y [framework](agent-framework-es.md).
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ Acceda con una cuenta autorizada de su organización al proyecto Logfire asociad
 
 ## Cobertura y procesamiento
 
-El host web comparte la política de captura entre extracción, verificación semántica, revisión y Search Facts. Las envolturas estándar y harness generan spans y sesiones automáticas de coste; consumidores directos como JudgeAgent tienen spans nativos pero no una envoltura/sesión inventada. Otros ejecutables necesitan su propio exportador; clientes directos y streaming no se contabilizan automáticamente. `agent.session` informa de llamadas, tokens y coste estimado cuando se conocen; precio o uso desconocido no significa cero y una estimación no es factura. Fuera de Development, el muestreo basado en padre conserva decisiones anteriores. Fuera de Development, procesadores de listas permitidas filtran metadatos HTTP y nativos antes de exportar; eventos o enlaces inseguros pueden provocar el descarte de spans completos. Detalles y pruebas offline con transporte simulado en la [guía de telemetría](../dotnet/docs/agent-telemetry-logfire.md).
+El host web comparte la política de captura entre extracción, verificación semántica, revisión y Search Facts. Las envolturas estándar y harness generan spans y sesiones automáticas de coste; consumidores directos como JudgeAgent tienen spans nativos pero no una envoltura/sesión inventada. Otros ejecutables necesitan su propio exportador; clientes directos y streaming no se contabilizan automáticamente. `agent.session` informa de llamadas, tokens y coste estimado cuando se conocen; precio o uso desconocido no significa cero y una estimación no es factura. Fuera de Development, el muestreo basado en padre conserva decisiones anteriores. Fuera de Development, procesadores de listas permitidas filtran metadatos HTTP y nativos antes de exportar; eventos o enlaces inseguros pueden provocar el descarte de spans completos. Detalles y pruebas offline con transporte simulado en la [guía de telemetría](../dotnet/docs/agent-telemetry-logfire-es.md).
 
 ### Límite de trazado en Development
 
@@ -31,7 +31,7 @@ Antes del envío, un límite HTTP/protobuf basado en el esquema oculta credencia
 
 ### Ejecutor independiente de jueces
 
-El [ejecutor de jueces](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) usa un proveedor opcional independiente y no inicia WebApi. Configure `Logfire__Endpoint` y `Logfire__Token` de escritura; no utiliza la clave de lectura. Sus spans cubren ejecución, suite, caso y fases reales de captura y juicio, con un identificador generado y metadatos limitados en lugar del ID de prueba o rutas privadas. Un rechazo de presupuesto conocido puede incluir el contador, la solicitud y el límite medidos; la ausencia de una medición no establece la causa. Development usa el mismo límite serializado que rechaza datos inseguros y los límites globales de inicio; use solo datos sintéticos. El ejecutor solo habilita la captura de contenido de agentes en Development, según su configuración de captura; en otros entornos permanece desactivada. El vaciado y cierre son de mejor esfuerzo y no se ha verificado la entrega real.
+El [ejecutor de jueces](../dotnet/src/ProjectTimeline.JudgeTestRunner/README-es.md) usa un proveedor opcional independiente y no inicia WebApi. Configure `Logfire__Endpoint` y `Logfire__Token` de escritura; no utiliza la clave de lectura. Sus spans cubren ejecución, suite, caso y fases reales de captura y juicio, con un identificador generado y metadatos limitados en lugar del ID de prueba o rutas privadas. Un rechazo de presupuesto conocido puede incluir el contador, la solicitud y el límite medidos; la ausencia de una medición no establece la causa. Development usa el mismo límite serializado que rechaza datos inseguros y los límites globales de inicio; use solo datos sintéticos. El ejecutor solo habilita la captura de contenido de agentes en Development, según su configuración de captura; en otros entornos permanece desactivada. El vaciado y cierre son de mejor esfuerzo y no se ha verificado la entrega real.
 
 ## Feedback y datasets
 

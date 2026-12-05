@@ -28,7 +28,7 @@ pg_restore --exit-on-error --no-owner --no-acl --dbname projecttimeline_review i
 psql --dbname projecttimeline_review -c 'SELECT count(*) FROM "TimelineEntries"; SELECT count(*) FROM "TimelineEntryFacts";'
 ```
 
-Los recuentos esperados son 11 y 134. No agregues `--clean`, no restaures sobre la fuente ni reutilices un destino tras un fallo sin investigarlo. El rol necesita permisos para crear extensión/esquema. Consultá [requisitos de migraciones](../dotnet/src/ProjectTimeline.Database/Migrations/README.md).
+Los recuentos esperados son 11 y 134. No agregues `--clean`, no restaures sobre la fuente ni reutilices un destino tras un fallo sin investigarlo. El rol necesita permisos para crear extensión/esquema. Consultá [requisitos de migraciones](../dotnet/src/ProjectTimeline.Database/Migrations/README-es.md).
 
 ## Configurar aplicaciones
 

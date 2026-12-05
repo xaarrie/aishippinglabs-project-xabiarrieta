@@ -2,7 +2,7 @@
 
 [English](evaluation-evidence.md) · [Pruebas](agent-testing-es.md)
 
-La persona propietaria confirmó en conversación que revisó y calificó personalmente las entradas Human de extracción y verificación históricas. Es autoría declarada por la persona propietaria, no identidad autenticada de forma independiente ni prueba de revisión ciega. No se realizaron ejecuciones de modelos ni se editaron los artefactos para esta documentación. El [informe histórico](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings.md) describía una instantánea sin calificar; los JSONL actuales contienen calificaciones.
+La persona propietaria confirmó en conversación que revisó y calificó personalmente las entradas Human de extracción y verificación históricas. Es autoría declarada por la persona propietaria, no identidad autenticada de forma independiente ni prueba de revisión ciega. No se realizaron ejecuciones de modelos ni se editaron los artefactos para esta documentación. El [informe histórico traducido](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings-es.md) describía una instantánea sin calificar; los JSONL actuales contienen calificaciones.
 
 ## Acuerdo sobre parejas capturadas
 
@@ -19,7 +19,34 @@ El acuerdo indica con qué frecuencia coinciden las dos calificaciones registrad
 
 ## Reproducir sin llamar al modelo
 
-El [comando de solo lectura](evaluation-evidence.md#reproduce-without-a-model-call) requiere Python 3 y se ejecuta desde la raíz. Agrupa por Number y rol, cuenta pares con ambas calificaciones originales Good/Bad e imprime la matriz, acuerdo y números con desacuerdo sin contenido de escenarios. Kappa usa el acuerdo observado `po` y el acuerdo esperado `pe` calculado con los marginales de ambas calificaciones: `(po - pe) / (1 - pe)`.
+El siguiente comando de solo lectura requiere Python 3 y se ejecuta desde la raíz. Agrupa por Number y rol, cuenta pares con ambas calificaciones originales Good/Bad e imprime la matriz, acuerdo y números con desacuerdo sin contenido de escenarios. Kappa usa el acuerdo observado `po` y el acuerdo esperado `pe` calculado con los marginales de ambas calificaciones: `(po - pe) / (1 - pe)`.
+
+```sh
+python - <<'PY'
+import collections, json
+from pathlib import Path
+root = Path('Evaluations/JsonFiles/agent-judgments-20261114T111753Z')
+for suite in ('extraction', 'verification'):
+    groups = collections.defaultdict(dict)
+    for line in (root / (suite + '.jsonl')).read_text(encoding='utf-8').splitlines():
+        if line.strip():
+            row = json.loads(line)
+            assert row['JudgeType'] not in groups[row['Number']]
+            groups[row['Number']][row['JudgeType']] = row
+    pairs = [(n, g['Human']['Rating'], g['LLM']['Rating'])
+             for n, g in groups.items() if 'Human' in g and 'LLM' in g
+             and g['Human']['Rating'] in ('Good', 'Bad') and g['LLM']['Rating'] in ('Good', 'Bad')]
+    matrix = collections.Counter((h, l) for _, h, l in pairs)
+    total = len(pairs)
+    agree = sum(h == l for _, h, l in pairs)
+    po = agree / total
+    pe = sum(sum(h == c for _, h, l in pairs) * sum(l == c for _, h, l in pairs)
+             for c in ('Good', 'Bad')) / total**2
+    print(suite, 'pairs', total, 'matrix', dict(matrix), 'agree', agree,
+          'percent', 100 * po, 'kappa', (po - pe) / (1 - pe),
+          'disagreements', [n for n, h, l in pairs if h != l])
+PY
+```
 
 ## Limitaciones
 

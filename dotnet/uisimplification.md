@@ -247,6 +247,6 @@ Para cambios de comportamiento con pruebas deterministas ejecutables, observar p
 
 La pantalla conversacional y la simplificación de líneas **no requieren por sí mismas cambiar el esquema de facts ni el motor de recuperación**.
 
-La exploración de esta funcionalidad encontró full-text activo y embeddings almacenados, pero sin recuperación vectorial en el camino inspeccionado. La especificación separada de búsqueda híbrida/grafo está en [`grafsearchrequiremenest.md`](grafsearchrequiremenest.md). Ese documento define su alcance y condiciones; esta entrega no instala extensiones, crea grafos ni modifica el ranking.
+La exploración de esta funcionalidad encontró full-text activo y embeddings almacenados, pero sin recuperación vectorial en el camino inspeccionado. La especificación separada de búsqueda híbrida/grafo está en [`grafsearchrequiremenest-es.md`](grafsearchrequiremenest-es.md). Ese documento define su alcance y condiciones; esta entrega no instala extensiones, crea grafos ni modifica el ranking.
 
 Tampoco se incluye aquí la retirada de snapshots ni la implementación del motor de reconciliación guiada. Son trabajos separados que deben coordinarse antes de modificar superficies compartidas como `Services.cs`, `Program.cs` o `App.jsx`.

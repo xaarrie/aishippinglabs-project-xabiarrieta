@@ -14,11 +14,11 @@ Una entrada de la línea temporal contiene el material de origen; un hecho es un
 
 No se necesita una clave para inspeccionar código, escenarios o resultados existentes. Ejecutar agentes y jueces con modelos puede generar costes de OpenAI. Los ejemplos sintéticos no demuestran la calidad real del sistema.
 
-- [Persistencia, correcciones y búsqueda](dotnet/docs/timeline-facts.md).
-- [Pruebas de agentes](dotnet/tests/ProjectTimeline.Tests/AgentTests/README.md).
-- [Ejecutor de jueces](dotnet/src/ProjectTimeline.JudgeTestRunner/README.md).
-- [Aplicación de comparación](dotnet/docs/evaluation-comparison.md).
-- [Monitorización](dotnet/docs/agent-telemetry-logfire.md).
+- [Persistencia, correcciones y búsqueda](dotnet/docs/timeline-facts-es.md).
+- [Pruebas de agentes](dotnet/tests/ProjectTimeline.Tests/AgentTests/README-es.md).
+- [Ejecutor de jueces](dotnet/src/ProjectTimeline.JudgeTestRunner/README-es.md).
+- [Aplicación de comparación](dotnet/docs/evaluation-comparison-es.md).
+- [Monitorización](dotnet/docs/agent-telemetry-logfire-es.md).
 - [Escenarios](Evaluations/).
 
 ## Ejecutar con Docker

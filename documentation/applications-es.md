@@ -15,7 +15,7 @@ La aplicación principal modifica datos del proyecto; las dos herramientas de ev
 
 ## Instalación y configuración de la web
 
-Se requieren .NET 10, Node/npm compatible con Vite 7 y PostgreSQL con pgvector. Consultá el [framework objetivo](../dotnet/Directory.Build.props), las [dependencias frontend](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/package.json) y la [guía de migraciones](../dotnet/src/ProjectTimeline.Database/Migrations/README.md).
+Se requieren .NET 10, Node/npm compatible con Vite 7 y PostgreSQL con pgvector. Consultá el [framework objetivo](../dotnet/Directory.Build.props), las [dependencias frontend](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/package.json) y la [guía de migraciones](../dotnet/src/ProjectTimeline.Database/Migrations/README-es.md).
 
 Configurá estas variables de forma privada en el proceso:
 
@@ -105,7 +105,7 @@ El directorio es local al servidor: **no es una carga de archivos desde el naveg
 
 Para una demostración sintética sin clave, usá `--root evals/examples` y abrí `evaluation-comparison.jsonl`. Sus métricas son datos de ejemplo, no calidad medida. Copiá el archivo antes de modificar valoraciones.
 
-Consultá [comportamiento y recuperación de conflictos](../dotnet/docs/evaluation-comparison.md) y [código del visor](../dotnet/src/ProjectTimeline.EvaluationWeb/Program.cs). Es una herramienta local, no un servicio público.
+Consultá [comportamiento y recuperación de conflictos](../dotnet/docs/evaluation-comparison-es.md) y [código del visor](../dotnet/src/ProjectTimeline.EvaluationWeb/Program.cs). Es una herramienta local, no un servicio público.
 
 ## EvaluationLabeler
 
@@ -115,4 +115,4 @@ Es una aplicación distinta que recibe resultados de búsqueda compatibles y esc
 dotnet run --project dotnet/src/ProjectTimeline.EvaluationLabeler --no-launch-profile -- --input <compatible-search-results.jsonl> --labels <new-labels.csv>
 ```
 
-Abrí **http://127.0.0.1:5198**. No necesita base ni clave OpenAI. Confirmar una etiqueta modifica el CSV; evitá escritores simultáneos. No asumas que un JSONL del comparador sirve como entrada. Consultá [formato y uso](../dotnet/src/ProjectTimeline.EvaluationLabeler/README.md).
+Abrí **http://127.0.0.1:5198**. No necesita base ni clave OpenAI. Confirmar una etiqueta modifica el CSV; evitá escritores simultáneos. No asumas que un JSONL del comparador sirve como entrada. Consultá [formato y uso](../dotnet/src/ProjectTimeline.EvaluationLabeler/README-es.md).

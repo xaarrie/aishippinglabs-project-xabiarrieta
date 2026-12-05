@@ -1,5 +1,5 @@
 # Agentes de revisión y conciliación de hechos
-[README del proyecto](../README.md) · [English](review-agents.md) · [Framework común](agent-framework-es.md)
+[README del proyecto](../README-es.md) · [English](review-agents.md) · [Framework común](agent-framework-es.md)
 
 Un *candidato* es una afirmación atómica propuesta, no un hecho aceptado. La extracción completada guarda candidatos generados como hechos físicos en borrador; no son hechos efectivos y la finalización no encola vectorizaciones. La respuesta del modelo es evidencia para una decisión del servidor, no permiso para publicar o modificar datos. Estas rutas tienen límites de evidencia y autoridad distintos; la existencia de una clase no demuestra que la UI la utilice.
 
