@@ -1,0 +1,26 @@
+# Spanish documentation navigation
+Translate linked documentation and preserve same-language navigation. Branch: docs/spanish-documentation-navigation.
+Checks: source/translation preservation, local destination and anchor validation, same-language traversal. Delivery: ask-on-risk; topic slices, no push without request.
+
+## Specs
+S1: "revisa la documentacion porque del readme-es.md me estas pasando a documentacion que esta en ingles."
+S2: "Si no esta traducida hay que traducirla y los enlaces deben ir entre documentos del mismo idioma"
+S3: "revisa que todos los documentos tienen su copia en español"
+S4: "Toda la documentación para lectores (recomendado)" — "README, instalación, guías técnicas, componentes y pruebas, diseño e informes explicativos. Excluir diarios internos, memorias, prompts y datos de prueba."
+Scope now includes all reader-facing documentation, not just reachable guides. Do not create translations of internal ODD task logs, agent memories, prompts or test datasets. Links to these source records must be clearly identified as original evidence, not reader guides.
+Interpretation: explicit language switches are intentional exceptions. Code, configuration, datasets and raw results remain untranslated. Linked historical prose may receive clearly identified translations without modifying original evidence. Preserve commands, identifiers, numbers, technical meaning and historical qualifications. Spanish technical prose is explicitly requested.
+
+## Tasks
+T1 | S1-S4 | worker | done | Translate technical and component guides, validate fidelity | translation slices 61c0b31..82872ee
+T2 | S1-S4 | worker | done | Translate reader-facing explanatory reports and fix existing Spanish navigation; observe initial failing navigation check | 61c0b31, 82872ee, b0f6589
+T3 | S1-S4 | parent | done | Complete recursive scope and language/anchor checks, independent verification, commit slices | verifier mxaemx0z-15-snmg; branch diff check exit 0
+
+## Log
+L1: revisa la documentacion porque del readme-es.md me estas pasando a documentacion que esta en ingles. Si no esta traducida hay que traducirla y los enlaces deben ir entre documentos del mismo idioma
+L2: README-es directly links five English guides. Explorer found 12 current-guide translations and five historical-prose translations needed; recursive directory/reference-link handling needs final validation. Existing 16 Spanish files have additional mixed-language navigation. Preserve existing dirty evaluation JSONL and all unrelated untracked files. Estimated translation scope exceeds 400 lines; commit slices by topic. Translation is prose-only: no meaningful executable RED for semantic fidelity, but observe failing language navigation before changing links. Do not equate historical observations with current test execution.
+L3: revisa que todos los documentos tienen su copia en español
+L4: User selected reader-facing documentation only; internal task logs, memories, prompts and test datasets excluded. Earlier plan to translate internal ODD logs is superseded. Current partial work: two component translations created, eight Spanish navigation pages edited; README language check RED exit 1 (five links), GREEN exit 0 for path language only. Missing destinations still block completion; no final verification yet.
+L5: Initial units now translated. Independent verifier inspected 58 Spanish Markdown counterparts (42 new), 423 headings and 87 non-Mermaid examples; 570 link destinations passed. Regression check exit 1, 1/6 passed: missing grafsearchrequiremenest Spanish proposal and two historical comparison reports, unsuffixed Spanish UI guide link leak, and out-of-scope translated instruction prompt. Remove only task-created projectDocumentation-es.txt; preserve source prompt. Complete three missing translations and link correction, then rerun verifier.
+L6: Three translations completed. Second verifier: six original regression checks passed; caught semantic overclaim ('successful' translated as 'correct') and historical Spanish original linking English. Corrected both. Final verifier mxaemx0z-15-snmg: S1-S4 met, 8/8 regressions passed, 260 document edges zero language violations, 629 destinations zero missing, 20 anchors zero invalid. Coverage 62 subjects / 123 Markdown files, 61 Spanish counterparts; parity 479 headings and 91 fenced examples. All 14 pre-existing dirty JSONL byte-identical. Semantic review sampled, not exhaustive linguistic proof; no runtime/live tests needed or run.
+L7: 45 new reader translations plus 12 tracked navigation corrections. Commits grouped around 400 lines; two complete long guides exceed that advisory size to preserve coherent documents. No merge/push authorized for this task. Risk: item 6 (translation fidelity); independent verifier passed. Earlier missing scratch-test helper was reconstructed and passed; original failed probes preserved in verifier reports.
+L8: Local translation commits: 61c0b31, 5f5a5d1, 0f1b478, c85b29f, 98da9f0, da596c0, 01a22a6, 8e8f91b, 10e56bc, 42c7db2, 6d6e979, 3c5e281, 83a7038, a15805c, 82872ee; navigation b0f6589. Each is a delivery slice boundary (ask-on-risk publishing strategy). Commit job exit 0; final git diff --check main..HEAD exit 0. No merge or push performed. Pre-existing untracked .agents and odd evidence preserved.
