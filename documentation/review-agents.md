@@ -1,7 +1,7 @@
 # Fact review and reconciliation agents
 [Project README](../README.md) · [Español](review-agents-es.md) · [Common framework](agent-framework.md)
 
-A *candidate* is a proposed atomic claim, not an accepted fact. A model response is evidence for a server decision, not permission to publish or mutate data. These paths have different evidence and authority boundaries; do not assume a class is active in the UI merely because it exists.
+A *candidate* is a proposed atomic claim, not an accepted fact. Completed extraction stores generated candidates as physical draft facts; those drafts are not effective facts and completion does not enqueue embeddings. A model response is evidence for a server decision, not permission to publish or mutate data. These paths have different evidence and authority boundaries; do not assume a class is active in the UI merely because it exists.
 
 ## Orchestration and deployment boundary
 
@@ -21,6 +21,10 @@ flowchart TD
 ```
 
 The [UI application](../dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactApplication.cs) constructs the optimizer for the [production planner](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewPlanner.cs). The [persisted reconciler](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactPersistedReconciliation.cs) uses isolated reconciliation in its public client-factory path; its injected historical-frame judge is a guard-test seam. The [clarification service](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactClarificationService.cs) regenerates and then reconciles. The separate tool-free `TimelineFactReconciliationAgent` is not instantiated by that public path. Guided candidate and pair judgments have internal conversation entry points; source inspection did not establish a UI production caller. They must not be presented as active production stages.
+
+For a reader, the key distinction is between proposing and applying a change. A review can suggest adding a claim or invalidating an older one, but the server checks the evidence and returns a draft or questions; acceptance is a separate step. If the source or historical evidence has changed, a plausible model explanation cannot replace that check.
+
+Reconciliation compares a candidate with relevant existing facts to identify compatibility or conflict; it is not the same as accepting a review. A projection is a selected representation of data for a particular operation, not necessarily every field stored in the database.
 
 ## Optimization: ordinary review
 

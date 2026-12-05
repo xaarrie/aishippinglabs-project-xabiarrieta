@@ -22,11 +22,17 @@ flowchart TD
 
 Model citations must belong to the current emitted evidence. Membership checks do not constitute semantic proof that every sentence follows from that evidence. Missing matches are not proof that something never happened.
 
+For example, a question about a project's budget may return an ownership fact but no budget fact. The agent should identify the missing support rather than turn the ownership result into a budget answer. A citation identifies an emitted fact to inspect; it does not by itself establish that the answer interpreted it correctly.
+
 ## Inputs
 
 [GET endpoint](../dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs): `/api/timelines/{id}/entry-search?text=...`. [POST conversation endpoint](../dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactConversationEndpoints.cs) uses the same route. Scope and admin status are resolved from the authenticated actor and database, not trusted from caller assertions.
 
-The agent receives `question`, server-derived `coverage`, and optional `history`. The question contract is 300 characters; do not attribute enforcement solely to `ValidateQuestion`, which delegates tokenization. Each [history item](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactConversation.cs) has `role` and `content`. Completed pairs alternate user/assistant. Limits: 20 messages, 4,000 UTF-16 units per message and 32,000 UTF-8 content bytes total. History resolves conversational references but is untrusted, not evidence; previous citations confer no authority. Every follow-up needs fresh retrieval.
+The agent receives `question`, server-derived `coverage`, and optional `history`. The question contract is 300 characters; do not attribute enforcement solely to `ValidateQuestion`, which delegates tokenization.
+
+Each [history item](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactConversation.cs) has `role` and `content`. Completed pairs alternate user/assistant. Limits: 20 messages, 4,000 UTF-16 units per message and 32,000 UTF-8 content bytes total.
+
+History resolves conversational references but is untrusted, not evidence; previous citations confer no authority. Every follow-up needs fresh retrieval.
 
 ## Tool contract and restrictions
 
@@ -52,7 +58,7 @@ Model-facing facts expose only `Id`, `EntryId`, `EntryNumber`, `Claim`, `EntityK
 
 ## PostgreSQL knowledge retrieval
 
-[Lexical retrieval](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs) searches effective valid facts: direct extraction or accepted review, excluding pending changes. It uses PostgreSQL simple whole lexemes, the first 12 distinct searchable terms and OR matching, with relevance then newer entry number/fact ID ordering. It is bounded and has no stemming, typo correction, synonym expansion or accent folding.
+[Lexical retrieval](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs) searches effective valid facts with qualifying provenance, including historical direct-extraction facts, accepted reviews and reconciled generated facts; newly generated draft facts and pending changes are excluded. It uses PostgreSQL simple whole lexemes, the first 12 distinct searchable terms and OR matching, with relevance then newer entry number/fact ID ordering. It is bounded and has no stemming, typo correction, synonym expansion or accent folding.
 
 [Hybrid retrieval](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationHybridSearch.cs), when an embedding client is injected, merges up to 100 lexical and 100 compatible cosine-ranked candidates using equal-weight reciprocal rank fusion. Missing/incompatible vectors or query-embedding failures yield warnings and lexical fallback. Similarity is not evidence of truth. Having hybrid search does not prove it outperforms alternatives: comparative evaluation is separate evidence.
 

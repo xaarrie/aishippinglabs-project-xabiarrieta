@@ -13,6 +13,8 @@ La ejecución `reviewer-docs-20261126` utilizó `Evaluations/search_facts_evalua
 
 Fallaron las capturas 1, 6, 8, 12, 16, 17, 18, 19 y 21. La captura 22 terminó, pero no tiene fase de juicio registrada. No se afirma que el corpus completo haya terminado. **12 Good no significa 100 % de precisión:** faltan capturas, un juicio y valoraciones humanas.
 
+Una captura es una respuesta obtenida del agente evaluado; un juicio es la valoración de una respuesta capturada. Si falta una captura o un juicio, hay un hueco en el registro, no una calificación automática de calidad.
+
 ## Ver sin gastar en API
 
 ```sh

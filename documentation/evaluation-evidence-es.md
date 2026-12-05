@@ -15,6 +15,8 @@ Fuentes: [extraction.jsonl](../Evaluations/JsonFiles/agent-judgments-20261114T11
 
 Los desacuerdos de extracción son los Number **6 y 15** (Human Good, LLM Bad). Ambos registros LLM tienen Correction Good; esas dos correcciones se excluyen del acuerdo. Las explicaciones Human de ambos desacuerdos están vacías, por lo que aquí no se establecen las razones de la diferencia. El informe original identifica un hueco técnico en extracción y, en verificación, seis huecos técnicos y dos casos NoModel; NoModel no equivale automáticamente a fallo ni implica necesariamente una llamada de pago. Estas capturas parciales y seleccionadas no establecen precisión poblacional. Juez y agente comparten modelo; no se ha demostrado que la revisión fuera ciega y las calificaciones Human no establecen una referencia manual independiente (IMP-07).
 
+El acuerdo indica con qué frecuencia coinciden las dos calificaciones registradas en las parejas capturadas. Kappa también tiene en cuenta el acuerdo esperado según la distribución de esas calificaciones; ninguna de las dos medidas demuestra que ambas sean correctas ni cubre los casos sin pareja.
+
 ## Reproducir sin llamar al modelo
 
 El [comando de solo lectura](evaluation-evidence.md#reproduce-without-a-model-call) requiere Python 3 y se ejecuta desde la raíz. Agrupa por Number y rol, cuenta pares con ambas calificaciones originales Good/Bad e imprime la matriz, acuerdo y números con desacuerdo sin contenido de escenarios. Kappa usa el acuerdo observado `po` y el acuerdo esperado `pe` calculado con los marginales de ambas calificaciones: `(po - pe) / (1 - pe)`.

@@ -22,7 +22,11 @@ flowchart TD
     P --> Worker[Worker validates and persists completion]
 ```
 
-Feedback is correction guidance, not additional evidence. The provider does not autonomously loop until approval. Explicit review acceptance is a different workflow from direct extraction completion.
+Feedback is correction guidance, not additional evidence. The provider does not autonomously loop until approval. Completion saves a generated proposal and physical draft facts for nonempty results; it neither makes them effective nor queues embeddings. Review and explicit acceptance are separate. An empty result marks the entry accepted without creating facts.
+
+For example, if an entry states that a tank holds 24 liters, extraction may propose that quantity as a claim. The verifier then assesses the claim against the same source; changing the quantity to 25 would require support that the example source does not provide. After approval, the application reconstructs the quote from source spans rather than trusting a quote invented by the model. This separation is a check on the proposal, not proof that the original entry itself is true.
+
+A frozen source is the captured entry and applicable answers held fixed for this operation. Both agents see that same snapshot, so the verifier is not checking the proposal against a later edit. The fingerprint identifies the relevant source version; it is not a judgment of truth.
 
 ## Shared input dictionary
 

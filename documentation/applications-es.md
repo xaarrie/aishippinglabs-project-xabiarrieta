@@ -11,6 +11,8 @@
 
 El visor no ejecuta agentes. El ejecutor de jueces genera los archivos por separado.
 
+La aplicación principal modifica datos del proyecto; las dos herramientas de evaluación, en cambio, consultan o etiquetan archivos de evaluación. Abrir una respuesta capturada en un visor no equivale a ejecutar un agente para generar otra.
+
 ## Instalación y configuración de la web
 
 Se requieren .NET 10, Node/npm compatible con Vite 7 y PostgreSQL con pgvector. Consultá el [framework objetivo](../dotnet/Directory.Build.props), las [dependencias frontend](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/package.json) y la [guía de migraciones](../dotnet/src/ProjectTimeline.Database/Migrations/README.md).
@@ -85,7 +87,7 @@ flowchart TD
 - La carga de documentos y extracción forman parte de la entrada: [EntryDocumentUpload.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryDocumentUpload.jsx) y [EntryExtractionWizard.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/EntryExtractionWizard.jsx).
 - Extracción y verificación semántica independiente trabajan con evidencia. [FactReview.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/FactReview.jsx) muestra revisión y aclaraciones. Generar una propuesta no equivale a aceptarla.
 - [GlobalSearch.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/GlobalSearch.jsx) y [ConversationAnswer.jsx](../dotnet/src/ProjectTimeline.UI.WebApi/ClientApp/src/ConversationAnswer.jsx) presentan consultas fundamentadas. El modelo puede invocar la herramienta de búsqueda de solo lectura; el servidor impone permisos, límites y validación de evidencia. No es ejecución autónoma ilimitada.
-- Gestionar usuarios/proyectos no implica una llamada a un agente. Generación, búsqueda y embeddings pueden generar costes. Los contratos completos del backend se documentan en otra tarea.
+- Gestionar usuarios/proyectos no implica una llamada a un agente. Generación, búsqueda y embeddings pueden generar costes. Las guías de agentes describen por separado los contratos del backend.
 
 ## EvaluationWeb
 

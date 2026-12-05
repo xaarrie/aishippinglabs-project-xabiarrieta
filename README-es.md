@@ -8,6 +8,8 @@ La base de conocimiento es PostgreSQL. La implementación principal utiliza **.N
 
 [English](README.md)
 
+Una entrada de la línea temporal contiene el material de origen; un hecho es una afirmación más pequeña extraída de él. Su procedencia permite volver a la fuente y revisar en qué se basa una respuesta, en lugar de confiar solo en que suene convincente.
+
 ## Recorrido para revisores
 
 No se necesita una clave para inspeccionar código, escenarios o resultados existentes. Ejecutar agentes y jueces con modelos puede generar costes de OpenAI. Los ejemplos sintéticos no demuestran la calidad real del sistema.
@@ -47,7 +49,7 @@ flowchart LR
     S --> A[Respuesta con citas y advertencias]
 ```
 
-El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicación controla permisos, límites y validación de evidencia. El diagrama no implica que todos los agentes tengan herramientas. Las revisiones pendientes todavía no cambian los hechos efectivos.
+El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicación controla permisos, límites y validación de evidencia. El diagrama no implica que todos los agentes tengan herramientas. La extracción completada guarda hechos generados en borrador, no hechos efectivos ni trabajos de vectorización. La revisión y aceptación son pasos separados; los hechos históricos de extracción directa pueden ser efectivos si cumplen las reglas actuales.
 
 ## Organización
 

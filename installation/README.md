@@ -13,6 +13,8 @@
 
 This proves archive restoration on the existing PostgreSQL 18.6 host, not a complete clean-machine application installation. Attachment file bytes live outside PostgreSQL; the dump includes attachment metadata, not those files. Some historical artifact links may therefore require separately provided files.
 
+The archive is a database backup, not a complete copy of the running application. Listing it checks what the archive contains; restoring into a separate database is the step that makes its database records available to query. Neither step restores external attachment files.
+
 ## Restore safely
 
 Install PostgreSQL 18 with compatible pgvector extension files and PostgreSQL client utilities. Ensure `pg_dump`, `pg_restore`, `createdb`, and `psql` are on PATH. Configure `PGHOST`, `PGPORT`, `PGUSER` and authentication privately, preferably using a protected PostgreSQL password file. Never put a password in the command line or repository.

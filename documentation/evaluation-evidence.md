@@ -15,6 +15,8 @@ Sources: [extraction.jsonl](../Evaluations/JsonFiles/agent-judgments-20261114T11
 
 Extraction disagreements are Numbers **6 and 15** (Human Good, LLM Bad). Both LLM records have Correction Good; these two corrections are excluded from agreement. The Human explanations for those two disagreements are empty, so the reasons for the differing judgments are not established here. The original report lists one technical extraction gap and, for verification, six technical gaps and two NoModel cases; NoModel is not automatically a failure and need not imply a paid call. These incomplete, selected captures cannot establish population accuracy. Judge and target share a model; the review was not established as blind, and the Human ratings do not establish independent manually authored ground truth (IMP-07).
 
+Agreement answers how often the two recorded ratings match on the captured pairs. Kappa also accounts for agreement expected from the distribution of their ratings; neither measure shows that both ratings are correct or covers cases without a pair.
+
 ## Reproduce without a model call
 
 From the repository root, the following reads only the two existing JSONL files and prints aggregate counts and disagreement Numbers, not scenario content. It requires Python 3. Kappa uses observed agreement `po` and chance agreement `pe` from both rating marginals: `(po - pe) / (1 - pe)`.

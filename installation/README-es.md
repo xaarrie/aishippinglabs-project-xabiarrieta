@@ -13,6 +13,8 @@
 
 Esto verifica restauración en el host PostgreSQL 18.6 existente, no instalación completa en una máquina limpia. Los archivos adjuntos están fuera de PostgreSQL: el dump incluye metadatos, no sus bytes. Algunos enlaces históricos pueden necesitar archivos adicionales.
 
+El archivo es una copia de la base de datos, no de toda la aplicación en ejecución. Listarlo permite revisar su contenido; restaurarlo en una base separada hace que sus registros se puedan consultar. Ninguno de esos pasos restaura los adjuntos externos.
+
 ## Restauración segura
 
 Instalá PostgreSQL 18, archivos de extensión pgvector compatibles y utilidades cliente. Agregá `pg_dump`, `pg_restore`, `createdb` y `psql` al PATH. Configurá `PGHOST`, `PGPORT`, `PGUSER` y autenticación de forma privada, preferentemente mediante archivo de contraseñas PostgreSQL protegido. No pongas contraseñas en comandos ni en el repositorio.

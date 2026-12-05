@@ -22,7 +22,11 @@ flowchart TD
     P --> Worker[Validar y persistir finalización]
 ```
 
-El diagnóstico orienta correcciones, pero no añade evidencia. El proveedor no reintenta autónomamente hasta aprobar. La aceptación explícita de revisiones es distinta de la finalización de extracción directa.
+El diagnóstico orienta correcciones, pero no añade evidencia. El proveedor no reintenta autónomamente hasta aprobar. La finalización guarda una propuesta generada y hechos físicos en borrador cuando hay candidatos; no los convierte en efectivos ni encola vectorizaciones. La revisión y la aceptación explícita son pasos separados. Un resultado vacío marca la entrada como aceptada sin crear hechos.
+
+Por ejemplo, si una entrada dice que un tanque contiene 24 litros, la extracción puede proponer esa cantidad como afirmación. El verificador la evalúa contra la misma fuente; cambiarla a 25 necesitaría un respaldo que la fuente del ejemplo no aporta. Tras la aprobación, la aplicación reconstruye la cita desde los fragmentos de la fuente en lugar de confiar en una cita inventada por el modelo. Esta separación comprueba la propuesta, pero no demuestra que la entrada original sea verdadera.
+
+Una fuente congelada es la entrada y sus respuestas aplicables, capturadas sin cambiar durante esta operación. Ambos agentes ven esa misma instantánea, de modo que el verificador no comprueba la propuesta contra una edición posterior. La huella identifica la versión pertinente de la fuente; no juzga si es verdadera.
 
 ## Diccionario de entrada
 

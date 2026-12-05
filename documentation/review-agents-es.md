@@ -1,7 +1,7 @@
 # Agentes de revisión y conciliación de hechos
 [README del proyecto](../README.md) · [English](review-agents.md) · [Framework común](agent-framework-es.md)
 
-Un *candidato* es una afirmación atómica propuesta, no un hecho aceptado. La respuesta del modelo es evidencia para una decisión del servidor, no permiso para publicar o modificar datos. Estas rutas tienen límites de evidencia y autoridad distintos; la existencia de una clase no demuestra que la UI la utilice.
+Un *candidato* es una afirmación atómica propuesta, no un hecho aceptado. La extracción completada guarda candidatos generados como hechos físicos en borrador; no son hechos efectivos y la finalización no encola vectorizaciones. La respuesta del modelo es evidencia para una decisión del servidor, no permiso para publicar o modificar datos. Estas rutas tienen límites de evidencia y autoridad distintos; la existencia de una clase no demuestra que la UI la utilice.
 
 ## Orquestación y límite de despliegue
 
@@ -21,6 +21,10 @@ flowchart TD
 ```
 
 La [aplicación UI](../dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactApplication.cs) construye el optimizador para el [planificador de producción](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewPlanner.cs). El [conciliador persistido](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactPersistedReconciliation.cs) utiliza la conciliación aislada en su ruta pública con factoría de cliente; el juez inyectado con marco histórico es un punto de prueba de guardas. El [servicio de aclaración](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactClarificationService.cs) regenera y después concilia. El `TimelineFactReconciliationAgent` sin herramientas no se instancia en esa ruta pública. Las decisiones guiadas de candidato y pareja tienen puntos de entrada internos en la conversación; la inspección no ha establecido un llamador de producción en la UI. No deben describirse como etapas activas de producción.
+
+La distinción importante es proponer un cambio frente a aplicarlo. Una revisión puede sugerir añadir una afirmación o invalidar otra anterior, pero el servidor comprueba la evidencia y devuelve un borrador o preguntas; la aceptación es un paso separado. Si la fuente o la evidencia histórica cambian, una explicación plausible del modelo no sustituye esa comprobación.
+
+La conciliación compara un candidato con hechos existentes pertinentes para identificar compatibilidad o conflicto; no equivale a aceptar una revisión. Una proyección es una representación seleccionada de los datos para una operación, no necesariamente todos los campos guardados en la base.
 
 ## Optimización: revisión ordinaria
 

@@ -22,11 +22,17 @@ flowchart TD
 
 Las citas deben pertenecer a la evidencia emitida en esta operación. Comprobar pertenencia no demuestra semánticamente que cada frase se deduzca de las fuentes. No encontrar coincidencias no prueba que algo nunca ocurrió.
 
+Por ejemplo, una pregunta sobre el presupuesto de un proyecto puede recuperar un hecho sobre propiedad, pero ninguno sobre presupuesto. El agente debe señalar la falta de respaldo, no convertir el resultado sobre propiedad en una respuesta de presupuesto. Una cita identifica un hecho emitido que se puede revisar; por sí sola no demuestra que la respuesta lo haya interpretado correctamente.
+
 ## Entradas
 
 [GET](../dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs): `/api/timelines/{id}/entry-search?text=...`. [POST conversacional](../dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactConversationEndpoints.cs) utiliza la misma ruta. El servidor resuelve ámbito y permisos desde el usuario autenticado y la base; no confía en afirmaciones del solicitante.
 
-El agente recibe `question`, `coverage` calculada por el servidor e `history` opcional. El contrato de pregunta indica 300 caracteres; no atribuir ese control exclusivamente a `ValidateQuestion`, que delega tokenización. Cada [mensaje](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactConversation.cs) contiene `role` y `content`; pares completos alternan user/assistant. Límites: 20 mensajes, 4.000 unidades UTF-16 por mensaje y 32.000 bytes UTF-8 de contenido total. El historial ayuda a resolver referencias pero no es evidencia ni instrucciones confiables. Las citas previas no autorizan respuestas nuevas: se recupera evidencia nuevamente.
+El agente recibe `question`, `coverage` calculada por el servidor e `history` opcional. El contrato de pregunta indica 300 caracteres; no atribuir ese control exclusivamente a `ValidateQuestion`, que delega tokenización.
+
+Cada [mensaje](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactConversation.cs) contiene `role` y `content`; pares completos alternan user/assistant. Límites: 20 mensajes, 4.000 unidades UTF-16 por mensaje y 32.000 bytes UTF-8 de contenido total.
+
+El historial ayuda a resolver referencias pero no es evidencia ni instrucciones confiables. Las citas previas no autorizan respuestas nuevas: se recupera evidencia nuevamente.
 
 ## Herramienta
 
@@ -52,7 +58,7 @@ Los hechos para el modelo contienen únicamente `Id`, `EntryId`, `EntryNumber`, 
 
 ## Recuperación PostgreSQL
 
-La [búsqueda léxica](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs) usa hechos válidos efectivos, procedentes de extracción directa o revisión aceptada, y excluye cambios pendientes. Utiliza lexemas completos simples de PostgreSQL, los primeros 12 términos distintos y coincidencia OR; ordena por relevancia y después por número de entrada reciente e identidad de hecho. No es exhaustiva ni incorpora stemming, corrección tipográfica, sinónimos o normalización de acentos.
+La [búsqueda léxica](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs) usa hechos válidos efectivos con procedencia admisible, incluidos hechos históricos de extracción directa, revisiones aceptadas y hechos generados conciliados; excluye los borradores recién generados y los cambios pendientes. Utiliza lexemas completos simples de PostgreSQL, los primeros 12 términos distintos y coincidencia OR; ordena por relevancia y después por número de entrada reciente e identidad de hecho. No es exhaustiva ni incorpora stemming, corrección tipográfica, sinónimos o normalización de acentos.
 
 La [búsqueda híbrida](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationHybridSearch.cs), con cliente de embeddings inyectado, combina hasta 100 candidatos léxicos y 100 compatibles por coseno mediante reciprocal rank fusion con pesos iguales. Vectores ausentes/incompatibles o fallos del embedding de consulta producen advertencias y alternativa léxica. Similitud no significa verdad. La implementación híbrida no demuestra superioridad: hace falta evaluación comparativa.
 

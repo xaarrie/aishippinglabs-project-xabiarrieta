@@ -3,6 +3,8 @@
 
 This is an evidence-based **estimate, not the reviewers' award**. The rubric's eight base maxima sum to **18** (2+2+3+2+2+3+2+2); bonuses sum to **14** (evaluation 4, monitoring 3, practices 7), for a possible **32** if all checklist points are additive. An illustrative **conditional estimate is 13–17/32**: base **11–15/18** plus **2/14** candidate bonus points. This assumes the candidate awards in the tables, treats organization as 0–2 because the rubric explicitly specifies Python while the application is .NET, monitoring as 1–2, and reproducibility as 0–1. It assigns no points to unproven bonuses, not a prediction that they are impossible. If reviewers reject other candidates, the score can be lower; this is not a guaranteed range or final award. The exact rubric is in [the task specification](odd/tasks/peer-review-guide.md).
 
+Read the score as a conditional interpretation of the rubric, not a test result. In the tables, a candidate is a possible award for a reviewer to decide; unproven means the available evidence does not establish that claim.
+
 ## Observed artifacts, not a fresh benchmark
 
 [Historical fact-run findings](Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings.md) report extractor and verifier targets and judges using `gpt-4o-mini`:

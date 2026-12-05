@@ -4,6 +4,8 @@
 
 Use an isolated development host and database. Docker Engine/Desktop must run Linux containers with Compose v2 supporting `up --wait`. Services target `linux/amd64`; ARM needs compatible emulation. GNU Make is optional. No backup is restored automatically.
 
+Compose starts the application and database as separate services. Their persistent volumes keep data outside the lifetime of an individual container; stopping the stack is therefore different from deleting its stored data. Keep credentials private even in a local setup.
+
 ## Quick path
 
 1. Copy `installation/container.env.example` to a private location **outside the repository**, restrict access using your OS permissions, and edit the placeholders privately. Never put secrets in commands, logs or Git. Use strong random secrets. `CONNECTION_STRING` must use `Host=db;Database=projecttimeline;Username=projecttimeline` and the same password as `POSTGRES_PASSWORD`. Both Compose environment-file and Npgsql connection-string quoting rules apply. Set `RECOVERY_BASE_URL` to the local URL with the chosen `APP_PORT`.

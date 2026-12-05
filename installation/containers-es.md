@@ -4,6 +4,8 @@
 
 Usá un host y base de desarrollo aislados. Docker Engine/Desktop debe ejecutar contenedores Linux con Compose v2 compatible con `up --wait`. Los servicios usan `linux/amd64`; ARM necesita emulación compatible. GNU Make es opcional. No se restaura ningún backup automáticamente.
 
+Compose inicia la aplicación y la base como servicios separados. Sus volúmenes persistentes conservan datos más allá de la vida de un contenedor; detener el stack no es lo mismo que borrar esos datos. Mantené las credenciales privadas también en una instalación local.
+
 ## Inicio rápido
 
 1. Copiá `installation/container.env.example` a una ubicación privada **fuera del repositorio**, restringí el acceso con permisos del sistema y editá los valores en privado. No pongas secretos en comandos, logs ni Git. Generá secretos robustos. `CONNECTION_STRING` debe usar `Host=db;Database=projecttimeline;Username=projecttimeline` y la misma contraseña que `POSTGRES_PASSWORD`. Aplican las reglas de comillas tanto del archivo Compose como de Npgsql. Ajustá `RECOVERY_BASE_URL` a la URL local con el `APP_PORT` elegido.

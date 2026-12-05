@@ -16,6 +16,10 @@ flowchart TD
     SDK --> Tools[Explicitly registered application tools]
 ```
 
+An agent is the configured model-facing worker: its instructions and registered tools determine the task it can attempt. The wrapper is the application layer around that worker, not a second model. It provides a common place to apply execution policy and tracing while domain agents still decide what input, output and tools they need.
+
+A harness is another execution wrapper used by some agents; here it applies the ambient budget on all its run paths. Admission means checking that input or a response satisfies the required contract before continuing. Passing those checks establishes shape and boundary rules, not the truth of a model's answer.
+
 ## Components and contracts
 
 | Component | Responsibility |
@@ -27,7 +31,11 @@ flowchart TD
 | [Execution budget](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentExecutionBudget.cs) | Optional provider-attempt, output, context and elapsed-time bounds |
 | [Model policy](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentModelPolicy.cs) | Model identity and admission policy constants |
 
-Call `Init` with name, model, instructions and explicit tools before running. Inferred typed `RunAsync<T>(message)` and `RunAsync<T>(message, ct)` return `AgentResponse<T>`. Explicit `RunAsync<T>(message, StructuredAgentRunOptions, ct)` returns `StructuredAgentResult<T>` with a precomputed `Result`. Both standard and harness wrappers call the non-generic SDK run to preserve explicit schemas, then use shared extraction. Admission validation precedes extraction; optional `ExtractAdmittedResult` reuses an admitted projection after binding it to the final aggregate, rather than deserializing it twice. Invalid/null extraction is rejected. See the [technical contract](../dotnet/src/ProjectTimeline.AgentFramework/README.md) for validation, cancellation and error details. In the standard wrapper, text/inferred paths request the whole-run budget but the explicit structured overload does not. The harness wrapper applies the ambient budget to all paths. Domain-level timeouts and validators still matter: these APIs are not interchangeable guarantees.
+Call `Init` with name, model, instructions and explicit tools before running. Inferred typed `RunAsync<T>(message)` and `RunAsync<T>(message, ct)` return `AgentResponse<T>`. Explicit `RunAsync<T>(message, StructuredAgentRunOptions, ct)` returns `StructuredAgentResult<T>` with a precomputed `Result`.
+
+For the explicit structured overload, both wrappers call the non-generic SDK run to preserve the supplied schema, then use shared extraction. The inferred typed overload calls the SDK's typed run directly. Admission validation precedes extraction; optional `ExtractAdmittedResult` reuses an admitted projection after binding it to the final aggregate, rather than deserializing it twice. Invalid/null extraction is rejected. See the [technical contract](../dotnet/src/ProjectTimeline.AgentFramework/README.md) for validation, cancellation and error details.
+
+In the standard wrapper, text/inferred paths request the whole-run budget but the explicit structured overload does not. The harness wrapper applies the ambient budget to all paths. Domain-level timeouts and validators still matter: these APIs are not interchangeable guarantees.
 
 Tool-call and result events are emitted **after successful response completion**, in message order, correlated by call ID. They are not real-time callbacks. Tool availability is chosen by each domain agent: extraction/verifier register none; hosted search exposes one; review optimization registers several read-only tools.
 
@@ -42,6 +50,8 @@ The checked-in model policy currently names `gpt-5.6-luna`; its context/input/ou
 ## Optional framework judge
 
 [JudgeAgent](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/JudgeAgent.cs) creates a separate tool-free agent. Its input combines prior output, evaluation criteria and formatted tool names/arguments; this formatting does not include tool results. Output `JudgeFeedback` contains `Criteria` and overall `Feedback`; each criterion contains `CriterionDescription`, `Passed`, `Judgement`. This is not automatically invoked after every agent execution and is distinct from the scenario-specific judge runner.
+
+For example, a caller can ask the judge whether an extraction met a criterion after the extractor has answered. That feedback evaluates a run; it does not itself accept a fact. The semantic verifier in the extraction flow instead checks proposed claims against the frozen source before completion. Neither role guarantees that a model's conclusion is correct.
 
 Review optimization is another explicit facility, not generic self-improvement of every agent. [TimelineFactOptimizationAgent](../dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactOptimizationAgent.cs) uses an isolated harness, strict responses, read-only tools, serialized shared-runner access and a no-send measurement path.
 

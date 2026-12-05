@@ -4,6 +4,8 @@
 
 El repositorio selecciona exactamente el SDK de .NET **10.0.404** en `global.json`; instalá ese SDK antes de ejecutar `dotnet` desde el repositorio. La selección de versiones posteriores está deshabilitada. `dotnet/Directory.Build.props` habilita la generación de archivos de bloqueo NuGet para la solución. El frontend tiene su propio `package-lock.json`; usá `npm ci`, no `npm install`, para una instalación limpia basada en ese archivo.
 
+Un archivo de bloqueo registra el grafo de dependencias resuelto para que una restauración posterior pueda compararlo con ese registro. No contiene necesariamente todos los paquetes ni demuestra que la aplicación funcione: disponibilidad de paquetes y ejecución son comprobaciones separadas.
+
 ## Generar y verificar los bloqueos NuGet
 
 Desde la raíz del repositorio, con acceso a las fuentes de paquetes configuradas:
@@ -17,6 +19,6 @@ El primer comando genera o actualiza los archivos `packages.lock.json` de los pr
 
 ## Aislamiento y límites de contenedores
 
-Usá una copia limpia del repositorio y cachés de paquetes aisladas para verificar reproducibilidad; no copies configuración local, credenciales, `bin`, `obj` ni `node_modules` al contexto de construcción. La construcción Docker usa una etapa Node separada con `npm ci`; la etapa SDK necesita el `global.json` raíz, los bloqueos y un SDK compatible, y debe restaurar explícitamente en modo bloqueado antes de publicar sin otra restauración. El Dockerfile ya copia esos archivos y restaura explícitamente en modo bloqueado antes de compilar/publicar sin restaurar. Se generaron los catorce locks y pasó la restauración bloqueada local de la solución; falta verificar la ejecución de la imagen.
+Usá una copia limpia del repositorio y cachés de paquetes aisladas para verificar reproducibilidad; no copies configuración local, credenciales, `bin`, `obj` ni `node_modules` al contexto de construcción. La construcción Docker usa una etapa Node separada con `npm ci`; la etapa SDK necesita el `global.json` raíz, los bloqueos y un SDK compatible, y debe restaurar explícitamente en modo bloqueado antes de publicar sin otra restauración. El Dockerfile ya copia esos archivos y restaura explícitamente en modo bloqueado antes de compilar/publicar sin restaurar. Se generaron los catorce locks y pasó la restauración bloqueada local de la solución. La guía de contenedores describe la ejecución de la imagen observada por separado y sus límites.
 
 Las etiquetas de imágenes como `node:22-bookworm-slim` y `mcr.microsoft.com/dotnet/sdk:10.0.404` son mutables, al igual que las etiquetas de ejecución y base de datos. Una etiqueta puede cambiar paquetes del sistema o versiones del SDK, incluso volverse incompatible con la versión fijada. Fijá y mantené los digests de imágenes para un aislamiento más sólido; ni los bloqueos ni las etiquetas actuales garantizan imágenes idénticas byte a byte. La construcción y ejecución de contenedores requieren validación separada en un host que los soporte.

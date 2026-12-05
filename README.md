@@ -8,6 +8,8 @@ PostgreSQL is the knowledge base. The main implementation is a **.NET applicatio
 
 [Español](README-es.md)
 
+A timeline entry is the source material; a fact is a smaller claim drawn from it. Its provenance points back to the source, so a reader can inspect the basis of an answer instead of relying on fluent wording alone.
+
 ## Start here as a reviewer
 
 You do not need an API key to read the code, inspect scenario files, or inspect existing evaluation artifacts. Running live agents and model judges can incur OpenAI charges. Historical reports and synthetic UI examples must not be mistaken for a fresh measurement of agent quality.
@@ -49,7 +51,7 @@ flowchart LR
     S --> A[Answer with citations and coverage warnings]
 ```
 
-This is a conceptual flow, not a claim that every model autonomously calls tools. Hosted search exposes a read-only search tool that the model can invoke; the application enforces authorization, budgets and evidence validation. Pending review changes are not effective facts until accepted; direct extraction facts can already be effective.
+This is a conceptual flow, not a claim that every model autonomously calls tools. Hosted search exposes a read-only search tool that the model can invoke; the application enforces authorization, budgets and evidence validation. Completed extraction persists generated draft facts, not effective facts or embedding jobs. Review and acceptance are separate; historical direct-extraction facts can be effective when they satisfy the current eligibility rules.
 
 ## Repository map
 

@@ -3,6 +3,8 @@
 
 Esta es una **estimación basada en evidencia, no la nota de los revisores**. Los máximos de las ocho categorías base suman **18** (2+2+3+2+2+3+2+2); las bonificaciones suman **14** (evaluación 4, monitorización 3, prácticas 7), con **32** posibles si todos los puntos de lista se suman. Una **estimación condicional ilustrativa es 13–17/32**: base **11–15/18** más **2/14** puntos de bonificación candidatos. Supone los puntos candidatos de las tablas, considera organización entre 0 y 2 porque la rúbrica menciona Python y la aplicación es .NET, monitorización entre 1 y 2 y reproducibilidad entre 0 y 1. Asigna cero a las bonificaciones no demostradas, sin afirmar que sean imposibles. Si los revisores rechazan otros puntos candidatos, la nota puede ser menor; no es un intervalo garantizado ni una nota final. Rúbrica exacta en la [especificación](odd/tasks/peer-review-guide.md).
 
+Leé la puntuación como una interpretación condicionada de la rúbrica, no como resultado de una prueba. En las tablas, un candidato es un punto posible que debe decidir el revisor; no demostrado significa que la evidencia disponible no acredita esa afirmación.
+
 ## Artefactos observados, no un benchmark nuevo
 
 Los [hallazgos históricos](Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings.md) indican que extractor, verificador y jueces usaron `gpt-4o-mini`:

@@ -9,6 +9,8 @@ flowchart LR
   A --> N[Spans nativos de agente chat herramientas] --> P[Filtros de privacidad] --> O[Exportador OTLP por lotes] --> L[Panel del proyecto Logfire]
 ```
 
+Una traza ayuda a seguir una ejecución mediante los spans registrados, por ejemplo una petición y una ejecución de agente. Es evidencia operativa de esa ejecución, no una valoración de calidad de un juez: ver la traza no demuestra que la respuesta sea correcta. A la inversa, la ausencia de una traza puede deberse a los límites de exportación o muestreo descritos abajo y no demuestra que el agente no se haya ejecutado.
+
 ## Configuración y acceso
 
 Elija la región e inyecte `Logfire__Endpoint` como `https://logfire-eu.pydantic.dev/v1/traces` o `https://logfire-us.pydantic.dev/v1/traces`, y `Logfire__Token` mediante gestión privada de secretos. `Logfire__ServiceName` opcional vale por defecto `ProjectTimeline.WebApi`. La captura de contenido está **activada** por defecto; configure `Logfire__CaptureAgentContent=false` antes de trabajo sensible. No publique tokens ni datos de producción. Incluso con captura desactivada, otros suscriptores necesitan filtros equivalentes de excepciones. Configurar solo uno de endpoint y token impide el inicio. Un cambio requiere reinicio autorizado; el inicio habitual también inicializa la base de datos.
@@ -23,13 +25,13 @@ El host web comparte la política de captura entre extracción, verificación se
 
 ### Límite de trazado en Development
 
-Solo el entorno `Development` del host web muestrea hijos de padres no muestreados y conserva nombres, atributos, eventos, enlaces y detalles de excepciones HTTP y nativos sujetos al límite de exportación. Al iniciar, sustituye en todo el proceso los límites OpenTelemetry de atributos, eventos, enlaces y longitud de valores por `Int32.MaxValue`, incluso si hay límites externos menores; esto afecta a otra telemetría del proceso Development. Producción no modifica estas variables.
+En `Development`, el host web muestrea hijos de padres no muestreados y conserva nombres, atributos, eventos, enlaces y detalles de excepciones HTTP y nativos sujetos al límite de exportación. Al iniciar, sustituye en todo el proceso los límites OpenTelemetry de atributos, eventos, enlaces y longitud de valores por `Int32.MaxValue`, incluso si hay límites externos menores; esto afecta a otra telemetría del proceso Development. Producción no modifica estas variables.
 
 Antes del envío, un límite HTTP/protobuf basado en el esquema oculta credenciales configuradas y campos y patrones conocidos, incluido JSON anidado. No es un detector general de secretos: use **solo datos sintéticos sin credenciales**. Peticiones de más de 8 MiB, campos protobuf desconocidos, codificaciones no admitidas, bytes de atributos no UTF-8 y cadenas de conexión configuradas malformadas se rechazan; el host registra un aviso genérico. La captura no es ilimitada ni garantiza detectar secretos desconocidos. La verificación independiente de seguridad y la entrega real siguen pendientes.
 
 ### Ejecutor independiente de jueces
 
-El [ejecutor de jueces](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) usa un proveedor opcional independiente y no inicia WebApi. Configure `Logfire__Endpoint` y `Logfire__Token` de escritura; no utiliza la clave de lectura. Sus spans cubren ejecución, suite, caso y fases reales de captura y juicio, con un identificador generado y metadatos limitados en lugar del ID de prueba o rutas privadas. Un rechazo de presupuesto conocido puede incluir el contador, la solicitud y el límite medidos; la ausencia de una medición no establece la causa. Development usa el mismo límite serializado que rechaza datos inseguros y los límites globales de inicio; use solo datos sintéticos. El vaciado y cierre son de mejor esfuerzo y no se ha verificado la entrega real.
+El [ejecutor de jueces](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) usa un proveedor opcional independiente y no inicia WebApi. Configure `Logfire__Endpoint` y `Logfire__Token` de escritura; no utiliza la clave de lectura. Sus spans cubren ejecución, suite, caso y fases reales de captura y juicio, con un identificador generado y metadatos limitados en lugar del ID de prueba o rutas privadas. Un rechazo de presupuesto conocido puede incluir el contador, la solicitud y el límite medidos; la ausencia de una medición no establece la causa. Development usa el mismo límite serializado que rechaza datos inseguros y los límites globales de inicio; use solo datos sintéticos. El ejecutor solo habilita la captura de contenido de agentes en Development, según su configuración de captura; en otros entornos permanece desactivada. El vaciado y cierre son de mejor esfuerzo y no se ha verificado la entrega real.
 
 ## Feedback y datasets
 

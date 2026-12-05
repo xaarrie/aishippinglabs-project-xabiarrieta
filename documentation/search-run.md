@@ -13,6 +13,8 @@ Run `reviewer-docs-20261126` used the repository's `Evaluations/search_facts_eva
 
 Target captures 1, 6, 8, 12, 16, 17, 18, 19 and 21 have Failed state. Capture 22 completed but has no judge-phase record. No successful completion of the whole corpus is claimed. **12 Good judgments are not 100% accuracy:** missing captures, the unjudged answer and absence of human labels prevent that conclusion.
 
+A capture is an answer obtained from the target; a judgment is the evaluator's assessment of a captured answer. A missing capture or judgment is a gap in the record, not an automatic quality rating.
+
 ## View without API charges
 
 ```sh

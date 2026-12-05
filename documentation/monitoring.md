@@ -9,6 +9,8 @@ flowchart LR
   A --> N[Native invocation chat tool spans] --> P[Privacy processors] --> O[OTLP batch exporter] --> L[Logfire project dashboard]
 ```
 
+A trace helps follow an execution through its recorded spans, such as a request and an agent run. It is operational evidence about that execution, not a judge's quality rating: a visible trace does not establish that an answer is correct. Conversely, an absent trace can reflect the export or sampling limits described below rather than proving the agent did not run.
+
 ## Configuration and access
 
 Choose the project's region and inject `Logfire__Endpoint` as `https://logfire-eu.pydantic.dev/v1/traces` or `https://logfire-us.pydantic.dev/v1/traces`, and `Logfire__Token` via private secret management. Optional `Logfire__ServiceName` defaults to `ProjectTimeline.WebApi`. Content capture defaults **on**; set `Logfire__CaptureAgentContent=false` before sensitive work. Never publish tokens or production data. Even with capture disabled, other subscribers must implement equivalent exception filtering. An endpoint without token or vice versa fails startup. A configuration change requires an approved host restart; ordinary startup also initializes the database.
@@ -23,13 +25,13 @@ The web host supplies a shared capture policy for extraction, semantic verificat
 
 ### Development tracing boundary
 
-Only the web host's `Development` environment samples children of unsampled parents and retains HTTP and native span names, attributes, events, links and exception details subject to the export boundary. Startup overrides the process-wide OpenTelemetry attribute, event, link and value-length limits to `Int32.MaxValue`, including externally supplied lower values; this affects other telemetry in that Development process. Production does not change these variables.
+In `Development`, the web host samples children of unsampled parents and retains HTTP and native span names, attributes, events, links and exception details subject to the export boundary. Startup overrides the process-wide OpenTelemetry attribute, event, link and value-length limits to `Int32.MaxValue`, including externally supplied lower values; this affects other telemetry in that Development process. Production does not change these variables.
 
 Before sending, an HTTP/protobuf schema boundary redacts configured credentials and recognized credential fields and patterns, including nested JSON. This is not a general secret detector: use **synthetic, credential-free data only**. Requests over 8 MiB, unknown protobuf fields, unsupported encoding, opaque non-UTF-8 attribute bytes and malformed configured connection strings fail closed; the host logs a generic rejection. This is not unlimited capture and is not a guarantee that unknown secrets cannot escape. Independent safety verification and live delivery remain unverified.
 
 ### Standalone judge runner
 
-The [judge runner](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) has a separate opt-in provider and does not start WebApi. Set both `Logfire__Endpoint` and the write-only `Logfire__Token`; the read key is not used. Its spans cover run, suite, case and actual capture/judge phases, with a generated run ID and bounded metadata rather than test IDs or private paths. Known budget rejections can carry their measured counter, request and limit; absence of a measurement does not establish a cause. Development uses the same fail-closed serialized boundary and process-wide startup limits; use synthetic data only. Flush and disposal are best-effort, and live delivery has not been verified.
+The [judge runner](../dotnet/src/ProjectTimeline.JudgeTestRunner/README.md) has a separate opt-in provider and does not start WebApi. Set both `Logfire__Endpoint` and the write-only `Logfire__Token`; the read key is not used. Its spans cover run, suite, case and actual capture/judge phases, with a generated run ID and bounded metadata rather than test IDs or private paths. Known budget rejections can carry their measured counter, request and limit; absence of a measurement does not establish a cause. Development uses the same fail-closed serialized boundary and process-wide startup limits; use synthetic data only. The runner enables agent content capture only in Development, subject to its capture setting; other environments keep it off. Flush and disposal are best-effort, and live delivery has not been verified.
 
 ## Feedback and datasets
 
