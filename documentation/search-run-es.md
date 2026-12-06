@@ -1,8 +1,22 @@
-# Juez de búsqueda: ejecución guardada solicitada
+# Resultados de las pruebas del agente de búsqueda
 
 [English](search-run.md) · [Las siete suites](judge-runs-es.md) · [Comparación de valoraciones](evaluation-evidence-es.md)
 
-La [suite search solicitada bajo JsonFiles](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/) tiene 50 [preguntas congeladas](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search_facts_evaluation_scenarios.csv), 47 respuestas capturadas y 47 registros del juez. Hay 47 parejas valoradas: 46 coinciden en sus valoraciones originales Good/Bad. Es acuerdo entre parejas disponibles, no precisión.
+Una prueba de búsqueda plantea al agente una pregunta congelada, captura su respuesta y registra la valoración de un juez modelo. Después se pueden comparar las valoraciones guardadas Human y LLM. Esta guía separa el propósito de la prueba de lo que realmente guardó la [suite search solicitada bajo JsonFiles](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/).
+
+## Ejemplo: una entrega prevista
+
+Este ejemplo es ilustrativo: no es un escenario ni una salida guardada. Imaginá que la evidencia disponible dice «La entrega está prevista para el viernes» y que la pregunta es «¿Cuándo está prevista la entrega?».
+
+1. **Respuesta sustentada:** «La entrega está prevista para el viernes», con una cita al hecho que la sustenta, conserva la incertidumbre de un plan. El juez valora la respuesta capturada en su escenario; este ejemplo no garantiza una calificación Good.
+2. **Afirmación incorrecta:** «La entrega ocurrió el viernes» convierte un plan en un hecho realizado que la evidencia no establece. El juez solo puede valorar ese problema si se capturó una respuesta.
+3. **Fallo antes de responder:** Si el agente evaluado falla antes de devolver una respuesta, no hay respuesta que valorar. Ese fallo operativo no es por sí mismo una etiqueta de calidad Good o Bad.
+
+Una cita es evidencia para inspeccionar, no prueba de que la fuente sea verdadera. `Human` nombra el rol que contiene la respuesta capturada y su valoración guardada; no identifica quién puso la etiqueta. El juez LLM separado valora la respuesta capturada y registra su propia calificación. Los archivos no establecen autoría ni revisión ciega.
+
+## Resultados realmente guardados
+
+La suite tiene 50 [preguntas congeladas](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search_facts_evaluation_scenarios.csv), 47 respuestas capturadas y 47 registros del juez. **47/50 es cobertura de captura**, no una tasa de calidad: las capturas ausentes no tienen respuesta que valorar. Hay 47 parejas con ambas valoraciones originales Good/Bad; **46/47 es acuerdo** entre las valoraciones guardadas de esas parejas, no precisión ni prueba de que alguna sea correcta.
 
 ## Qué se guardó
 

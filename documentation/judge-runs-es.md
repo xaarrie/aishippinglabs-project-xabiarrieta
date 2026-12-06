@@ -14,6 +14,18 @@ Se describe únicamente [all-judges-20261202-134033-7250c6 bajo JsonFiles](../Ev
 | [reconciliation](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/reconciliation/) · [CSV](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/reconciliation_judgment_scenarios.csv) | Escenarios de reconciliación de hechos | Salida capturada y juicio | 3 / 3 / 3 |
 | [regeneration](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/regeneration/) · [CSV](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/regeneration_scenarios.csv) | Hecho candidato, fuente y explicación; regenerar | Salida regenerada capturada y juicio | 2 / 2 / 3 |
 
+## Ejemplos ilustrativos: qué pide cada suite
+
+Estos ejemplos inventados explican las tareas; no son escenarios ni salidas guardadas. Un juez modelo valora la salida capturada en su escenario; ninguno de los ejemplos promete una calificación concreta.
+
+- **Extraction:** Con una fuente que dice que la entrega está prevista para el viernes, extraer un hecho sustentado. El juez compara la extracción capturada con la fuente y las expectativas del escenario, incluido que el plan siga siendo un plan.
+- **Verification:** Con esa fuente y un candidato que afirma que la entrega ocurrió, valorar si la fuente sustenta el candidato. El juez revisa la verificación capturada según el escenario, sin asumir que un plan demuestra su realización.
+- **Search:** Ante una pregunta sobre la entrega prevista, recuperar evidencia y responder. El juez valora la respuesta capturada frente a la pregunta y la evidencia disponible; consultá el [recorrido](search-run-es.md).
+- **Guided pair:** Con dos afirmaciones virtuales y sus citas, decidir si pueden coexistir, entran en conflicto o tienen una ambigüedad semántica sin resolver. El juez valora la decisión capturada y su explicación en el escenario; compartir sujeto no demuestra por sí solo un conflicto.
+- **Isolated reconciliation:** Con un candidato y un conjunto sintético acotado de hechos aceptados para la búsqueda, reconciliar el candidato con los hechos devueltos. El juez valora la decisión capturada y sus referencias en contexto; el conjunto sintético no es una búsqueda en base de datos.
+- **Reconciliation:** Con un candidato y un conjunto preparado de hechos aceptados efectivos, decidir cómo se relacionan. El juez valora la reconciliación capturada frente a los hechos suministrados y las expectativas del escenario.
+- **Regeneration:** Con un candidato, una fuente y una explicación, producir un hecho actualizado y una cita que lo sustente. El juez valora la revisión capturada frente al contexto suministrado; no debería inventar evidencia.
+
 ## Huecos e inspección
 
 Verification tiene dos fases objetivo `NoModel`; search tiene 47 objetivos completados y dos fallidos, y un escenario sin fase objetivo; regeneration tiene dos objetivos listos y uno fallido. Extraction y las otras tres suites adicionales tienen fases objetivo y juez listas para todos los escenarios. Son estados operativos, no etiquetas de calidad. La [tabla de valoraciones](evaluation-evidence-es.md#acuerdo-entre-parejas-guardadas) detalla valoraciones Human ausentes, desacuerdos y denominadores.

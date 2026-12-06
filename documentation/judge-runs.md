@@ -14,6 +14,18 @@ This describes only [all-judges-20261202-134033-7250c6 under JsonFiles](../Evalu
 | [reconciliation](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/reconciliation/) · [CSV](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/reconciliation_judgment_scenarios.csv) | Fact reconciliation scenarios | Captured reconciliation output and judgment | 3 / 3 / 3 |
 | [regeneration](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/regeneration/) · [CSV](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/regeneration_scenarios.csv) | Candidate fact, source and explanation; regenerate | Captured regenerated output and judgment | 2 / 2 / 3 |
 
+## Illustrative examples: what each suite asks
+
+These invented examples explain the tasks, not actual saved scenarios or outputs. A model judge evaluates the captured output in its scenario; none of the examples promises a particular rating.
+
+- **Extraction:** Given a source saying a delivery is planned for Friday, extract a supported fact. The judge checks the captured extraction against the source and scenario expectations, including whether the plan remains a plan.
+- **Verification:** Given that source and a candidate claiming the delivery happened, assess whether the source supports the candidate. The judge checks the captured verification against the scenario, rather than assuming a plan proves completion.
+- **Search:** Given a question about the planned delivery, retrieve evidence and answer. The judge assesses the captured answer against the question and available evidence; see the [walkthrough](search-run.md).
+- **Guided pair:** Given two virtual claims and their quotes, decide whether they can coexist, conflict or are semantically unresolved. The judge assesses the captured pair decision and its rationale in the scenario; a shared subject alone does not prove conflict.
+- **Isolated reconciliation:** Given a candidate and a bounded synthetic search fixture of accepted facts, reconcile the candidate with the returned facts. The judge assesses the captured decision and its references in context; the fixture is not a database search.
+- **Reconciliation:** Given a candidate and an authored set of effective accepted facts, decide how they relate. The judge assesses the captured reconciliation against the supplied facts and scenario expectations.
+- **Regeneration:** Given a candidate, source and explanation, produce an updated fact and supporting quote. The judge assesses the captured revision against the supplied context; it should not invent evidence.
+
 ## Gaps and inspection
 
 Verification has two `NoModel` target phases; search has 47 completed and two failed targets, with one scenario lacking a target phase; regeneration has two ready and one failed target. Extraction and the other three additional suites have ready target and judge phases for all scenarios. These are operational states, not quality labels. See the [rating table](evaluation-evidence.md#agreement-on-saved-pairs) for missing Human ratings, disagreement and denominators.

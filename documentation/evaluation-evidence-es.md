@@ -8,6 +8,10 @@ Estas son las etiquetas guardadas en el [paquete JsonFiles solicitado](../Evalua
 
 Se emparejan los archivos canónicos `human.jsonl` y `llm.jsonl` por `Number`; solo cuentan parejas con ambos `Rating` originales Good o Bad. Las columnas de la matriz indican Human/LLM, en orden GG, GB, BG, BB. `Correction` es una anotación separada, no sustituye la valoración original. Todas las correcciones LLM de esta instantánea son null. El acuerdo es el número de coincidencias / parejas elegibles; kappa de Cohen no está definido cuando el acuerdo esperado es 1.
 
+Leé cada celda de la matriz como **Human primero / LLM después**: GG significa ambos Good; GB, Human Good y LLM Bad; BG, Human Bad y LLM Good; BB, ambos Bad. Por ejemplo, una pareja ilustrativa Human Good / LLM Bad suma uno a GB, no al acuerdo. No es un resultado del paquete.
+
+Un **registro sin valoración** existe, pero no tiene calificación Good/Bad; un **registro ausente** no existe para ese rol y escenario. Ninguno forma una pareja valorada elegible ni equivale implícitamente a Bad.
+
 | Suite | Escenarios | Registros Human / LLM | Parejas valoradas | GG / GB / BG / BB | Acuerdo | Kappa |
 |---|---:|---:|---:|---|---:|---:|
 | extraction | 30 | 30 / 30 | 30 | 26 / 0 / 0 / 4 | 30/30 (100 %) | 1 |
@@ -17,6 +21,8 @@ Se emparejan los archivos canónicos `human.jsonl` y `llm.jsonl` por `Number`; s
 | isolated-reconciliation | 3 | 3 / 3 | 3 | 3 / 0 / 0 / 0 | 3/3 (100 %) | no definido |
 | reconciliation | 3 | 3 / 3 | 3 | 2 / 1 / 0 / 0 | 2/3 (66,7 %) | 0 |
 | regeneration | 3 | 2 / 2 | 2 | 1 / 0 / 0 / 1 | 2/2 (100 %) | 1 |
+
+**Kappa ilustrativo:** imaginá 10 parejas valoradas en las que cada rol asigna cinco Good y cinco Bad y coinciden en ocho parejas. El acuerdo observado es 0,8; el esperado a partir de esos marginales es 0,5, por lo que kappa es 0,6. Kappa describe el acuerdo por encima del esperado según las distribuciones de etiquetas, no su corrección. Si el acuerdo esperado es 1, el denominador es cero y kappa no está definido. Estas cifras de ejemplo no son resultados del paquete.
 
 Verification tiene 14 registros Human sin valoración y dos escenarios sin registros de rol; sus fases lógicas indican `NoModel`, que no significa automáticamente fallo. Search tiene dos capturas objetivo fallidas y un escenario sin fase objetivo; regeneration tiene una captura fallida. No se encontraron duplicados Number/rol en ninguno de los tres JSONL de cada suite. Una captura o etiqueta ausente no equivale a Bad. Las muestras pequeñas y seleccionadas dan acuerdos descriptivos, no precisión ni estimaciones poblacionales.
 

@@ -8,6 +8,10 @@ These are the saved labels in the requested [JsonFiles package](../Evaluations/J
 
 Pair canonical `human.jsonl` and `llm.jsonl` by `Number`, retaining only pairs with both original `Rating` values Good or Bad. Matrix columns are Human/LLM, in order GG, GB, BG, BB. `Correction` is a separate annotation, never a substitute for the original rating. All LLM Corrections in this snapshot are null. Agreement is matching original ratings / eligible pairs; Cohen's kappa is undefined when expected agreement is 1.
 
+Read each matrix cell as **Human first / LLM second**: GG means both Good; GB means Human Good and LLM Bad; BG means Human Bad and LLM Good; BB means both Bad. For example, an illustrative Human Good / LLM Bad pair contributes one to GB, not to agreement. This is not a result from the package.
+
+An **unrated record** exists but has no Good/Bad rating; a **missing record** does not exist for that role and scenario. Neither forms an eligible rated pair, and neither is implicitly Bad.
+
 | Suite | Scenarios | Human / LLM records | Rated pairs | GG / GB / BG / BB | Agreement | Kappa |
 |---|---:|---:|---:|---|---:|---:|
 | extraction | 30 | 30 / 30 | 30 | 26 / 0 / 0 / 4 | 30/30 (100%) | 1 |
@@ -17,6 +21,8 @@ Pair canonical `human.jsonl` and `llm.jsonl` by `Number`, retaining only pairs w
 | isolated-reconciliation | 3 | 3 / 3 | 3 | 3 / 0 / 0 / 0 | 3/3 (100%) | undefined |
 | reconciliation | 3 | 3 / 3 | 3 | 2 / 1 / 0 / 0 | 2/3 (66.7%) | 0 |
 | regeneration | 3 | 2 / 2 | 2 | 1 / 0 / 0 / 1 | 2/2 (100%) | 1 |
+
+**Illustrative kappa:** imagine 10 rated pairs where both roles give five Good and five Bad, and agree on eight pairs. Observed agreement is 0.8; agreement expected from these marginals is 0.5, so kappa is 0.6. Kappa describes agreement beyond that expected from the label distributions, not correctness. If expected agreement is 1, its denominator is zero and kappa is undefined. These example numbers are not package results.
 
 Verification has 14 Human records without a rating and two scenarios without role records; its logical target phases say `NoModel`, not automatically a failure. Search has two failed target captures and one scenario with no target phase; regeneration has one failed target. No duplicate Number/role rows were found in any of the three JSONL files per suite. Missing capture or label is not a Bad rating. Small and selected samples make these descriptive agreements, not accuracy or population estimates.
 
