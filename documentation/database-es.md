@@ -8,42 +8,303 @@ Notación: `uuid`, `bool`, `int`, `bigint`, `timestamptz`, `text`, `varchar(n)` 
 
 Para seguir una información por el esquema, empezá por un proyecto y su línea temporal; después buscá la entrada y los hechos derivados. Una clave foránea enlaza registros; la cita y la huella ayudan a conservar la evidencia y la versión asociadas a un hecho. La lista describe el almacenamiento, no garantiza que cada hecho sea verdadero.
 
+## Campos comunes de auditoría
+
+Todas las tablas salvo `TimelineFactRelations`, `TimelineFactClarificationRevisions` y `TimelineFactClarificationAttempts` tienen estos campos persistidos:
+
+- `Id uuid` — clave primaria generada por la entidad; otros registros la usan para identificar y enlazar esta fila.
+- `CreatedAtUtc timestamptz` — EF asigna la fecha de creación al guardar; por ejemplo, los listados de revisiones de integración la usan para ordenar.
+- `UpdatedAtUtc timestamptz` — EF asigna la fecha del último cambio al guardar, para saber cuándo se actualizó el registro.
+
 ## Cuentas y proyectos
 
-- **UserRoles** — catálogo global: `RoleName varchar(40)`, nombre único del rol.
-- **Users** — cuentas: `Email varchar(320)` dirección única de acceso; `DisplayName varchar(160)` nombre visible; `PasswordHash varchar(512)` hash de contraseña, no texto plano; `IsActive bool` cuenta activa; `IDUserRole uuid` FK UserRoles (restringe borrado).
-- **Projects** — contenedor: `Code varchar(32)` código único; `Name varchar(160)` nombre; `Description varchar(2000)?` descripción; `OwnerId uuid` FK Users (restringe); `PrimaryTimelineId uuid?` FK Timelines (pone a null al borrar). La FK por sí sola no exige que la línea principal pertenezca al proyecto.
-- **ProjectParticipants** — participación: `ProjectId uuid` FK Projects y `UserId uuid` FK Users (ambas en cascada); `ProjectRoleName varchar(40)` nombre del rol; `IsInvited bool` indicador de invitación. Único `(ProjectId, UserId)`; el nombre de rol es texto, no FK a ProjectRoles.
-- **ProjectRoles** — catálogo de roles del proyecto: `ProjectId uuid` FK Projects (cascada); `Name varchar(40)` nombre; único `(ProjectId, Name)`.
-- **PasswordRecoveryStates** — recuperación: `UserId uuid` FK Users (cascada); `TokenHash varchar(128)` hash único del token, no el token; `ExpiresAtUtc timestamptz` caducidad; `IsUsed bool` uso.
+### UserRoles
+
+El catálogo global proporciona roles de cuenta, distintos de los roles de proyecto. La gestión de cuentas asigna un rol y la autorización lo consulta; por ejemplo, una cuenta con `Admin` tiene acceso de administrador. El catálogo no representa una participación en un proyecto.
+
+- `RoleName varchar(40)` — identifica el rol global utilizado por la autorización; la base de datos exige que sea único.
+
+### Users
+
+Una cuenta identifica a un actor en proyectos, entradas y revisiones. Los servicios de cuentas y recuperación la escriben; la autenticación y la autorización de proyectos la consultan. Por ejemplo, se consideran por separado el rol global y la participación en un proyecto de un usuario activo.
+
+- `Email varchar(320)` — dirección de acceso, única en la base de datos.
+- `DisplayName varchar(160)` — nombre visible de la cuenta.
+- `PasswordHash varchar(512)` — hash de contraseña utilizado para autenticar, no la contraseña.
+- `IsActive bool` — indica si la cuenta está activa para acceder a la aplicación.
+- `IDUserRole uuid` — FK a UserRoles; selecciona el rol global. La base de datos restringe el borrado de un rol referenciado.
+### Projects
+
+Los proyectos agrupan participantes y líneas temporales. La creación escribe el proyecto, la participación del propietario, los roles predeterminados y la línea `MAIN`; la autorización y la resolución de línea los consultan. Por ejemplo, un proyecto puede dirigir a sus usuarios a su línea principal.
+
+- `Code varchar(32)` — identificador único del proyecto, convertido a mayúsculas por el servicio de creación.
+- `Name varchar(160)` — nombre del proyecto presentado a los usuarios.
+- `Description varchar(2000)?` — descripción opcional del proyecto.
+- `OwnerId uuid` — FK a Users, identifica al propietario para gestionar el acceso; su borrado está restringido.
+- `PrimaryTimelineId uuid?` — FK a Timelines, selecciona la línea predeterminada; se pone a null al borrarla. La FK no exige por sí sola que pertenezca al proyecto; lo comprueba la aplicación.
+
+### ProjectParticipants
+
+Cada fila conecta a un usuario con un proyecto y proporciona un rol de proyecto a la autorización. La creación del proyecto añade la participación del propietario; la gestión de participantes modifica las participaciones y los controles de acceso las consultan. Por ejemplo, un `Contributor` puede escribir en el proyecto.
+
+- `ProjectId uuid` — FK a Projects, ámbito de la participación; borrado en cascada.
+- `UserId uuid` — FK a Users, identifica al participante; borrado en cascada.
+- `ProjectRoleName varchar(40)` — nombre de rol utilizado por la autorización del proyecto; es texto, no FK a ProjectRoles.
+- `IsInvited bool` — registra el indicador de invitación de la participación.
+
+La base de datos exige que `(ProjectId, UserId)` sea único.
+
+### ProjectRoles
+
+Este catálogo por proyecto registra nombres de roles. La creación del proyecto añade `Creator`, `Reviewer` y `Contributor`; es independiente del catálogo global de cuentas y del texto guardado en cada participación. Por ejemplo, `Creator` se crea para un proyecto nuevo.
+
+- `ProjectId uuid` — FK a Projects, ámbito del catálogo; borrado en cascada.
+- `Name varchar(40)` — nombre del rol en ese proyecto; la base de datos exige que `(ProjectId, Name)` sea único.
+
+### PasswordRecoveryStates
+
+Los servicios de recuperación registran y comprueban tokens sin guardar el token en sí. Por ejemplo, un restablecimiento comprueba que el token correspondiente no haya caducado ni se haya utilizado y después lo marca como usado.
+
+- `UserId uuid` — FK a Users, cuenta que se recupera; borrado en cascada.
+- `TokenHash varchar(128)` — hash único guardado para buscar el token, no el token en sí.
+- `ExpiresAtUtc timestamptz` — plazo comprobado por el servicio de restablecimiento.
+- `IsUsed bool` — evita la reutilización mediante el servicio de restablecimiento.
 
 ## Líneas temporales y fuentes
 
-- **Timelines** — línea de un proyecto: `ProjectId uuid` FK Projects (cascada); `Code varchar(32)` código dentro del proyecto; `Name varchar(160)` nombre; `FactRevision bigint` token de concurrencia EF para operaciones de hechos/fuentes. Único `(ProjectId, Code)`.
-- **TimelineEntries** — entrada de autor: `TimelineId uuid` FK Timelines (cascada); `EntryNumber int` número; `Title varchar(200)` y `Content varchar(20000)` texto fuente; `Status varchar(30)` estado; `AuthorId uuid` FK Users (restringe). Único `(TimelineId, EntryNumber)`; índice GIN solo en la migración `IX_TimelineEntries_Content_Fts` sobre `to_tsvector('simple', Content)` ([migración](../dotnet/src/ProjectTimeline.Database/Migrations/20261011085524_TimelineEntrySnapshotsModel.cs)); los campos fuente y el estado son tokens de concurrencia EF. Estado inicial de la entidad: `Draft`.
-- **TimelineArtifacts** — metadatos de adjuntos: `EntryId uuid` FK TimelineEntries (cascada); `FileName varchar(255)` nombre; `RelativePath varchar(1024)` ruta; `ContentType text` tipo multimedia; `Length bigint` tamaño en bytes.
-- **TimelineSnapshots** — captura numerada: `TimelineId uuid` FK Timelines (cascada); `SnapshotNumber int` número; `CapturedAtUtc timestamptz` fecha de captura; `SummaryContent varchar(20000)` resumen. Único `(TimelineId, SnapshotNumber)`.
-- **TimelineSnapshotEntries** — enlaces entre capturas y entradas: `SnapshotId uuid` FK TimelineSnapshots (cascada); `EntryId uuid` FK TimelineEntries (restringe). Único `(SnapshotId, EntryId)`.
-- **MergeRequests** — solicitud de integración: `TimelineId uuid` FK Timelines (cascada); `AuthorId uuid` FK Users (restringe); `Summary varchar(4000)` descripción; `Status varchar(30)` estado, inicialmente `Open` en la entidad.
+Estas seis tablas también tienen los [campos comunes de auditoría](#campos-comunes-de-auditoría). Los ejemplos son ilustrativos, no registros de una base de datos real. Véanse los flujos en [servicios de líneas temporales](../dotnet/src/ProjectTimeline.BusinessLogic/Services.cs), [almacenamiento de documentos](../dotnet/src/ProjectTimeline.BusinessLogic/EntryDocumentService.cs) y [revisión de integración](../dotnet/src/ProjectTimeline.BusinessLogic/MergeReviewService.cs).
+
+### Timelines
+
+Una línea temporal agrupa las entradas ordenadas, capturas y revisiones de integración de un proyecto. La creación del proyecto y la resolución de línea principal pueden crearla; los flujos de entradas, capturas, almacenamiento y hechos la consultan para delimitar su trabajo. Por ejemplo, la línea `MAIN` de un proyecto nuevo contiene sus entradas.
+
+- `ProjectId uuid` — FK a Projects: identifica el proyecto cuyas reglas de acceso y ámbito de datos se aplican. El borrado del proyecto se propaga en cascada.
+- `Code varchar(32)` — identifica la línea dentro del proyecto y ayuda a construir rutas de almacenamiento de adjuntos. La base de datos exige que `(ProjectId, Code)` sea único.
+- `Name varchar(160)` — nombre visible devuelto entre las candidatas a línea principal.
+- `FactRevision bigint` — token de concurrencia EF que detecta operaciones simultáneas sobre hechos o fuentes de la línea; no es un check SQL.
+
+### TimelineEntries
+
+Una entrada es el texto fuente escrito por un autor en una línea temporal y aporta evidencia para los hechos derivados. TimelineService la escribe y encola la extracción; los flujos de capturas y hechos la consultan. Por ejemplo, un autor registra una decisión del proyecto en la entrada 1, que después puede respaldar un hecho citado.
+
+- `TimelineId uuid` — FK a Timelines: sitúa la fuente en una línea; su borrado se propaga en cascada.
+- `EntryNumber int` — ordena e identifica la entrada dentro de la línea; el servicio asigna el siguiente número. La base de datos exige que `(TimelineId, EntryNumber)` sea único.
+- `Title varchar(200)` — título de la fuente, incluido en resúmenes de capturas y disponible como evidencia.
+- `Content varchar(20000)` — cuerpo de la fuente, utilizado para extracción, evidencia y resúmenes de capturas.
+- `Status varchar(30)` — estado del flujo; la entidad comienza en `Draft`.
+- `AuthorId uuid` — FK a Users: registra al autor; se restringe el borrado de un usuario referenciado.
+
+El servicio exige un autor activo y título y contenido recortados no vacíos; son validaciones de aplicación. Título, contenido y estado son tokens de concurrencia EF. Una migración crea el índice GIN `IX_TimelineEntries_Content_Fts` sobre `to_tsvector('simple', Content)` ([migración](../dotnet/src/ProjectTimeline.Database/Migrations/20261011085524_TimelineEntrySnapshotsModel.cs)).
+
+### TimelineArtifacts
+
+Una fila de adjunto asocia metadatos de un archivo a una entrada; los bytes están en el almacenamiento configurado, no en esta tabla. La carga de documentos escribe la fila y el archivo original, y el tratamiento de reintentos consulta los metadatos y comprueba los bytes guardados. Por ejemplo, un PDF adjunto a una entrada tiene un nombre visible y otro generado para almacenamiento.
+
+- `EntryId uuid` — FK a TimelineEntries: asocia el archivo con su entrada; al borrar la entrada se borran los metadatos en cascada.
+- `FileName varchar(255)` — nombre original utilizado en los metadatos y para comparar reintentos.
+- `RelativePath varchar(1024)` — nombre o ruta de almacenamiento utilizado con los identificadores de proyecto, línea y entrada para localizar el archivo.
+- `ContentType text` — tipo multimedia registrado y comparado en los reintentos de documentos.
+- `Length bigint` — tamaño del archivo en bytes, también comparado en los reintentos.
+
+El [servicio de almacenamiento](../dotnet/src/ProjectTimeline.BusinessLogic/ArtifactStorage.cs) valida las rutas y la política de carga en la aplicación; un límite de longitud de la base de datos no comprueba el contenido del archivo.
+
+### TimelineSnapshots
+
+Una captura registra un resumen y un número para entradas seleccionadas de una línea. TimelineService escribe la captura y sus enlaces conjuntamente. Por ejemplo, una captura de las entradas 1 y 2 puede guardar un resumen proporcionado o uno construido a partir de ellas. Los enlaces apuntan a entradas; no son copias independientes de su texto.
+
+- `TimelineId uuid` — FK a Timelines: identifica la línea capturada; su borrado se propaga en cascada.
+- `SnapshotNumber int` — número dentro de la línea asignado por el servicio; la base de datos exige que `(TimelineId, SnapshotNumber)` sea único.
+- `CapturedAtUtc timestamptz` — fecha UTC de captura asignada por el servicio.
+- `SummaryContent varchar(20000)` — resumen guardado de la captura, proporcionado por quien la solicita o construido a partir de las entradas.
+
+El servicio exige al menos una entrada distinta de la misma línea y comprueba la longitud del resumen; son validaciones de aplicación.
+
+### TimelineSnapshotEntries
+
+Cada fila enlaza una captura con una entrada incluida. TimelineService crea los enlaces al capturar y los consulta antes de borrar una entrada. Por ejemplo, una captura de las entradas 1 y 2 tiene un enlace por cada una; la entrada permanece almacenada por separado.
+
+- `SnapshotId uuid` — FK a TimelineSnapshots: identifica la captura; al borrarla se borran sus enlaces en cascada.
+- `EntryId uuid` — FK a TimelineEntries: identifica la entrada incluida; se restringe el borrado de una entrada enlazada.
+
+La base de datos exige que `(SnapshotId, EntryId)` sea único. El servicio comprueba que las entradas seleccionadas pertenezcan a la línea de la captura; las dos FK no imponen por sí solas esa regla entre tablas.
+
+### MergeRequests
+
+Una solicitud de integración guarda una petición de revisión de una línea temporal con su autor. MergeReviewService crea y lista solicitudes y actualiza su estado tras comprobar el acceso al proyecto; esta tabla registra el flujo de revisión, no demuestra que se haya realizado una integración. Por ejemplo, un escritor envía un resumen y después cambia su estado a `Approved`.
+
+- `TimelineId uuid` — FK a Timelines: delimita la solicitud y su autorización de proyecto; el borrado de la línea se propaga en cascada.
+- `AuthorId uuid` — FK a Users: identifica al autor de la solicitud; se restringe el borrado de un usuario referenciado.
+- `Summary varchar(4000)` — descripción enviada a revisión; el servicio exige texto recortado no vacío.
+- `Status varchar(30)` — estado de revisión, inicialmente `Open` en la entidad. El servicio acepta `Open`, `Approved`, `Rejected` o `Closed` sin distinguir mayúsculas; la base de datos no impone esa lista.
 
 ## Hechos, propuestas y trabajos
 
-- **TimelineFactProposals** — propuesta de revisión o registro de extracción: `EntryId uuid` FK TimelineEntries; `ExpectedRevision bigint` revisión esperada; `SourceFingerprint varchar(64)` hash de fuente; `QuestionsJson varchar(20000)` preguntas/respuestas serializadas; `ClarificationEvidence varchar(20000)` evidencia serializada; `Status varchar(30)` estado y token de concurrencia EF; `AcceptedById uuid?` FK Users; `AcceptedAtUtc timestamptz?` fecha de aceptación. Las FK restringen el borrado.
-- **TimelineFactAdditions** — afirmación propuesta/generada: `ProposalId uuid` FK TimelineFactProposals (restringe); `Claim varchar(4000)` afirmación; `EntityKey varchar(300)` identidad de entidad; `EntityType varchar(100)` clasificación; `SourceQuote varchar(20000)` cita literal; `SourceKind varchar(30)` origen de evidencia.
-- **TimelineFactInvalidations** — invalidación propuesta: `ProposalId uuid` FK TimelineFactProposals; `FactId uuid` FK TimelineEntryFacts; `InvalidatingAdditionId uuid?` FK TimelineFactAdditions, causa propuesta; `Reason varchar(4000)` explicación. Las FK restringen; único `(ProposalId, FactId)`.
-- **TimelineEntryFacts** (`TimelineFact`) — afirmaciones persistidas y procedencia: `EntryId uuid` FK TimelineEntries; `CreationReviewId uuid?` FK TimelineFactProposals, revisión/generación original; `AdditionId uuid?` FK TimelineFactAdditions; `ExtractionJobId uuid?` FK TimelineFactJobs para extracción directa; `CandidateKey varchar(64)?` hash del candidato; `Claim varchar(4000)` afirmación; `EntityKey varchar(300)` identidad; `EntityType varchar(100)` clasificación; `SourceQuote varchar(20000)` cita literal; `SourceKind varchar(30)` origen; `SourceFingerprint varchar(64)` hash de fuente; `ClarificationEvidence varchar(20000)` evidencia; `Status varchar(30)` estado; `Version uuid` versión de concurrencia; `ConflictReason varchar(4000)?` explicación de conflicto; `Valid bool` validez; `InvalidatedAtUtc timestamptz?` fecha de invalidación; `InvalidationReviewId uuid?` FK TimelineFactProposals; `InvalidationClarificationRevisionId uuid?` FK TimelineFactClarificationRevisions; `InvalidatedByFactId uuid?` FK a sí misma, causa directa; `Embedding vector(1536)?` vector; `EmbeddingModel varchar(100)` modelo; `EmbeddedAtUtc timestamptz?` fecha del vector. Todas las FK restringen. Índices únicos `AdditionId` y `(ExtractionJobId, CandidateKey)`; índice `(EntryId, Valid)`; índice GIN PostgreSQL de texto simple sobre afirmación, clave y tipo. Estado y versión son tokens de concurrencia EF.
+### TimelineFactProposals
 
-  Checks de base de datos: el estado es `Draft`, `Accepted`, `Conflict` o `Invalidated`, y `Invalidated` equivale a `NOT Valid`. El origen es revisión más adición sin trabajo/candidato, o trabajo más candidato sin revisión/adición, con `SourceKind = 'Entry'` y evidencia de aclaración vacía. Si existe `InvalidatedByFactId`, debe ser distinto de Id, el hecho debe ser inválido y tener fecha de invalidación, y exactamente una revisión o revisión de aclaración identifica la invalidación. Las invalidaciones históricas pueden carecer de causa.
-- **TimelineFactRelations** — enlaces dirigidos: `FactId uuid` y `RelatedFactId uuid`, clave primaria compuesta; ambas FK a TimelineEntryFacts restringen borrado; índice en `RelatedFactId`.
-- **TimelineFactJobs** — trabajo de extracción/vectorización: `EntryId uuid` FK TimelineEntries; `FactId uuid?` FK TimelineEntryFacts; `WorkKey varchar(300)` identidad única; `Kind varchar(30)` tipo; `SourceFingerprint varchar(64)` hash de fuente; `State varchar(30)` estado; `Model varchar(100)` modelo; `Attempts int` intentos; `NextAttemptAtUtc timestamptz?` próximo intento; `LeaseOwner varchar(200)?` trabajador; `LeaseExpiresAtUtc timestamptz?` caducidad de concesión; `LastErrorCode varchar(100)?` último error; `Version uuid` token de concurrencia EF; `ExtractionRevision bigint?` revisión de línea; `ExtractionResultHash varchar(64)?` hash de candidatos; `ExtractionInputJson text?` entrada congelada; `EffectiveInputFingerprint varchar(64)?` hash de fuente/respuestas; `ExtractionSupportJson text?` fragmentos de soporte; `ExtractionFeedbackJson text?` comentarios. Las FK restringen; índice de planificación `(State, NextAttemptAtUtc, LeaseExpiresAtUtc)`.
+Una propuesta registra una revisión pendiente de una entrada o un registro de extracción `Generated`. El servicio de revisión escribe propuestas con sus adiciones e invalidaciones; la extracción escribe evidencia generada. La aceptación y la conciliación consultan la fuente y la revisión guardadas antes de aplicar cambios. Por ejemplo, un registro generado puede contener un hecho en borrador: `Generated` es el estado de la propuesta, no una prueba de que el hecho esté aceptado o sea efectivo. También se aplican los [campos comunes de auditoría](#campos-comunes-de-auditoría).
+
+- `EntryId uuid` — FK a TimelineEntries, la fuente revisada.
+- `ExpectedRevision bigint` — revisión de la línea para la que se preparó la propuesta, utilizada para detectar revisiones desactualizadas.
+- `SourceFingerprint varchar(64)` — hash de la identidad y el texto de la fuente que vincula la propuesta con la versión de la entrada.
+- `QuestionsJson varchar(20000)` — preguntas de revisión y respuestas registradas, serializadas y conservadas con la propuesta.
+- `ClarificationEvidence varchar(20000)` — evidencia de aclaración serializada que se incorpora a la procedencia de los hechos.
+- `Status varchar(30)` — estado de la propuesta, inicialmente `Pending`; `Generated` registra una extracción. Es un token de concurrencia EF.
+- `AcceptedById uuid?` — FK a Users, identifica al actor que acepta cuando se registra.
+- `AcceptedAtUtc timestamptz?` — fecha de aceptación cuando se registra.
+
+Las FK restringen el borrado. Las reglas para nuevas propuestas y su aceptación son validaciones de aplicación, no checks SQL.
+
+### TimelineFactAdditions
+
+Una adición guarda una afirmación propuesta o generada y su soporte literal dentro de una propuesta. La revisión y la extracción crean adiciones; la aceptación o conciliación las consulta como procedencia de los hechos. Por ejemplo, un pasaje sobre una entrega puede respaldar una adición que describe su fecha. Una adición por sí sola no es un hecho efectivo. Se aplican los campos comunes de auditoría.
+
+- `ProposalId uuid` — FK a TimelineFactProposals, vincula la afirmación con su revisión o generación; el borrado está restringido.
+- `Claim varchar(4000)` — afirmación propuesta para un hecho.
+- `EntityKey varchar(300)` — identidad del sujeto utilizada para asociar y buscar afirmaciones.
+- `EntityType varchar(100)` — clasificación del sujeto utilizada con la afirmación.
+- `SourceQuote varchar(20000)` — pasaje literal que respalda la afirmación.
+- `SourceKind varchar(30)` — indica si el pasaje procede de la entrada o de evidencia de aclaración.
+
+Las validaciones de aplicación exigen afirmación, clave/tipo de entidad y cita no vacíos y comprueban la evidencia literal; un límite de longitud de la base de datos no demuestra verdad ni texto no vacío.
+
+### TimelineFactInvalidations
+
+Una fila de invalidación propone invalidar un hecho anterior como parte de una revisión. La revisión la escribe; la aceptación consulta el objetivo, el motivo y el reemplazo propuesto junto con las adiciones. Por ejemplo, se puede proponer una fecha de entrega posterior como reemplazo de otra anterior. El hecho antiguo y su entrada original permanecen como procedencia, en vez de sobrescribirse con el reemplazo. Se aplican los campos comunes de auditoría.
+
+- `ProposalId uuid` — FK a TimelineFactProposals, la revisión que solicita la invalidación.
+- `FactId uuid` — FK a TimelineEntryFacts, el hecho existente al que apunta la propuesta.
+- `InvalidatingAdditionId uuid?` — FK a TimelineFactAdditions, la adición de reemplazo que causa directamente la invalidación cuando se registra.
+- `Reason varchar(4000)` — explicación de por qué debe invalidarse el hecho.
+
+Las FK restringen el borrado y la base de datos exige que `(ProposalId, FactId)` sea único. La aplicación valida el motivo y el ámbito del objetivo; las FK por sí solas no lo garantizan.
+
+### TimelineEntryFacts
+
+Una fila `TimelineFact` guarda una afirmación, evidencia, estado y procedencia. La extracción puede guardar un hecho físico `Draft` vinculado a una propuesta `Generated`; la conciliación puede cambiarlo a `Accepted` o `Conflict`. Un hecho válido y aceptado solo es efectivo si además cumple las condiciones de procedencia de extracción, revisión aceptada o generación conciliada. Los flujos de cronología, búsqueda, revisión y vectorización utilizan la consulta de hechos efectivos; un borrador no es efectivo. Por ejemplo, tras invalidar un hecho anterior con una corrección aceptada posterior, se conservan la fila anterior y su entrada fuente como procedencia. Se aplican los campos comunes de auditoría.
+
+- `EntryId uuid` — FK a TimelineEntries, conserva la entrada que aportó el hecho.
+- `CreationReviewId uuid?` — FK a TimelineFactProposals, revisión o registro generado de origen.
+- `AdditionId uuid?` — FK a TimelineFactAdditions, adición de origen cuando se usa procedencia de propuesta.
+- `ExtractionJobId uuid?` — FK a TimelineFactJobs, trabajo de origen en la vía de extracción directa.
+- `CandidateKey varchar(64)?` — hash de la afirmación, entidad y procedencia literal que identifica un candidato de extracción directa.
+- `Claim varchar(4000)` — afirmación disponible para revisión y búsqueda de hechos.
+- `EntityKey varchar(300)` — identidad del sujeto de la afirmación.
+- `EntityType varchar(100)` — clasificación de ese sujeto.
+- `SourceQuote varchar(20000)` — pasaje literal que respalda la afirmación.
+- `SourceKind varchar(30)` — indica si el pasaje procede de la entrada o de una aclaración.
+- `SourceFingerprint varchar(64)` — huella de la entrada fuente usada para comprobar que la evidencia no ha cambiado.
+- `ClarificationEvidence varchar(20000)` — evidencia de aclaración procedente de la propuesta original.
+- `Status varchar(30)` — estado del hecho: `Draft`, `Accepted`, `Conflict` o `Invalidated`; EF lo usa como token de concurrencia.
+- `Version uuid` — token de concurrencia EF de la versión actual del hecho.
+- `ConflictReason varchar(4000)?` — explicación de un conflicto sin resolver, cuando existe.
+- `Valid bool` — registra si el hecho no ha sido invalidado; las consultas efectivas exigen además aceptación y procedencia.
+- `InvalidatedAtUtc timestamptz?` — fecha de invalidación del hecho anterior, cuando se registra.
+- `InvalidationReviewId uuid?` — FK a TimelineFactProposals, revisión responsable de la invalidación cuando corresponde.
+- `InvalidationClarificationRevisionId uuid?` — FK a TimelineFactClarificationRevisions, revisión de aclaración responsable cuando corresponde.
+- `InvalidatedByFactId uuid?` — FK a la misma tabla que apunta al hecho causante directo cuando se registra; no sigue correcciones posteriores. Las invalidaciones históricas pueden carecer de esta causa.
+- `Embedding vector(1536)?` — representación vectorial opcional en PostgreSQL utilizada en la búsqueda semántica.
+- `EmbeddingModel varchar(100)` — modelo asociado al vector.
+- `EmbeddedAtUtc timestamptz?` — fecha de generación del vector, cuando existe.
+
+Todas las FK restringen el borrado. La base de datos tiene índices únicos en `AdditionId` y `(ExtractionJobId, CandidateKey)`; `(EntryId, Valid)` facilita la consulta y un índice GIN PostgreSQL de texto simple cubre afirmación, clave y tipo de entidad. Estado y versión son tokens de concurrencia EF.
+
+Los checks de base de datos exigen los estados indicados y `Invalidated` exactamente cuando `Valid` es falso. El origen debe ser revisión más adición sin trabajo/candidato, o trabajo más candidato sin revisión/adición, con `SourceKind = 'Entry'` y evidencia de aclaración vacía. Si existe `InvalidatedByFactId`, debe ser distinto de Id, el hecho debe ser inválido y tener fecha de invalidación, y exactamente una revisión o revisión de aclaración identifica la invalidación. Las condiciones de procedencia de hechos efectivos y la protección de evidencia aceptada son reglas adicionales de aplicación, no esos checks SQL.
+
+### TimelineFactRelations
+
+Una relación es un enlace dirigido entre hechos que conserva el contexto de hechos relacionados durante conciliación y aclaración. Por ejemplo, un conflicto puede referirse a un hecho anterior relacionado; el enlace no es por sí mismo una invalidación. A diferencia de las cuatro tablas anteriores, esta tabla no tiene campos comunes de auditoría.
+
+- `FactId uuid` — FK a TimelineEntryFacts, hecho propietario de la relación dirigida.
+- `RelatedFactId uuid` — FK a TimelineEntryFacts, hecho relacionado.
+
+Los dos campos forman la clave primaria compuesta; ambas FK restringen el borrado y `RelatedFactId` tiene un índice.
+
+### TimelineFactJobs
+
+Los trabajos registran de forma duradera la extracción o vectorización de una entrada. Los servicios de creación de entradas y procesamiento los encolan; el trabajador obtiene una concesión y los actualiza, mientras los flujos de hechos y aclaraciones consultan su evidencia. Por ejemplo, una extracción puede detenerse para pedir respuestas y una generación posterior puede vincularlas como entrada. Una extracción completada no convierte por sí sola sus hechos en borrador en efectivos. Se aplican los [campos comunes de auditoría](#campos-comunes-de-auditoría).
+
+- `EntryId uuid` — FK a TimelineEntries, entrada fuente del trabajo.
+- `FactId uuid?` — FK a TimelineEntryFacts, hecho destinatario de una vectorización cuando existe.
+- `WorkKey varchar(300)` — identidad única del trabajo, utilizada para evitar duplicados.
+- `Kind varchar(30)` — distingue el procesamiento de extracción del de vectorización.
+- `SourceFingerprint varchar(64)` — identifica la fuente esperada para rechazar trabajo desactualizado.
+- `State varchar(30)` — sigue el progreso, incluida la pausa a la espera de aclaraciones.
+- `Model varchar(100)` — identificador del modelo asociado; la extracción puede comenzar sin asignar.
+- `Attempts int` — número de intentos, incrementado al adquirir una concesión.
+- `NextAttemptAtUtc timestamptz?` — primer momento programado para reintentar, cuando corresponde.
+- `LeaseOwner varchar(200)?` — identidad del trabajador con la concesión actual.
+- `LeaseExpiresAtUtc timestamptz?` — vencimiento de la concesión, que permite recuperar trabajo caducado.
+- `LastErrorCode varchar(100)?` — último código de error de procesamiento registrado.
+- `Version uuid` — token de concurrencia EF que detecta cambios simultáneos del trabajo.
+- `ExtractionRevision bigint?` — revisión de la línea para la que se ejecutó o completó la extracción.
+- `ExtractionResultHash varchar(64)?` — hash del conjunto de candidatos completado, conservado como evidencia.
+- `ExtractionInputJson text?` — fuente y entrada serializadas y congeladas para extracción y verificación coherentes.
+- `EffectiveInputFingerprint varchar(64)?` — huella que vincula la fuente con las respuestas reales aplicables.
+- `ExtractionSupportJson text?` — soporte serializado de fragmentos fuente conservado como evidencia.
+- `ExtractionFeedbackJson text?` — comentarios serializados para una extracción no aprobada.
+
+La base de datos exige `WorkKey` único, restringe el borrado de las FK e indexa `(State, NextAttemptAtUtc, LeaseExpiresAtUtc)` para la planificación. Las comprobaciones de concesión, evidencia y autorización son reglas de aplicación. Véase [procesamiento](../dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactProcessing.cs).
 
 ## Aclaraciones y auditoría
 
 Fuentes: [entidad y evidencia de aclaración](../dotnet/src/ProjectTimeline.DataAccessLogic/TimelineEntryClarifications.cs), [mapeo y validación](../dotnet/src/ProjectTimeline.DataAccessLogic/TimelineEntryClarificationModel.cs), [auditoría de aclaraciones](../dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactClarificationAudit.cs).
 
-- **TimelineEntryClarifications** — preguntas y respuestas reales: `EntryId uuid` FK TimelineEntries; `GenerationId uuid` FK TimelineFactJobs; `SourceFingerprint varchar(64)` hash de fuente; `QuestionKey varchar(100)` clave dentro de la generación; `Question varchar(2000)` pregunta; `Origin varchar(30)` origen; `Answer varchar(4000)?` respuesta; `AnsweredById uuid?` FK Users; `AnsweredAtUtc timestamptz?` fecha de respuesta; `Version uuid` token de concurrencia EF. Las FK restringen; único `(GenerationId, QuestionKey)`. Un check exige que respuesta, actor y fecha sean todos nulos o todos presentes.
-- **TimelineFactClarificationRevisions** — revisión de solo añadido: `Id uuid` clave primaria; `FactId uuid` FK TimelineEntryFacts; `GenerationId uuid` FK TimelineFactProposals; `AdditionId uuid` FK TimelineFactAdditions; `PriorVersion uuid` y `Version uuid` versiones anterior y resultante; `PriorRevisionId uuid?` FK a sí misma; `Claim varchar(4000)`, `EntityKey varchar(300)`, `EntityType varchar(100)`, `SourceQuote varchar(20000)`, `SourceKind varchar(30)` afirmación y evidencia revisadas; `Status varchar(30)` estado resultante; `Reason varchar(4000)?` motivo de conflicto; `RelatedJson text` identificadores relacionados; `InvalidationsJson text` objetivos y motivos de invalidación. Las FK restringen; único `(FactId, Version)`.
-- **TimelineFactClarificationAttempts** — intento de solo añadido, incluso sin cambio: `Id uuid` clave primaria; `FactId uuid` FK TimelineEntryFacts; `ActorId uuid` FK Users; `AtUtc timestamptz` fecha; `Explanation varchar(4000)` explicación; `InputVersion uuid` y `OutputVersion uuid` versiones; `RevisionId uuid?` FK TimelineFactClarificationRevisions; `Outcome varchar(30)` estado; `Changed bool` indica si hubo revisión. Las FK restringen.
+### TimelineEntryClarifications
+
+Estas filas conservan preguntas de extracción y respuestas reales de usuarios, distintas de la evidencia de aclaración de una revisión. Una extracción con concesión prepara preguntas; un escritor autorizado del proyecto responde y una extracción posterior puede leer las respuestas. Por ejemplo, una pregunta sobre una fecha ambigua permanece sin respuesta hasta que se registran una respuesta real, su actor y la fecha. Se aplican los campos comunes de auditoría.
+
+- `EntryId uuid` — FK a TimelineEntries, entrada a la que se refiere la pregunta.
+- `GenerationId uuid` — FK a TimelineFactJobs, generación de extracción que la formuló.
+- `SourceFingerprint varchar(64)` — identidad de la fuente capturada con la pregunta, contrastada con la entrada.
+- `QuestionKey varchar(100)` — identifica la pregunta dentro de su generación.
+- `Question varchar(2000)` — pregunta mostrada a un escritor del proyecto.
+- `Origin varchar(30)` — flujo que produjo la pregunta; las preguntas preparadas actualmente usan `Extraction`.
+- `Answer varchar(4000)?` — respuesta real, null mientras no se conteste.
+- `AnsweredById uuid?` — FK a Users, actor que responde cuando hay respuesta.
+- `AnsweredAtUtc timestamptz?` — fecha UTC de la respuesta real.
+- `Version uuid` — token de concurrencia EF para actualizaciones simultáneas.
+
+Las FK restringen el borrado y `(GenerationId, QuestionKey)` es único. Un check de base de datos exige respuesta, actor y fecha todos nulos o todos presentes. La aplicación exige una extracción vigente con concesión para preguntas, un escritor activo autorizado para respuestas, respuestas añadidas una sola vez y evidencia acotada y no vacía; el check SQL no implica esas reglas.
+
+### TimelineFactClarificationRevisions
+
+Una revisión es un registro de solo añadido de una aclaración sustancial de un hecho, vinculado a su generación y adición originales. El flujo de aclaración la escribe cuando cambia el resultado; las comprobaciones de procedencia la consultan para verificar el hecho actual. Por ejemplo, un conflicto puede revisarse a una afirmación aceptada con una cita respaldada. No sustituye la evidencia de extracción original. Esta tabla no tiene las fechas comunes de auditoría.
+
+- `Id uuid` — clave primaria que identifica la revisión de auditoría.
+- `FactId uuid` — FK a TimelineEntryFacts, hecho que se aclara.
+- `GenerationId uuid` — FK a TimelineFactProposals, propuesta generada original.
+- `AdditionId uuid` — FK a TimelineFactAdditions, adición original.
+- `PriorVersion uuid` — versión del hecho anterior a esta aclaración.
+- `Version uuid` — versión del hecho producida por esta aclaración.
+- `PriorRevisionId uuid?` — FK a la revisión de aclaración anterior, null para la primera.
+- `Claim varchar(4000)` — afirmación revisada.
+- `EntityKey varchar(300)` — identidad revisada del sujeto.
+- `EntityType varchar(100)` — clasificación revisada del sujeto.
+- `SourceQuote varchar(20000)` — pasaje literal que respalda la afirmación revisada.
+- `SourceKind varchar(30)` — indica si el soporte procede de la entrada o de una aclaración.
+- `Status varchar(30)` — estado resultante del hecho.
+- `Reason varchar(4000)?` — motivo de un conflicto restante, cuando existe.
+- `RelatedJson text` — identificadores serializados de hechos relacionados tras la aclaración.
+- `InvalidationsJson text` — objetivos y motivos de invalidación serializados producidos por la revisión.
+
+Las FK restringen el borrado y `(FactId, Version)` es único. El comportamiento de solo añadido, la evidencia literal y el ámbito de los objetivos son validaciones de la aplicación al guardar.
+
+### TimelineFactClarificationAttempts
+
+Un intento registra la explicación de un actor y el resultado aunque no se produzca una revisión del hecho. El flujo de aclaración lo escribe; las comprobaciones de auditoría y procedencia pueden consultarlo. Por ejemplo, una explicación que no cambia nada produce igualmente un intento con las mismas versiones de entrada y salida. Esta tabla no tiene las fechas comunes de auditoría.
+
+- `Id uuid` — clave primaria que identifica el intento.
+- `FactId uuid` — FK a TimelineEntryFacts, hecho que el actor intentó aclarar.
+- `ActorId uuid` — FK a Users, cuenta que presentó la explicación.
+- `AtUtc timestamptz` — fecha UTC de registro del intento.
+- `Explanation varchar(4000)` — explicación del actor conservada como evidencia.
+- `InputVersion uuid` — versión del hecho aportada para el intento.
+- `OutputVersion uuid` — versión resultante, sin cambios si no hubo modificación.
+- `RevisionId uuid?` — FK a TimelineFactClarificationRevisions, revisión resultante o actual cuando existe; un intento sin cambios sobre el original puede no tenerla.
+- `Outcome varchar(30)` — estado resultante del flujo.
+- `Changed bool` — indica si se produjo una revisión nueva.
+
+Las FK restringen el borrado. El requisito de solo añadido y la autorización del actor se aplican al guardar mediante la aplicación.
 
 ## Reglas de aplicación y restricciones de base de datos
 
