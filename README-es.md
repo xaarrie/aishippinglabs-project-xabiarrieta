@@ -58,12 +58,13 @@ El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicac
 - [dotnet/tests/](dotnet/tests/): pruebas automatizadas y pruebas de agentes habilitadas explícitamente.
 - [dotnet/docs/](dotnet/docs/): documentación técnica existente.
 - [Evaluations/](Evaluations/): escenarios y resultados de jueces.
-- [evals/](evals/): ejemplos y ejecuciones; distinguir datos sintéticos y resultados medidos.
 - [notebooks/](notebooks/): exploración Python.
 - [pyproject.toml](pyproject.toml) y [uv.lock](uv.lock): dependencias Python.
 - [documentation/](documentation/): guías detalladas para revisores.
 
 ## Documentación detallada
+
+Consultá el [índice completo de documentación](documentation/index-es.md) o la [guía de claves](installation/keys-es.md) para configurar credenciales.
 
 - [Instalación y backup verificado](installation/README-es.md).
 - [Diccionario de tablas y campos](documentation/database-es.md).

@@ -62,12 +62,13 @@ This is a conceptual flow, not a claim that every model autonomously calls tools
 | [dotnet/tests/](dotnet/tests/) | Automated tests, including explicitly gated live-agent tests |
 | [dotnet/docs/](dotnet/docs/) | Existing technical and operational guides |
 | [Evaluations/](Evaluations/) | Judge scenario CSVs and evaluation artifacts |
-| [evals/](evals/) | Evaluation examples and runs; distinguish synthetic examples from measured results |
 | [notebooks/](notebooks/) | Python exploration notebooks |
 | [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) | Python prototype dependencies |
 | [documentation/](documentation/) | Reviewer documentation and translated detailed guides |
 
 ## Detailed reviewer documentation
+
+Browse the [complete documentation index](documentation/index.md) or configure credentials with the [keys guide](installation/keys.md).
 
 | Topic | Guide |
 |---|---|

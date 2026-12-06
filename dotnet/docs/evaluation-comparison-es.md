@@ -84,7 +84,7 @@ El host solo escucha en loopback IPv4 y rechaza pares no loopback, nombres/puert
 
 ### Fixture sintética y puntos de verificación
 
-`evals/examples/evaluation-comparison.jsonl` contiene únicamente datos explícitamente sintéticos: filas emparejadas, ambos casos de lado ausente, envoltorios de texto, objetos tipados/anidados, arrays, contenedores vacíos, primitivos, null, cadenas que parecen marcado y Unicode. Inicialmente tiene cuatro pares calificados: exactitud 50%, precisión 50%, exhaustividad 50%. Para comprobaciones de mutación/navegador, cópialo a una raíz desechable de **directorio de salida**, nunca uses archivos de evaluación o etiquetas reales. Inicia contra esa raíz con el comando anterior (y `--port` opcional).
+Una fixture sintética anterior cubría filas emparejadas y con lado ausente, envoltorios de texto, objetos tipados/anidados, arrays, contenedores vacíos, primitivos, null, cadenas parecidas a marcado y Unicode. Sus cuatro pares calificados iniciales tenían exactitud, precisión y exhaustividad del 50% cada una; eran valores de fixture, no calidad medida. El artefacto parcial heredado ya no forma parte de la documentación mantenida. Para comprobaciones de mutación o navegador usa datos sintéticos preparados por separado en una raíz desechable, nunca evaluaciones o etiquetas reales.
 
 Comprobaciones focalizadas:
 
@@ -329,7 +329,7 @@ Las factorías inyectadas avanzadas son infraestructura confiable y deben conser
 ```csharp
 using ProjectTimeline.Evaluation;
 
-var scenario = EvaluationScenarioCsv.ReadFile("evals/scenarios.csv")[0];
+var scenario = EvaluationScenarioCsv.ReadFile("path/to/scenarios.csv")[0];
 var entry = EvaluationEntry.FromResponse(
     DateTimeOffset.UtcNow, scenario.Number, scenario.Question,
     scenario.Category, scenario.ScenarioType, JudgeType.LLM,
@@ -338,7 +338,7 @@ var entry = EvaluationEntry.FromResponse(
 // For plain-text Response, FromText(..., JudgeType.Human, "Answer", input: scenario.Input)
 // emits Response:{"Text":"Answer"}; Input strings stay native JSON strings.
 
-var store = new EvaluationFileStore("evals/comparison.jsonl");
+var store = new EvaluationFileStore("path/to/comparison.jsonl");
 var snapshot = await store.ReadAsync();
 var saved = await store.ReplaceJudgeEntriesAsync(JudgeType.LLM, [entry], snapshot.Version);
 var annotated = await store.EditAnnotationAsync(
@@ -441,21 +441,9 @@ El lector también acepta el entrecomillado exterior del registro completo del a
 
 ## Semillas de escenarios de hechos (T3)
 
-`evals/extraction_evaluation_scenarios.csv` contiene **30 invocaciones de extracción**; `evals/fact_validation_evaluation_scenarios.csv` contiene **53 invocaciones de validación semántica**. Ambos son CSV UTF-8 convencionales con las ocho cabeceras del lector. Cada fila es una invocación completa, incluido un lote completo indexado de candidatos para validación. Las preguntas conservan la convención española de preguntas de escenario; el texto fuente conserva su idioma y finales de línea originales. El CSV existente de búsqueda no se regenera ni modifica.
+El conjunto histórico de semillas T3 contenía **30 invocaciones de extracción** y **53 de validación semántica**, en CSV UTF-8 convencionales con las ocho cabeceras del lector. Cada fila representaba una invocación completa, incluido un lote completo indexado de candidatos para validación. Las preguntas seguían una convención española; el texto fuente conservaba su idioma y finales de línea. Los artefactos parciales heredados ya no forman parte de la documentación mantenida; estas cifras describen ese conjunto histórico, no una medición nueva.
 
-Los siguientes son **comandos históricos de creación/comprobación T3**, no evidencia reciente de T6. Las pruebas, generación y `--check` leen fuentes de especificación originales; no los ejecutes bajo el control final con fuentes restringidas. Los resultados anteriores de T3 y hashes CSV sin cambios se distinguen abajo de las comprobaciones actuales.
-
-```bash
-python -m unittest discover -s evals -p test_fact_evaluation_scenarios.py
-python evals/generate_fact_evaluation_scenarios.py --check
-# Optional regeneration; writes only the two CSVs and the coverage ledger:
-python evals/generate_fact_evaluation_scenarios.py
-# Isolated generation/check, leaving canonical files untouched:
-python evals/generate_fact_evaluation_scenarios.py --output-dir /chosen/synthetic-output
-python evals/generate_fact_evaluation_scenarios.py --check --output-dir /chosen/synthetic-output
-```
-
-Python solo usa su biblioteca estándar. La generación no depende de reloj, identidad aleatoria, modelo, servicio ni base de datos. `--check` realiza comparación de bytes en solo lectura, incluido `evals/fact_evaluation_coverage.md`. La salida UTF-8 no tiene BOM y usa terminadores de registro CSV LF; JSON escapa CR/LF internos sin normalizar cadenas fuente. La prueba sin conexión genera los tres artefactos en un directorio temporal, compara bytes y hashes canónicos y demuestra que un artefacto modificado falla en `--check` sin reescribirse.
+La generación histórica T3 usaba solo la biblioteca estándar de Python y no dependía de reloj, identidad aleatoria, modelo, servicio ni base de datos. Su comprobación de solo lectura comparaba bytes, incluido el registro de cobertura. La salida usaba UTF-8 sin BOM y terminadores CSV LF; JSON escapaba CR/LF internos sin normalizar cadenas. La prueba sin conexión generaba tres artefactos en un directorio temporal, comparaba bytes y hashes y comprobaba que un artefacto modificado fallaba sin reescribirse. Estas observaciones no son evidencia reciente de T6.
 
 **Límite de privacidad:** la especificación 1 se procesa en flujo, omitiendo las líneas originales 10–15 (bloque de conexión de desarrollo) antes de recopilar contenido, citar, calcular hashes o generar artefactos. Las líneas 30–33 de inicialización de cuenta existente también se excluyen por privacidad. Solo se calcula el hash de contenido sanitizado. Las coordenadas originales/sanitizadas inclusivas con base 1, exclusiones, hashes sanitizados, rangos de anclaje focalizados y mutaciones derivadas se registran en `SourceReferences` y el registro de cobertura. `Assertions.inputContentSha256` es un hash solo del conjunto de datos del cuerpo sanitizado/derivado real, no una huella de producción. No se edita ninguna fuente. README nunca es entrada; los ocho archivos de contradicción son fuentes independientes, nunca modificaciones entre sí.
 
@@ -505,14 +493,15 @@ JSON usa versiones en **camelCase exacto** de estos nombres de propiedades. Se r
 | Extracción | Candidatos omitidos/vacíos, sin expectativas indexadas de verificación y disposición esperada null. Las afirmaciones/preguntas brutas del extractor difieren de los candidatos de finalización publicados: las preguntas pausan la publicación. |
 | Presupuestos | Nuevas preguntas esperadas/de comentarios más respuestas guardadas heredadas ≤20. Las listas de anclajes de rúbrica están limitadas a 200 entradas de ≤4000 unidades como límites de formato de fixture, no nuevas reglas de afirmaciones de producción. El anidamiento está limitado a 32. |
 
-Ejemplo de respuesta guardada (sin ID de ejecución definidos manualmente):
+Ejemplo de respuesta guardada (sin ID de ejecución definidos manualmente). El código siguiente supone un CSV compatible proporcionado por separado que contiene el Number 303:
+
 
 ```json
 {"source":{"title":"Pilot ownership","content":"The pilot owner is not recorded."},"candidates":[{"claim":"Nela is the pilot owner.","entityKey":"pilot","entityType":"pilot","sourceQuote":"Nela is the pilot owner.","sourceKind":"Entry"}],"clarifications":[{"key":"owner","question":"Who owns the pilot?","answer":"Nela is the pilot owner."}]}
 ```
 
 ```csharp
-var row = EvaluationScenarioCsv.ReadFile("evals/fact_validation_evaluation_scenarios.csv")
+var row = EvaluationScenarioCsv.ReadFile("path/to/validation-scenarios.csv")
     .Single(row => row.Number == 303);
 FactScenario seed = FactScenarioJson.Parse(row, validation: true);
 // T5 owns binding seed.Input through production constructors, invocation and raw capture.

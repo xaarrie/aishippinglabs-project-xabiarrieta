@@ -82,7 +82,7 @@ The host binds IPv4 loopback only and rejects non-loopback peers, unrecognized H
 
 ### Synthetic fixture and verification hooks
 
-`evals/examples/evaluation-comparison.jsonl` contains only explicitly synthetic data: paired rows, both missing-side cases, text wrappers, typed/nested objects, arrays, empty containers, primitives, null, markup-looking strings and Unicode. Initially it has four rated pairs: accuracy 50%, precision 50%, recall 50%. For mutation/browser checks, copy it into a disposable **output-directory** root, never use real evaluation files or labels. Launch against that root with the command above (and optional `--port`).
+An earlier synthetic fixture covered paired and missing-side rows, text wrappers, typed/nested objects, arrays, empty containers, primitives, null, markup-looking strings and Unicode. Its initial four rated pairs had accuracy, precision and recall of 50% each; these were fixture values, not measured quality. The partial legacy artifact is no longer part of supported documentation. For mutation/browser checks use independently prepared synthetic data in a disposable root, never real evaluation files or labels.
 
 Focused checks:
 
@@ -327,7 +327,7 @@ Advanced injected factories are trusted infrastructure and must retain productio
 ```csharp
 using ProjectTimeline.Evaluation;
 
-var scenario = EvaluationScenarioCsv.ReadFile("evals/scenarios.csv")[0];
+var scenario = EvaluationScenarioCsv.ReadFile("path/to/scenarios.csv")[0];
 var entry = EvaluationEntry.FromResponse(
     DateTimeOffset.UtcNow, scenario.Number, scenario.Question,
     scenario.Category, scenario.ScenarioType, JudgeType.LLM,
@@ -336,7 +336,7 @@ var entry = EvaluationEntry.FromResponse(
 // For plain-text Response, FromText(..., JudgeType.Human, "Answer", input: scenario.Input)
 // emits Response:{"Text":"Answer"}; Input strings stay native JSON strings.
 
-var store = new EvaluationFileStore("evals/comparison.jsonl");
+var store = new EvaluationFileStore("path/to/comparison.jsonl");
 var snapshot = await store.ReadAsync();
 var saved = await store.ReplaceJudgeEntriesAsync(JudgeType.LLM, [entry], snapshot.Version);
 var annotated = await store.EditAnnotationAsync(
@@ -439,21 +439,9 @@ The reader also accepts the existing search file's outer whole-record quoting. I
 
 ## Fact scenario seeds (T3)
 
-`evals/extraction_evaluation_scenarios.csv` contains **30 extraction invocations**; `evals/fact_validation_evaluation_scenarios.csv` contains **53 semantic-validation invocations**. Both are conventional UTF-8 CSVs with all eight reader headers. Each row is one complete invocation, including a whole indexed candidate batch for validation. Questions retain the Spanish scenario-question convention; source text retains its original language and line endings. The existing search CSV is not regenerated or modified.
+The historical T3 seed set contained **30 extraction invocations** and **53 semantic-validation invocations**, in conventional UTF-8 CSVs with all eight reader headers. Each row represented one complete invocation, including a whole indexed candidate batch for validation. Questions followed a Spanish scenario-question convention; source text retained its original language and line endings. The partial legacy artifacts are no longer part of supported documentation; these counts describe that historical set, not a new measurement.
 
-The following are **historical T3 authoring/check commands**, not fresh T6 evidence. Tests, generation and `--check` read original specification sources; do not run them under the source-restricted final gate. The earlier T3 results and unchanged CSV hashes are distinguished below from current checks.
-
-```bash
-python -m unittest discover -s evals -p test_fact_evaluation_scenarios.py
-python evals/generate_fact_evaluation_scenarios.py --check
-# Optional regeneration; writes only the two CSVs and the coverage ledger:
-python evals/generate_fact_evaluation_scenarios.py
-# Isolated generation/check, leaving canonical files untouched:
-python evals/generate_fact_evaluation_scenarios.py --output-dir /chosen/synthetic-output
-python evals/generate_fact_evaluation_scenarios.py --check --output-dir /chosen/synthetic-output
-```
-
-Python uses only its standard library. Generation has no clock, random identity, model, service or database dependency. `--check` performs read-only byte comparison, including `evals/fact_evaluation_coverage.md`. UTF-8 output has no BOM and uses LF CSV record terminators; JSON escapes embedded CR/LF without normalizing source strings. The offline test generates all three artifacts into a temporary directory, compares bytes and canonical hashes, and proves that a changed artifact fails `--check` without being rewritten.
+Historical T3 generation used only Python's standard library and no clock, random identity, model, service or database. Its read-only check compared bytes including the coverage ledger. Output used UTF-8 without BOM and LF CSV record terminators; JSON escaped embedded CR/LF without normalizing source strings. The offline test generated three artifacts in a temporary directory, compared bytes and hashes, and checked that a changed artifact failed without being rewritten. These observations are not fresh T6 evidence.
 
 **Privacy boundary:** specification 1 is streamed, skipping original lines 10–15 (development connection block) before collecting content, quoting, hashing or generating artifacts. Existing-account bootstrap lines 30–33 are also excluded for privacy. Only sanitized content is hashed. Original/sanitized inclusive 1-based coordinates, exclusions, sanitized hashes, focused anchor ranges and derivative mutations are recorded in `SourceReferences` and the coverage ledger. `Assertions.inputContentSha256` is a dataset-only hash of the actual sanitized/derived body, not a production fingerprint. No source is edited. README is never input; the eight contradiction files are independent sources, never amendments to each other.
 
@@ -503,14 +491,15 @@ JSON uses **exact camelCase** versions of these property names. All non-default 
 | Extraction | Candidates omitted/empty, no indexed verification expectations, and expected disposition null. Raw extractor claims/questions differ from published completion candidates: questions pause publication. |
 | Budgets | New expected/feedback questions plus inherited saved answers ≤20. Rubric anchor lists are bounded to 200 entries of ≤4000 units as fixture-format limits, not new production claim rules. Nesting is bounded to 32. |
 
-Saved-answer example (no authored runtime IDs):
+Saved-answer example (no authored runtime IDs). The following code assumes a separately supplied compatible CSV containing Number 303:
+
 
 ```json
 {"source":{"title":"Pilot ownership","content":"The pilot owner is not recorded."},"candidates":[{"claim":"Nela is the pilot owner.","entityKey":"pilot","entityType":"pilot","sourceQuote":"Nela is the pilot owner.","sourceKind":"Entry"}],"clarifications":[{"key":"owner","question":"Who owns the pilot?","answer":"Nela is the pilot owner."}]}
 ```
 
 ```csharp
-var row = EvaluationScenarioCsv.ReadFile("evals/fact_validation_evaluation_scenarios.csv")
+var row = EvaluationScenarioCsv.ReadFile("path/to/validation-scenarios.csv")
     .Single(row => row.Number == 303);
 FactScenario seed = FactScenarioJson.Parse(row, validation: true);
 // T5 owns binding seed.Input through production constructors, invocation and raw capture.

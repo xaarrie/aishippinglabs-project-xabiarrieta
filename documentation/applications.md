@@ -103,8 +103,6 @@ Human cards hold the original captured answer and an initially optional human ra
 
 The root is a server-local directory, **not a browser file upload**. To ingest new results, generate/copy compatible JSONL under that root, browse to it and open it. Reads create lock sidecars; annotation changes autosave. Work on copies when experimenting.
 
-For a no-key synthetic demonstration, use `--root evals/examples` and open `evaluation-comparison.jsonl`. Its example metrics are fixture behavior, not measured agent quality. Copy the fixture first if you plan to modify ratings.
-
 See [detailed viewer behavior and conflict recovery](../dotnet/docs/evaluation-comparison.md) and [viewer source](../dotnet/src/ProjectTimeline.EvaluationWeb/Program.cs). The viewer binds loopback and is not an internet deployment.
 
 ## EvaluationLabeler: a different tool

@@ -103,8 +103,6 @@ La tarjeta Human contiene la respuesta capturada y su valoración humana opciona
 
 El directorio es local al servidor: **no es una carga de archivos desde el navegador**. Para incorporar resultados, generá o copiá JSONL compatibles bajo esa raíz y abrilos. Leer crea archivos de bloqueo; editar anotaciones guarda cambios automáticamente. Usá copias para experimentar.
 
-Para una demostración sintética sin clave, usá `--root evals/examples` y abrí `evaluation-comparison.jsonl`. Sus métricas son datos de ejemplo, no calidad medida. Copiá el archivo antes de modificar valoraciones.
-
 Consultá [comportamiento y recuperación de conflictos](../dotnet/docs/evaluation-comparison-es.md) y [código del visor](../dotnet/src/ProjectTimeline.EvaluationWeb/Program.cs). Es una herramienta local, no un servicio público.
 
 ## EvaluationLabeler
