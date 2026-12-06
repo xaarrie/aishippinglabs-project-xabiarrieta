@@ -1,0 +1,78 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:01.10]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.18]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "RateLimited", expected: "RateLimited") [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "Unavailable", expected: "Unavailable") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "unrecognized", expected: "Unavailable") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "Timeout", expected: "Timeout") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "InvalidResponse", expected: "InvalidResponse") [< 1 ms]
+[xUnit.net 00:00:03.98]       Assert.True() Failure
+[xUnit.net 00:00:03.98]       Expected: True
+[xUnit.net 00:00:03.98]       Actual:   False
+[xUnit.net 00:00:03.98]       Stack Trace:
+[xUnit.net 00:00:03.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(59,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored()
+[xUnit.net 00:00:03.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(60,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored()
+[xUnit.net 00:00:03.98]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored [2 s]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 59
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 60
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.68]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:04.68]                  ↓ (pos 0)
+[xUnit.net 00:00:04.68]       Expected: "BudgetExceeded"
+[xUnit.net 00:00:04.68]       Actual:   "InvalidResearchAnswer"
+[xUnit.net 00:00:04.68]                  ↑ (pos 0)
+[xUnit.net 00:00:04.68]       Stack Trace:
+[xUnit.net 00:00:04.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(717,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending)
+[xUnit.net 00:00:04.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(722,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending)
+[xUnit.net 00:00:04.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(722,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending)
+[xUnit.net 00:00:04.69]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.75]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:04.75]                  ↓ (pos 0)
+[xUnit.net 00:00:04.75]       Expected: "BudgetExceeded"
+[xUnit.net 00:00:04.75]       Actual:   "InvalidResearchAnswer"
+[xUnit.net 00:00:04.75]                  ↑ (pos 0)
+[xUnit.net 00:00:04.75]       Stack Trace:
+[xUnit.net 00:00:04.75]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(717,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending)
+[xUnit.net 00:00:04.75]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(722,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending)
+[xUnit.net 00:00:04.75]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(722,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending)
+[xUnit.net 00:00:04.75]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.84]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "refusal") [704 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "BudgetExceeded"
+Actual:   "InvalidResearchAnswer"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 717
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 722
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 722
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "exception") [67 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "BudgetExceeded"
+Actual:   "InvalidResearchAnswer"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 717
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 722
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 722
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "answer") [83 ms]
+
+Pruebas totales: 9
+     Correcto: 6
+     Incorrecto: 3
+ Tiempo total: 5,4819 Segundos

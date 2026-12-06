@@ -1,0 +1,13 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.17]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:01.23]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.32]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:05.88]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision [4 s]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 1
+     Correcto: 1
+ Tiempo total: 6,4971 Segundos

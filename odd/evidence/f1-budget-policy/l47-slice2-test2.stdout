@@ -1,0 +1,16 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.18]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.86]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Starting:    ProjectTimeline.Tests
+L47 mixed initial=108432,108402 adjudication=63128,63128 model_searches=0
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Minimal_seeded_mixed_review_preserves_adjudication_and_later_failure(laterFailure: True) [2 s]
+L47 mixed initial=108432,108402 adjudication=63128,63128 model_searches=0
+[xUnit.net 00:00:03.20]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Minimal_seeded_mixed_review_preserves_adjudication_and_later_failure(laterFailure: False) [212 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 2
+     Correcto: 2
+ Tiempo total: 3,8258 Segundos

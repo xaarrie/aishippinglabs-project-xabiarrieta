@@ -1,0 +1,23 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.20]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.93]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:02.58]       components=8; candidateCount:hitCount:inputCost=2:1:117246,2:1:117276,2:1:117276,2:1:113820
+[xUnit.net 00:00:02.58]       Stack Trace:
+[xUnit.net 00:00:02.58]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs(42,0): at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe()
+[xUnit.net 00:00:02.58]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs(42,0): at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe()
+[xUnit.net 00:00:02.58]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.60]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe [1 s]
+  Mensaje de error:
+   components=8; candidateCount:hitCount:inputCost=2:1:117246,2:1:117276,2:1:117276,2:1:113820
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs:line 42
+   at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs:line 42
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 3,2762 Segundos

@@ -1,0 +1,2 @@
+[xUnit.net 00:00:04.53]     ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects [FAIL]
+No se pudo ejecutar la serie de pruebas.

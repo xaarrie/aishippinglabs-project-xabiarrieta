@@ -1,0 +1,26 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset before every build/test command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0, "warnings": 0, "errors": 0,
+      "stdout": "capture-boundary1-build-stdout.txt", "stderr": "capture-boundary1-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~TimelineFactReviewSnapshotProjectTests|FullyQualifiedName~TimelineFactReviewSnapshotTests' --logger 'console;verbosity=normal'",
+      "exit": 0, "passed": 27, "failed": 0, "skipped": 0, "total": 27,
+      "stdout": "capture-boundary1-targeted-stdout.txt", "stderr": "capture-boundary1-targeted-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~TimelineFact' --logger 'console;verbosity=normal'",
+      "exit": 0, "passed": 3630, "failed": 0, "skipped": 38, "total": 3668,
+      "stdout": "capture-boundary1-full-stdout.txt", "stderr": "capture-boundary1-full-stderr.txt"
+    }
+  ],
+  "root": "Test-side projection omitted sourceFacts, a private source-local physical-fact freshness fence included in CaptureAsync's serialized bound. The fixture has zero source-local physical facts: Generated proposal additions are not physical facts.",
+  "observedBytes": { "sourceFacts": 0, "staleProjection": 930, "fullProjection": 947, "staleRejected": true, "fullAccepted": true, "fullMinusOneRejected": true },
+  "correctionsConsumed": 1,
+  "scope": "Only capture-boundary test edited; product code and the earlier owned protocol tests were not changed.",
+  "remainingProof": ["parent-owned independent security and shared-contract differential review", "public later-tool-overflow handling", "pending-proposal preservation", "migration and relational execution"],
+  "note": "Full suite skips are recorded by name and reason in stdout; they are not passes. Green offline tests do not establish live provider or relational proof."
+}

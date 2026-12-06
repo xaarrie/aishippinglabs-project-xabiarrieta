@@ -1,0 +1,14 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.91]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.93]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review [1 s]
+[xUnit.net 00:00:03.25]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results [314 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 2
+     Correcto: 2
+ Tiempo total: 3,9330 Segundos

@@ -1,0 +1,39 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.88]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.90]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:04.18]       ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Fact review serialized byte limit exceeded.
+[xUnit.net 00:00:04.18]       Stack Trace:
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(58,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes)
+[xUnit.net 00:00:04.18]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(76,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed()
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(199,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed()
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(52,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(225,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(272,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(272,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(273,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.18]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.19]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [3 s]
+  Mensaje de error:
+   ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Fact review serialized byte limit exceeded.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 58
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 76
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 199
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 52
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 225
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 272
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 272
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 273
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 4,8666 Segundos

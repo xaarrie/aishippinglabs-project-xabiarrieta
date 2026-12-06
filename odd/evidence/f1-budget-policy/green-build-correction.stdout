@@ -1,0 +1,20 @@
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.SearchFactsEvaluator -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.SearchFactsEvaluator\bin\Debug\net10.0\ProjectTimeline.SearchFactsEvaluator.dll
+  ProjectTimeline.SearchFactsJudge -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.SearchFactsJudge\bin\Debug\net10.0\ProjectTimeline.SearchFactsJudge.dll
+  ProjectTimeline.FactsEvaluator -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsEvaluator\bin\Debug\net10.0\ProjectTimeline.FactsEvaluator.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:10.27

@@ -1,0 +1,29 @@
+{
+  "scope": "S1-S5 isolated reconciliation boundary proof; no historical-route patch",
+  "prepost": {
+    "before": "Focused: 252 passed, 1 historical-route failure. Full: 3637 passed, 1 historical-route failure, 38 skipped.",
+    "after": "Focused: 259 passed, 1 historical-route failure. Full: 3644 passed, 1 historical-route failure, 38 skipped."
+  },
+  "runs": [
+    { "run": "initial build", "exit": 0, "stdout": "writer-boundary-20261102-build-stdout.txt", "stderr": "writer-boundary-20261102-build-stderr.txt", "warnings": 0, "errors": 0 },
+    { "run": "initial authored tests", "exit": 0, "passed": 7, "failed": 0, "skipped": 0, "stdout": "writer-boundary-20261102-targeted-stdout.txt", "stderr": "writer-boundary-20261102-targeted-stderr.txt" },
+    { "run": "initial focused", "exit": 1, "passed": 259, "failed": 1, "skipped": 0, "stdout": "writer-boundary-20261102-focused-stdout.txt", "stderr": "writer-boundary-20261102-focused-stderr.txt" },
+    { "run": "initial full", "exit": 1, "passed": 3641, "failed": 4, "skipped": 38, "stdout": "writer-boundary-20261102-full-stdout.txt", "stderr": "writer-boundary-20261102-full-stderr.txt", "note": "Three additional failures: EF ManyServiceProvidersCreatedWarning, including an unrelated guard test; test provider isolation corrected." },
+    { "run": "correction 1 build", "exit": 0, "stdout": "writer-boundary-20261102-c1-build-stdout.txt", "stderr": "writer-boundary-20261102-c1-build-stderr.txt" },
+    { "run": "correction 1 authored tests", "exit": 1, "passed": 2, "failed": 5, "skipped": 0, "stdout": "writer-boundary-20261102-c1-targeted-stdout.txt", "stderr": "writer-boundary-20261102-c1-targeted-stderr.txt", "note": "EF rejected AddInterceptors with UseInternalServiceProvider; corrected by provider-registered singleton interceptor." },
+    { "run": "correction 2 build", "exit": 0, "warnings": 0, "errors": 0, "stdout": "writer-boundary-20261102-c2-build-stdout.txt", "stderr": "writer-boundary-20261102-c2-build-stderr.txt" },
+    { "run": "correction 2 authored tests", "exit": 0, "passed": 7, "failed": 0, "skipped": 0, "stdout": "writer-boundary-20261102-c2-targeted-stdout.txt", "stderr": "writer-boundary-20261102-c2-targeted-stderr.txt" },
+    { "run": "correction 2 focused", "exit": 1, "passed": 259, "failed": 1, "skipped": 0, "stdout": "writer-boundary-20261102-c2-focused-stdout.txt", "stderr": "writer-boundary-20261102-c2-focused-stderr.txt" },
+    { "run": "correction 2 full", "exit": 1, "passed": 3644, "failed": 1, "skipped": 38, "stdout": "writer-boundary-20261102-c2-full-stdout.txt", "stderr": "writer-boundary-20261102-c2-full-stderr.txt" }
+  ],
+  "remaining_failure": "TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation: Fact review serialized byte limit exceeded, TimelineFactReviewOptions.cs:39, separate proposal-history route; also observed before isolated source writes.",
+  "observed_search_projections": {
+    "four_valid_plus_attempted_fifth": { "before_model_attempts": [0, 1, 2, 3, 4], "final_rows": 4 },
+    "invalid_query_three_valid_plus_attempted_fifth": { "before_model_attempts": [0, 0, 1, 2, 3], "final_rows": 3 },
+    "invalid_native_binding": { "before_model_attempts": [0], "final_rows": 0 },
+    "four_disjoint_searches": { "eligible_per_query": 11, "returned_per_query": 10, "distinct_returned": 40, "projected_rows": 40 },
+    "four_overlapping_searches": { "returned_per_query": 10, "distinct_returned": 20, "projected_rows": 40 }
+  },
+  "corrections_consumed": 2,
+  "scope_limitations": ["No live database or PostgreSQL query proof", "Independent verification blocked", "No differential or UI proof"]
+}

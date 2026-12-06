@@ -1,0 +1,47 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.20]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.93]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "uncited-fact") [4 s]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "uncited-source") [1 s]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "permission") [498 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "source") [420 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "provenance") [330 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "permission") [306 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "uncited-fact") [391 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "uncited-source") [346 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "provenance") [325 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "source") [278 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "duplicate") [295 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "no-search") [279 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "duplicate") [344 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "fifth") [345 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "binding") [301 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "foreign") [302 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "empty") [401 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "foreign") [377 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "invalid-fifth") [388 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "no-search") [330 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "binding") [364 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "invalid-fifth") [375 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "fifth") [371 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "quote") [342 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "identity") [279 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "oversized") [376 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Unauthenticated_operation_never_calls_provider_or_mutates(clarify: True) [374 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Unauthenticated_operation_never_calls_provider_or_mutates(clarify: False) [279 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Fresh_operations_preserve_identity_audit_and_accepted_effects [1 s]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Searches_use_entry_anchor_and_bounded_returned_evidence(clarify: False) [1 s]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Searches_use_entry_anchor_and_bounded_returned_evidence(clarify: True) [1 s]
+[xUnit.net 00:00:21.37]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Native_draft_acceptance_requires_search_and_preserves_other_facts(empty: True) [419 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Native_draft_acceptance_requires_search_and_preserves_other_facts(empty: False) [401 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 33
+     Correcto: 33
+ Tiempo total: 22,1670 Segundos
+
+--- STDERR ---

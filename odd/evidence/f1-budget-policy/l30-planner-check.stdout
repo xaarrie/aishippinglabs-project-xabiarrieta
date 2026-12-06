@@ -1,0 +1,961 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.17]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.90]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.02]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedEffectiveStateTests.Opposing_virtual_claims_without_historical_targets_remain_a_future_semantic_check [92 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "quote-object") [120 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "boolean-start") [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "fractional-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "passage-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "comment") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "span-overflow") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "depth") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "string-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "arity-four") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "root-string") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "quote-number") [6 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "negative-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "outer-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-format") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-empty") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "root-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "arity-zero") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "outer-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "passage-surrogate") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "object-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "negative-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "exponent-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "quote-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "arity-six") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "boolean-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "array-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "unpaired-low") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "negative-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "outer-object") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "missing-low") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-empty") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "comma") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "root-boolean") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "passage-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "outer-boolean") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "string-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "array-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "passage-surrogate") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "trailing") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-n-format") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-n-format") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "string-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "root-boolean") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "fractional-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-object") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "root-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "fractional-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "reversed-surrogates") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "exponent-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "empty") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "reversed-surrogates") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "quote-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "arity-four") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "outer-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "outer-boolean") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "unpaired-low") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "trailing") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-format") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "start-over-bound") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "comma") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "null-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "arity-zero") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "boolean-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "start-over-bound") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "fractional-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "length-over-bound") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "null-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "trailing-high") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "root-string") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "trailing-high") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "passage-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "depth") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "passage-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "null-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "passage-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "unpaired-high") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "root-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "string-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "quote-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "quote-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "passage-blank") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "root-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "passage-blank") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "quote-boolean") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "quote-blank") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "arity-six") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "quote-blank") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "wrong-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "span-overflow") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "comment") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "outer-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "passage-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "unpaired-high") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "quote-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "passage-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "quote-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "root-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "passage-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "missing-low") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "boolean-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "negative-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "object-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "empty") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "zero-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "wrong-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "id-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-number") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "quote-boolean") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "id-array") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "outer-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "outer-null") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "zero-length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "outer-null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "null-start") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "invalidationAssessments.0.targetOrigins.0", mutation: "root-object") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_invalid_discriminators_identity_fields_ranges_and_utf16(path: "additions.1.origins.0", mutation: "length-over-bound") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "quote", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "field", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "unexpected", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "RawId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "start", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "unexpected", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "factId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "source", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "reviewId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "factId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "candidateId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "historicalSource", mutation: "duplicate") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "answerReference", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "historicalSource", mutation: "duplicate") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "historicalSource", mutation: "missing") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "historicalSource", mutation: "wrapper") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "guided", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "candidateId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "namespace", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "RawId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "historicalSource", mutation: "missing") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "reviewId", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "historicalSource", mutation: "case") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "namespace", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "historicalSource", mutation: "wrapper") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "source", mutation: "extra") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "answerReference", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "length", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "field", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "quote", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "additions.1.origins.0", property: "historicalSource", mutation: "case") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "length", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "start", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_rejects_every_missing_extra_duplicate_and_case_changed_property(path: "invalidationAssessments.0.targetOrigins.0", property: "guided", mutation: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_preserves_old_origin_bytes_but_rejects_even_null_extra_property(ns: "Original") [12 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_preserves_old_origin_bytes_but_rejects_even_null_extra_property(ns: "Imported") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_preserves_old_origin_bytes_but_rejects_even_null_extra_property(ns: "GUIDED") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_preserves_old_origin_bytes_but_rejects_even_null_extra_property(ns: "Current") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_schema_appends_only_the_closed_supported_historical_branch [10 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_preserves_original_literals_root_ids_order_and_duplicates(passage: "Answer/Title/Content-are-opaque-not-field-assertio"···) [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_preserves_original_literals_root_ids_order_and_duplicates(passage: "opaque:not-a-guid/ 🚀\r\n") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_bounds_inner_bytes_and_depth_even_with_default_serializer_options [14 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Native_strict_nested_guided_schema_roundtrips_historical_and_virtual_literals(virtualTarget: False) [352 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Native_strict_nested_guided_schema_roundtrips_historical_and_virtual_literals(virtualTarget: True) [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_accepts_escaped_inner_json_exact_literals_and_checked_upper_span_boundary [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_native_descriptor_meets_necessary_fifth_return_fence [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_native_fake_http_boundary_parses_codec_and_rejects_malformed(malformed: True) [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_native_fake_http_boundary_parses_codec_and_rejects_malformed(malformed: False) [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_compact_codec_parses_the_direct_string_branch [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedWireTests.Historical_origin_contract_keeps_whole_utf8_byte_limit_without_new_individual_string_limits [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedSemanticWorklistTests.Disjoint_historical_targets_do_not_filter_virtual_comparisons [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedContextResolverTests.Historical_lookup_proves_only_original_metadata_membership_not_full_source_or_freshness [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactInformationTests.Latest_extraction_state_not_historical_completion_controls_coverage [812 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Source_edit_restoration_does_not_search_historical_feedback_by_hash [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Historical_feedback_ids_never_bind_as_successor_citations_even_for_rejections(approved: False) [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactInitializerTests.Historical_effective_extraction_is_untouched_without_provider_calls [262 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Historical_feedback_ids_never_bind_as_successor_citations_even_for_rejections(approved: True) [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactInvalidationCauseTests.Historical_causality_and_proposal_association_are_immutable(attack: "replace-link") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "entityOnly", count: 2) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactInvalidationCauseTests.Historical_causality_and_proposal_association_are_immutable(attack: "restore-valid") [77 ms]
+[xUnit.net 00:00:03.19]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:03.20]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:03.20]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.20]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:03.20]       Stack Trace:
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewSnapshotTests.cs(262,0): at ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Capture_does_not_require_loading_all_historical_document_bodies()
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewSnapshotTests.cs(262,0): at ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Capture_does_not_require_loading_all_historical_document_bodies()
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.21]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(47,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBudgetBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(135,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(284,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass43_0.<<fetch_fact_contexts>b__0>d.MoveNext()
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(379,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(97,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "sharedPassage", count: 1) [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactInvalidationCauseTests.Historical_causality_and_proposal_association_are_immutable(attack: "edit-invalidation") [98 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "overlappingTarget", count: 1) [100 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Capture_does_not_require_loading_all_historical_document_bodies [2 s]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Capture_does_not_require_loading_all_historical_document_bodies() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewSnapshotTests.cs:line 262
+   at ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Capture_does_not_require_loading_all_historical_document_bodies() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewSnapshotTests.cs:line 262
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBudgetBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 47
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 135
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass43_0.<<fetch_fact_contexts>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 284
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 379
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 97
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "relatedClaim", count: 1) [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactInvalidationCauseTests.Historical_causality_and_proposal_association_are_immutable(attack: "clear-link") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "changed") [2 s]
+[xUnit.net 00:00:03.21]       Assert.IsAssignableFrom() Failure: Value is an incompatible type
+[xUnit.net 00:00:03.21]       Expected: typeof(System.OperationCanceledException)
+[xUnit.net 00:00:03.21]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.21]       Stack Trace:
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(324,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.21]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:03.21]       Stack Trace:
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(46,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(54,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass17_0.<<SearchSeedAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(97,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(51,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(84,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(89,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(92,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(43,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs(157,0): at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(99,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(148,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "deadline") [2 s]
+  Mensaje de error:
+   Assert.IsAssignableFrom() Failure: Value is an incompatible type
+Expected: typeof(System.OperationCanceledException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 324
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "resolved") [2 s]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 46
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass17_0.<<SearchSeedAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 54
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 97
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 51
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 84
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 89
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 92
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 43
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs:line 157
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 99
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 148
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Valid_looking_assessment_without_delivered_historical_context_is_rejected [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedContextDeliveryTests.Historical_metadata_requires_source_context_instead_of_successful_delivery [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Every_supplied_historical_fact_is_rechecked_even_when_not_cited [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "permission") [69 ms]
+[xUnit.net 00:00:03.34]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:03.34]       Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+[xUnit.net 00:00:03.34]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.34]       Stack Trace:
+[xUnit.net 00:00:03.34]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(326,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.34]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.34]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAssemblyTests.Partial_historical_delivery_never_authorizes_an_otherwise_bound_invalidation [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Historical_clarification_assessments_require_actual_answer_not_question_or_entry(quoteKind: "entry") [91 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_uncited_historical_source_rejects_the_whole_frame [83 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "foreign") [58 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "second-component") [152 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 326
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.35]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:03.35]       Stack Trace:
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(46,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(54,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass17_0.<<SearchSeedAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:03.35]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(97,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(51,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(84,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.35]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(89,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.35]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(92,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(43,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs(157,0): at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(99,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:03.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(148,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:03.35]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.46]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:03.46]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:03.46]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.46]       Stack Trace:
+[xUnit.net 00:00:03.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.46]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.47]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:03.47]       Stack Trace:
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(46,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(54,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass17_0.<<SearchSeedAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:03.47]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(97,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(51,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(84,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.47]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(89,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.47]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(92,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(43,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs(157,0): at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(99,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:03.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(148,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:03.47]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "mixed") [152 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 46
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass17_0.<<SearchSeedAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 54
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 97
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 51
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 84
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 89
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 92
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 43
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs:line 157
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 99
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 148
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Historical_clarification_assessments_require_actual_answer_not_question_or_entry(quoteKind: "answer") [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Historical_clarification_assessments_require_actual_answer_not_question_or_entry(quoteKind: "question") [69 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Historical_answer_passages_keep_attribution_and_questions_are_not_proof [134 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "historical-source") [119 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "unresolved") [118 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 46
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass17_0.<<SearchSeedAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 54
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 97
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 51
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 84
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.<>c__DisplayClass6_0.<<PlanAsync>g__PrepareGroupAsync|0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 89
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 92
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 43
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs:line 157
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 99
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 148
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Oversized_required_historical_scope_fails_before_model_even_if_expansion_planned(expand: True) [72 ms]
+[xUnit.net 00:00:03.56]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:03.56]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:03.56]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.56]       Stack Trace:
+[xUnit.net 00:00:03.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.68]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:03.68]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:03.68]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.68]       Stack Trace:
+[xUnit.net 00:00:03.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.68]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.77]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:03.77]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:03.77]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.77]       Stack Trace:
+[xUnit.net 00:00:03.77]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.77]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.77]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.85]       Assert.IsAssignableFrom() Failure: Value is an incompatible type
+[xUnit.net 00:00:03.85]       Expected: typeof(System.OperationCanceledException)
+[xUnit.net 00:00:03.85]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.85]       Stack Trace:
+[xUnit.net 00:00:03.85]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(324,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.85]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.85]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "source") [93 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Oversized_required_historical_scope_fails_before_model_even_if_expansion_planned(expand: False) [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Own_complete_shared_historical_answer_scope_resolves_literal_references_without_inherited_proof [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results [337 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "revision") [118 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Historical_null_cause_is_returned_without_backfill_or_agent_calls [262 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "candidate-id") [87 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "cancel") [83 ms]
+  Mensaje de error:
+   Assert.IsAssignableFrom() Failure: Value is an incompatible type
+Expected: typeof(System.OperationCanceledException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 324
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "previous-answer") [260 ms]
+[xUnit.net 00:00:04.21]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:04.21]       Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+[xUnit.net 00:00:04.21]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.21]       Stack Trace:
+[xUnit.net 00:00:04.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(326,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.30]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:04.30]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.30]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.30]       Stack Trace:
+[xUnit.net 00:00:04.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.30]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.43]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:04.43]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.43]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.43]       Stack Trace:
+[xUnit.net 00:00:04.43]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.43]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.43]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.51]       Assert.IsAssignableFrom() Failure: Value is an incompatible type
+[xUnit.net 00:00:04.51]       Expected: typeof(System.OperationCanceledException)
+[xUnit.net 00:00:04.51]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.51]       Stack Trace:
+[xUnit.net 00:00:04.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(324,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.51]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.60]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:04.60]       Expected: typeof(System.UnauthorizedAccessException)
+[xUnit.net 00:00:04.60]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.60]       Stack Trace:
+[xUnit.net 00:00:04.60]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(325,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.60]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.60]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.69]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:04.69]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.69]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.69]       Stack Trace:
+[xUnit.net 00:00:04.69]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.69]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:04.69]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "provider") [97 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 326
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "generation-revision") [81 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "generation-status") [135 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "reserve") [85 ms]
+  Mensaje de error:
+   Assert.IsAssignableFrom() Failure: Value is an incompatible type
+Expected: typeof(System.OperationCanceledException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 324
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "permission") [83 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(System.UnauthorizedAccessException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 325
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "json") [88 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 327
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactSupportedContinuationTests.Completed_successor_and_historical_predecessor_provenance_remain_immutable(attack: "clear-feedback") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactSupportedContinuationTests.Completed_successor_and_historical_predecessor_provenance_remain_immutable(attack: "change-support") [122 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSupportedContinuationTests.Completed_successor_and_historical_predecessor_provenance_remain_immutable(attack: "change-input") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSupportedContinuationTests.Completed_successor_and_historical_predecessor_provenance_remain_immutable(attack: "replace-feedback") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_historical_exhausted_delivery_returns_public_budget_without_durable_changes [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [486 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "relationship") [4 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "virtual") [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_historical_overflow_fails_on_full_http_route_without_durable_changes [564 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "catalogue") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "store") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "anchor") [84 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "target-origins") [443 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "baseline") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "handle") [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "candidate") [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "recapture") [117 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "foreignHit") [92 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "anchorFacts") [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "inactive") [717 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "operation") [91 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "scope") [92 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "fingerprint") [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "version") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "fingerprint") [369 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "unknown") [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Foreign_authority_and_typed_namespaces_fail_before_any_persisted_read(change: "actor") [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "original-entrypoint") [377 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "fact") [325 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "reviewAnswer") [169 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "reviewQuestion") [170 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-history") [468 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "source") [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "generation") [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "writePermission") [157 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-historical-answer") [460 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "historicalSource") [151 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "revision") [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "missingReview") [185 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "final-caller") [543 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "importedAnswer") [844 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_and_historical_evidence_drift_keeps_prior_preparation_unchanged(change: "permission") [175 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "generatedEvidence") [200 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-historical-actual-answer") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "jobFingerprint") [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "jobFeedback") [119 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "generatedSource") [179 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-cancel") [492 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "jobSupport") [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "factAnswers") [102 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "jobInput") [93 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "generatedStatus") [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Direct_history_does_not_launder_declared_answers_or_malformed_generated_evidence(evidence: "sourceKind") [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "missing-middle") [500 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Legacy_completed_direct_history_without_a_proposal_prepares_original_title_and_body [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-caller") [422 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_literals_provenance_and_all_passages_define_prepared_scope(imported: False) [399 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "discovery-only") [310 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-historical-source") [497 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Original_literals_provenance_and_all_passages_define_prepared_scope(imported: True) [775 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Inflight_invalidation_cannot_record_or_extend_prepared_scope(change: "session") [161 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Inflight_invalidation_cannot_record_or_extend_prepared_scope(change: "historicalSource") [158 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "foreign-input") [541 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Inflight_invalidation_cannot_record_or_extend_prepared_scope(change: "replacement") [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Inflight_invalidation_cannot_record_or_extend_prepared_scope(change: "caller") [149 ms]
+[xUnit.net 00:00:13.91]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:13.91]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:13.91]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:13.91]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:13.91]       Stack Trace:
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs(191,0): at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.<>c__DisplayClass3_0.<<Read_expansion_document_catalogue_and_both_wire_bounds_fail_atomically>b__0>d.MoveNext()
+[xUnit.net 00:00:13.91]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs(502,0): at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Fixture.ReadOnlyAsync(Func`1 action, Boolean accountingMayChange)
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs(173,0): at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Read_expansion_document_catalogue_and_both_wire_bounds_fail_atomically()
+[xUnit.net 00:00:13.91]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:13.91]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(47,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBudgetBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(135,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact)
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactGuidedHistoricalSourceDelivery.cs(93,0): at ProjectTimeline.BusinessLogic.TimelineFactGuidedHistoricalSourceDelivery.PrepareReturnAsync(ProjectTimelineDbContext freshContext, TimelineFactScope scope, Guid actorId, Boolean administrator, TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue issued, TimelineFactGuidedEffectiveState state, TimelineFactGuidedReference reference, TimelineFactSearchHit expectedHistorical, Int32 passageStart, Int32 passageCount, CancellationToken ct)
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs(362,0): at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Fixture.PrepareAsync(TimelineFactGuidedHistoricalSourceDelivery delivery, Int32 start, Int32 count, CancellationToken ct)
+[xUnit.net 00:00:13.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs(362,0): at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Fixture.PrepareAsync(TimelineFactGuidedHistoricalSourceDelivery delivery, Int32 start, Int32 count, CancellationToken ct)
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Inflight_invalidation_cannot_record_or_extend_prepared_scope(change: "request") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Inflight_invalidation_cannot_record_or_extend_prepared_scope(change: "finished") [185 ms]
+  Con error ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Read_expansion_document_catalogue_and_both_wire_bounds_fail_atomically [247 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.<>c__DisplayClass3_0.<<Read_expansion_document_catalogue_and_both_wire_bounds_fail_atomically>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs:line 191
+--- End of stack trace from previous location ---
+   at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Fixture.ReadOnlyAsync(Func`1 action, Boolean accountingMayChange) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs:line 502
+   at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Read_expansion_document_catalogue_and_both_wire_bounds_fail_atomically() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs:line 173
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBudgetBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 47
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 135
+   at ProjectTimeline.BusinessLogic.TimelineFactGuidedHistoricalSourceDelivery.PrepareReturnAsync(ProjectTimelineDbContext freshContext, TimelineFactScope scope, Guid actorId, Boolean administrator, TimelineFactGuidedOperation operation, TimelineFactGuidedAnswerCatalogue issued, TimelineFactGuidedEffectiveState state, TimelineFactGuidedReference reference, TimelineFactSearchHit expectedHistorical, Int32 passageStart, Int32 passageCount, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactGuidedHistoricalSourceDelivery.cs:line 93
+   at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Fixture.PrepareAsync(TimelineFactGuidedHistoricalSourceDelivery delivery, Int32 start, Int32 count, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs:line 362
+   at ProjectTimeline.Tests.TimelineFactGuidedHistoricalSourceDeliveryTests.Fixture.PrepareAsync(TimelineFactGuidedHistoricalSourceDelivery delivery, Int32 start, Int32 count, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedHistoricalSourceDeliveryTests.cs:line 362
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "direct") [825 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-historical-actual-answer") [684 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "final-cancel") [613 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "foreign-factory") [672 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "clone-execution") [527 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "supersession") [894 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-caller") [675 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-imported") [525 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "foreign-catalogue") [658 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "complete") [611 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "overlap") [698 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "quote") [506 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "clarification") [557 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "foreign-store") [588 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "imported") [729 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "foreign-owner") [527 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "cross-passage") [483 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-source") [422 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "scope") [311 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-history") [286 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-imported") [251 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "unretained") [304 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-source") [272 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-historical-answer") [275 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "virtual") [242 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "question-only") [297 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "foreign-factoryscope") [297 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "addition-duplicate") [234 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "pre-cancel") [213 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "source-kind") [241 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "post-historical-source") [246 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_original_native_catalogue(mode: "claim") [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "foreign-answer-packet") [623 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "foreign-generation") [612 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "empty-answer") [601 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "generated-as-review") [560 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "missing-answer") [588 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "foreign-addition") [583 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "forged-review") [553 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "missing-generation") [616 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Generated_historical_origin_rejects_forged_metadata_after_authentic_delivery(attack: "foreign-entry") [662 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "requester") [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "prior-id") [307 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "prepared-id") [207 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "unretained") [193 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "wrong-literal") [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "surrogate-end") [183 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "opaque-id") [180 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "unknown-passage") [179 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "field") [178 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "missing-return") [180 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "identical-repeat") [187 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "conflicting-arguments") [180 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "content") [165 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "foreign-answer-origin") [167 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "packet-fact") [171 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "answer-origin") [181 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "title") [185 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "trailing-invalid") [174 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "full-record") [175 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "second-root") [179 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "conflicting-return") [182 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "target-fact") [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "arguments") [186 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "answer-metadata") [178 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "emoji") [174 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "cross-passage") [172 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "overflow") [178 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "empty-return") [182 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "cross-fact") [169 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "duplicate-order") [165 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "source") [183 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "target-fingerprint") [186 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "fingerprint") [181 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "subspan") [234 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "negative-start") [197 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "kind") [180 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "outside") [183 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "surrogate-start") [179 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_data_resolves_every_original(mode: "sibling-id") [301 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: False, publication: True, change: "historical-answer") [343 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: True, publication: True, change: "historical-actual-answer") [804 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: True, publication: False, change: "historical-answer") [520 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: False, publication: False, change: "historical-actual-answer") [500 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: True, publication: False, change: "historical-actual-answer") [720 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: True, publication: True, change: "historical-answer") [526 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: True, publication: True, change: "historical-source") [494 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: True, publication: False, change: "historical-source") [477 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: False, publication: True, change: "historical-actual-answer") [540 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: False, publication: False, change: "historical-answer") [293 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: False, publication: False, change: "historical-source") [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_B1_rejects_drift_at_admission_and_publication_last_context(cached: False, publication: True, change: "historical-source") [344 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "answer-origin") [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "field") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "source-id") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "payload-id") [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "false-complete") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "altered-overlap") [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "id") [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "order") [84 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "overlap") [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "total") [79 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "length") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "oversize-count") [60 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "page-length") [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "zero-count") [79 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "answer-reference") [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "negative-start") [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "duplicate-position") [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "start") [78 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "complete") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "text") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "argument-id") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "candidate") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "gap") [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Admission_historical_coverage_data_only(mode: "fingerprint") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "ordered-subspan") [428 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "trailing-alternative") [119 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "reference") [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "surrogate-end") [117 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "whole") [340 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "root") [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "literal") [162 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_native_preserves_originals(mode: "surrogate-start") [156 ms]
+H3a cached=False publication=True change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=42 opens=44
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: False, publication: True, change: "source") [1 s]
+H3a cached=False publication=False change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=41 opens=43
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: False, publication: False, change: "source") [1 s]
+H3a cached=True publication=False change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=21 opens=23
+H3a cached=False publication=True change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=42 opens=44
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: True, publication: False, change: "source") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: False, publication: True, change: "actual-answer") [1 s]
+H3a cached=True publication=False change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=21 opens=23
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: True, publication: False, change: "actual-answer") [1 s]
+H3a cached=False publication=False change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=41 opens=43
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: False, publication: False, change: "actual-answer") [1 s]
+H3a cached=True publication=True change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=22 opens=24
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: True, publication: True, change: "source") [1 s]
+H3a cached=True publication=True change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=22 opens=24
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_final_owned_context_measures_and_fires(cached: True, publication: True, change: "actual-answer") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "predecessor-copy") [131 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "authorized-rerun") [273 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-final-cancel") [350 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-execution") [186 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "catalogue-copy") [128 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "final-post-read-historical-answer") [217 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "poison") [291 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-predecessor") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "final-post-read-historical-source") [250 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "pre-history") [163 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-final-post-read-historical-source") [320 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-historical-source") [312 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-input") [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "pre-historical-answer") [139 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "unretained") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "clone") [161 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "final-caller-at-open") [281 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "final-source") [352 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "legacy-rerun") [292 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "handle-copy") [120 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-handle") [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "pre-historical-source") [143 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-cancel") [317 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-source") [273 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-store") [128 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "final-post-read-historical-actual-answer") [292 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "original-route") [122 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-operation") [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-historical-answer") [291 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "pre-cancel") [118 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "final-cancel") [258 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-final-post-read-historical-actual-answer") [424 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "foreign-caller") [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-history") [269 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-final-post-read-historical-answer") [307 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "pre-source") [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "pre-historical-actual-answer") [180 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-original-route") [406 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-final-source") [462 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_rejects_wrong_route_foreign_stale_cancelled_and_revoked_reads(mode: "repeat-historical-actual-answer") [489 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "copied-execution") [252 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "reference") [236 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "root") [223 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "metadata") [195 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "imported") [372 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Title", mode: "whole") [282 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "foreign-root") [234 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Content", mode: "whole") [272 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "alternative") [165 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "literal") [169 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Entry", field: "Answer", mode: "whole") [267 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "wrong-quote") [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Entry", field: "Answer", mode: "wrong-quote") [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Entry", field: "Content", mode: "whole") [276 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Entry", field: "Title", mode: "whole") [258 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "whole") [290 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "subspan") [255 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.H4a_mixed_historical_originals(kind: "Clarification", field: "Answer", mode: "virtual-origin") [181 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "foreign-answer-root") [148 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "prior") [224 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "duplicate-order") [592 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "alternatives") [451 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "trailing-invalid") [138 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "copied-execution") [166 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "current-requester") [161 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "cross-fact-root") [182 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "second-root") [606 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "content") [469 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "title") [455 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "sibling") [296 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "invalid-alternative") [374 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "subspan") [950 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "unretained") [155 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_authenticates_originals_and_preserves_native_values(mode: "swapped-execution") [186 ms]
+H2b clean cached=False publication=False change=actual-answer controlAdmission=20 controlCold=42 controlCached=22
+H2b cached=False publication=False change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=41 opens=43
+H2b clean cached=True publication=False change=actual-answer controlAdmission=20 controlCold=42 controlCached=22
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: False, publication: False, change: "actual-answer") [1 s]
+H2b cached=True publication=False change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=21 opens=23
+H2b clean cached=True publication=False change=source controlAdmission=20 controlCold=42 controlCached=22
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: True, publication: False, change: "actual-answer") [1 s]
+H2b cached=True publication=False change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=21 opens=23
+H2b clean cached=False publication=False change=source controlAdmission=20 controlCold=42 controlCached=22
+H2b cached=False publication=False change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=41 opens=43
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: True, publication: False, change: "source") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: False, publication: False, change: "source") [1 s]
+H2b clean cached=False publication=True change=actual-answer controlAdmission=20 controlCold=42 controlCached=22
+H2b cached=False publication=True change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=42 opens=44
+H2b clean cached=True publication=True change=actual-answer controlAdmission=20 controlCold=42 controlCached=22
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: False, publication: True, change: "actual-answer") [1 s]
+H2b cached=True publication=True change=actual-answer controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=22 opens=24
+H2b clean cached=True publication=True change=source controlAdmission=20 controlCold=42 controlCached=22
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: True, publication: True, change: "actual-answer") [1 s]
+H2b cached=True publication=True change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=22 opens=24
+H2b clean cached=False publication=True change=source controlAdmission=20 controlCold=42 controlCached=22
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: True, publication: True, change: "source") [1 s]
+H2b cached=False publication=True change=source controlAdmission=20 controlCold=42 controlCached=22 injectedFIRED=42 opens=44
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_admission_final_owned_context_rejects_drift(cached: False, publication: True, change: "source") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "index") [111 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "negative-index-equal") [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "generation") [88 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "reference") [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "answer") [95 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "question") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "namespace") [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "entry") [96 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "review") [85 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "imported") [555 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "null-origin") [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_answer_data_compares_producer_metadata_without_issuer_claim(mode: "paired-equal") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "foreign-root") [214 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "reference") [134 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "quote-prefix") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "whole") [583 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "literal") [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "swapped-execution") [180 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "clarification", field: "Content", mode: "whole") [379 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Content", mode: "whole") [577 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "copied-execution") [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "quote-title") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "root") [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Answer", mode: "trailing-alternative") [139 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "imported", field: "Title", mode: "whole") [839 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "unicode", field: "Answer", mode: "ordered-subspan") [476 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "clarification", field: "Answer", mode: "whole") [399 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_native_preserves_originals(recipe: "clarification", field: "Title", mode: "whole") [495 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_preserves_lossless_alternatives_and_pure_readback(recipe: "direct") [503 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_preserves_lossless_alternatives_and_pure_readback(recipe: "clarification") [427 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_preserves_lossless_alternatives_and_pure_readback(recipe: "imported") [601 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_preserves_lossless_alternatives_and_pure_readback(recipe: "inactive") [458 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_preserves_lossless_alternatives_and_pure_readback(recipe: "entry") [423 ms]
+H3b cached=False publication=True change=actual-answer controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=30 opens=32
+H3b cached=True publication=True change=actual-answer controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=16 opens=18
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: False, publication: True, change: "actual-answer") [864 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: True, publication: True, change: "actual-answer") [1 s]
+H3b cached=False publication=False change=source controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=29 opens=31
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: False, publication: False, change: "source") [911 ms]
+H3b cached=False publication=True change=source controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=30 opens=32
+H3b cached=False publication=False change=actual-answer controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=29 opens=31
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: False, publication: True, change: "source") [854 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: False, publication: False, change: "actual-answer") [818 ms]
+H3b cached=True publication=False change=actual-answer controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=15 opens=17
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: True, publication: False, change: "actual-answer") [1 s]
+H3b cached=True publication=True change=source controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=16 opens=18
+H3b cached=True publication=False change=source controlAdmission=14 controlCold=30 controlCached=16 injectedFIRED=15 opens=17
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: True, publication: True, change: "source") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Historical_origin_clarification_final_owned_context_measures_and_fires(cached: True, publication: False, change: "source") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_targetless_routes_share_one_response_in_both_orders(historicalFirst: True) [193 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedToolConversationTests.Native_historical_issuance_targetless_routes_share_one_response_in_both_orders(historicalFirst: False) [223 ms]
+[xUnit.net 00:01:45.58]   Finished:    ProjectTimeline.Tests
+
+Pruebas totales: 547
+     Correcto: 529
+     Incorrecto: 18
+ Tiempo total: 1,7708 Minutos

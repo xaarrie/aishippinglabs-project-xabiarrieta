@@ -1,0 +1,31 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.18]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.82]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.85]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:03.81]       ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Atomic review input and required complete context cannot fit the model request budget (114492 policy units).
+[xUnit.net 00:00:03.81]       Stack Trace:
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(67,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(35,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(230,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(277,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(277,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(278,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.81]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.82]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [2 s]
+  Mensaje de error:
+   ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Atomic review input and required complete context cannot fit the model request budget (114492 policy units).
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 67
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 35
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 230
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 277
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 277
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 278
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 4,4842 Segundos

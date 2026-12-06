@@ -1,0 +1,33 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.91]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:02.22]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.22]                  ↓ (pos 0)
+[xUnit.net 00:00:02.22]       Expected: "Completed"
+[xUnit.net 00:00:02.22]       Actual:   "Retry"
+[xUnit.net 00:00:02.22]                  ↑ (pos 0)
+[xUnit.net 00:00:02.22]       Stack Trace:
+[xUnit.net 00:00:02.22]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs(213,0): at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.GenerateAsync(TimelineFactReviewFixture f, Boolean two)
+[xUnit.net 00:00:02.22]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs(176,0): at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state()
+[xUnit.net 00:00:02.22]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs(187,0): at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state()
+[xUnit.net 00:00:02.22]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.23]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [1 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "Completed"
+Actual:   "Retry"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.GenerateAsync(TimelineFactReviewFixture f, Boolean two) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs:line 213
+   at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs:line 176
+   at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs:line 187
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 2,8151 Segundos

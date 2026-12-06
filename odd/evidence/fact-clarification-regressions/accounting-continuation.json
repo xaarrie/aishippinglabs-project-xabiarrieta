@@ -1,0 +1,75 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset before every command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 1,
+      "stdout": "accounting-cycle1-build-stdout.txt",
+      "stderr": "accounting-cycle1-build-stderr.txt",
+      "result": "CS0246 missing CustomOpenAIClient namespace"
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "stdout": "accounting-cycle1-buildfix-stdout.txt",
+      "stderr": "accounting-cycle1-buildfix-stderr.txt",
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "stdout": "accounting-cycle1-targeted-stdout.txt",
+      "stderr": "accounting-cycle1-targeted-stderr.txt",
+      "passed": 8,
+      "failed": 1,
+      "skipped": 0,
+      "total": 9
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "stdout": "accounting-cycle1-public-stdout.txt",
+      "stderr": "accounting-cycle1-public-stderr.txt",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "total": 1,
+      "result": "Fixture generation returned Retry instead of Completed; public service not reached"
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "stdout": "accounting-cycle2-build-stdout.txt",
+      "stderr": "accounting-cycle2-build-stderr.txt",
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "stdout": "accounting-cycle2-targeted-stdout.txt",
+      "stderr": "accounting-cycle2-targeted-stderr.txt",
+      "passed": 8,
+      "failed": 1,
+      "skipped": 0,
+      "total": 9
+    }
+  ],
+  "accounting": {
+    "requestIndex": 1,
+    "costs": [77376, 99744, 114762],
+    "context": 128000,
+    "output": 4096,
+    "safety": 2048,
+    "continuationReserve": 12288,
+    "allowance": 1637,
+    "producedRawBytes": 1284,
+    "modelVisibleWireBytes": 2141,
+    "semanticEquality": true,
+    "postCorrectionSecondRequestCost": 107274,
+    "postCorrectionAllowance": 382
+  },
+  "corrections": ["Add missing test namespace after build failure", "Attempt exact text marshaling and correct public-test source-size fixture"],
+  "note": "Second correction did not pass targeted test. Public-service fixture correction was not rerun after correction exhaustion. No focused, projection or full suite executed."
+}

@@ -1,0 +1,51 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset for every build/test command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "second-gate-trace-build-stdout.txt",
+      "stderr": "second-gate-trace-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "second-gate-trace-targeted-stdout.txt",
+      "stderr": "second-gate-trace-targeted-stderr.txt"
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 1,
+      "warnings": 0,
+      "errors": 2,
+      "stdout": "second-gate-fix-build-stdout.txt",
+      "stderr": "second-gate-fix-build-stderr.txt",
+      "failures": ["TimelineFactGuidedToolConversation.cs(1073,126): CS0136 indexNode shadows enclosing variable", "TimelineFactGuidedToolConversation.cs(1044,79): CS0165 digest not definitely assigned"]
+    }
+  ],
+  "secondDecision": {
+    "requestIndex": 2,
+    "sections": ["base", "answers", "compact-response:<id>"],
+    "requestCosts": [65004, 88824, 100182],
+    "context": 128000,
+    "outputReserve": 4096,
+    "safetyReserve": 2048,
+    "continuationReserve": 12288,
+    "available": 9386,
+    "replyAllowance": 1564,
+    "baseWireBytes": 1994,
+    "answersWireBytes": 540,
+    "producedCompactBytes": 2790,
+    "observedRejection": "reply-byte-limit after base expansion and compact projection",
+    "trace": "post-fresh/1994/7427/1/returned,post-fresh/540/3457/2/returned,reply-byte-limit/2790/1564/2/TimelineFactProviderException:MoveNext"
+  },
+  "attemptedCorrection": "Reference matching GUIDED origins to previously delivered same-conversation answers with digest binding; candidate does not compile and its behavior is not verified.",
+  "correctionsConsumed": 2,
+  "note": "No tests executed after failing build. Focused, projection and full suites not run. A separately authorized bounded continuation is required; no completion claim."
+}

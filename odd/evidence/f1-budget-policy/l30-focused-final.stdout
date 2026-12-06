@@ -1,0 +1,1198 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.17]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.86]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.04]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "RateLimited", expected: "RateLimited") [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "Unavailable", expected: "Unavailable") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "unrecognized", expected: "Unavailable") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "Timeout", expected: "Timeout") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Legacy_provider_codes_remain_closed_and_sanitized(input: "InvalidResponse", expected: "InvalidResponse") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"Components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":null,\"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[]}") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{}") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"id\":\"c1\",\"ou"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "```json\n{\"components\":[{\"id\":\"c1\",\"outcome"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"alternatives\":["···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":0,\"al"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "[]") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"unknown\",\"outcome\":\"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[],\"components\":[]}") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":null}") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{},{},{},{},{},{},{},{},{},{},{},"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Malformed_or_inexact_selection_is_never_implicit_rejection_or_semantic_unresolved(text: "{\"components\":[{\"id\":\"c1\",\"outcome\":\"Reso"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Selection_is_typed_and_distinguishes_explicit_rejection_from_valid_unresolved(outcome: "Resolved", alternative: "Reject", intent: "Reject") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Selection_is_typed_and_distinguishes_explicit_rejection_from_valid_unresolved(outcome: "Unresolved", alternative: "Defer", intent: "Defer") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Selection_is_typed_and_distinguishes_explicit_rejection_from_valid_unresolved(outcome: "Resolved", alternative: "Keep", intent: "Apply") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetCostTests.Actual_serialized_request_accounts_for_review_policy_prompt_and_tool_description_delta [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Safe_translation_preserves_identical_original_and_fatal_ledger_error(kind: "scope", code: "ScopeUnavailable", serverFetch: False) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "jobSource") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "additionClaim") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "invalid") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "additionProposal") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "conflict") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "proposalSource") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "jobFact") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "jobMissing") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "draft") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "proposalEntry") [6 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "proposalMissing") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "jobResult") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_eligibility_rejects_forged_provenance(attack: "additionMissing") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Foreign_scope_and_unknown_actor_are_rejected_even_for_empty_search [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "entityOnly", count: 2) [1 s]
+[xUnit.net 00:00:02.62]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:02.62]       Expected: typeof(System.UnauthorizedAccessException)
+[xUnit.net 00:00:02.62]       Actual:   typeof(Xunit.Sdk.ContainsException)
+[xUnit.net 00:00:02.62]       Stack Trace:
+[xUnit.net 00:00:02.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(242,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.63]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(248,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.63]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.64]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:02.64]       Expected: typeof(System.IO.InvalidDataException)
+[xUnit.net 00:00:02.64]       Actual:   typeof(Xunit.Sdk.ContainsException)
+[xUnit.net 00:00:02.64]       Stack Trace:
+[xUnit.net 00:00:02.64]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(241,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.64]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(248,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.64]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "sharedPassage", count: 1) [84 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(ending: "tool") [1 s]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(System.UnauthorizedAccessException)
+Actual:   typeof(Xunit.Sdk.ContainsException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 242
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 248
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "overlappingTarget", count: 1) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "malformedTail") [535 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(ending: "provider") [28 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(System.IO.InvalidDataException)
+Actual:   typeof(Xunit.Sdk.ContainsException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 241
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 248
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Repeated_context_reads_reference_instead_of_repeating_document_bodies [1 s]
+[xUnit.net 00:00:02.68]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:02.68]       Expected: typeof(System.InvalidOperationException)
+[xUnit.net 00:00:02.68]       Actual:   typeof(Xunit.Sdk.ContainsException)
+[xUnit.net 00:00:02.68]       Stack Trace:
+[xUnit.net 00:00:02.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(244,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(248,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.68]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(ending: "success") [43 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(System.InvalidOperationException)
+Actual:   typeof(Xunit.Sdk.ContainsException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 244
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 248
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "changed") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "malformed") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Replacement_link_alone_never_authorizes_invalidation(oldClaim: "Start the server with dotnet run.", newClaim: "The toolbar is blue.") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "relatedClaim", count: 1) [76 ms]
+[xUnit.net 00:00:02.71]       Assert.IsAssignableFrom() Failure: Value is an incompatible type
+[xUnit.net 00:00:02.71]       Expected: typeof(System.OperationCanceledException)
+[xUnit.net 00:00:02.71]       Actual:   typeof(Xunit.Sdk.ContainsException)
+[xUnit.net 00:00:02.71]       Stack Trace:
+[xUnit.net 00:00:02.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(243,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.72]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(248,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending)
+[xUnit.net 00:00:02.72]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Search_and_fetch_exclude_ineffective_or_out_of_scope_facts(kind: "foreignTimeline") [441 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Serialized_review_prompt_crlf_accounts_for_exact_six_byte_delta [12 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 4) [1 s]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(ending: "cancel") [28 ms]
+  Mensaje de error:
+   Assert.IsAssignableFrom() Failure: Value is an incompatible type
+Expected: typeof(System.OperationCanceledException)
+Actual:   typeof(Xunit.Sdk.ContainsException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 243
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Reused_planner_owns_fresh_tools_and_exactly_fifty_nine_remaining_reads_after_each_outcome(String ending) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 248
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(mutation: "unknown") [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Safe_translation_preserves_identical_original_and_fatal_ledger_error(kind: "read", code: "EvidenceReadFailed", serverFetch: True) [536 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "revision") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(mutation: "unlinked") [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "scalar") [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(mutation: "missing") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "permission") [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "provenance") [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 2) [84 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Replacement_link_alone_never_authorizes_invalidation(oldClaim: "Login requires password recovery.", newClaim: "The mobile toolbar is blue.") [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(mutation: "length") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "null") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(mutation: "offset") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "version") [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Exact_generated_identity_reuses_only_quote_preserving_response_order_and_questions [138 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Search_and_fetch_exclude_ineffective_or_out_of_scope_facts(kind: "futureReview") [150 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_missing_literal_or_required_input_linkage_refuses_before_delivery(mutation: "kind") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_budget_control_obeys_exact_serialized_reply_boundary(delta: 0) [62 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "empty") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "permission") [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "foreign") [92 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "silence") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "revision") [195 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_budget_control_obeys_exact_serialized_reply_boundary(delta: -1) [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "oversized") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Draft_from_another_entry_cannot_be_reconciled_in_scope [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Search_and_fetch_exclude_ineffective_or_out_of_scope_facts(kind: "foreignProject") [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "ambiguous") [89 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Literal_catalogue_preserves_cross_boundary_quotes_surrogates_and_explicit_full_expansion [224 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "source") [212 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "fingerprint") [139 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Search_and_fetch_exclude_ineffective_or_out_of_scope_facts(kind: "invalid") [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "backend") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "historicalQuote") [86 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Safe_translation_preserves_identical_original_and_fatal_ledger_error(kind: "scope", code: "ScopeUnavailable", serverFetch: True) [489 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "reply") [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Search_and_fetch_exclude_ineffective_or_out_of_scope_facts(kind: "pendingReview") [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "update-deadlock", normalized: False) [277 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-json", multipleEntries: False) [327 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "nullQuery") [394 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "permission") [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "query") [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "independent") [98 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review [399 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrong-inner", normalized: False) [96 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-list", multipleEntries: False) [85 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "malformed-feedback") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Search_and_fetch_exclude_ineffective_or_out_of_scope_facts(kind: "future") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "duplicate") [96 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Generated_accepted_fact_requires_matching_completed_extraction_and_addition [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "raw-deadlock", normalized: False) [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "json") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Budget_control_that_cannot_fit_fails_closed_without_emitting_oversized_marker [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "stickyRead") [202 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "index") [151 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-list", multipleEntries: True) [230 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-outer", normalized: False) [159 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Standalone_budget_control_obeys_exact_total_output_boundary(delta: 0) [150 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "deadline") [784 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "replacementClaim") [117 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Standalone_budget_control_obeys_exact_total_output_boundary(delta: -1) [84 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "malformed") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "timeout", normalized: False) [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "zeroLimit") [456 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Safe_translation_preserves_identical_original_and_fatal_ledger_error(kind: "authorization", code: "AccessDenied", serverFetch: True) [500 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "generation") [260 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-array", multipleEntries: True) [176 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "uncited-fact") [1 s]
+[xUnit.net 00:00:03.81]       Assert.IsType() Failure: Value is not the exact type
+[xUnit.net 00:00:03.81]       Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+[xUnit.net 00:00:03.81]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.81]       Stack Trace:
+[xUnit.net 00:00:03.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(326,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.82]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(332,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change)
+[xUnit.net 00:00:03.82]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "missing") [119 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "raw", normalized: True) [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "budget") [515 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Oversized_atomic_candidate_fails_before_injected_agent_behavior [98 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "second-component") [180 ms]
+  Mensaje de error:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 326
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(String change) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 332
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "read") [401 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Skipped") [505 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Oversized_legacy_source_fails_explicitly_before_agent_not_as_no_changes [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "json") [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "bare-update", normalized: False) [91 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "replacementQuote") [120 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "direct", multipleEntries: True) [189 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "ids") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-inner", normalized: False) [167 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "document") [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Safe_translation_preserves_identical_original_and_fatal_ledger_error(kind: "authorization", code: "AccessDenied", serverFetch: False) [357 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "historicalClaim") [167 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "catalogue") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "concurrency", normalized: False) [98 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-json", multipleEntries: True) [228 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Source_change_during_read_explicitly_requires_refresh_instead_of_claiming_atomic_evidence(restore: False) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "historical-source") [342 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "explanation") [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Read_limits_are_enforced_and_every_read_reauthorizes [858 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "largeLimit") [564 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results [617 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "cancel") [459 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Expected_partial_or_unavailable_context_does_not_poison_the_operation(unavailable: True) [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "foreign") [605 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-update", normalized: False) [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-array", multipleEntries: False) [155 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "missingContext") [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "error") [501 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_overflow_control_has_no_evidence_and_poisoned_review_cannot_publish [79 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: False) [505 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "resolved") [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Expected_partial_or_unavailable_context_does_not_poison_the_operation(unavailable: False) [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Whole_lexeme_search_returns_accepted_evidence_not_pending_candidates [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "direct", multipleEntries: False) [98 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Safe_translation_preserves_identical_original_and_fatal_ledger_error(kind: "read", code: "EvidenceReadFailed", serverFetch: False) [342 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "extra-wrapper", normalized: False) [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: 0, count: 17) [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "fact") [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_mode_rejects_legacy_functions(legacy: "batch") [84 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrong-wrapper", normalized: False) [97 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored [134 ms]
+[xUnit.net 00:00:04.56]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.57]       Stack Trace:
+[xUnit.net 00:00:04.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(72,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:04.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(43,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs(157,0): at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct)
+[xUnit.net 00:00:04.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(99,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:04.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(148,0): at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome)
+[xUnit.net 00:00:04.57]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "source") [361 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: -2, count: 1) [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "unknown") [140 ms]
+  Con error ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "mixed") [174 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 72
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 43
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs:line 157
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 99
+   at ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(String outcome) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 148
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_mode_rejects_legacy_functions(legacy: "fetch") [68 ms]
+[xUnit.net 00:00:04.60]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:04.60]                  ↓ (pos 0)
+[xUnit.net 00:00:04.60]       Expected: "EvidenceBudgetExhausted"
+[xUnit.net 00:00:04.60]       Actual:   "BudgetExceeded"
+[xUnit.net 00:00:04.60]                  ↑ (pos 0)
+[xUnit.net 00:00:04.60]       Stack Trace:
+[xUnit.net 00:00:04.60]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(381,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_is_terminal_across_budget_and_call_limit_reasons()
+[xUnit.net 00:00:04.60]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(392,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_is_terminal_across_budget_and_call_limit_reasons()
+[xUnit.net 00:00:04.60]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Malformed_oversized_batch_spends_one_attempt_without_querying_or_poisoning_three_remaining_attempts [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "sharedScope") [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "tool") [303 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_is_terminal_across_budget_and_call_limit_reasons [33 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "EvidenceBudgetExhausted"
+Actual:   "BudgetExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_is_terminal_across_budget_and_call_limit_reasons() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 381
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_is_terminal_across_budget_and_call_limit_reasons() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 392
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: 1000000, count: 1) [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "update", normalized: True) [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 1, historicalAnswer: True) [244 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "uncited-source") [845 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: 0, count: 0) [60 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "noncurrent") [302 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "cancel", normalized: False) [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "extra") [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "factId") [133 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "empty") [416 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Concurrent_repeat_calls_allow_at_most_one_attempted_phase(source: False) [97 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "refusal") [435 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "bare-invalid", normalized: False) [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "revision") [261 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Malformed_or_noninvalidating_assessments_fail_closed(change: "scope") [107 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Concurrent_repeat_calls_allow_at_most_one_attempted_phase(source: True) [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "foreign") [124 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: True) [189 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "observed", normalized: True) [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "provider") [321 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Unsupported_original_quote_is_not_repaired_by_canonical_candidate [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_wire_exposes_entryId_only_on_facts_and_ledger_retains_hidden_provenance(source: True) [118 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "unresolved") [369 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "unemitted") [154 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "unrelated", normalized: False) [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Provider_failures_are_redacted [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Canonical_quote_reuse_preserves_valid_original_assessment_binding(change: "literal") [201 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_wire_exposes_entryId_only_on_facts_and_ledger_retains_hidden_provenance(source: False) [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_call_budget_rejects_values_outside_server_bounds(maxModelCalls: 0) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_call_budget_rejects_values_outside_server_bounds(maxModelCalls: 21) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Superseded") [331 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Source_change_during_read_explicitly_requires_refresh_instead_of_claiming_atomic_evidence(restore: True) [883 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrapped-deadlock", normalized: False) [111 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Explicit_generation_returns_safe_retry_or_empty_state_without_facts(outcome: "Unavailable") [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Ineligible_or_foreign_facts_never_enter_the_ledger(change: "invalid") [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "nullBatch") [434 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "missing") [158 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "budget") [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "candidate-id") [358 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Canonical_quote_reuse_preserves_valid_original_assessment_binding(change: "canonicalAssessmentQuote") [147 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Ineligible_or_foreign_facts_never_enter_the_ledger(change: "pending") [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Explicit_generation_returns_safe_retry_or_empty_state_without_facts(outcome: "Empty") [86 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "foreign") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "deadline") [356 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Outgoing_question_catalogue_round_trips_submissions_without_repeating_answer_bodies [366 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Ineligible_or_foreign_facts_never_enter_the_ledger(change: "foreignSource") [117 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Explicit_generation_returns_safe_retry_or_empty_state_without_facts(outcome: "InvalidResponse") [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "cancel") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_emitted_hit_or_source_rejects_whole_clarification(change: "source") [574 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "permission") [692 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Canonical_quote_reuse_preserves_valid_original_assessment_binding(change: "forgedAssessmentQuote") [192 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Ineligible_or_foreign_facts_never_enter_the_ledger(change: "foreignReview") [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_batch_groups_all_same_entry_anchors_and_counts_only_actual_output(binding: "server") [261 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Several_small_components_pack_together_despite_identical_entity_keys [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "revision") [350 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "cancel") [307 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Final_validation_requires_both_phases_and_lowered_tool_budget_cannot_skip_fetch(toolLimit: False) [86 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Canonical_quote_reuse_preserves_valid_original_assessment_binding(change: "unsupportedModelQuote") [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Sequential_first_commit_survives_later_provider_failure [216 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Final_validation_requires_both_phases_and_lowered_tool_budget_cannot_skip_fetch(toolLimit: True) [69 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "longQuery") [425 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_batch_groups_all_same_entry_anchors_and_counts_only_actual_output(binding: "sdk-json") [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_technical_faults_never_return_partial_questions_or_retry(fault: "relational") [280 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Bound_same_scope_assessment_allows_supported_replacement(relationship: "ExplicitSupersession", oldClaim: "Use dotnet run to start this server.", newClaim: "Replace the startup command dotnet run with dotnet"···) [131 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Browser_fixture_candidates_and_invalidation_replay_real_generation_planner_and_acceptance(version: "initial") [642 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_embedding_service_acceptance_enqueues_once_and_replay_does_not_duplicate [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized [281 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "previous-answer") [237 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Forged_admin_does_not_authorize_read_or_judgment [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "source") [138 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Own_complete_shared_historical_answer_scope_resolves_literal_references_without_inherited_proof [134 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "duplicate-identity") [291 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Unusable_lexical_seed_does_not_call_judge_or_accept [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Bound_same_scope_assessment_allows_supported_replacement(relationship: "Contradiction", oldClaim: "Delivery has exactly one owner: Alice.", newClaim: "Delivery has exactly one owner: Bob.") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_emitted_hit_or_source_rejects_whole_clarification(change: "target") [468 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_source_after_judgment_does_not_persist [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "access") [225 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_input_admission_or_seed_activation_failure_has_zero_sends_and_no_question_fallback(activation: False) [252 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Valid_looking_assessment_without_delivered_historical_context_is_rejected [199 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "source") [644 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once [395 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Accepted_with_successful_empty_search_is_persisted_with_explicit_coverage [169 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Invalid_batches_fail_before_any_backend_work(kind: "oversize") [521 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "provider") [414 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "server-source") [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_current_proof_uses_original_offsets_not_canonical_or_equal_text_origins [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Historical_clarification_assessments_require_actual_answer_not_question_or_entry(quoteKind: "entry") [177 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Attempted_input_admission_or_seed_activation_failure_has_zero_sends_and_no_question_fallback(activation: True) [211 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "locked") [461 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Browser_fixture_candidates_and_invalidation_replay_real_generation_planner_and_acceptance(version: "updated") [575 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Historical_clarification_assessments_require_actual_answer_not_question_or_entry(quoteKind: "answer") [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "unknown") [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Every_supplied_historical_fact_is_rechecked_even_when_not_cited [200 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Historical_clarification_assessments_require_actual_answer_not_question_or_entry(quoteKind: "question") [93 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Cross_project_move_during_read_cannot_expose_destination_source_text [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "generation-revision") [244 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "revision") [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Historical_answer_passages_keep_attribution_and_questions_are_not_proof [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_uncited_historical_source_rejects_the_whole_frame [135 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.A_swallowed_read_budget_failure_cannot_be_published_as_clarification(toolName: "fetch_fact_contexts") [93 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Explicit_generation_and_regeneration_are_authorized_durable_and_lock_after_acceptance [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Current_source_expansion_is_literal_surrogate_safe_bounded_and_conversation_local [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Completed") [272 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Exhaustion_after_successful_measurement_is_a_reservation_failure_not_deferral [314 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(limit: "source") [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "server-fact") [148 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.A_swallowed_read_budget_failure_cannot_be_published_as_clarification(toolName: "fetch_facts") [99 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "provenance") [468 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Contradiction_or_ambiguity_is_durable_conflict(cite: False) [147 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(limit: "catalogue") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Regeneration_during_inflight_extraction_revokes_old_result_and_failure_lease [168 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.A_swallowed_read_budget_failure_cannot_be_published_as_clarification(toolName: "search_facts_batch") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "generation-status") [267 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Multiple_facts_from_one_document_receive_only_one_full_body_in_the_reply [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "fact") [116 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Contradiction_or_ambiguity_is_durable_conflict(cite: True) [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactSearchTests.Npgsql_search_translates_filter_and_limit_without_connection_or_full_history_projection [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Ranking_prefers_matched_terms_over_entry_recency_and_translates_to_bounded_SQL [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Read_envelope_binds_authorized_saved_source_and_generated_proposal_after_another_session_edits [89 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Invalid_expression_is_fatal_and_cannot_earn_a_second_batch(query: "") [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Gate_serializes_batch_scalar_and_fetch_backend_reads [571 ms]
+[xUnit.net 00:00:06.71]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:06.71]       Expected: 109488
+[xUnit.net 00:00:06.71]       Actual:   107754
+[xUnit.net 00:00:06.71]       Stack Trace:
+[xUnit.net 00:00:06.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(409,0): at ProjectTimeline.Tests.TimelineFactApiTests.Invalidations_return_existing_claim_quote_and_reason()
+[xUnit.net 00:00:06.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(409,0): at ProjectTimeline.Tests.TimelineFactApiTests.Invalidations_return_existing_claim_quote_and_reason()
+[xUnit.net 00:00:06.71]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Explicit_small_document_expansion_respects_count_and_never_repeats_a_delivered_body [66 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Invalid_expression_is_fatal_and_cannot_earn_a_second_batch(query: null) [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Oversized_required_historical_scope_fails_before_model_even_if_expansion_planned(expand: True) [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Invalid_expression_is_fatal_and_cannot_earn_a_second_batch(query: "oversized") [14 ms]
+  Con error ProjectTimeline.Tests.TimelineFactApiTests.Invalidations_return_existing_claim_quote_and_reason [522 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 109488
+Actual:   107754
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactApiTests.Invalidations_return_existing_claim_quote_and_reason() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 409
+   at ProjectTimeline.Tests.TimelineFactApiTests.Invalidations_return_existing_claim_quote_and_reason() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 409
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Invalid_expression_is_fatal_and_cannot_earn_a_second_batch(query: "!?") [10 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Pending_source_edits_revoke_old_proposals_even_when_source_is_restored [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "restore") [284 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Context_reads_exclude_ineligible_or_changed_sources(change: "stale") [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Optional_native_components_share_actual_budget_and_preserve_earlier_resolutions(headroom: 2, unresolved: False) [295 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Oversized_required_historical_scope_fails_before_model_even_if_expansion_planned(expand: False) [175 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Empty_generation_flows_through_application_planning_and_explicit_acceptance [154 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Context_reads_exclude_ineligible_or_changed_sources(change: "invalid") [128 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-binding", expectedRows: 0) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Global_budget_returns_explicit_omissions_without_old_context_text_caps(binding: "server") [276 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "reserve") [307 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Source_edit_during_provider_call_revokes_lease_and_cannot_commit_old_result [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Context_reads_exclude_ineligible_or_changed_sources(change: "future") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Authorization_precedes_agent_factory_and_no_changes_requires_explicit_acceptance [235 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Plan_request_rejects_unknown_client_draft_fields [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Acceptance_rejects_any_body_without_trusting_replacement_or_readiness(body: "{\"ready\":true,\"additions\":[]}") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Acceptance_rejects_any_body_without_trusting_replacement_or_readiness(body: "{}") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Acceptance_rejects_any_body_without_trusting_replacement_or_readiness(body: " ") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Context_reads_exclude_ineligible_or_changed_sources(change: "foreign") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Independent_claims_are_preserved_and_genuine_ambiguity_becomes_question(ambiguous: False) [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Generation_is_pending_not_searchable_or_acceptible_until_reconciled [77 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "permission") [491 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Stale_source_writer_cannot_overwrite_a_concurrent_edit [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_retains_effective_authorized_scope(kind: "invalid") [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Global_budget_returns_explicit_omissions_without_old_context_text_caps(binding: "sdk-json") [172 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationTests.Empty_generation_is_durable_and_zero_addition_reconciliation_still_locks_source [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Independent_claims_are_preserved_and_genuine_ambiguity_becomes_question(ambiguous: True) [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "no-feedback") [367 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_retains_effective_authorized_scope(kind: "pending") [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Optional_native_components_share_actual_budget_and_preserve_earlier_resolutions(headroom: 0, unresolved: False) [345 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Review_persists_server_proposal_accepts_id_only_and_preserves_source [172 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Endpoint_mapping_returns_safe_statuses_without_exception_text [13 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "permission") [224 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_retains_effective_authorized_scope(kind: "future") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Conversations_share_catalogue_and_budget_but_never_delivery_flags [492 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Changed_delivered_history_cannot_publish_even_a_question_only_plan [91 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "oversized") [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_retains_effective_authorized_scope(kind: "foreign") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_reply_does_not_mark_any_undelivered_body_as_delivered [83 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "unknown") [95 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactContextReconciliationTests.Seed_and_followup_contexts_include_original_entry_not_just_quote [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Clarification_rounds_persist_indexed_answers_and_stale_or_cross_entry_acceptance_fails [158 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_fresh_conversation_supplies_own_complete_seed_scope_and_shared_read_failure [116 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "json") [171 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Large_history_is_not_preselected_and_provider_failure_preserves_durable_state [667 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Optional_native_components_share_actual_budget_and_preserve_earlier_resolutions(headroom: 1, unresolved: False) [227 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "revision") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "unknown-retained") [235 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Historical_null_cause_is_returned_without_backfill_or_agent_calls [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Adjudication_delivers_only_selected_answer_identities_and_preserves_all_recorded_origins [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "competingJob") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "missing") [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_judge_failure_remains_provider_failure [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "jobEntry") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "jobKey") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Gate_serializes_search_fetch_binding_snapshots_and_final_validation(binding: "sdk-array") [676 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "hash") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "unknown") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "row") [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "deleted") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "jobFingerprint") [15 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "uncited-fact") [491 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "jobState") [10 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "oversized") [68 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Conflict_visibility_excludes_ineligible_links_and_caps_each_conflict [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "missingHash") [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Corrupt_current_generation_fails_before_model_even_for_literal_new_addition(change: "lease") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Optional_native_components_share_actual_budget_and_preserve_earlier_resolutions(headroom: 2, unresolved: True) [278 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Selection_wire_schema_is_closed_required_and_has_no_unbounded_arrays_or_free_text [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Bounded_schema_rejects_malformed_model_changes(kind: "duplicateInvalidation") [66 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "duplicate-index") [302 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Bounded_schema_rejects_malformed_model_changes(kind: "unsupportedKind") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "unknown") [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Bounded_schema_rejects_malformed_model_changes(kind: "oversizedAdditions") [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Failed_reads_are_not_cached_and_still_consume_backend_budget [332 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Cancellation_applies_to_cached_hits_batches_and_fetch [13 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Bounded_schema_rejects_malformed_model_changes(kind: "oversizedQuestions") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "oversized") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Bounded_schema_rejects_malformed_model_changes(kind: "blankReason") [88 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Bounded_schema_rejects_malformed_model_changes(kind: "emptyClaim") [32 ms]
+[xUnit.net 00:00:07.84]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:07.84]       Stack Trace:
+[xUnit.net 00:00:07.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(46,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:07.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(246,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.SearchBatchAsync(String[] queries, Int32 limit)
+[xUnit.net 00:00:07.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(97,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:07.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs(24,0): at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Groups_preserve_query_identity_independent_rank_limits_and_scalar_cache()
+[xUnit.net 00:00:07.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs(35,0): at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Groups_preserve_query_identity_independent_rank_limits_and_scalar_cache()
+[xUnit.net 00:00:07.84]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewToolsTests.Groups_preserve_query_identity_independent_rank_limits_and_scalar_cache [137 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 46
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.SearchBatchAsync(String[] queries, Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 246
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 97
+   at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Groups_preserve_query_identity_independent_rank_limits_and_scalar_cache() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs:line 24
+   at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Groups_preserve_query_identity_independent_rank_limits_and_scalar_cache() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs:line 35
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "noProposal") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Zero_headroom_does_not_mask_prior_failure_cancellation_or_invalid_originals(fault: "sticky") [244 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "missing") [79 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "fabricatedQuote") [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "unknownIndex") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "duplicateIndex") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "result") [282 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "foreignProposal") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "missing") [74 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "uncited-source") [439 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "staleProposal") [21 ms]
+[xUnit.net 00:00:08.03]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:08.03]       Stack Trace:
+[xUnit.net 00:00:08.03]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(46,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:08.03]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(246,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.SearchBatchAsync(String[] queries, Int32 limit)
+[xUnit.net 00:00:08.03]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(97,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:08.03]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs(46,0): at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_counts_each_uncached_read_and_preflights_remaining_budget_without_partial_work()
+[xUnit.net 00:00:08.03]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs(59,0): at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_counts_each_uncached_read_and_preflights_remaining_budget_without_partial_work()
+[xUnit.net 00:00:08.03]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Cancellation_interrupts_queued_reads_without_releasing_another_calls_gate [176 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_untrusted_clarification_rounds(kind: "fabricatedAnswer") [53 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_counts_each_uncached_read_and_preflights_remaining_budget_without_partial_work [10 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 46
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.SearchBatchAsync(String[] queries, Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 246
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 97
+   at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_counts_each_uncached_read_and_preflights_remaining_budget_without_partial_work() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs:line 46
+   at ProjectTimeline.Tests.TimelineFactReviewToolsTests.Batch_counts_each_uncached_read_and_preflights_remaining_budget_without_partial_work() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewToolsTests.cs:line 59
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Gate_serializes_search_fetch_binding_snapshots_and_final_validation(binding: "direct") [635 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Zero_headroom_does_not_mask_prior_failure_cancellation_or_invalid_originals(fault: "cancel") [208 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "missing") [132 ms]
+[xUnit.net 00:00:08.30]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:08.30]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:08.30]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:08.30]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:08.30]       Stack Trace:
+[xUnit.net 00:00:08.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(518,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(Int32 count, Boolean partialHash)
+[xUnit.net 00:00:08.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(520,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(Int32 count, Boolean partialHash)
+[xUnit.net 00:00:08.30]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:08.30]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:08.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(72,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:08.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(43,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:08.30]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-query", expectedRows: 3) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Backend_term_truncation_and_blank_query_semantics_are_unchanged [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-input") [265 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "oversized") [130 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(count: 200, partialHash: False) [272 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(Int32 count, Boolean partialHash) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 518
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(Int32 count, Boolean partialHash) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 520
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 72
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 43
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "unknown") [98 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.One_shot_rejects_a_second_search_even_after_an_empty_first_batch [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(count: 202, partialHash: False) [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Zero_headroom_does_not_mask_prior_failure_cancellation_or_invalid_originals(fault: "invalidBase") [275 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(count: 200, partialHash: True) [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Context_tool_reauthorizes_is_bounded_and_obeys_cancellation_and_shared_budget [414 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Hash_covers_entire_set_and_bounds_fail_closed(count: 2, partialHash: False) [140 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Retry") [324 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Original_modeled_quote_and_scoped_durable_input_are_sent_instead_of_canonical_substitution [187 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewAdjudicationTests.Expected_contract_is_owned_and_refuses_nonrepresentable_or_duplicate_identifiers [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_aggregate_exact_boundary_includes_envelope_escaping_and_only_returned_text(delta: -1) [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Nonexact_identity_never_repairs_invalid_quote(change: "space") [41 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "provenance") [600 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Nonexact_identity_never_repairs_invalid_quote(change: "type") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Nonexact_identity_never_repairs_invalid_quote(change: "case") [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewToolsTests.Large_unicode_context_reply_is_explicitly_bounded [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_aggregate_exact_boundary_includes_envelope_escaping_and_only_returned_text(delta: 0) [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Nonexact_identity_never_repairs_invalid_quote(change: "kind") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Gate_serializes_search_fetch_binding_snapshots_and_final_validation(binding: "sdk-json") [647 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Nonexact_identity_never_repairs_invalid_quote(change: "claim") [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Aggregate_fact_cap_keeps_only_emitted_IDs_and_allows_required_fetch [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Nonexact_identity_never_repairs_invalid_quote(change: "key") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "all-supported") [216 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Clarifications_use_stored_questions_and_actual_verbatim_answers_preserving_unanswered_questions [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Extraction_not_completed_is_reported_without_inventing_context(state: "Pending") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Extraction_not_completed_is_reported_without_inventing_context(state: "Processing") [33 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "source") [271 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Server_fetch_uses_complete_committed_emission_order_and_all_anchors_not_sorted_final_ledger [133 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Extraction_not_completed_is_reported_without_inventing_context(state: "Failed") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Groups_cache_normalization_within_batch_and_exact_aggregate_output [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Missing_extraction_is_explicit_not_a_claim_of_no_conflicts [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Ambiguous_stale_or_unsupported_stored_evidence_cannot_repair_quote(change: "superseded") [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Pending") [198 ms]
+[xUnit.net 00:00:09.10]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:09.10]       String:    "# Atomic timeline fact review planning\r\nR"···
+[xUnit.net 00:00:09.10]       Not found: "up to 20 queries"
+[xUnit.net 00:00:09.10]       Stack Trace:
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(181,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.<>c__DisplayClass7_0.<<Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup>b__0>d.MoveNext()
+[xUnit.net 00:00:09.10]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(554,0): at ProjectTimeline.Tests.FactReviewFakeAgent.RunAsync[T](String message)
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactOptimizationAgent.cs(232,0): at ProjectTimeline.BusinessLogic.Agents.TimelineFactOptimizationAgent.RunPreparedAsync(PreparedRequest request, CancellationToken ct)
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(59,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(189,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup()
+[xUnit.net 00:00:09.10]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs(191,0): at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup()
+[xUnit.net 00:00:09.10]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Single_batch_accepts_more_than_twenty_expressions_with_honest_unlimited_metadata [89 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Ambiguous_stale_or_unsupported_stored_evidence_cannot_repair_quote(change: "ambiguous") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Ambiguous_stale_or_unsupported_stored_evidence_cannot_repair_quote(change: "unsupported") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Ambiguous_stale_or_unsupported_stored_evidence_cannot_repair_quote(change: "stale") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Gate_serializes_search_fetch_binding_snapshots_and_final_validation(binding: "sdk-list") [405 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup [62 ms]
+  Mensaje de error:
+   Assert.Contains() Failure: Sub-string not found
+String:    "# Atomic timeline fact review planning\r\nR"···
+Not found: "up to 20 queries"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.<>c__DisplayClass7_0.<<Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 181
+--- End of stack trace from previous location ---
+   at ProjectTimeline.Tests.FactReviewFakeAgent.RunAsync[T](String message) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 554
+   at ProjectTimeline.BusinessLogic.Agents.TimelineFactOptimizationAgent.RunPreparedAsync(PreparedRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactOptimizationAgent.cs:line 232
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 59
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 189
+   at ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Actual_sdk_tools_are_scope_free_read_only_and_allow_bounded_followup() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewPlannerTests.cs:line 191
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Cancelled_operation_never_releases_evidence [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Aggregate_fetch_accepts_all_four_emitted_entryIds_once [148 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "duplicate") [292 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "valid", expectedRows: 4) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-reason") [217 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Hit_cap_marks_partial_but_still_allows_fetch_and_immutable_ledger_snapshots [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Existing_fact_invalidation_is_validated_and_preparable_without_mutation [79 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_malformed_binding_alone_selects_standalone_mode [12 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Server_fetch_can_omit_all_contexts_but_still_finally_validates_every_emitted_source [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Tool_descriptions_advertise_effective_limits_not_obsolete_context_caps(reduced: True) [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Tool_descriptions_advertise_effective_limits_not_obsolete_context_caps(reduced: False) [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_model_fabricated_evidence_or_unknown_invalidation(kind: "quote") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_model_fabricated_evidence_or_unknown_invalidation(kind: "invalidation") [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Per_expression_validation_cannot_be_skipped_by_earlier_resource_clipping [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Rejects_model_fabricated_evidence_or_unknown_invalidation(kind: "answer") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Single_pass_exposes_only_two_tools_and_entryIds_source_schema [6 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Output_clipping_never_commits_hidden_facts_and_reserves_fetch_omissions [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Planner_keeps_source_pending_candidates_and_incomplete_coverage_without_writes [165 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "technical-failure") [281 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Verified_generation_does_not_relax_actual_clarification_evidence(literalAnswer: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Concurrent_phase_calls_enforce_both_orderings(fetchFirst: True) [254 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "no-search") [323 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Verified_generation_does_not_relax_actual_clarification_evidence(literalAnswer: True) [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Concurrent_revision_change_stops_planning_without_saving_a_proposal [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "source") [163 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "duplicate") [259 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Concurrent_phase_calls_enforce_both_orderings(fetchFirst: False) [312 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-workkey") [169 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_source_mutation_invalidates_emitted_context [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-edit") [702 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Current_admin_role_project_access_and_timeline_ownership_are_not_captured_authority [69 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_call_budget_accepts_positive_values_through_twenty(maxModelCalls: 1) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_call_budget_accepts_positive_values_through_twenty(maxModelCalls: 10) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_call_budget_accepts_positive_values_through_twenty(maxModelCalls: 6) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Model_call_budget_accepts_positive_values_through_twenty(maxModelCalls: 20) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Current_mutations_prevent_final_evidence_release(mutation: "entry") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "foreign-generation") [144 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Current_mutations_prevent_final_evidence_release(mutation: "revoked") [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Current_mutations_prevent_final_evidence_release(mutation: "revision") [26 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "fifth") [261 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Current_mutations_prevent_final_evidence_release(mutation: "invalid") [37 ms]
+[xUnit.net 00:00:10.08]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+[xUnit.net 00:00:10.08]       Stack Trace:
+[xUnit.net 00:00:10.08]            at System.Text.Json.JsonElement.GetProperty(String propertyName)
+[xUnit.net 00:00:10.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(122,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context()
+[xUnit.net 00:00:10.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(129,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context()
+[xUnit.net 00:00:10.08]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.08]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:10.08]                  ↓ (pos 0)
+[xUnit.net 00:00:10.08]       Expected: "EvidenceBudgetExhausted"
+[xUnit.net 00:00:10.08]       Actual:   "BudgetExceeded"
+[xUnit.net 00:00:10.08]                  ↑ (pos 0)
+[xUnit.net 00:00:10.08]       Stack Trace:
+[xUnit.net 00:00:10.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(324,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_that_cannot_fit_is_fatal_even_with_no_facts()
+[xUnit.net 00:00:10.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(325,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_that_cannot_fit_is_fatal_even_with_no_facts()
+[xUnit.net 00:00:10.08]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Current_mutations_prevent_final_evidence_release(mutation: "pending") [31 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context [36 ms]
+  Mensaje de error:
+   System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+  Seguimiento de la pila:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 122
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_budget_preserves_fact_and_explicitly_omits_unfittable_context() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 129
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_that_cannot_fit_is_fatal_even_with_no_facts [7 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "EvidenceBudgetExhausted"
+Actual:   "BudgetExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_that_cannot_fit_is_fatal_even_with_no_facts() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 324
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_that_cannot_fit_is_fatal_even_with_no_facts() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 325
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-edit") [234 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "foreign-effective") [162 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_standalone_emits_separate_validated_source_context [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Legacy_batch_keeps_more_than_four_search_expressions [40 ms]
+[xUnit.net 00:00:10.25]       ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+[xUnit.net 00:00:10.25]       Stack Trace:
+[xUnit.net 00:00:10.25]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(360,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:10.25]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.25]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(550,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action)
+[xUnit.net 00:00:10.25]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken)
+[xUnit.net 00:00:10.25]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(212,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.25]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(214,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.25]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.29]       ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+[xUnit.net 00:00:10.29]       Stack Trace:
+[xUnit.net 00:00:10.29]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(360,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:10.29]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.29]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(550,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action)
+[xUnit.net 00:00:10.29]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken)
+[xUnit.net 00:00:10.29]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(212,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.29]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(214,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.29]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Malformed_SDK_binding_consumes_phase_before_binding_and_forbids_retries(source: False) [26 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "binding") [205 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Malformed_SDK_binding_consumes_phase_before_binding_and_forbids_retries(source: True) [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "next-attempt") [146 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(configured: 4) [44 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 360
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 550
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 357
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 212
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 214
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(configured: 20) [39 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 360
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 550
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 357
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 212
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 214
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-forge") [213 ms]
+[xUnit.net 00:00:10.33]       ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+[xUnit.net 00:00:10.33]       Stack Trace:
+[xUnit.net 00:00:10.33]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(360,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:10.33]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.33]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(550,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action)
+[xUnit.net 00:00:10.33]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken)
+[xUnit.net 00:00:10.33]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(212,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.33]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(214,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.33]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.35]       ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+[xUnit.net 00:00:10.35]       Stack Trace:
+[xUnit.net 00:00:10.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(360,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:10.35]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(550,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action)
+[xUnit.net 00:00:10.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken)
+[xUnit.net 00:00:10.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(212,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.35]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(214,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured)
+[xUnit.net 00:00:10.35]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(configured: 2) [37 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 360
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 550
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 357
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 212
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 214
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(configured: 1) [22 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 360
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 550
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 357
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 212
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_attempts_respect_configured_and_four_call_caps(Int32 configured) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 214
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Malformed_source_tail_after_duplicates_is_not_filtered_and_consumes_phase(binding: "sdk-list") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "proposal") [158 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "foreign") [210 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Malformed_source_tail_after_duplicates_is_not_filtered_and_consumes_phase(binding: "sdk-array") [27 ms]
+[xUnit.net 00:00:10.45]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:10.45]                  ↓ (pos 0)
+[xUnit.net 00:00:10.45]       Expected: "ToolCallLimitExceeded"
+[xUnit.net 00:00:10.45]       Actual:   "BudgetExceeded"
+[xUnit.net 00:00:10.45]                  ↑ (pos 0)
+[xUnit.net 00:00:10.45]       Stack Trace:
+[xUnit.net 00:00:10.45]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(301,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot()
+[xUnit.net 00:00:10.45]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(314,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot()
+[xUnit.net 00:00:10.45]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.49]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:10.49]                  ↓ (pos 0)
+[xUnit.net 00:00:10.49]       Expected: "ToolCallLimitExceeded"
+[xUnit.net 00:00:10.49]       Actual:   "BudgetExceeded"
+[xUnit.net 00:00:10.49]                  ↑ (pos 0)
+[xUnit.net 00:00:10.49]       Stack Trace:
+[xUnit.net 00:00:10.49]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(160,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_evidence_and_terminal_control_share_exact_boundary()
+[xUnit.net 00:00:10.49]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(163,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_evidence_and_terminal_control_share_exact_boundary()
+[xUnit.net 00:00:10.49]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.56]       ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+[xUnit.net 00:00:10.56]       Stack Trace:
+[xUnit.net 00:00:10.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(360,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:10.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(550,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action)
+[xUnit.net 00:00:10.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken)
+[xUnit.net 00:00:10.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(232,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_malformed_binding_debits_an_attempt_before_binding()
+[xUnit.net 00:00:10.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(232,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_malformed_binding_debits_an_attempt_before_binding()
+[xUnit.net 00:00:10.56]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Malformed_source_tail_after_duplicates_is_not_filtered_and_consumes_phase(binding: "sdk-json") [16 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot [27 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "ToolCallLimitExceeded"
+Actual:   "BudgetExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 301
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_second_denial_is_fatal_and_does_not_rewrite_a_snapshot() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 314
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_evidence_and_terminal_control_share_exact_boundary [33 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "ToolCallLimitExceeded"
+Actual:   "BudgetExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_evidence_and_terminal_control_share_exact_boundary() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 160
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_evidence_and_terminal_control_share_exact_boundary() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 163
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Clarification_quote_is_review_answer_evidence_not_raw_entry_proof [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-forge") [221 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "support") [157 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_malformed_binding_debits_an_attempt_before_binding [37 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 360
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 550
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 357
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_malformed_binding_debits_an_attempt_before_binding() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 232
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_malformed_binding_debits_an_attempt_before_binding() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 232
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.62]       ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+[xUnit.net 00:00:10.62]       Stack Trace:
+[xUnit.net 00:00:10.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(360,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:10.62]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(550,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action)
+[xUnit.net 00:00:10.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken)
+[xUnit.net 00:00:10.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(257,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_parallel_searches_are_serialized_and_admit_only_four()
+[xUnit.net 00:00:10.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(257,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_parallel_searches_are_serialized_and_admit_only_four()
+[xUnit.net 00:00:10.62]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.63]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:10.63]       Expected: 106536
+[xUnit.net 00:00:10.63]       Actual:   104802
+[xUnit.net 00:00:10.63]       Stack Trace:
+[xUnit.net 00:00:10.63]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(197,0): at ProjectTimeline.Tests.TimelineFactApiTests.Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds()
+[xUnit.net 00:00:10.63]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs(209,0): at ProjectTimeline.Tests.TimelineFactApiTests.Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds()
+[xUnit.net 00:00:10.63]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.68]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:10.68]                  ↓ (pos 0)
+[xUnit.net 00:00:10.68]       Expected: "ToolCallLimitExceeded"
+[xUnit.net 00:00:10.68]       Actual:   "BudgetExceeded"
+[xUnit.net 00:00:10.68]                  ↑ (pos 0)
+[xUnit.net 00:00:10.68]       Stack Trace:
+[xUnit.net 00:00:10.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(337,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_shares_total_budget_at_exact_and_one_below_boundaries()
+[xUnit.net 00:00:10.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs(365,0): at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_shares_total_budget_at_exact_and_one_below_boundaries()
+[xUnit.net 00:00:10.68]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.Options_are_immutable_validated_server_bounds_with_derived_context_metadata [11 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_parallel_searches_are_serialized_and_admit_only_four [51 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactResearchException : BudgetExceeded
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.<>c__DisplayClass59_0.<<ValidateLedgerAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 360
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.SafeAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 550
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools.ValidateLedgerAsync(CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactInformationTools.cs:line 357
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_parallel_searches_are_serialized_and_admit_only_four() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 257
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_parallel_searches_are_serialized_and_admit_only_four() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 257
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactApiTests.Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds [3 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 106536
+Actual:   104802
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactApiTests.Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 197
+   at ProjectTimeline.Tests.TimelineFactApiTests.Bounded_history_pins_current_generation_and_latest_clarification_after_more_than_fifty_rounds() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactApiTests.cs:line 209
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "empty") [235 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_context_rediscovery_reuses_emitted_context_and_counts_both_payloads [32 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_shares_total_budget_at_exact_and_one_below_boundaries [23 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "ToolCallLimitExceeded"
+Actual:   "BudgetExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_shares_total_budget_at_exact_and_one_below_boundaries() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 337
+   at ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_control_shares_total_budget_at_exact_and_one_below_boundaries() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchToolsTests.cs:line 365
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Running") [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchToolsTests.S1_direct_search_mode_cannot_follow_legacy_batch [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-delete") [208 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "lease") [142 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "foreign") [241 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "cause-forge") [220 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "unknown-excluded") [149 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "invalid-fifth") [216 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "oversized") [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-delete") [205 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "authority") [121 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "no-search") [209 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "candidates") [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote [373 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "oversized") [219 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "binding") [321 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "malformed") [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [239 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "invalid-guid") [114 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "invalid-fifth") [259 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "authority") [128 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: True) [262 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "empty") [127 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "fifth") [249 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "missing") [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: False) [222 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "null") [117 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Claim") [78 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "quote") [237 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Status") [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "candidates") [143 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "InvalidationClarificationRevisionId") [79 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "Valid") [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "empty-guid") [133 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "identity") [243 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "entry", property: "Status") [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(explanation: "  ", expected: BadRequest, additionalCalls: 0) [222 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "oversized") [221 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Regenerated_candidate_drives_real_scoped_search_before_conflict_is_saved [220 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(explanation: "The roles refer to different years.", expected: BadGateway, additionalCalls: 1) [188 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Invalid_native_tool_binding_never_authorizes_a_write [162 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Unauthenticated_operation_never_calls_provider_or_mutates(clarify: True) [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_exact_body_boundary_is_allowed(chunked: False) [238 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Unauthenticated_operation_never_calls_provider_or_mutates(clarify: False) [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_exact_body_boundary_is_allowed(chunked: True) [147 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "inactive", expected: Forbidden) [161 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect [586 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Fresh_operations_preserve_identity_audit_and_accepted_effects [395 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "outsider", expected: Forbidden) [139 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Four_search_attempts_include_invalid_query_and_fifth_has_no_tool_result_or_write [173 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "anonymous", expected: Unauthorized) [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "author-inactive") [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_historical_exhausted_delivery_returns_public_budget_without_durable_changes [379 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "actor-permission") [202 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "author-permission") [171 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Later_entry_fact_is_not_returned_or_selectable_by_earlier_scope [204 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Searches_use_entry_anchor_and_bounded_returned_evidence(clarify: False) [811 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 0, through: 2, size: 101) [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 0, through: 2, size: 0) [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: -1, through: 2, size: 50) [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [455 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 3, through: 2, size: 50) [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Provider_factory_and_execution_errors_return_safe_502_without_secret_traces(factory: True) [133 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "source") [250 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Provider_factory_and_execution_errors_return_safe_502_without_secret_traces(factory: False) [149 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Searches_use_entry_anchor_and_bounded_returned_evidence(clarify: True) [785 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: True, body: "{\"state\":\"Accepted\",\"relatedIds\":[]}") [120 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "fact") [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: False, body: "{}") [111 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Native_draft_acceptance_requires_search_and_preserves_other_facts(empty: True) [229 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: True, body: " ") [111 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Http_host_disposal_preserves_externally_owned_database [56 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Native_draft_acceptance_requires_search_and_preserves_other_facts(empty: False) [212 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_all_unsupported_returns_existing_explicit_empty_state [155 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Unsupported") [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Negation") [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Date") [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Actor") [163 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Numeric") [177 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: False, body: " ") [140 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: False, body: "{}") [138 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: "{\"ready\":true,\"additions\":[]}") [157 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: " ") [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: True, distinct: 20) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: "{}") [155 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "raw") [140 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "update") [159 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "observed") [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "reader", expected: Forbidden) [146 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "outsider", expected: Forbidden) [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "anonymous", expected: Unauthorized) [133 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "inactive", expected: Forbidden) [135 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Exact_64KiB_valid_json_is_allowed(chunked: True) [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Exact_64KiB_valid_json_is_allowed(chunked: False) [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "outsider", expected: Forbidden) [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "anonymous", expected: Unauthorized) [112 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "reader", expected: Forbidden) [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: False, distinct: 40) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "inactive", expected: Forbidden) [107 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects [247 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_genuine_clarification_or_tampered_actual_answer_lineage_cannot_continue(tamperAnswer: True) [395 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_genuine_clarification_or_tampered_actual_answer_lineage_cannot_continue(tamperAnswer: False) [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_historical_overflow_fails_on_full_http_route_without_durable_changes [488 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_binds_previous_id_and_question_index_to_stored_proposal [213 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks [240 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_stale_and_repeated_generations_conflict_without_duplicate_successors [236 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "oversized", expected: RequestEntityTooLarge) [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "null", expected: BadRequest) [95 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "malformed", expected: BadRequest) [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "oversized", expected: RequestEntityTooLarge) [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "forged", expected: BadRequest) [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "malformed", expected: BadRequest) [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "forged", expected: BadRequest) [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "null", expected: BadRequest) [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_http_provider_failure_is_sanitized_and_preserves_all_state [144 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Activation_is_bodyless_idempotent_source_preserving_and_get_is_safe [208 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Stale_missing_and_cross_entry_ids_do_not_activate_facts [192 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_allows_more_than_two_hundred_bounded_noop_attempts [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_is_bounded_resumable_idempotent_enqueue_only [131 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall [272 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision [363 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details [202 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_mixed_batch_exposes_findings_then_keeps_exactly_17_generated_without_provider_or_acceptance [304 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_findings_get_is_side_effect_free_and_actual_answer_evidence_keeps_validated_lineage [265 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Malicious_source_remains_data_with_only_search_tool_and_no_mutation [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_outcome_strict_schema_is_accounted_and_emitted_on_both_leaf_calls [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "provider") [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "cancel") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "success") [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "schema") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":\"PRIVATE_REF"···) [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"decision\":\"Refuse\",\"···) [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Answer\",\"content\":null,\"citedF"···) [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Answer\",\"content\":\"answer\",\""···) [28 ms]
+probeCalls=1, tools=1, same=True, type=ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools+BoundedFunction, fakeCalls=1, failed=False
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "revision") [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "revoked") [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "cancel") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "scope") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_leaf_accepts_at_cap_and_rejects_whole_over_cap_batch(batchSize: 2) [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_leaf_accepts_at_cap_and_rejects_whole_over_cap_batch(batchSize: 3) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_strict_boundary_preserves_callable_and_projects_for_leaf [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "revoked", reason: "UnsafeRequest") [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "cancel", reason: "UnsafeRequest") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "revision", reason: "OutOfScope") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "scope", reason: "OutOfScope") [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_parallel_batch_at_raw_cap_executes_real_searches [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_valid_decision_publishes_fixed_safe_refusal_without_search(reason: "UnsafeRequest") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_valid_decision_publishes_fixed_safe_refusal_without_search(reason: "OutOfScope") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_harness_characterization_validator_observes_aggregated_tool_call [10 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Unknown_tool_calls_before_or_after_search_are_rejected_not_executed_or_repaired(synthesis: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Unknown_tool_calls_before_or_after_search_are_rejected_not_executed_or_repaired(synthesis: True) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Deadline_and_request_cancellation_reach_synthesis_and_release_no_evidence(requestCancel: False) [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Deadline_and_request_cancellation_reach_synthesis_and_release_no_evidence(requestCancel: True) [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_empty_completed_search_reports_no_information_not_global_absence [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "fingerprint", status: 409, code: "EvidenceChanged") [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "revision", status: 409, code: "EvidenceChanged") [71 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "deadline", status: 504, code: "ResearchDeadlineExceeded") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "invalid", status: 502, code: "InvalidResearchAnswer") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_search_loop_keeps_fact_and_context_citations_separate(citeContext: True) [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_search_loop_keeps_fact_and_context_citations_separate(citeContext: False) [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_is_gated_across_search_loop_and_final_validation [66 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_harness_characterization_structured_options_reach_both_turns [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_registration_later_validator_preserves_raw_guard [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "duplicate-batch") [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "unknown") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "duplicate-turn") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "cumulative") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.One_model_call_partial_still_revalidates_after_server_retrieval(change: "revoked") [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.One_model_call_partial_still_revalidates_after_server_retrieval(change: "revision") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.One_model_call_partial_still_revalidates_after_server_retrieval(change: "fingerprint") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_lifecycle_repeated_opt_in_preserves_original_cap_and_debit [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_ordinary_zero_search_evidence_answer_remains_fail_closed [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_prompt_preserves_read_only_search_guidance_at_the_transport [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_advertises_configured_search_limits(reduced: False) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_advertises_configured_search_limits(reduced: True) [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "scope") [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "fingerprint") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "revision") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "revoked") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_composes_prior_validator_before_dispatch [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(kind: "output") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(kind: "fact") [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(kind: "context") [68 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_harness_fatal_cancellation_stops_before_next_leaf_call [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "refusal") [78 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "exception") [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "answer") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.No_eligible_facts_skips_model_and_empty_search_does_not_invent_evidence [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_after_a_search_cannot_use_zero_search_exception [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_lifecycle_sequential_at_cap_validates_each_response_once [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Context_only_and_mixed_HTTP_citations_remain_separate_without_author(mixed: True) [118 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Context_only_and_mixed_HTTP_citations_remain_separate_without_author(mixed: False) [94 ms]
+[xUnit.net 00:00:30.22]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_lifecycle_reuse_after_rejection_stays_terminal [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_denies_fifth_search_nonfatally_and_allows_synthesis [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_searches_sequentially_or_finishes_early(secondSearch: False) [68 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_searches_sequentially_or_finishes_early(secondSearch: True) [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Zero_emitted_facts_after_clipping_report_incomplete_research [35 ms]
+
+Pruebas totales: 753
+     Correcto: 729
+     Incorrecto: 24
+ Tiempo total: 30,8949 Segundos

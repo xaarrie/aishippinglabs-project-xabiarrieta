@@ -1,0 +1,36 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset",
+  "prior_red": {
+    "evidence": "f1-fixture-fix-results.json",
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "observation": "Successful public clarification and later-source historical fetch returned Complete without an Answer passage for the literal explanation."
+  },
+  "build": {
+    "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+    "exit": 1,
+    "warnings": 0,
+    "errors": 1,
+    "error": "TimelineFactClarificationTests.cs(248,29): error xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function.",
+    "stdout": "f1-delivery-build-stdout.txt",
+    "stderr": "f1-delivery-build-stderr.txt"
+  },
+  "targeted": "not run: test project failed to compile; --no-build would execute stale binaries",
+  "focused": "not run: test project failed to compile",
+  "full": "not run: focused gate not green",
+  "corrections_used": "2 of 2 in the authorized cycle; prior fixture correction plus this implementation attempt",
+  "pre_post_sha256": {
+    "dotnet/tests/ProjectTimeline.Tests/TimelineFactClarificationTests.cs": ["a50750c2f416be6f55dd93b69dd27b60f48f244cb0904f3e2509f3544afb7d5b", "1f0addd9485fa1403e930d15fa6e9f128d141650307bbcf1dbee2639e22b9289"],
+    "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewAssembler.cs": ["c1dddb54d8cd53d1eee7037e5ef0d695757879e71822aa5a50e96734c81ecfb3", "753680146bc70e640a8c2a4aa71422b1e48b460a6bb6d890f1929577147a6d5f"],
+    "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewConflictAdjudicator.cs": ["c23bfa9da8ee0279c6b181911e290ee029242e6da021c42b91c59c54f2327333", "7da43136e84924ce0717d9ed3ce5fc77c62dd1c10228783438a227be4b7c96e7"],
+    "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedHistoricalSourceDelivery.cs": ["25e2e6308b901a54eb4c39bda2e42a6c24b035b1c69901dec303ee4946a3b0fb", "6caa6a83bd7a3866c0296499c41fc681213d3185becc091cfc0f20abdcc865b9"],
+    "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedReviewAdmission.cs": ["e8abd822b27a2c1f71d7dbf0e25969492d68fdd780af91abd13187df57834e7f", "bcf5ee50dc1477b5e5aa1b7e58f28160ba69490c3675bd0f1978a2521c4b122f"],
+    "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewEvidence.cs": ["7e773e140e01d7dc9e2dc7f01852ef5abe8ed7cad1119be643917fb9c3f95a27", "486e16363addfbddb05ee87266600add820974f697c93dd9f7b3f257734b84a4"],
+    "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tools/TimelineFactReviewTools.cs": ["022adf6eb5afe3d6b7b2fb6765d9d1d2f0ac65ad469b02fadeef8bf31c9b310f", "8885c4886af43a5498c4c76523165757550263aea917b3d515402a6ca43479e4"],
+    "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactClarificationAudit.cs": ["2872edeae6585f560a0848386873b11f67527419ca644e94edbc4b13c50f518e", "c5ab8708a1665d0864be0d09de9967914c45b5721caf3155c85fe74098abae08"],
+    "dotnet/docs/fact-reconciliation-evidence.md": ["a5874291356113c76754b12efe0e055c16483bf0aaad0927b09bff6b43fe8a26", "6c2d005e1510ba0c128f26d86849d6ca355fa90ba4c880bab2bfc6775678776c"],
+    "dotnet/docs/fact-clarification-api.md": ["6191df32cfc1d7552a91068c3b60340b8ac81ca1ee2fb7d48b8d3744de82b145", "76e3bc0198c97d4f7eac91ca39f149d08d5b8bc3a06d1d87bef4f582058e6ebf"]
+  },
+  "limitations": "Candidate is unverified and not buildable as a whole. Public green, original-ledger preservation, actual ordinary assembly/adjudication and guided authenticated delivery/rejection, multi-attempt behavior, and regression suites are unproved. No independent execution, differential, later-overflow, legacy pending-proposal preservation, migration, relational or UI proof. Documentation describes intended candidate, not observed proof."
+}

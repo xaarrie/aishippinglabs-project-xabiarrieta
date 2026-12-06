@@ -1,0 +1,434 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.21]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.83]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.87]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:02.98]       System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+[xUnit.net 00:00:02.98]       Stack Trace:
+[xUnit.net 00:00:02.98]            at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+[xUnit.net 00:00:02.98]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+[xUnit.net 00:00:02.98]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+[xUnit.net 00:00:02.98]            at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs(6,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options)
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(174,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:02.98]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:02.98]            at lambda_method1761(Closure, Object, HttpContext, Object)
+[xUnit.net 00:00:02.98]            at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+[xUnit.net 00:00:02.98]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs(37,0): at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext()
+[xUnit.net 00:00:02.98]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.98]            at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:02.98]            at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:02.98]            at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+[xUnit.net 00:00:02.98]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.98]            at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+[xUnit.net 00:00:02.98]            at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(528,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:02.98]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(529,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:02.98]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-binding", expectedRows: 0) [2 s]
+  Mensaje de error:
+   System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+  Seguimiento de la pila:
+     at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+   at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs:line 6
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 174
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at lambda_method1761(Closure, Object, HttpContext, Object)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs:line 37
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 528
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 529
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.15]       System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+[xUnit.net 00:00:03.15]       Stack Trace:
+[xUnit.net 00:00:03.15]            at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+[xUnit.net 00:00:03.15]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+[xUnit.net 00:00:03.15]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+[xUnit.net 00:00:03.15]            at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs(6,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options)
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(174,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:03.15]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:03.15]            at lambda_method1795(Closure, Object, HttpContext, Object)
+[xUnit.net 00:00:03.15]            at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+[xUnit.net 00:00:03.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs(37,0): at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext()
+[xUnit.net 00:00:03.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.15]            at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:03.15]            at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:03.15]            at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.15]            at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+[xUnit.net 00:00:03.15]            at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(528,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:03.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(529,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:03.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.32]       System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+[xUnit.net 00:00:03.32]       Stack Trace:
+[xUnit.net 00:00:03.32]            at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+[xUnit.net 00:00:03.32]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+[xUnit.net 00:00:03.32]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+[xUnit.net 00:00:03.32]            at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs(6,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options)
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(174,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:03.32]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:03.32]            at lambda_method1817(Closure, Object, HttpContext, Object)
+[xUnit.net 00:00:03.32]            at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+[xUnit.net 00:00:03.32]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs(37,0): at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext()
+[xUnit.net 00:00:03.32]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.32]            at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:03.32]            at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:03.32]            at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+[xUnit.net 00:00:03.32]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.32]            at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+[xUnit.net 00:00:03.32]            at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(528,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:03.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(529,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows)
+[xUnit.net 00:00:03.32]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-query", expectedRows: 3) [177 ms]
+  Mensaje de error:
+   System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+  Seguimiento de la pila:
+     at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+   at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs:line 6
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 174
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at lambda_method1795(Closure, Object, HttpContext, Object)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs:line 37
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 528
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 529
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "valid", expectedRows: 4) [163 ms]
+  Mensaje de error:
+   System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+  Seguimiento de la pila:
+     at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+   at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs:line 6
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 174
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at lambda_method1817(Closure, Object, HttpContext, Object)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs:line 37
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 528
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(String scenario, Int32 expectedRows) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 529
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "source") [864 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "fact") [228 ms]
+[xUnit.net 00:00:05.04]       System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+[xUnit.net 00:00:05.04]       Stack Trace:
+[xUnit.net 00:00:05.05]            at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+[xUnit.net 00:00:05.05]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+[xUnit.net 00:00:05.05]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+[xUnit.net 00:00:05.05]            at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs(6,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(174,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:05.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:05.05]            at lambda_method1956(Closure, Object, HttpContext, Object)
+[xUnit.net 00:00:05.05]            at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+[xUnit.net 00:00:05.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs(37,0): at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext()
+[xUnit.net 00:00:05.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.05]            at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:05.05]            at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:05.05]            at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+[xUnit.net 00:00:05.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.05]            at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+[xUnit.net 00:00:05.05]            at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(588,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(608,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(609,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct)
+[xUnit.net 00:00:05.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.57]       System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+[xUnit.net 00:00:05.57]       Stack Trace:
+[xUnit.net 00:00:05.57]            at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+[xUnit.net 00:00:05.57]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+[xUnit.net 00:00:05.57]            at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+[xUnit.net 00:00:05.57]            at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs(6,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options)
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(174,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:05.57]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:05.57]            at lambda_method1978(Closure, Object, HttpContext, Object)
+[xUnit.net 00:00:05.57]            at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+[xUnit.net 00:00:05.57]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs(37,0): at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext()
+[xUnit.net 00:00:05.57]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.57]            at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:05.57]            at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+[xUnit.net 00:00:05.57]            at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+[xUnit.net 00:00:05.57]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.57]            at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+[xUnit.net 00:00:05.57]            at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(588,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct)
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(608,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct)
+[xUnit.net 00:00:05.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(609,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct)
+[xUnit.net 00:00:05.57]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.58]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: True, distinct: 20) [623 ms]
+  Mensaje de error:
+   System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+  Seguimiento de la pila:
+     at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+   at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs:line 6
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 174
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at lambda_method1956(Closure, Object, HttpContext, Object)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs:line 37
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 588
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 608
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 609
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: False, distinct: 40) [519 ms]
+  Mensaje de error:
+   System.InvalidOperationException : A call was made to 'AddInterceptors', but Entity Framework is not building its own internal service provider. Either allow Entity Framework to build the service provider by removing the call to 'UseInternalServiceProvider', or build the 'ISingletonInterceptor' services to use into the service provider before passing it to 'UseInternalServiceProvider'.
+  Seguimiento de la pila:
+     at Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension.Validate(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.ValidateOptions(IDbContextOptions options)
+   at Microsoft.EntityFrameworkCore.Internal.ServiceProviderCache.GetOrAdd(IDbContextOptions options, Boolean providerRequired)
+   at Microsoft.EntityFrameworkCore.DbContext..ctor(DbContextOptions options)
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext..ctor(DbContextOptions`1 options) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs:line 6
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__1(IServiceProvider _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.ApiHost.<>c__DisplayClass5_0.<.ctor>b__3(IServiceProvider sp) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 174
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at lambda_method1978(Closure, Object, HttpContext, Object)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at ProjectTimeline.UI.WebApi.TimelineFactEndpoints.<>c.<<UseTimelineFactBodyBounds>b__0_0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactEndpoints.cs:line 37
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 588
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 608
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(Boolean overlapping, Int32 distinct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 609
+--- End of stack trace from previous location ---
+
+Pruebas totales: 7
+     Correcto: 2
+     Incorrecto: 5
+ Tiempo total: 6,2594 Segundos

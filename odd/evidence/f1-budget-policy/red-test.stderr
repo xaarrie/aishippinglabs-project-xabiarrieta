@@ -1,0 +1,5 @@
+[xUnit.net 00:00:02.88]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 4) [FAIL]
+[xUnit.net 00:00:02.92]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 2) [FAIL]
+[xUnit.net 00:00:03.06]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal [FAIL]
+[xUnit.net 00:00:05.05]     ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect [FAIL]
+No se pudo ejecutar la serie de pruebas.

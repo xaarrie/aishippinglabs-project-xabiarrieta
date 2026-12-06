@@ -1,0 +1,3 @@
+[xUnit.net 00:00:05.37]     ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "mixed") [FAIL]
+[xUnit.net 00:00:11.41]     ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "second-component") [FAIL]
+No se pudo ejecutar la serie de pruebas.

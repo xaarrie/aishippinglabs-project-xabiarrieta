@@ -1,0 +1,190 @@
+{
+  "status": "offline-metadata-bound",
+  "snapshot": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\odd\\verification\\code-only-QCLFJh",
+  "baselineCommit": "a85f3458aeb56dc9d02156316696999a57104d7c",
+  "candidateCommit": "4977f9173352af2fcbe9980a61f868019457f004",
+  "originalHead": "2dc9008f34e03b65a56338f7df02fe131d370255",
+  "originalIndexHash": "c702032cb0562743e36ae80aa71f1b1de948b0b345ca0cf249180111f4f4786f",
+  "metadataFiles": 42,
+  "metadataBytes": 1417933,
+  "totalPayloadBytes": 6608159,
+  "packageRoots": [
+    "C:\\Users\\biarunxa\\.nuget\\packages\\"
+  ],
+  "installedPackageCount": 115,
+  "packageCacheCopied": false,
+  "packagesReadOnly": true,
+  "restoreRun": false,
+  "probesRun": 0,
+  "scratchAvailableBytes": 426204876800,
+  "inputs": [
+    {
+      "path": "dotnet/src/DocumentConversion/obj/project.assets.json",
+      "sha256": "0f084980050d3a6f9c39b528fb483b93b7f9ab27789d06d4ae830e13a1cb7d2f"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/obj/DocumentConversion.csproj.nuget.g.props",
+      "sha256": "f1f144648c688689ea306ab36011f8e818ddaaab0de98d15a7d4299b094390ee"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/obj/DocumentConversion.csproj.nuget.g.targets",
+      "sha256": "971cc9b535384849b5c661d776cd7a80833a416265e32e8968e06c367368b8b5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/obj/project.assets.json",
+      "sha256": "deb0f1592c2ce83d1df64645529f68f2abf540905adcecb769b8fbf6de04fcfe"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/obj/ProjectTimeline.BusinessLogic.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/obj/ProjectTimeline.BusinessLogic.csproj.nuget.g.targets",
+      "sha256": "f3635e8d9e6a36cb5d026e9e3ac9db1d99fb1be81dfaa6f08595561cad788743"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/obj/project.assets.json",
+      "sha256": "6474d1e0631274e873629d344d0004428442e741ed458059ed791bb79317a853"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/obj/ProjectTimeline.DataAccessLogic.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/obj/ProjectTimeline.DataAccessLogic.csproj.nuget.g.targets",
+      "sha256": "187ee80e10e548ca93529d722f91dc35249fc081583aba1e37e56f2c97856599"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/obj/project.assets.json",
+      "sha256": "e3a1ca62200146ef8c44b523bce9a1847c9fafdbc4ebe262956b59866b1da270"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/obj/ProjectTimeline.Database.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/obj/ProjectTimeline.Database.csproj.nuget.g.targets",
+      "sha256": "3e9626a135d5108e3aa257466585c3d997451e661cf26d0fc6b06d88bc33c3d8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/obj/project.assets.json",
+      "sha256": "adc2fa1f4541f06e8cc0073c1a5e78d2bb82350d11696d09e5b71fbe5c3b86ec"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/obj/ProjectTimeline.Evaluation.csproj.nuget.g.props",
+      "sha256": "f1f144648c688689ea306ab36011f8e818ddaaab0de98d15a7d4299b094390ee"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/obj/ProjectTimeline.Evaluation.csproj.nuget.g.targets",
+      "sha256": "971cc9b535384849b5c661d776cd7a80833a416265e32e8968e06c367368b8b5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationAgents/obj/project.assets.json",
+      "sha256": "a6ee7ec1f17df5e1d1a22ca3e25f1c80387518941eef1c168fc4c83502bff12e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationAgents/obj/ProjectTimeline.EvaluationAgents.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationAgents/obj/ProjectTimeline.EvaluationAgents.csproj.nuget.g.targets",
+      "sha256": "c7f03f169ee84f25180affc0e1863a49e29350deb103b8cbf7983ee6daa4a976"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/obj/project.assets.json",
+      "sha256": "c76592f19364a4ff0817714efe6500bd597b7cb553a9b0abf91591f4c6128c77"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/obj/ProjectTimeline.EvaluationLabeler.csproj.nuget.g.props",
+      "sha256": "f1f144648c688689ea306ab36011f8e818ddaaab0de98d15a7d4299b094390ee"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/obj/ProjectTimeline.EvaluationLabeler.csproj.nuget.g.targets",
+      "sha256": "971cc9b535384849b5c661d776cd7a80833a416265e32e8968e06c367368b8b5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/obj/project.assets.json",
+      "sha256": "f8b7aad2185d6223041c80c4fbf4694b6503fad0e30be8cddc1b1ef60189703b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/obj/ProjectTimeline.EvaluationWeb.csproj.nuget.g.props",
+      "sha256": "f1f144648c688689ea306ab36011f8e818ddaaab0de98d15a7d4299b094390ee"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/obj/ProjectTimeline.EvaluationWeb.csproj.nuget.g.targets",
+      "sha256": "971cc9b535384849b5c661d776cd7a80833a416265e32e8968e06c367368b8b5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/obj/project.assets.json",
+      "sha256": "23c7e8db6014fe787a967e7b56bfaa1e2ffe48f81a17a52d2a3a0407da581f42"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/obj/ProjectTimeline.FactsEvaluator.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/obj/ProjectTimeline.FactsEvaluator.csproj.nuget.g.targets",
+      "sha256": "c7f03f169ee84f25180affc0e1863a49e29350deb103b8cbf7983ee6daa4a976"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/obj/project.assets.json",
+      "sha256": "3511e58db8cf66879c64dfeb124c9b0684cb98a33b82a31deaf8d692941e883b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/obj/ProjectTimeline.FactsInitializer.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/obj/ProjectTimeline.FactsInitializer.csproj.nuget.g.targets",
+      "sha256": "c7f03f169ee84f25180affc0e1863a49e29350deb103b8cbf7983ee6daa4a976"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/obj/project.assets.json",
+      "sha256": "cfb45ee1679192c94d5f2919dd8ebed857f68861d0df26d6c096204fe6f266bb"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/obj/ProjectTimeline.SearchFactsEvaluator.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/obj/ProjectTimeline.SearchFactsEvaluator.csproj.nuget.g.targets",
+      "sha256": "c7f03f169ee84f25180affc0e1863a49e29350deb103b8cbf7983ee6daa4a976"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/obj/project.assets.json",
+      "sha256": "3737309e03f061f86c5b324968f202e8e0e038bef077516592abfded51b4a407"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/obj/ProjectTimeline.SearchFactsJudge.csproj.nuget.g.props",
+      "sha256": "8da9505324e1f407d152f297a0cf9e6ce69822562f74013aece805571ced53c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/obj/ProjectTimeline.SearchFactsJudge.csproj.nuget.g.targets",
+      "sha256": "c7f03f169ee84f25180affc0e1863a49e29350deb103b8cbf7983ee6daa4a976"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/obj/project.assets.json",
+      "sha256": "b7412c6c0ee3b57b3bc66715a94670185e7d6cbd3010677faf590a545239ef45"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/obj/ProjectTimeline.UI.WebApi.csproj.nuget.g.props",
+      "sha256": "6c4b46c3e51dd8c44889c9d6b667f9382c1b36d7c94648db40762e0e7fe4701d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/obj/ProjectTimeline.UI.WebApi.csproj.nuget.g.targets",
+      "sha256": "7f4cc933376adff14d34c5d538ccabd5f88acbbb0cedb4f7aa457a694291d267"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/obj/project.assets.json",
+      "sha256": "a5e4bfc67ff423759638749b1ccf0b25cefd8acb0ef0dbb729dbfdbe511d7824"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/obj/ProjectTimeline.Tests.csproj.nuget.g.props",
+      "sha256": "941f85eb0a971454c39a4a0c4a9cb739b848cab02cdd133fdcc2afa0c6b01ffa"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/obj/ProjectTimeline.Tests.csproj.nuget.g.targets",
+      "sha256": "6b7b8b829b42903932ef0cd152cff712ddfd3bd679d77a624b13202cda88e60e"
+    }
+  ]
+}

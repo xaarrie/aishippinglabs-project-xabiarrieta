@@ -1,0 +1,28 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset before every build/test command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "f1-red-build-stdout.txt",
+      "stderr": "f1-red-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Clarified_generated_historical_context_delivers_full_authenticated_explanation' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "total": 1,
+      "stdout": "f1-red-targeted-stdout.txt",
+      "stderr": "f1-red-targeted-stderr.txt",
+      "failure": "TimelineFactConflictException: Reconciliation source, scope or fact changed. Fixture NewSourceAsync failed at TimelineFactSearchTests.cs:244; historical fetch and evidence assertions were not reached."
+    }
+  ],
+  "meaningfulRed": false,
+  "correctionsConsumedThisContinuation": 1,
+  "remainingCorrections": 0,
+  "note": "The unexpected fixture failure consumed the single remaining correction. No production implementation, focused suite, or full suite run; independent F1 remains unverified."
+}

@@ -1,0 +1,3 @@
+[xUnit.net 00:00:02.62]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Minimal_seeded_mixed_review_preserves_adjudication_and_later_failure(laterFailure: True) [FAIL]
+[xUnit.net 00:00:02.66]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Minimal_seeded_mixed_review_preserves_adjudication_and_later_failure(laterFailure: False) [FAIL]
+No se pudo ejecutar la serie de pruebas.

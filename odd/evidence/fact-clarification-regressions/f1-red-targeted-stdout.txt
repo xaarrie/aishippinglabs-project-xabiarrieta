@@ -1,0 +1,35 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.17]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.87]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.91]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:03.57]       ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Reconciliation source, scope or fact changed.
+[xUnit.net 00:00:03.57]       Stack Trace:
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\TimelineFactReconciliation.cs(98,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.LoadReconciliationAsync(Guid factId, Guid actorId, Boolean administrator, Guid version, Int64 revision, String fingerprint, ReconciliationVerdict verdict, CancellationToken ct)
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\TimelineFactReconciliation.cs(158,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.ValidateFactReconciliationAsync(CancellationToken ct)
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\TimelineFactGuards.cs(280,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.ValidateFactsAsync(CancellationToken ct)
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs(46,0): at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken ct)
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactSearchTests.cs(244,0): at ProjectTimeline.Tests.TimelineFactReviewFixture.NewSourceAsync()
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(186,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(199,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.57]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(200,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:03.57]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.59]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [2 s]
+  Mensaje de error:
+   ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Reconciliation source, scope or fact changed.
+  Seguimiento de la pila:
+     at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.LoadReconciliationAsync(Guid factId, Guid actorId, Boolean administrator, Guid version, Int64 revision, String fingerprint, ReconciliationVerdict verdict, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\TimelineFactReconciliation.cs:line 98
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.ValidateFactReconciliationAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\TimelineFactReconciliation.cs:line 158
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.ValidateFactsAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\TimelineFactGuards.cs:line 280
+   at ProjectTimeline.DataAccessLogic.ProjectTimelineDbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimelineDbContext.cs:line 46
+   at ProjectTimeline.Tests.TimelineFactReviewFixture.NewSourceAsync() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactSearchTests.cs:line 244
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 186
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 199
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 200
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 4,2795 Segundos

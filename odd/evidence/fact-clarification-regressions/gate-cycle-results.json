@@ -1,0 +1,65 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset for all build/test commands",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "gate-trace-build-stdout.txt",
+      "stderr": "gate-trace-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "gate-trace-targeted-stdout.txt",
+      "stderr": "gate-trace-targeted-stderr.txt"
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "gate-fix-build-stdout.txt",
+      "stderr": "gate-fix-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "gate-fix-targeted-stdout.txt",
+      "stderr": "gate-fix-targeted-stderr.txt"
+    }
+  ],
+  "priorGate": {
+    "requestIndex": 1,
+    "requestCost": 102084,
+    "context": 128000,
+    "outputReserve": 4096,
+    "safetyReserve": 2048,
+    "continuationReserve": 12288,
+    "replyAllowance": 1247,
+    "producedCompactBytes": 1284,
+    "observedRejection": "reply-byte-limit after successful base expansion and compact projection",
+    "trace": "post-fresh/1994/5217/1/returned,reply-byte-limit/1284/1247/1/TimelineFactProviderException:MoveNext"
+  },
+  "firstDecisionAfterCorrection": {
+    "requestCosts": [78786, 102606, 119832],
+    "compactRequestAllowance": 1160,
+    "rawResponseBytes": 3404,
+    "actualCompactWireBytes": 1090,
+    "baseWireBytes": 1994,
+    "firstQuestionAndRetainedReconstruction": "passed before second decision",
+    "laterFailure": "second decision throws TimelineFactProviderException before its assertions; exact cause not established"
+  },
+  "publicServiceTest": "Passed on both runs; six authentic historical hits, input-budget lower bound above available policy units, controlled Unavailable, no provider HTTP, unchanged captured durable state.",
+  "correctionsConsumed": 2,
+  "note": "Focused, projection and full suites not executed because targeted still fails. Explicit new bounded continuation required; no completion claim."
+}

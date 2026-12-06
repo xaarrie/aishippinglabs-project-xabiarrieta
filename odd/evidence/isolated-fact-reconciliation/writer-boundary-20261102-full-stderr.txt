@@ -1,0 +1,5 @@
+[xUnit.net 00:00:22.45]     ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_reserves_revision_before_accepted_history_check(path: "job") [FAIL]
+[xUnit.net 00:00:26.81]     ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [FAIL]
+[xUnit.net 00:00:28.15]     ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: True, distinct: 20) [FAIL]
+[xUnit.net 00:00:28.93]     ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: False, distinct: 40) [FAIL]
+No se pudo ejecutar la serie de pruebas.

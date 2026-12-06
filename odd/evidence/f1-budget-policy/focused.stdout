@@ -1,0 +1,1169 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.87]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.96]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "malformedTail") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "entityOnly", count: 2) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 4) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "malformed") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 2) [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "sharedPassage", count: 1) [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "scalar") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "overlappingTarget", count: 1) [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "null") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "malformed-feedback") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Affinities_use_literal_passages_claims_and_historical_targets_not_entity_or_whole_source(kind: "relatedClaim", count: 1) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "empty") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "changed") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "oversized") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal [123 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "permission") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Cached_context_does_not_hide_historical_mutation_or_revocation(change: "foreign") [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Skipped") [182 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-json", multipleEntries: False) [163 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-list", multipleEntries: False) [50 ms]
+[xUnit.net 00:00:02.97]       Assert.True() Failure
+[xUnit.net 00:00:02.97]       Expected: True
+[xUnit.net 00:00:02.97]       Actual:   False
+[xUnit.net 00:00:02.97]       Stack Trace:
+[xUnit.net 00:00:02.97]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(152,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:02.97]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(156,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:02.97]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Literal_catalogue_preserves_cross_boundary_quotes_surrogates_and_explicit_full_expansion [171 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "backend") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-list", multipleEntries: True) [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "reply") [29 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "revision") [346 ms]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 152
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 156
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "error") [218 ms]
+[xUnit.net 00:00:03.01]       Assert.True() Failure
+[xUnit.net 00:00:03.01]       Expected: True
+[xUnit.net 00:00:03.01]       Actual:   False
+[xUnit.net 00:00:03.01]       Stack Trace:
+[xUnit.net 00:00:03.01]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(152,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.01]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(156,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.01]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.06]       Assert.True() Failure
+[xUnit.net 00:00:03.06]       Expected: True
+[xUnit.net 00:00:03.06]       Actual:   False
+[xUnit.net 00:00:03.06]       Stack Trace:
+[xUnit.net 00:00:03.06]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(152,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.06]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(156,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.06]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.11]       Assert.True() Failure
+[xUnit.net 00:00:03.11]       Expected: True
+[xUnit.net 00:00:03.11]       Actual:   False
+[xUnit.net 00:00:03.11]       Stack Trace:
+[xUnit.net 00:00:03.11]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(152,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.11]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(156,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.11]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "query") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-array", multipleEntries: True) [70 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "source") [48 ms]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 152
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 156
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "permission") [54 ms]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 152
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 156
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "direct", multipleEntries: True) [78 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "stickyRead") [50 ms]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 152
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 156
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-json", multipleEntries: True) [64 ms]
+[xUnit.net 00:00:03.16]       Assert.True() Failure
+[xUnit.net 00:00:03.16]       Expected: True
+[xUnit.net 00:00:03.16]       Actual:   False
+[xUnit.net 00:00:03.16]       Stack Trace:
+[xUnit.net 00:00:03.16]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(152,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.16]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(156,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure)
+[xUnit.net 00:00:03.16]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "budget") [169 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "noncurrent") [174 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "generation") [44 ms]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 152
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(String failure) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 156
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-array", multipleEntries: False) [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "json") [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Oversized_atomic_candidate_fails_before_injected_agent_behavior [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "direct", multipleEntries: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "ids") [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Oversized_legacy_source_fails_explicitly_before_agent_not_as_no_changes [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "document") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Technical_failure_is_terminal_across_existing_and_new_conversation_views(kind: "catalogue") [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "unknown") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Superseded") [166 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Expected_partial_or_unavailable_context_does_not_poison_the_operation(unavailable: True) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "factId") [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Expected_partial_or_unavailable_context_does_not_poison_the_operation(unavailable: False) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "malformed") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: 0, count: 17) [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "foreign") [54 ms]
+[xUnit.net 00:00:03.51]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.51]       Expected: 106944
+[xUnit.net 00:00:03.51]       Actual:   108756
+[xUnit.net 00:00:03.51]       Stack Trace:
+[xUnit.net 00:00:03.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(324,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:03.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:03.51]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: -2, count: 1) [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: 1000000, count: 1) [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "unemitted") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Invalid_expansion_ranges_fail_without_delivering_context(start: 0, count: 0) [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "revision") [166 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: False) [280 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 106944
+Actual:   108756
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 324
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 327
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.61]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.61]       Expected: 106950
+[xUnit.net 00:00:03.61]       Actual:   108762
+[xUnit.net 00:00:03.61]       Stack Trace:
+[xUnit.net 00:00:03.61]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(324,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:03.61]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:03.61]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "missing") [49 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "uncited-fact") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_batch_groups_all_same_entry_anchors_and_counts_only_actual_output(binding: "server") [95 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 1, historicalAnswer: True) [105 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 106950
+Actual:   108762
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 324
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 327
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "foreign") [247 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "duplicate-identity") [169 ms]
+[xUnit.net 00:00:03.68]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:03.68]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:03.68]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.68]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:03.68]       Stack Trace:
+[xUnit.net 00:00:03.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(311,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:03.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(327,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:03.68]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.68]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:03.69]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(68,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:03.69]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(45,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.69]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_batch_groups_all_same_entry_anchors_and_counts_only_actual_output(binding: "sdk-json") [76 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: True) [68 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 311
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 327
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 68
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 45
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Unsupported_original_quote_is_not_repaired_by_canonical_candidate [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "source") [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "access") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "refusal") [220 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Outgoing_question_catalogue_round_trips_submissions_without_repeating_answer_bodies [132 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "uncited-source") [324 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "server-source") [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "locked") [235 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Several_small_components_pack_together_despite_identical_entity_keys [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "unknown") [93 ms]
+[xUnit.net 00:00:04.02]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.02]       Stack Trace:
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(45,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(53,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass16_0.<<SearchSeedAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:04.02]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(50,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(89,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PrepareAsync(Int32 id, IReadOnlyList`1 candidates, CancellationToken ct)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(71,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(45,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(70,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized()
+[xUnit.net 00:00:04.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(79,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized()
+[xUnit.net 00:00:04.02]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.04]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:04.04]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.04]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.04]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.04]       Stack Trace:
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(222,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts()
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(225,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts()
+[xUnit.net 00:00:04.04]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.04]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(80,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes)
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(36,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.BoundReply[T](T value)
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(204,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.PublicFacts(IReadOnlyList`1 facts)
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(253,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass41_0.<<fetch_facts>b__0>d.MoveNext()
+[xUnit.net 00:00:04.04]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(358,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read)
+[xUnit.net 00:00:04.04]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:04.08]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.08]       Stack Trace:
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(45,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(53,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass16_0.<<SearchSeedAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:04.08]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(50,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(89,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PrepareAsync(Int32 id, IReadOnlyList`1 candidates, CancellationToken ct)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(71,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(45,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(53,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once()
+[xUnit.net 00:00:04.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(60,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once()
+[xUnit.net 00:00:04.08]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized [91 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 45
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass16_0.<<SearchSeedAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 53
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 50
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PrepareAsync(Int32 id, IReadOnlyList`1 candidates, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 89
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 71
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 45
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 70
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Native_conflict_assembly_keeps_original_proof_when_selected_quote_is_canonicalized() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 79
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "revision") [61 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts [562 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 222
+   at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_fact_and_batched_search_replies_fail_instead_of_reducing_hit_counts() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 225
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 80
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.BoundReply[T](T value) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 36
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.PublicFacts(IReadOnlyList`1 facts) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 204
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass41_0.<<fetch_facts>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 253
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 358
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Completed") [174 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once [45 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountSearches(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 45
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.<>c__DisplayClass16_0.<<SearchSeedAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 53
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.SearchSeedAsync(String terms, Int32 limit, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 50
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PrepareAsync(Int32 id, IReadOnlyList`1 candidates, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 89
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewBatchPlanner.PlanAsync(CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs:line 71
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 45
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 53
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Long_current_source_is_literal_bounded_and_every_durable_candidate_runs_once() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 60
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Historical_answer_passages_keep_attribution_and_questions_are_not_proof [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "server-fact") [81 ms]
+[xUnit.net 00:00:04.15]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:04.15]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.15]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.15]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.15]       Stack Trace:
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(125,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit)
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(126,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit)
+[xUnit.net 00:00:04.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.15]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(126,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact)
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(267,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass42_0.<<fetch_fact_contexts>b__0>d.MoveNext()
+[xUnit.net 00:00:04.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(358,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read)
+[xUnit.net 00:00:04.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:04.17]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:04.17]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.17]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.17]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.17]       Stack Trace:
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(125,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit)
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(126,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit)
+[xUnit.net 00:00:04.17]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.17]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(189,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ReserveCatalogue[T](T value)
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(131,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact)
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(267,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass42_0.<<fetch_fact_contexts>b__0>d.MoveNext()
+[xUnit.net 00:00:04.17]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(358,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read)
+[xUnit.net 00:00:04.17]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Current_source_expansion_is_literal_surrogate_safe_bounded_and_conversation_local [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_emitted_hit_or_source_rejects_whole_clarification(change: "source") [277 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(limit: "source") [27 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 125
+   at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 126
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 126
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass42_0.<<fetch_fact_contexts>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 267
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 358
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "fact") [61 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(limit: "catalogue") [24 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 125
+   at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(String limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 126
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ReserveCatalogue[T](T value) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 189
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 131
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass42_0.<<fetch_fact_contexts>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 267
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 358
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "permission") [328 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Multiple_facts_from_one_document_receive_only_one_full_body_in_the_reply [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Explicit_small_document_expansion_respects_count_and_never_repeats_a_delivered_body [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Global_budget_returns_explicit_omissions_without_old_context_text_caps(binding: "server") [86 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "restore") [219 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Global_budget_returns_explicit_omissions_without_old_context_text_caps(binding: "sdk-json") [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_emitted_hit_or_source_rejects_whole_clarification(change: "target") [237 ms]
+[xUnit.net 00:00:04.42]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:04.42]       Expected: typeof(System.InvalidOperationException)
+[xUnit.net 00:00:04.42]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.42]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.42]       Stack Trace:
+[xUnit.net 00:00:04.42]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(66,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Conversations_share_catalogue_and_budget_but_never_delivery_flags()
+[xUnit.net 00:00:04.42]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(66,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Conversations_share_catalogue_and_budget_but_never_delivery_flags()
+[xUnit.net 00:00:04.42]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.42]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:04.42]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(75,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.RequireBudget(Int32 count)
+[xUnit.net 00:00:04.42]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(77,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountRead()
+[xUnit.net 00:00:04.42]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(357,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read)
+[xUnit.net 00:00:04.42]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+[xUnit.net 00:00:04.46]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:04.46]       Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+[xUnit.net 00:00:04.46]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:04.46]       ---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.46]       Stack Trace:
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(140,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_reply_does_not_mark_any_undelivered_body_as_delivered()
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs(142,0): at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_reply_does_not_mark_any_undelivered_body_as_delivered()
+[xUnit.net 00:00:04.46]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.46]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(80,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes)
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(36,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.BoundReply[T](T value)
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(311,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass42_0.<<fetch_fact_contexts>b__0>d.MoveNext()
+[xUnit.net 00:00:04.46]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(358,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read)
+[xUnit.net 00:00:04.46]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(91,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action)
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "oversized") [54 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Conversations_share_catalogue_and_budget_but_never_delivery_flags [172 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.InvalidOperationException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Conversations_share_catalogue_and_budget_but_never_delivery_flags() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 66
+   at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Conversations_share_catalogue_and_budget_but_never_delivery_flags() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 66
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.RequireBudget(Int32 count) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 75
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CountRead() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 77
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 357
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "no-feedback") [150 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "unknown") [54 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "source") [264 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_reply_does_not_mark_any_undelivered_body_as_delivered [39 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+---- ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_reply_does_not_mark_any_undelivered_body_as_delivered() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 140
+   at ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_reply_does_not_mark_any_undelivered_body_as_delivered() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewEvidenceTests.cs:line 142
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 80
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.BoundReply[T](T value) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 36
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass42_0.<<fetch_fact_contexts>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 311
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 358
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 91
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "missing") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "unknown") [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "unknown-retained") [167 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "oversized") [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "unknown") [49 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "provenance") [256 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "oversized") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "duplicate-index") [176 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "missing") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "missing") [92 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-binding", expectedRows: 0) [531 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "missing") [56 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "permission") [223 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "result") [162 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "oversized") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "unknown") [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.One_shot_rejects_a_second_search_even_after_an_empty_first_batch [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-input") [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_aggregate_exact_boundary_includes_envelope_escaping_and_only_returned_text(delta: -1) [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_aggregate_exact_boundary_includes_envelope_escaping_and_only_returned_text(delta: 0) [64 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "uncited-fact") [286 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Aggregate_fact_cap_keeps_only_emitted_IDs_and_allows_required_fetch [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Retry") [151 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Server_fetch_uses_complete_committed_emission_order_and_all_anchors_not_sorted_final_ledger [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Groups_cache_normalization_within_batch_and_exact_aggregate_output [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "all-supported") [145 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "uncited-source") [217 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Single_batch_accepts_more_than_twenty_expressions_with_honest_unlimited_metadata [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Pending") [152 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-query", expectedRows: 3) [679 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Aggregate_fetch_accepts_all_four_emitted_entryIds_once [124 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Server_fetch_can_omit_all_contexts_but_still_finally_validates_every_emitted_source [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Per_expression_validation_cannot_be_skipped_by_earlier_resource_clipping [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Single_pass_exposes_only_two_tools_and_entryIds_source_schema [6 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: True, change: "provenance") [253 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-reason") [149 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Output_clipping_never_commits_hidden_facts_and_reserves_fetch_omissions [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "technical-failure") [130 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Concurrent_change_rejects_without_extra_persistence(clarify: False, change: "source") [201 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "source") [139 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "duplicate") [207 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-workkey") [162 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "valid", expectedRows: 4) [592 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "foreign-generation") [143 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "no-search") [197 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "foreign-effective") [137 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "duplicate") [238 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "next-attempt") [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-edit") [487 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "proposal") [159 ms]
+[xUnit.net 00:00:06.80]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:06.80]                    ↓ (pos 2)
+[xUnit.net 00:00:06.80]       Expected: "{"error":"Fact provider unavailable. Retr"···
+[xUnit.net 00:00:06.80]       Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+[xUnit.net 00:00:06.80]                    ↑ (pos 2)
+[xUnit.net 00:00:06.80]       Stack Trace:
+[xUnit.net 00:00:06.80]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(27,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:06.80]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:06.80]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:06.80]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "fifth") [246 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+             ↓ (pos 2)
+Expected: "{"error":"Fact provider unavailable. Retr"···
+Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+             ↑ (pos 2)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 27
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-edit") [207 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "support") [138 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "binding") [175 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Running") [142 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-forge") [190 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "lease") [135 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "foreign") [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-forge") [198 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "unknown-excluded") [137 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "empty") [200 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "oversized") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-delete") [186 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "authority") [131 ms]
+[xUnit.net 00:00:07.78]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:07.78]                    ↓ (pos 2)
+[xUnit.net 00:00:07.78]       Expected: "{"error":"Fact provider unavailable. Retr"···
+[xUnit.net 00:00:07.78]       Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+[xUnit.net 00:00:07.78]                    ↑ (pos 2)
+[xUnit.net 00:00:07.78]       Stack Trace:
+[xUnit.net 00:00:07.78]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(27,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:07.78]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:07.78]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:07.78]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "foreign") [212 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "cause-forge") [208 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "candidates") [117 ms]
+  Con error ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: False, attack: "invalid-fifth") [184 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+             ↓ (pos 2)
+Expected: "{"error":"Fact provider unavailable. Retr"···
+Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+             ↑ (pos 2)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 27
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "oversized") [123 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-delete") [203 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "malformed") [118 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "no-search") [217 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "invalid-guid") [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote [290 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "authority") [105 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "binding") [196 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "empty") [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [218 ms]
+[xUnit.net 00:00:08.45]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:08.45]                    ↓ (pos 2)
+[xUnit.net 00:00:08.45]       Expected: "{"error":"Fact provider unavailable. Retr"···
+[xUnit.net 00:00:08.45]       Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+[xUnit.net 00:00:08.45]                    ↑ (pos 2)
+[xUnit.net 00:00:08.45]       Stack Trace:
+[xUnit.net 00:00:08.45]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(27,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:08.45]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:08.45]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:08.45]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:08.68]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:08.68]                    ↓ (pos 2)
+[xUnit.net 00:00:08.68]       Expected: "{"error":"Fact provider unavailable. Retr"···
+[xUnit.net 00:00:08.68]       Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+[xUnit.net 00:00:08.68]                    ↑ (pos 2)
+[xUnit.net 00:00:08.68]       Stack Trace:
+[xUnit.net 00:00:08.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(27,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:08.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:08.68]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs(30,0): at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack)
+[xUnit.net 00:00:08.68]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "missing") [123 ms]
+  Con error ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "invalid-fifth") [247 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+             ↓ (pos 2)
+Expected: "{"error":"Fact provider unavailable. Retr"···
+Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+             ↑ (pos 2)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 27
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "null") [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "candidates") [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: True) [260 ms]
+  Con error ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "fifth") [233 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+             ↓ (pos 2)
+Expected: "{"error":"Fact provider unavailable. Retr"···
+Actual:   "{"code":"BudgetExceeded","error":"Fact ev"···
+             ↑ (pos 2)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 27
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+   at ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(Boolean clarify, String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\IndependentIsolatedFactProbes.Rejections.cs:line 30
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "empty-guid") [117 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "quote") [197 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: False) [256 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(explanation: "  ", expected: BadRequest, additionalCalls: 0) [188 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Claim") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Status") [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(explanation: "The roles refer to different years.", expected: BadGateway, additionalCalls: 1) [146 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "identity") [204 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "InvalidationClarificationRevisionId") [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "Valid") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "entry", property: "Status") [65 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Rejected_public_operation_has_exact_error_and_identical_durable_hash(clarify: True, attack: "oversized") [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_exact_body_boundary_is_allowed(chunked: False) [246 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Regenerated_candidate_drives_real_scoped_search_before_conflict_is_saved [170 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Unauthenticated_operation_never_calls_provider_or_mutates(clarify: True) [185 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_exact_body_boundary_is_allowed(chunked: True) [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Invalid_native_tool_binding_never_authorizes_a_write [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "inactive", expected: Forbidden) [141 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Unauthenticated_operation_never_calls_provider_or_mutates(clarify: False) [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "outsider", expected: Forbidden) [124 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "anonymous", expected: Unauthorized) [133 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Fresh_operations_preserve_identity_audit_and_accepted_effects [375 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "author-inactive") [187 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect [563 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "actor-permission") [159 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Four_search_attempts_include_invalid_query_and_fifth_has_no_tool_result_or_write [179 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "author-permission") [153 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 0, through: 2, size: 101) [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Later_entry_fact_is_not_returned_or_selectable_by_earlier_scope [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 0, through: 2, size: 0) [124 ms]
+[xUnit.net 00:00:10.82]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:10.82]       Stack Trace:
+[xUnit.net 00:00:10.82]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:10.82]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(80,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes)
+[xUnit.net 00:00:10.83]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(98,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed()
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(202,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed()
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(62,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:10.83]            at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(322,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(369,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(369,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:10.83]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(370,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:10.83]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Searches_use_entry_anchor_and_bounded_returned_evidence(clarify: False) [658 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: -1, through: 2, size: 50) [107 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [335 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 80
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 98
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 202
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 62
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 322
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 369
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 369
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 370
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 3, through: 2, size: 50) [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Provider_factory_and_execution_errors_return_safe_502_without_secret_traces(factory: True) [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "source") [220 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Provider_factory_and_execution_errors_return_safe_502_without_secret_traces(factory: False) [131 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: True, body: "{\"state\":\"Accepted\",\"relatedIds\":[]}") [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "fact") [220 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: False, body: "{}") [130 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: True, body: " ") [118 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Searches_use_entry_anchor_and_bounded_returned_evidence(clarify: True) [789 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Http_host_disposal_preserves_externally_owned_database [60 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_all_unsupported_returns_existing_explicit_empty_state [143 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Native_draft_acceptance_requires_search_and_preserves_other_facts(empty: True) [248 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Unsupported") [156 ms]
+  Correctas ProjectTimeline.Tests.IndependentIsolatedFactProbes.Native_draft_acceptance_requires_search_and_preserves_other_facts(empty: False) [195 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Negation") [140 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Date") [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Actor") [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Numeric") [149 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: False, body: " ") [150 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: False, body: "{}") [134 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: True, distinct: 20) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: "{\"ready\":true,\"additions\":[]}") [145 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: " ") [167 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: "{}") [147 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "raw") [176 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "update") [145 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "observed") [149 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "reader", expected: Forbidden) [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "outsider", expected: Forbidden) [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "anonymous", expected: Unauthorized) [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "inactive", expected: Forbidden) [110 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Exact_64KiB_valid_json_is_allowed(chunked: True) [133 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Exact_64KiB_valid_json_is_allowed(chunked: False) [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: False, distinct: 40) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "outsider", expected: Forbidden) [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "anonymous", expected: Unauthorized) [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects [201 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "reader", expected: Forbidden) [116 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "inactive", expected: Forbidden) [93 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_genuine_clarification_or_tampered_actual_answer_lineage_cannot_continue(tamperAnswer: True) [354 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_genuine_clarification_or_tampered_actual_answer_lineage_cannot_continue(tamperAnswer: False) [139 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_binds_previous_id_and_question_index_to_stored_proposal [182 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks [211 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_stale_and_repeated_generations_conflict_without_duplicate_successors [214 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "oversized", expected: RequestEntityTooLarge) [107 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "null", expected: BadRequest) [107 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "malformed", expected: BadRequest) [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_allows_more_than_two_hundred_bounded_noop_attempts [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "oversized", expected: RequestEntityTooLarge) [95 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "forged", expected: BadRequest) [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "malformed", expected: BadRequest) [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision [291 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "forged", expected: BadRequest) [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "null", expected: BadRequest) [116 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_http_provider_failure_is_sanitized_and_preserves_all_state [312 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Activation_is_bodyless_idempotent_source_preserving_and_get_is_safe [291 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Stale_missing_and_cross_entry_ids_do_not_activate_facts [223 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_is_bounded_resumable_idempotent_enqueue_only [194 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall [256 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details [174 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_mixed_batch_exposes_findings_then_keeps_exactly_17_generated_without_provider_or_acceptance [239 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_findings_get_is_side_effect_free_and_actual_answer_evidence_keeps_validated_lineage [196 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Malicious_source_remains_data_with_only_search_tool_and_no_mutation [190 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_outcome_strict_schema_is_accounted_and_emitted_on_both_leaf_calls [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "provider") [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "cancel") [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "success") [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_reinitializes_loop_and_cleans_subscriptions_after_every_outcome(ending: "schema") [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":\"PRIVATE_REF"···) [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"decision\":\"Refuse\",\"···) [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Answer\",\"content\":null,\"citedF"···) [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Refuse\",\"content\":null,\"citedF"···) [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_malformed_or_ambiguous_decisions_do_not_publish(payload: "{\"decision\":\"Answer\",\"content\":\"answer\",\""···) [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "revision") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "revoked") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "cancel") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_response_cannot_bypass_scope_revision_or_caller_cancellation(change: "scope") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_leaf_accepts_at_cap_and_rejects_whole_over_cap_batch(batchSize: 2) [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_leaf_accepts_at_cap_and_rejects_whole_over_cap_batch(batchSize: 3) [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_strict_boundary_preserves_callable_and_projects_for_leaf [35 ms]
+probeCalls=1, tools=1, same=True, type=ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactInformationTools+BoundedFunction, fakeCalls=1, failed=False
+[xUnit.net 00:00:19.56]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+[xUnit.net 00:00:19.56]       Stack Trace:
+[xUnit.net 00:00:19.56]            at System.Text.Json.JsonElement.GetProperty(String propertyName)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(950,0): at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass39_0.<S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation>b__1(Object value)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1383,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ContinuationObserver.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Extensions.AI.DelegatingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.<>n__0(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(94,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(77,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext()
+[xUnit.net 00:00:19.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs(70,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs(139,0): at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture)
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(959,0): at ProjectTimeline.Tests.TimelineFactResearchTests.S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation()
+[xUnit.net 00:00:19.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(972,0): at ProjectTimeline.Tests.TimelineFactResearchTests.S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation()
+[xUnit.net 00:00:19.56]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation [44 ms]
+  Mensaje de error:
+   System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+  Seguimiento de la pila:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass39_0.<S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation>b__1(Object value) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 950
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ContinuationObserver.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1383
+   at Microsoft.Extensions.AI.DelegatingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.<>n__0(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 94
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 77
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs:line 70
+   at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactResearchTests.S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 959
+   at ProjectTimeline.Tests.TimelineFactResearchTests.S1_provider_limit_partial_publishes_emitted_catalog_after_revalidation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 972
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "revoked", reason: "UnsafeRequest") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "cancel", reason: "UnsafeRequest") [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "revision", reason: "OutOfScope") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_revalidates_scope_revision_and_cancellation_before_publication(change: "scope", reason: "OutOfScope") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_parallel_batch_at_raw_cap_executes_real_searches [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_valid_decision_publishes_fixed_safe_refusal_without_search(reason: "UnsafeRequest") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_valid_decision_publishes_fixed_safe_refusal_without_search(reason: "OutOfScope") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_harness_characterization_validator_observes_aggregated_tool_call [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Unknown_tool_calls_before_or_after_search_are_rejected_not_executed_or_repaired(synthesis: False) [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Unknown_tool_calls_before_or_after_search_are_rejected_not_executed_or_repaired(synthesis: True) [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Deadline_and_request_cancellation_reach_synthesis_and_release_no_evidence(requestCancel: False) [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Deadline_and_request_cancellation_reach_synthesis_and_release_no_evidence(requestCancel: True) [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_empty_completed_search_reports_no_information_not_global_absence [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "fingerprint", status: 409, code: "EvidenceChanged") [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "revision", status: 409, code: "EvidenceChanged") [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "deadline", status: 504, code: "ResearchDeadlineExceeded") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.HTTP_fail_closed_errors_preserve_codes_without_evidence_or_exception_text(change: "invalid", status: 502, code: "InvalidResearchAnswer") [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_search_loop_keeps_fact_and_context_citations_separate(citeContext: True) [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_search_loop_keeps_fact_and_context_citations_separate(citeContext: False) [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Reused_agent_is_gated_across_search_loop_and_final_validation [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_harness_characterization_structured_options_reach_both_turns [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_registration_later_validator_preserves_raw_guard [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "duplicate-batch") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "unknown") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "duplicate-turn") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_rejects_invalid_batches_before_dispatch(scenario: "cumulative") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.One_model_call_partial_still_revalidates_after_server_retrieval(change: "revoked") [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.One_model_call_partial_still_revalidates_after_server_retrieval(change: "revision") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.One_model_call_partial_still_revalidates_after_server_retrieval(change: "fingerprint") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_lifecycle_repeated_opt_in_preserves_original_cap_and_debit [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_ordinary_zero_search_evidence_answer_remains_fail_closed [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_prompt_preserves_read_only_search_guidance_at_the_transport [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_advertises_configured_search_limits(reduced: False) [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Actual_SDK_advertises_configured_search_limits(reduced: True) [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "scope") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "fingerprint") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "revision") [23 ms]
+[xUnit.net 00:00:24.71]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+[xUnit.net 00:00:24.71]       Stack Trace:
+[xUnit.net 00:00:24.71]            at System.Text.Json.JsonElement.GetProperty(String propertyName)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1254,0): at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass50_0.<Clipping_still_publishes_validated_partial_search_evidence>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken _)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1404,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.<>c__DisplayClass2_0.<.ctor>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken ct)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1413,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\UsageTrackingChatClient.cs(30,0): at ProjectTimeline.BusinessLogic.Agents.Framework.UsageTrackingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(178,0): at ProjectTimeline.BusinessLogic.Agents.Framework.ExecutionBudgetChatClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:24.71]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs(277,0): at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.StrictRequestSnapshotClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:24.71]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs(388,0): at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.SearchResponseAdmissionClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(94,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.71]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(77,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext()
+[xUnit.net 00:00:24.71]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.72]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.72]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs(70,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind)
+[xUnit.net 00:00:24.72]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs(139,0): at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture)
+[xUnit.net 00:00:24.72]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1261,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind)
+[xUnit.net 00:00:24.72]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1269,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind)
+[xUnit.net 00:00:24.72]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.76]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+[xUnit.net 00:00:24.76]       Stack Trace:
+[xUnit.net 00:00:24.76]            at System.Text.Json.JsonElement.GetProperty(String propertyName)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1254,0): at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass50_0.<Clipping_still_publishes_validated_partial_search_evidence>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken _)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1404,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.<>c__DisplayClass2_0.<.ctor>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken ct)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1413,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\UsageTrackingChatClient.cs(30,0): at ProjectTimeline.BusinessLogic.Agents.Framework.UsageTrackingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(178,0): at ProjectTimeline.BusinessLogic.Agents.Framework.ExecutionBudgetChatClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:24.76]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs(277,0): at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.StrictRequestSnapshotClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:24.76]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs(388,0): at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.SearchResponseAdmissionClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(94,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(77,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext()
+[xUnit.net 00:00:24.76]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs(70,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs(139,0): at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1261,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind)
+[xUnit.net 00:00:24.76]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1269,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind)
+[xUnit.net 00:00:24.76]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.84]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+[xUnit.net 00:00:24.84]       Stack Trace:
+[xUnit.net 00:00:24.84]            at System.Text.Json.JsonElement.GetProperty(String propertyName)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1254,0): at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass50_0.<Clipping_still_publishes_validated_partial_search_evidence>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken _)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1404,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.<>c__DisplayClass2_0.<.ctor>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken ct)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1413,0): at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\UsageTrackingChatClient.cs(30,0): at ProjectTimeline.BusinessLogic.Agents.Framework.UsageTrackingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(178,0): at ProjectTimeline.BusinessLogic.Agents.Framework.ExecutionBudgetChatClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:24.84]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs(277,0): at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.StrictRequestSnapshotClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext()
+[xUnit.net 00:00:24.84]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs(388,0): at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.SearchResponseAdmissionClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(94,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]            at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs(77,0): at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext()
+[xUnit.net 00:00:24.84]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs(113,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs(70,0): at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs(139,0): at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1261,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind)
+[xUnit.net 00:00:24.84]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(1269,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind)
+[xUnit.net 00:00:24.84]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Final_revalidation_withholds_all_stale_content_after_completed_server_retrieval(change: "revoked") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_security_composes_prior_validator_before_dispatch [3 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(kind: "output") [53 ms]
+  Mensaje de error:
+   System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+  Seguimiento de la pila:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass50_0.<Clipping_still_publishes_validated_partial_search_evidence>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1254
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.<>c__DisplayClass2_0.<.ctor>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1404
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1413
+   at ProjectTimeline.BusinessLogic.Agents.Framework.UsageTrackingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\UsageTrackingChatClient.cs:line 30
+   at ProjectTimeline.BusinessLogic.Agents.Framework.ExecutionBudgetChatClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 178
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.StrictRequestSnapshotClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs:line 277
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.SearchResponseAdmissionClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs:line 388
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 94
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 77
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs:line 70
+   at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1261
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1269
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(kind: "fact") [48 ms]
+  Mensaje de error:
+   System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+  Seguimiento de la pila:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass50_0.<Clipping_still_publishes_validated_partial_search_evidence>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1254
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.<>c__DisplayClass2_0.<.ctor>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1404
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1413
+   at ProjectTimeline.BusinessLogic.Agents.Framework.UsageTrackingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\UsageTrackingChatClient.cs:line 30
+   at ProjectTimeline.BusinessLogic.Agents.Framework.ExecutionBudgetChatClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 178
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.StrictRequestSnapshotClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs:line 277
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.SearchResponseAdmissionClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs:line 388
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 94
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 77
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs:line 70
+   at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1261
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1269
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(kind: "context") [71 ms]
+  Mensaje de error:
+   System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+  Seguimiento de la pila:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at ProjectTimeline.Tests.TimelineFactResearchTests.<>c__DisplayClass50_0.<Clipping_still_publishes_validated_partial_search_evidence>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken _) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1254
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.<>c__DisplayClass2_0.<.ctor>b__0(Int32 turn, IList`1 messages, ChatOptions options, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1404
+   at ProjectTimeline.Tests.TimelineFactResearchTests.ScriptChat.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1413
+   at ProjectTimeline.BusinessLogic.Agents.Framework.UsageTrackingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\UsageTrackingChatClient.cs:line 30
+   at ProjectTimeline.BusinessLogic.Agents.Framework.ExecutionBudgetChatClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 178
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.StrictRequestSnapshotClient.<>c__DisplayClass1_0.<<GetResponseAsync>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs:line 277
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.CustomOpenAIClient.SearchResponseAdmissionClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\CustomOpenAIClient.cs:line 388
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.PerServiceCallChatHistoryPersistingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.MessageInjectingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.FunctionInvokingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalNotRequiredFunctionBypassingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ApprovalResponseBindingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.StructuredResponseClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 94
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ChatClientAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.ToolApprovalAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.ForwardingChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Extensions.AI.OpenTelemetryChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.OpenTelemetryAgent.RunCoreAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at Microsoft.Agents.AI.AIAgent.RunAsync(IEnumerable`1 messages, AgentSession session, AgentRunOptions options, CancellationToken cancellationToken)
+   at ProjectTimeline.BusinessLogic.Agents.Framework.LocalCustomHarnessAgent.<>c__DisplayClass13_0`1.<<RunAsync>b__1>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\LocalCustomHarnessAgent.cs:line 77
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentExecutionBudget.RunAsync[T](Func`2 run, CancellationToken caller) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentExecutionBudget.cs:line 113
+   at ProjectTimeline.BusinessLogic.Agents.Framework.AgentTelemetry.RunAsync[T](Func`1 run, String agentName, String model, Boolean harness, String runKind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Framework\AgentTelemetry.cs:line 70
+   at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1261
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Clipping_still_publishes_validated_partial_search_evidence(String kind) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 1269
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_harness_fatal_cancellation_stops_before_next_leaf_call [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.No_eligible_facts_skips_model_and_empty_search_does_not_invent_evidence [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_refusal_after_a_search_cannot_use_zero_search_exception [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_lifecycle_sequential_at_cap_validates_each_response_once [5 ms]
+[xUnit.net 00:00:25.15]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:25.15]       Stack Trace:
+[xUnit.net 00:00:25.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs(216,0): at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture)
+[xUnit.net 00:00:25.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(676,0): at ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_denies_fifth_search_nonfatally_and_allows_synthesis()
+[xUnit.net 00:00:25.15]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(685,0): at ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_denies_fifth_search_nonfatally_and_allows_synthesis()
+[xUnit.net 00:00:25.15]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:25.32]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:25.32]       Stack Trace:
+[xUnit.net 00:00:25.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs(216,0): at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture)
+[xUnit.net 00:00:25.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(923,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Zero_emitted_facts_after_clipping_report_incomplete_research()
+[xUnit.net 00:00:25.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs(927,0): at ProjectTimeline.Tests.TimelineFactResearchTests.Zero_emitted_facts_after_clipping_report_incomplete_research()
+[xUnit.net 00:00:25.32]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:25.32]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Context_only_and_mixed_HTTP_citations_remain_separate_without_author(mixed: True) [110 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.Context_only_and_mixed_HTTP_citations_remain_separate_without_author(mixed: False) [85 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_admission_lifecycle_reuse_after_rejection_stays_terminal [3 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_denies_fifth_search_nonfatally_and_allows_synthesis [44 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs:line 216
+   at ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_denies_fifth_search_nonfatally_and_allows_synthesis() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 676
+   at ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_denies_fifth_search_nonfatally_and_allows_synthesis() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 685
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_searches_sequentially_or_finishes_early(secondSearch: False) [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchTests.S1_actual_SDK_searches_sequentially_or_finishes_early(secondSearch: True) [67 ms]
+  Con error ProjectTimeline.Tests.TimelineFactResearchTests.Zero_emitted_facts_after_clipping_report_incomplete_research [31 ms]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.Agents.SearchEntriesAgent.RunAsync(String question, CancellationToken ct, TimelineFactCitationCapture citationCapture) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\SearchEntriesAgent.cs:line 216
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Zero_emitted_facts_after_clipping_report_incomplete_research() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 923
+   at ProjectTimeline.Tests.TimelineFactResearchTests.Zero_emitted_facts_after_clipping_report_incomplete_research() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactResearchTests.cs:line 927
+--- End of stack trace from previous location ---
+
+Pruebas totales: 358
+     Correcto: 332
+     Incorrecto: 26
+ Tiempo total: 25,9702 Segundos

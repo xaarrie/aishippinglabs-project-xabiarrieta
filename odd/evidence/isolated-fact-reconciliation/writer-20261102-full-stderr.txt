@@ -1,0 +1,3 @@
+[xUnit.net 00:00:18.85]     ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [FAIL]
+[xUnit.net 00:00:20.89]     ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [FAIL]
+No se pudo ejecutar la serie de pruebas.

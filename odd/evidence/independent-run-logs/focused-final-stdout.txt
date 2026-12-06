@@ -1,0 +1,14 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.LogfireTraceDownloader -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.LogfireTraceDownloader\debug\ProjectTimeline.LogfireTraceDownloader.dll
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\EvaluationTestRun.Scenarios.cs(273,149): error CS1026: Se esperaba ) [C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj]
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Telemetry -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll

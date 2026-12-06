@@ -1,0 +1,59 @@
+{
+  "status": "imported-verbatim",
+  "files": [
+    {
+      "name": "IndependentIsolatedFactProbes.Bounds.cs",
+      "sha256": "7e69217f8e51c07f14effc13855ded658b12ba691f8fc174732b6a0654cb287e",
+      "bytes": 2448
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Decisions.cs",
+      "sha256": "3bbfe28a17ddebf6e880d4001707e77ecccf6baaaf71af06628cce9d048435b3",
+      "bytes": 1695
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.DraftAccepted.cs",
+      "sha256": "083cc250e966f0456a4dfa0b6f94a95d42846ce7e9b39b81899b50b8bc5724fd",
+      "bytes": 1690
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Fences.cs",
+      "sha256": "81df0c98fa17016e823ad1a0fa28f9189cb4ccf12ab7cef6ffe52659b398f44e",
+      "bytes": 2588
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Host.cs",
+      "sha256": "2f754a9ff2fb8e6fddc0ae68b23bbc284c47a744e4576130632487491096fe4c",
+      "bytes": 2440
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Lifecycle.cs",
+      "sha256": "c3b25a056d67eb9509726e88756853efef1d827c8e1f682d4dde6125a5034eb8",
+      "bytes": 2728
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Outcomes.cs",
+      "sha256": "b47ba5c558e20fde7046ccd2d004e722d3b12c359904c7b6e4a9b614141fa0c9",
+      "bytes": 2293
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Rejections.cs",
+      "sha256": "79d527991e3bf32ea05a5352f51035aaed822b9bc5dab2a045bc6d076fb4c962",
+      "bytes": 2339
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.Wire.cs",
+      "sha256": "50d8beda00a7c630e94df2300f728446ae94bcf66f24556a1431957219355956",
+      "bytes": 2683
+    },
+    {
+      "name": "IndependentIsolatedFactProbes.cs",
+      "sha256": "3ff42383fc06f535d2ae52c1e53600ebab076b4396ac8ec13c84621e80f196a4",
+      "bytes": 2777
+    }
+  ],
+  "expectedCases": 33,
+  "sourceCandidate": "f4ff20660a453445113196cad6eee91a499379af",
+  "originalIndexPreserved": true,
+  "productionBytesPreserved": true
+}

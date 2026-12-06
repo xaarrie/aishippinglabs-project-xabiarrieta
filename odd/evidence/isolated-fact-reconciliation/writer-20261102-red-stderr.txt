@@ -1,0 +1,2 @@
+[xUnit.net 00:00:03.62]     ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [FAIL]
+No se pudo ejecutar la serie de pruebas.

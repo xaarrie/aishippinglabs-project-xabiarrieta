@@ -1,0 +1,36 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.21]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.96]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.03]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "deadline") [3 s]
+L47 mixed initial=108432,108402 adjudication=63128,63128 model_searches=0
+L47 mixed initial=108432,108402 adjudication=63128,63128 model_searches=0
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Minimal_seeded_mixed_review_preserves_adjudication_and_later_failure(laterFailure: True) [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "second-component") [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "historical-source") [102 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Minimal_seeded_mixed_review_preserves_adjudication_and_later_failure(laterFailure: False) [163 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "source") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Eight_component_mixed_plan_returns_public_budget_before_any_model_or_persistence [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "resolved") [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "revision") [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "candidate-id") [92 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "mixed") [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Targeted_mixed_search_then_zero_headroom_returns_budget_without_delivering_missing_fact [217 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "cancel") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "unresolved") [155 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Broad_mixed_search_exhaustion_returns_public_budget_without_durable_effects [97 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "previous-answer") [160 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "provider") [70 ms]
+[xUnit.net 00:00:05.42]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "generation-revision") [107 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "generation-status") [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "reserve") [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "permission") [91 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "json") [81 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 22
+     Correcto: 22
+ Tiempo total: 6,1993 Segundos

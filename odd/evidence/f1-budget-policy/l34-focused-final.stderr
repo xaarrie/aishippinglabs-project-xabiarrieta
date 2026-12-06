@@ -1,0 +1,5 @@
+[xUnit.net 00:00:05.18]     ProjectTimeline.Tests.TimelineFactReviewPlannerTests.Changes_or_technical_failure_during_native_adjudication_cannot_publish_partial_review(change: "second-component") [FAIL]
+[xUnit.net 00:00:05.70]     ProjectTimeline.Tests.TimelineFactApiTests.Native_adjudication_publishes_one_manual_review_and_never_activates_during_planning(outcome: "mixed") [FAIL]
+[xUnit.net 00:00:08.03]     ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(limit: "source") [FAIL]
+[xUnit.net 00:00:08.09]     ProjectTimeline.Tests.TimelineFactReviewEvidenceTests.Oversized_source_or_catalogue_fails_truthfully(limit: "catalogue") [FAIL]
+No se pudo ejecutar la serie de pruebas.

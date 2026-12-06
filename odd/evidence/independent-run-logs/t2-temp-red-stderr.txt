@@ -1,0 +1,1 @@
+[xUnit.net 00:00:01.61]     ProjectTimeline.Tests.EvaluationRunJournalTests.Cancelled_owned_temporary_does_not_prevent_scenario_cleanup [FAIL]

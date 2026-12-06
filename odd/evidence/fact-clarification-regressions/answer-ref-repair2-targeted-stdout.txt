@@ -1,0 +1,37 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.69]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.72]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [1 s]
+owned first rawBytes=3404 actualWireBytes=1090 savedBytes=2314 requests=3 costs=[78204,102024,119250] replies=[base=1994,compact-response:753b970a-f938-4bdb-bed0-d00464efed2d=1090]
+owned second requests=4 costs=[64422,88242,99600,115986] replies=[base=1994,answers=540,compact-response:11a3e4c6-6ccc-4d56-be99-8fe646b996e1=1020]
+[xUnit.net 00:00:04.53]       Assert.Contains() Failure: Filter not matched in collection
+[xUnit.net 00:00:04.53]       Collection: []
+[xUnit.net 00:00:04.53]       Stack Trace:
+[xUnit.net 00:00:04.54]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs(2039,0): at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
+[xUnit.net 00:00:04.54]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs(2065,0): at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
+[xUnit.net 00:00:04.54]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects [3 s]
+  Mensaje de error:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2039
+   at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2065
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "oversized-section", expectedCalls: 1) [568 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "extra-review", expectedCalls: 1) [416 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "malformed", expectedCalls: 1) [286 ms]
+[xUnit.net 00:00:07.16]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-foreign-response", expectedCalls: 2) [312 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-field", expectedCalls: 1) [255 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-call", expectedCalls: 2) [271 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-before-current", expectedCalls: 1) [255 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "unknown-section", expectedCalls: 1) [262 ms]
+
+Pruebas totales: 10
+     Correcto: 9
+     Incorrecto: 1
+ Tiempo total: 7,7878 Segundos

@@ -1,0 +1,3 @@
+[xUnit.net 00:00:02.81]     ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: False) [FAIL]
+[xUnit.net 00:00:02.88]     ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 1, historicalAnswer: True) [FAIL]
+No se pudo ejecutar la serie de pruebas.

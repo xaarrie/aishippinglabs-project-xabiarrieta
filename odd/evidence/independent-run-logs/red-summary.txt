@@ -1,0 +1,5 @@
+Command:
+dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --artifacts-path C:/Data/formacion/aishippinglabs-project-xabiarrieta/dotnet/.verification-artifacts/independent-run-logs --results-directory C:/Data/formacion/aishippinglabs-project-xabiarrieta/dotnet/.verification-artifacts/independent-run-logs/test-results --filter FullyQualifiedName~EvaluationRunJournalTests -p:SkipClientBuild=true -p:RestoreSources=C:/Users/biarunxa/.nuget/packages -p:NuGetAudit=false -p:RestoreLockedMode=true -m:1
+Exit: 1
+Observed: 1 failed, 0 passed, 0 skipped. The baseline fails with System.UnauthorizedAccessException at AtomicWriteAsync (EvaluationTestRun.cs:595), called by WriteEntriesAsync (:518) during ConsolidateScenarioAsync (EvaluationTestRun.Scenarios.cs:183). The physical manifest was held open without delete sharing. This is the intended RED.
+The tool combined stdout/stderr; complete output was not persisted separately.

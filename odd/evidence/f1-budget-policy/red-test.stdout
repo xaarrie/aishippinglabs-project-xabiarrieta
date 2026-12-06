@@ -1,0 +1,79 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.25]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:01.05]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.09]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:02.88]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.88]                  ↓ (pos 0)
+[xUnit.net 00:00:02.88]       Expected: "BudgetExceeded"
+[xUnit.net 00:00:02.88]       Actual:   "ToolCallLimitExceeded"
+[xUnit.net 00:00:02.88]                  ↑ (pos 0)
+[xUnit.net 00:00:02.89]       Stack Trace:
+[xUnit.net 00:00:02.89]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(43,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap)
+[xUnit.net 00:00:02.89]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(47,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap)
+[xUnit.net 00:00:02.89]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.92]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.92]                  ↓ (pos 0)
+[xUnit.net 00:00:02.92]       Expected: "BudgetExceeded"
+[xUnit.net 00:00:02.92]       Actual:   "ToolCallLimitExceeded"
+[xUnit.net 00:00:02.92]                  ↑ (pos 0)
+[xUnit.net 00:00:02.92]       Stack Trace:
+[xUnit.net 00:00:02.92]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(43,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap)
+[xUnit.net 00:00:02.92]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(47,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap)
+[xUnit.net 00:00:02.92]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 4) [1 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "BudgetExceeded"
+Actual:   "ToolCallLimitExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 43
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 47
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(cap: 2) [36 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "BudgetExceeded"
+Actual:   "ToolCallLimitExceeded"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 43
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_fact_search_denial_is_evidence_free_and_terminal_at_configured_limit(Int32 cap) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 47
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.06]       Assert.NotNull() Failure: Value is null
+[xUnit.net 00:00:03.06]       Stack Trace:
+[xUnit.net 00:00:03.06]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(21,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal()
+[xUnit.net 00:00:03.06]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(23,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal()
+[xUnit.net 00:00:03.06]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal [143 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 21
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Review_cached_search_attempts_stop_at_four_and_failure_is_terminal() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 23
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:05.05]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+[xUnit.net 00:00:05.05]       Stack Trace:
+[xUnit.net 00:00:05.05]            at System.Text.Json.JsonElement.GetProperty(String propertyName)
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(505,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect()
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(509,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect()
+[xUnit.net 00:00:05.05]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(510,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect()
+[xUnit.net 00:00:05.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:05.06]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect [3 s]
+  Mensaje de error:
+   System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.
+  Seguimiento de la pila:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 505
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 509
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Budget_fifth_native_search_returns_public_marker_and_preserves_every_durable_effect() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 510
+--- End of stack trace from previous location ---
+
+Pruebas totales: 4
+     Incorrecto: 4
+ Tiempo total: 5,8507 Segundos

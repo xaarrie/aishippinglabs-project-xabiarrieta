@@ -1,0 +1,25 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset",
+  "fixture": "Reconciliation used the fixture's long-lived context. Its staged reconciliation was revalidated on the subsequent entry save after clarification changed the fact. A separate short-lived guarded reconciliation context leaves the fixture context available for the legitimate later-source workflow.",
+  "build": {
+    "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+    "exit": 0,
+    "warnings": 0,
+    "errors": 0,
+    "stdout": "f1-fixture-fix-build-stdout.txt",
+    "stderr": "f1-fixture-fix-build-stderr.txt"
+  },
+  "red": {
+    "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Clarified_generated_historical_context_delivers_full_authenticated_explanation' --logger 'console;verbosity=normal'",
+    "exit": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "failure": "Assert.NotEmpty: historical context had no Answer passage at TimelineFactClarificationTests.cs:197 after successful public clarification and later-source historical fetch.",
+    "stdout": "f1-fixture-fix-red-stdout.txt",
+    "stderr": "f1-fixture-fix-red-stderr.txt"
+  },
+  "pre_test_sha256": "26631bb4275ca6ac32b53dc24791b0b68dcee876fa68b35a0aaa6e4788cb481f",
+  "post_test_sha256": "a50750c2f416be6f55dd93b69dd27b60f48f244cb0904f3e2509f3544afb7d5b",
+  "scope_blocker": "Ordinary review assembler and conflict adjudicator validate Clarification historical quotations exclusively against the original fact.ClarificationEvidence. They are outside the admitted edit surfaces; delivering explanation passages alone cannot make the ordinary consumers accept authentically supported revised quotations."
+}

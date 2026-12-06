@@ -1,0 +1,1460 @@
+{
+  "status": "code-snapshot-only",
+  "snapshot": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\odd\\verification\\code-only-QCLFJh",
+  "originalHead": "2dc9008f34e03b65a56338f7df02fe131d370255",
+  "originalIndexHash": "c702032cb0562743e36ae80aa71f1b1de948b0b345ca0cf249180111f4f4786f",
+  "baselineCommit": "991b800e09535eadf957d4278857aad7a4db6c25",
+  "candidateCommit": "4e19d32a0cef300ad8fc0520438bc85ac2bc471f",
+  "files": 361,
+  "bytes": 5190226,
+  "originalHistoryCopied": false,
+  "privateCurrentFilesCopied": false,
+  "probesRun": 0,
+  "dependenciesPrepared": false,
+  "manifest": [
+    {
+      "path": "dotnet/Directory.Build.props",
+      "sha256": "6a5a1d89f6bc72dc714571e104d1e50fc2a81d6494d2cd88411edfe142e416d5"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/BoundedMarkdown.cs",
+      "sha256": "f3a8e01176eea75e9ca5492e822d176a705b38f730abdfdb9f3ccfd22fe28adc"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/DocumentConversion.cs",
+      "sha256": "8b8438b57d8c1240ba9a4eddc7a248e2378e7b120a1e88c3647272d022060da7"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/DocumentConversion.csproj",
+      "sha256": "35319664ad573466e9d13b8b201929c373c514f0e32f34d5664f1c7f86206bbe"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/PdfToMarkdownConverter.cs",
+      "sha256": "481128d293c1a1087416c7202e454bc9998915720b97cced8d78b8c8829d1e8b"
+    },
+    {
+      "path": "dotnet/src/DocumentConversion/WordToMarkdownConverter.cs",
+      "sha256": "0ca3928719dd80ca17bafb870f2657e9bc886b9414a08658cf708d686df7b47e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactExtractionResult.cs",
+      "sha256": "5d73dbc7d634b809a8186cc999ca270ec4e81b79cb4ffb2402e236069a41887f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactGuidedReviewResult.cs",
+      "sha256": "f498171b0fc173472fa2a3f0b8fc14ab7d3e70f87d14c7087046bc773e14f789"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactInformationPlan.cs",
+      "sha256": "7b739f33919d23f5e91d74928b6928b66f62e8d26bd00fdf5e95b78e0f575f35"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactInformationResult.cs",
+      "sha256": "2378f36682495219d36ab1c121671ca323985e0724e1efafee4d039d1bbb37d2"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactResearchEvidence.cs",
+      "sha256": "d6ceaec35d90823e66882bfb9a1ffc03823ce6a35f6b8116db32932076b30e7c"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactReviewResult.cs",
+      "sha256": "3f47ae152860aadf6dbe55eb5439ea40a6c0d333650136b2ca5a558ac124fecc"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/AgentModels/TimelineFactSemanticVerificationResult.cs",
+      "sha256": "d0d3bd11ab67b5dcabf8c2a5a9093ca3ee2e8568866dbcea99eee52f0df942fa"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentCostSession.cs",
+      "sha256": "9d902bfbb0cb669bc3da819166170c954431e8abb48acdf70d1cb1364a78c9eb"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentCostSnapshot.cs",
+      "sha256": "74e8b6d6155e5b2cecccc423ffd7ac7652e12fb0515b6f936fac55b8335bd33a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentExecutionBudget.cs",
+      "sha256": "308ab93c4adf17b4d46e91c03ccebce75e20f96fe53a38a10b0f3684c3586af1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentInputBudget.cs",
+      "sha256": "31c0cf4118e19931dd0f4a650b2597165a2666fe5ea93d0ce602aa80423cd1f1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentModelPricing.cs",
+      "sha256": "ac4794a96c23fc4e81b333351c298ad87861f3f85f34daf3c13383839345801b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentRequestTokenCounter.cs",
+      "sha256": "0883c3f55f9b20c94a944d27734b5ab1ae2866aea7e2c3f8195cb398e90a5259"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentTelemetry.cs",
+      "sha256": "4a8c497b1e4cdee1800cc122060a8aeaf324dd5a7b8e55de16ea52781b3db1f6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentTelemetryOptions.cs",
+      "sha256": "669b9a99bd0abb4c76dd88a3e3819bdda85117f6f091f81b49fde37f08659c13"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/AgentTokenPricing.cs",
+      "sha256": "941ef8bf9e9aa148184a67f526dccc24ffe7ec44ab0273b262e1c5ad94a3fe7d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/CustomAgent.cs",
+      "sha256": "75ee830e64b295a7c997e0775104e37c4f59a6b30dbc5cde8a8094a7d718ccb7"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/CustomOpenAIClient.cs",
+      "sha256": "560ea48ebba6d20d2b2b1039bb7e1bf56b294eb3eecb08254ca1e1079b27a4d7"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/ICustomEmbeddingClient.cs",
+      "sha256": "55173c78f6f03e1e65a64f9c404e7b5b4e48762a1f9ed685063e1e3af5df02b8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/JudgeAgent.cs",
+      "sha256": "a93eae5eadd7f4ba1c1a966c563f767ae1ca1c7927c0cfb498b296317939610a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/LocalCustomAgent.cs",
+      "sha256": "b68a5371cae838572aaee036f094b7fb87a636216fb97405061ae7535ac29efb"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/LocalCustomHarnessAgent.cs",
+      "sha256": "8798494d94fc5886cfd3e8de7d255ffff3a0327f3f11ef19d7c54199fb98de62"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/StructuredAgentRunOptions.cs",
+      "sha256": "3f7318995389235a1ee5ddd1befb878feb7a70baf90a2ec7946ff7a383e8682e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Framework/UsageTrackingChatClient.cs",
+      "sha256": "51d56c9b3af0cc113b1f594d40e83829e29f4b026cbdd2ac3eb990cc787b2c28"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Models/FunctionCall.cs",
+      "sha256": "73622d695bf50f6f08a5a5146c255add0e044d8b5055c8eb0f0a368d70a9e9c4"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/SearchEntriesAgent.cs",
+      "sha256": "db277e63d9638db31ba7dcc4ed55d5b9fce6ce779d4f60dd7189d8d298a5ab29"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactCitationDiagnostics.cs",
+      "sha256": "063669e45f98c4abae7d3749758b9d8d23cda05c9b7039401b1fbbc719c47b03"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactClarificationQuestions.cs",
+      "sha256": "fbbd827c8924fd40adfc1b8e5a85722b4eafb160d7f924a208290e2ded8b923b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactExtractionAgent.cs",
+      "sha256": "7bf5ab6b4b208e49fe2bd9ad3ef8a25c83dae89b16f75f18ff028a352efcc759"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactGuidedCandidateDecisionAgent.cs",
+      "sha256": "df9e571d933aade87be2a551f5ead1b05f8ca946d22232df3c50b53dc36643ce"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactGuidedPairJudgmentAgent.cs",
+      "sha256": "cf79cb9b7ccaaa168398e4a5e40e0e5dea24f8fb147c2cf1589ac4c64bab0fdf"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactGuidedReviewContract.cs",
+      "sha256": "ffa729243652b1847b85c5384ae6e2abaced13b95a464538c4c7f73683f23a1d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactGuidedToolConversation.cs",
+      "sha256": "c9d13766f2a67b0becd2d6ce2a82fed86ff3988fdda1f817c740120be2fba9f0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactIsolatedReconciliationAgent.cs",
+      "sha256": "37c012d8025c505a0e246bb530da481c4e5e96cfc92b28ab4fce8d01f719ce43"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactOptimizationAgent.cs",
+      "sha256": "b3ebbae522c91c50a6114ca103b2380d346a927484610cc1cc17cd99e535ce10"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactReconciliationAgent.cs",
+      "sha256": "0445218483542e8a5d9c726e40d2e3282ff0aaa5f6999504f33a51af907b3c6f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactSemanticVerifierAgent.cs",
+      "sha256": "bad4d35464d0bb4901510a1f450a65872cc01e639e95443bc97782255c65f39b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactSourceEvidence.cs",
+      "sha256": "e10dbe14b45885fecc0bbff3e0b67876c442fdd74e34cb2a8260b813aa0485a5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/TimelineFactStructuredResponse.cs",
+      "sha256": "07df797b8cc636a6e32a83b5f546038b74b568c7ff40d0cf47c3b83f3b5c4efd"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tools/SearchTools.cs",
+      "sha256": "f1350d4d00e72085618b5e26c8db843cb53066e15b7389686bfcdcde43c2bb6f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tools/TimelineFactInformationTools.cs",
+      "sha256": "bdfecde97d7d1185d01815f3e787fbe85ca90d03159e9d97e010c148bc23c142"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tools/TimelineFactIsolatedReconciliationTools.cs",
+      "sha256": "8d5f41d20d957fb800cce3b50bce01016c68672cb20f3711042c5ed08ffb44db"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tools/TimelineFactReviewTools.cs",
+      "sha256": "8885c4886af43a5498c4c76523165757550263aea917b3d515402a6ca43479e4"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Agents/Tracking/FunctionCallTracker.cs",
+      "sha256": "c3f2a668acb8083e9b5bbef4ced62d7bffba530645d696b7f2764f04ad5461c0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/ArtifactStorage.cs",
+      "sha256": "ad319b186c6776b7eda5995b28e0497cd0c76f23f64676ca4dcfbe2b7712f8d6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Contracts.cs",
+      "sha256": "d7f7777119ca05ff8b350c3c6aafd0ac95485eb230c7e9f06a20c73227924155"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/EntryDocumentService.cs",
+      "sha256": "cca8a41cb6a3ff25f5fc57382059395de912ce0745bf2c62b3b49fc1a5107f42"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/MergeReviewService.cs",
+      "sha256": "9d7a286619b8cc008304ee8c23d4f07de2bf7d8f20ad3ac415bc58b7610ed46b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/ProjectTimeline.BusinessLogic.csproj",
+      "sha256": "9168d3057cb48d313669eed45541218bdb7d2a873b84a03cb4a84bd61a0b307d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/ProjectTimelineProvisioning.cs",
+      "sha256": "4a9caeb80981c68ca824d4ee63f312344f89d798488715e814dd6220ce06b831"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Properties/AssemblyInfo.cs",
+      "sha256": "27c0a5f3dbb1a03ec3cd29c1122cd5eda4ef2b0228fb7955056b9b29183a100e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/RoleCatalog.cs",
+      "sha256": "abdcb178fa1bc677d9623668d416686f6187904231c81b886c0d9f8d19849717"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/Services.cs",
+      "sha256": "7e94700fdebbefc3e36ad6962339e914e39677d9027ab4559ac6232e98049172"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineEntryClarificationService.cs",
+      "sha256": "0b9b87a428c131bda3eead6bd020456f4392ae60bb86d7080ec592f605d48acb"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactClarificationService.cs",
+      "sha256": "866c7317249f83c398c3ad3fc933e0ca75e05710ff1ea0ecbfab8ec5e43d8a96"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactFullTextSearch.cs",
+      "sha256": "6579ccc72864ea7db5adc320d241166abd819fe3d4083d491ef630b82ff439ed"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedAnswerDelivery.cs",
+      "sha256": "1dd5df2000be6d59ba4c07a1762ea74dc25d9e8d226f67d9f6e470fa9199888b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedAnswerEvidence.cs",
+      "sha256": "af647725d359567d44fe73326ab4f46a3c9df8dbcf897919433f7aa1f3dfeca3"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedContextDelivery.cs",
+      "sha256": "0eafe3efe8b9b7c6dddfe21a4db5408854d9541cbf61409882e6a406a14c0cf8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedContextResolver.cs",
+      "sha256": "f85033a510a9b53219eb8c73d91e1adafc476553ed96a63ccad6de90663b99d6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedCurrentSourceDelivery.cs",
+      "sha256": "3505a463d70bda8bfe4b39a92840a50da7b1470cd859e69cf201821aa97058b5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedEffectiveState.cs",
+      "sha256": "249e337df5685956718f6e108247392b0c46bda2e863e7fe0e5badc750a6bcd1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedHistoricalSourceDelivery.cs",
+      "sha256": "ce4a08f581999aa7438a0de58a78fa6f60e6b6cb41cda305588794d9189fcff1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedReviewAdmission.cs",
+      "sha256": "bcf5ee50dc1477b5e5aa1b7e58f28160ba69490c3675bd0f1978a2521c4b122f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedReviewInput.cs",
+      "sha256": "267215196665f695b0d636bb8dcf132ec4a10ef6eeadf0312bb6d851ad85f2b0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSemanticWorklist.cs",
+      "sha256": "ce7f5f97cf06846487fb4e100b4cb2426393b952bb9fbcf99028a0e3d14d80aa"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSession.cs",
+      "sha256": "9a5d3642bab613561ac3540d3892c1c9186510166226248cc72bad65e2c8d7af"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSessionFinalization.cs",
+      "sha256": "fa4ccf53ccb4a576b0ddb5e71b0f5c5adca222a97f14ff87ab6d528e99712a06"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSessionQuestions.cs",
+      "sha256": "00925d6f964bc112e038c14b7225285813294a4363ff90cce766328bbb4f5190"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSessionStore.cs",
+      "sha256": "654a6a09c7aebc308337bdf2f3d0d350daed16afb9e587f54dc9e26c7746e79d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSessionTransitions.cs",
+      "sha256": "08d5008f865b9eb6481dd71d06f6c7aba3edbfe0339ced681beef5a0db4c7a20"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactGuidedSessionViews.cs",
+      "sha256": "20af2b637ad5d7a1bc0d0ee7a63113e63a7bc54234055661b50dae90d9add34d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactInformationSearch.cs",
+      "sha256": "f80ea190072a8cb8ab21435d397b0dfc4f6670066bd81640ab103ea5061e691b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactOpenAIProvider.cs",
+      "sha256": "95449f3edc70f8cc0cea575eb858b8921e5e1dec1c8f4948cf73405f44ea816a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactPersistedReconciliation.cs",
+      "sha256": "39587b804fe438c53337f51f780a7ad8c3802d5ee35a5c13d1d1916243407bc9"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactProcessing.cs",
+      "sha256": "f16efaf28ba3fab1854e5af92616b236c8e158cbc3aa2ad73b861f47e319675a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReconciliationEvidence.cs",
+      "sha256": "9e69a3f8d0e436ef04e3b64c40fbe9c575b0a067e4d38ee9b4c0d50e020d982a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactResearchOptions.cs",
+      "sha256": "f233e995b1b0210c6532885b017882925808ab0cabf2b39ef0d7f57fe51180c8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewAssembler.cs",
+      "sha256": "753680146bc70e640a8c2a4aa71422b1e48b460a6bb6d890f1929577147a6d5f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewBatchPlanner.cs",
+      "sha256": "abacaf315dc6c899a627385c1488f6c12d8376e8c761abb42bfde06953ff6048"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewConflictAdjudicator.cs",
+      "sha256": "7da43136e84924ce0717d9ed3ce5fc77c62dd1c10228783438a227be4b7c96e7"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewConflictResolver.cs",
+      "sha256": "3af62dcf9760dbadaffab277086fb6c4b4d88e147b2ae7591f0d997def509d37"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewEvidence.cs",
+      "sha256": "e7808ca04eab71ffdeb823e723fe2c0180ed57c3c6355d6fe1e807b385a4d56a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewOptions.cs",
+      "sha256": "3a960e5003c8520280b954a721272e639b7a741bc2fba5316a602157514c61a6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewPlanner.cs",
+      "sha256": "64c4d7058550216a4e82d481ae2fbe684721473635b58fce3c1be1d7fc356614"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactReviewSnapshot.cs",
+      "sha256": "ef0ae5ee0785be31d6f357f9af5ec3753fa65fd5a439f01c6f22cc903cc6bdf1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactSearch.cs",
+      "sha256": "b7cd976f270257f2b93c09dc16d7375197d0adb2d69af9b27d75b852c13a6327"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactService.cs",
+      "sha256": "f063a049353dd9049f03cf65a30041fe171051859778bc7ba531cacb117b2913"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.BusinessLogic/TimelineFactSupportedContinuation.cs",
+      "sha256": "eaa2b59789907d5b2b222d32976a73bf23a57e559d8fb58b762d5c66166514a8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/Entities.cs",
+      "sha256": "16d25d77e7764c6526c3c9ec9f801d8f9965ca41f2bc288f98bcedcc14aa153f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/ProjectTimeline.DataAccessLogic.csproj",
+      "sha256": "11280c73be778beedefa5f5af9e2d8689ecc189baf7b989f2fb510dcc7129cf2"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/ProjectTimelineDbContext.cs",
+      "sha256": "7d755215c993e24991a6c23a0a21b99ee15849d45def8629326f1307676a7222"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/Properties/AssemblyInfo.cs",
+      "sha256": "65951c67d04e7fa85aadc1ec135867d43286e79446de87fcfd888f99ca018156"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/Repositories.cs",
+      "sha256": "7506c419a1a18964c7c4f11bba59e2679f850ca28cb836221c31a0868e44ff1f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineEntryClarificationModel.cs",
+      "sha256": "47413406410a22ebb5400ff52d4112730c84c47c19ce367751ae6ed7f4dc47f3"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineEntryClarifications.cs",
+      "sha256": "935d1a70f6e4a7efed3e7d5b44c402124a91ebe4a2893b8f7cbf8d595b0d3093"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactClarificationAudit.cs",
+      "sha256": "c5ab8708a1665d0864be0d09de9967914c45b5721caf3155c85fe74098abae08"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactExtractionInputs.cs",
+      "sha256": "77704dfc3fcdce2879dda06fe1899eccc3577b8474ac250a5deef597ed363c8b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactGenerationFeedback.cs",
+      "sha256": "2c63b671bc4d1c5c7de00dc53ae41a7f10e36b7e0a08c12fa4ad021106330380"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactGuards.cs",
+      "sha256": "bffece0948f3f963b0e5f4878edf274e53bb674e718806d1e2b15eed33ed4819"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactModel.cs",
+      "sha256": "057612b07d6d8de90871ddecca52a0511bc194414e4bdcd3e6ebf0b0e41766cd"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactReconciliation.cs",
+      "sha256": "83218a756882f0ada781b010bec83fbc4ebdfa34e045e0ab2a03572d828610ef"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFactSupportedContinuation.cs",
+      "sha256": "f50c48b82b2609dddd4f0a857409fb732d979125bb3a970334617c806a1359d9"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.DataAccessLogic/TimelineFacts.cs",
+      "sha256": "f52a217ad2e9233a809cf30a1dd64328d2370cd53275c3edb6bddf4ac9175fa1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/DatabaseSetup.cs",
+      "sha256": "274cc737c1a396713be092e8a62966b1250cc89ca4ea4d3d7bb3fb531e5ebf16"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/202610010001_InitialCreate.cs",
+      "sha256": "a66b0d2e942864679f164d45dda25480e78c51add1fb0bfc64e32e0822369db7"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/202610020001_NormalizeUserRoleCatalog.cs",
+      "sha256": "3674aff15f6667792fe4d79ab5b858ae7ad3d4f70f9529d53c75f73b8d5b6811"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/202610020002_ProjectPrimaryTimeline.Designer.cs",
+      "sha256": "ba6434af981cdbfa480412f91acffe279f602359a67ff8ea182350aad0a2bedc"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/202610020002_ProjectPrimaryTimeline.cs",
+      "sha256": "87a67f175b0403b19549a126ad0102a7009830e661406cf34ce87c7fbf1130ad"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261011085524_TimelineEntrySnapshotsModel.Designer.cs",
+      "sha256": "6f61fce6e823851a0c100299f98082e2f7ef4bedd24b518325151357032fa00b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261011085524_TimelineEntrySnapshotsModel.cs",
+      "sha256": "b9acbd1ed8a3a7785c9c9204c1071622b2a58e232939881ec86292c253fc72ab"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261018000100_TimelineFacts.Designer.cs",
+      "sha256": "f9785f05424c318f9adb80ca7ab12f792bf8ae1fa5b8cc247652799935bb0b37"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261018000100_TimelineFacts.cs",
+      "sha256": "9510989e52814a73cf507d3449b32f891373e5e4a4ca3194bb92039173ae73b4"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/202610180001_TimelineFacts.cs",
+      "sha256": "de4b7329f5e115285bb8e439e97c47991e2e448af1823b6696b171397a5ab8a5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261018000200_DirectTimelineFactExtraction.Designer.cs",
+      "sha256": "c78844755d89b18141a777f7f2bff41b7c62c54fc1de7236757fb7266ff22261"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261018000200_DirectTimelineFactExtraction.cs",
+      "sha256": "7f6706e42150d161098e78baad6c8ee3723b2a49d7ac07fe4cc248d2447be86b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261018000300_FactInvalidationCause.Designer.cs",
+      "sha256": "753b736c3e40f97925cc2e15b4eca419131efffa65fbc40d9a6731897bb44032"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261018000300_FactInvalidationCause.cs",
+      "sha256": "29d4b898dfd783e8bfc1c4cc94c87170d213ba529df890ee5db245e9ee7986c3"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261025163000_TimelineFactFullTextIndex.Designer.cs",
+      "sha256": "7c401da2dece7c5297a4e897907e9188f7c54e8629ae6022b22c0f93f71b828d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261025163000_TimelineFactFullTextIndex.cs",
+      "sha256": "ff136899f87cc1e9b4731e7791fbeb274c1ff65b053c0f382e2636f434e93b98"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261025223000_EntryExtractionClarifications.Designer.cs",
+      "sha256": "1f54d26cfe2c785f3a1399391c8ed3c7ed8dd361adda34fe6bcfaaf3b0f933e0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261025223000_EntryExtractionClarifications.cs",
+      "sha256": "37f946cc0347b3f01773b9be316febbb6726dac2249ac86c59a8472ad8ffd9c9"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261025233000_ClarificationExtractionInputs.Designer.cs",
+      "sha256": "45e4f6eb9b77812700a33f342361c96bf72a00c38ae85a42d6ab07c54e7149c6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261025233000_ClarificationExtractionInputs.cs",
+      "sha256": "b3014804f58e914de5e3376e2e7824b1b7df142cad4a552d2de9ab99b002b392"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000100_ExtractionGenerationFeedback.Designer.cs",
+      "sha256": "f77a0489d9ece363b69aac046ebc67535be326127dc398eaf33d600578244f67"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000100_ExtractionGenerationFeedback.cs",
+      "sha256": "61059f5d4c356351885a71c21ffbeb831bcdfa2206baac44c321d525c6bf658f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000200_PersistedFactDrafts.Designer.cs",
+      "sha256": "d54d7e256fadccb5ee7dcfc93122f2d0e93a1100f0af1919d62692ab5f690681"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000200_PersistedFactDrafts.cs",
+      "sha256": "64ec66d405cc3e002bdde23227adc77dc8b39872ffbf201a02826ea63a08ccad"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000300_FactReconciliation.Designer.cs",
+      "sha256": "ad7c4352d9648bf28bee84c16ca0c58ffd0a399e21a817a8c2a2d40a02361877"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000300_FactReconciliation.cs",
+      "sha256": "60cff23c7af09f910e5bf18eb6303b9b0ead6fdbc0b06d3ae0400137816bfa2e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000400_FactClarificationAudit.Designer.cs",
+      "sha256": "8b2dfefe705afab4328bf720431623661787e70adc16b5a3d46bc9f913a2a371"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/20261026000400_FactClarificationAudit.cs",
+      "sha256": "57be92779550259379eff5573eeba7a85a6ab86dcd14093211cdd280930fcd41"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/Migrations/ProjectTimelineDbContextModelSnapshot.cs",
+      "sha256": "176d1bc242af2fe288e099881677698789be6bf6a9730a68544d0d03ff7c8282"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Database/ProjectTimeline.Database.csproj",
+      "sha256": "1a45d0a1042e36848736a7c43b291c178806e9c525f410945d28179a57a3d22d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/EvaluationDirectorySettings.cs",
+      "sha256": "7e2bccc8b1dc4e80c73e61b87e338ff68a87b9480504a65e6d9b1f7e1baf6237"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/EvaluationEntry.cs",
+      "sha256": "04d20f298437f8ff121710bb4ca82a07da009cada434d8d68832a0b333ab5d3d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/EvaluationFileStore.cs",
+      "sha256": "77f29323f76ab2e9fad409ea8a24d55202b6530ea04b1651ed422ce0b976cc81"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/EvaluationJsonl.cs",
+      "sha256": "2718f603d3f86ad3e3c0d86064669d070f7ea37026d5c2364cf597b69c11c5d1"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/EvaluationMetrics.cs",
+      "sha256": "e79aeecbf45dc5d049d036576792d8af7998c5d8292ec07cd7ba6554d1545060"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/EvaluationScenarioCsv.cs",
+      "sha256": "a6531386c2fb6f4b1ac74ecab00de148bc59206a5f1efe67385245f9804cb106"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/FactScenario.cs",
+      "sha256": "1aee53b30765f7ce6fcc13816c2f85378ee52a1844e20a229d87dcd29da273be"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/FactScenarioJson.cs",
+      "sha256": "d05cddb7aa0b128c2633b4554dfa4ad0d9de845c1f85bd6ad9b20eea0a1093c0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.Evaluation/ProjectTimeline.Evaluation.csproj",
+      "sha256": "8d654c44b7bebb6b31a9f2f606927f45b5072193adc4eef8cce3f3cf3b278df3"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationAgents/ComparisonJudgment.cs",
+      "sha256": "64868dadb4d3ce3dabb6651f8d73e3af784c7cfcf0fbc4bb46bd5cde2ec7f140"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationAgents/ProjectTimeline.EvaluationAgents.csproj",
+      "sha256": "a59032fbd89fd3de9d8cd15c037f567b903fb122a31f9eb045a3dd74a4d8f70a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationAgents/StructuredComparisonJudge.cs",
+      "sha256": "f0347125b06606862fec077f9d2f4c6264d71ee9c680fe9cc8025de99a13c552"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/Csv.cs",
+      "sha256": "b25ae368be8bf542049aaf7704f3c72736f5394fc7572b8c77c848229502cb65"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/Dataset.cs",
+      "sha256": "21aaf5a4df473de19946b93640af5fea666d2a4dab4a2c20f8046c965ff54cd6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/LabelStore.cs",
+      "sha256": "e8094a051e1d66d301f291598f5ccf4e972636398da22ff951ec1596e4aa5877"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/LabelerApp.cs",
+      "sha256": "7bc442ce2734a5b1049a2eb1f23308ed76efc800fb682530259dea5dc27dd2e0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/Pages/Index.cshtml.cs",
+      "sha256": "9964d5657443b82d6c7d1258d1ae8213065aa8d4dd3b35cc5f667717e040e3e0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/Program.cs",
+      "sha256": "45e98dd902d3d0f0e37a22b8c22577a28074f8cea4adfbf232649799f9ce6be0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/ProjectTimeline.EvaluationLabeler.csproj",
+      "sha256": "f2592703f9b4cef0a72f6ed013d95e437a279325af8458c522464b3194e890a8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/wwwroot/labeler.css",
+      "sha256": "712b90c89925111502722fd8b43a2972f58d65e48bdeeb836b0bc15a3ca0f04b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationLabeler/wwwroot/labeler.js",
+      "sha256": "fbfea04f1c0ab504bb7a9833b8335e013b336add72e9b1c290f36d59cadc1d40"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/Assets/app.mjs",
+      "sha256": "6a2075793ad4bf2e17a734119725ad8c8613ca319a1ea8a9a823b521e88525ea"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/Assets/index.html",
+      "sha256": "491ea08cf9483e563f57917bd63cd39bbac6a714ab9c9528b64601b57f190d6b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/Assets/input.mjs",
+      "sha256": "5f3208674b71c4ec9b85be2df112f851290e0c57b08affbdcf78ac841d555ec2"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/Assets/state.mjs",
+      "sha256": "3c0cbd3fd3f518f49e8b942609e60c75fffe67bc84502ce4b7e33d08e93a5e58"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/Assets/styles.css",
+      "sha256": "2fa6d21a6a6d8864397a7e56d8dd4b541a076c830cd89b39520fd9a4466a6cf4"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/ComparisonEndpoints.cs",
+      "sha256": "0f239c8d0819d32520cb916cf2e1f52b2391086073fe53c3bd022f8020f1b408"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/ComparisonHost.cs",
+      "sha256": "5e1789494e0213fa42ba89aeaa26b94bb52424a1ed7d4d3d0bbd372e700e51a7"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/ComparisonOptions.cs",
+      "sha256": "9d976cc6a5056849e2a038ea3ab0ce43334a404e0c1966b0126bbe8edd214ba8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/Program.cs",
+      "sha256": "86ba2f497584e71f8f96a911f753c33493028975db87e655150ca0f9ef24396c"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/ProjectTimeline.EvaluationWeb.csproj",
+      "sha256": "afd523526c12d062efa88e140df7ad5c9af11af372a4b52fb6efbdccf32eb37d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.EvaluationWeb/RootedFiles.cs",
+      "sha256": "6ae2b0a60af9678cf184c4b758e30cf514b653296df1ac731cf2adf7f133e5ae"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/CapturingStructuredAgent.cs",
+      "sha256": "f8feb7b27dd078bddc0d3aeb3912441e3e591ed0008c72cc4dd2adf060b7e189"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/EvidenceSelectorResolver.cs",
+      "sha256": "86414584119539ee7f3f2aa36ac9fba1342e7f83c749c77f585012866ad6f30e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactAgentAttempt.cs",
+      "sha256": "0d682307e743ae6bd6a660c429fa7f6ddcc2ed5130087215663913b84811b977"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactComparisonInput.cs",
+      "sha256": "832577312cba1d9d588d3f28213fbd657b34fcd1718d7263f702aa1c85a55ccd"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactComparisonRunner.cs",
+      "sha256": "a1a55d3f52b99562ba622b580d04a3bfdf11c05871158bfe74fdbe5f3a9d12b0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactEvaluationAgents.cs",
+      "sha256": "c86761a33f443e44413a4ba66a7751b85f769eae8c279eb62ec9cc48f070317d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactEvaluationRunner.cs",
+      "sha256": "501d2434194df6234810b28a54848b925294fce81d42e92fa0c0d0698d9f7357"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactEvaluatorCommand.cs",
+      "sha256": "8bb342d134979b56a9df0320c0f56e05d9276d469fd1a18dd721b07551ecfea9"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactRunReport.cs",
+      "sha256": "3dc0c8f43efe4e235ae67f9309ae74b8e44e87cafd454423f3f8fe465329d240"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactRunReportJson.cs",
+      "sha256": "a809aee0b505249113bd890f0645d8f0847ace9516989fc6919e501d4e8ac755"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactScenarioMaterializer.cs",
+      "sha256": "10169ca516664ebb25e7af1080745e8cecff52446e46d3aac3b1b0198589bb3b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/FactSuitePreparation.cs",
+      "sha256": "4f9e956cb06ba518241e7cebfb44cf063cf0a754331910c4db539c6685bce0bc"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/Program.cs",
+      "sha256": "3c465ef1d97e06ff9ba6ef87cfd57da7d5641402f3e2855a372a3df2e1e79d3c"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsEvaluator/ProjectTimeline.FactsEvaluator.csproj",
+      "sha256": "f97c528d08ad57eda938654e2cdf0a485012746400c74f34ce3080945be2f0c9"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/FactInitializer.cs",
+      "sha256": "07e03a522f2ac0205bed6a7e309217dff1fe49c45e1d09b7b710255ab3fe3942"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/InitializerCommand.cs",
+      "sha256": "ef719d37611701ebee4aa177e33b08f110c72d93b8bdcf2170db9a04f795d8b5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/Program.cs",
+      "sha256": "61d5632b7f6e9c08bf7f312bd2fe5f64487bfa0a75887494d0ed1e313afbb318"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/ProjectTimeline.FactsInitializer.csproj",
+      "sha256": "35080d378beadbda551db7181c27cede2e6f6694309fa3e20524d4d72ea44b26"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.FactsInitializer/TimelineFactRetryRunner.cs",
+      "sha256": "e971b5a7ab820451b27b9bc0e43eeae2f045bf5e89ebeee50225da9ce87053f8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/AgentFailureDiagnostic.cs",
+      "sha256": "217270a82c3c7638f16ab0f6600cb1779c98bf38b30bc9e266e4d5881c2e87c7"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/CapturingAgent.cs",
+      "sha256": "bce7a324d533e88f909c4ff3c4ba24ef3bd496b98d5220adadfc34ca0421a4a3"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/EvaluationRunner.cs",
+      "sha256": "9b23e546b7ce44e340985ce5081cf75484277449fb4eeae958f28355d145a124"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/EvaluatorCommand.cs",
+      "sha256": "84df2d872a45cd5fbe1ba10dad24d3e64c7f9eaed14778522eacbe3667497da6"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/ProductionBackend.cs",
+      "sha256": "f5f7fb5cd94dd6cfcc7aff0ef5cd3bdd4d66b156e69c4a2edae6400acf946a4b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/Program.cs",
+      "sha256": "9dcbf75655c06260231e03250e6d4bd425eb9033b507dd5e3226abce297f8ab5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/ProjectTimeline.SearchFactsEvaluator.csproj",
+      "sha256": "713d237d7eeb6c255ecb3f8f7a4f0fc4b5ce0f0c8d27f7ed2503f119d516ceed"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/ScenarioInput.cs",
+      "sha256": "fec1a53f79750edebeb24c0b46b72ca5800abb2a95e42a71d99a728c4b1d56ea"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsEvaluator/SearchComparisonExporter.cs",
+      "sha256": "88792a4b04fbfe664b17fbc7aa4f243aa1b604b20a97558ac58005c2e1784057"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/Program.cs",
+      "sha256": "84c356a71691cc81cd6fd1ffade0f51fb4a06211c3e911e0c95d2e1587ee5ffd"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/ProjectTimeline.SearchFactsJudge.csproj",
+      "sha256": "bdbfd75f5f20c9d9fded721bf4d25dc70647de2d4abee572e7f0f9f66ca69d8b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/Prompts/SearchResponseJudge.md",
+      "sha256": "0eb74063e14697f486cc0d64d43f08414bdb76aec5531abf711a3365877c542d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/ReadOnlyLabeledDataset.cs",
+      "sha256": "7eb3678489602ec2f53c12e2082b20aac01a79ca9263108d49f8d790e3937518"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchComparisonInput.cs",
+      "sha256": "dae9fcb4ccef6742325b4a7e5e1c3630741fb6e8eeb5fb0b5724753ba92e3d02"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchComparisonRunner.cs",
+      "sha256": "02a59763074702b25634cdc429b02d8a1d1aad7881ab28687021213eddfd592c"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchJudgeCommand.cs",
+      "sha256": "cc609a0e094f3f6df7a622bfe471fb880221be5e75a324602417a7aad46246cf"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchJudgeConsole.cs",
+      "sha256": "1774a77b99c8b79fddf28de471a932a2cfe5cda64b4e2de5b98c882d68f1eef5"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchJudgeInput.cs",
+      "sha256": "f1c6863d88a8c48aa477bad5f0cb6c2a83b9e28f754f52ed904cab15ab1bfcfb"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchJudgeMetrics.cs",
+      "sha256": "e78b4de84993427a31d25ac2cc544248fcccc4cd5ebeafa87ce17d5f2d03582a"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchJudgeRunner.cs",
+      "sha256": "46b8adbe3dcf05b536c3413e012358d9dd012d96bf6202625095b94cc39305af"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchResponseJudge.cs",
+      "sha256": "1fa9dc89c162cb820e8392d33b79f6554240c28259cbb96c36b5b14cad0dc4aa"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.SearchFactsJudge/SearchResponseJudgment.cs",
+      "sha256": "016c9c6de48c689c1bdb29980e35ada68a66839f328cd0d2cabc1c15399e90d0"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/ApiContracts.cs",
+      "sha256": "5242d471c30dee99398756bba909a072e6294bc3b707780753fa242d2cb43bc2"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/ApiMappers.cs",
+      "sha256": "f3bd7fd329e10254150fa247fe43d5c0af65625ce7e8219aa730a67ee1a2343b"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/EntryDocumentEndpoints.cs",
+      "sha256": "59f977f3f80ef8b1be78addfbf7b33815105b49c394157388d419a77743e8215"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/LogfireAgentPrivacyProcessor.cs",
+      "sha256": "a06f90921672dbe46714f431eee850996d793de915009443c4f7c8cac7b4761e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/LogfireHttpPrivacyProcessor.cs",
+      "sha256": "ae22a6d76f3fc1232b55b6e684fb3a8c612ec22a592648927d881d87bd9d21d8"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/LogfireTelemetry.cs",
+      "sha256": "ef159089bc3a4e5185c3a021721fc07a47a5a18fa8e7f127ed3902186b53710e"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/Program.cs",
+      "sha256": "8381db5f41c4c6ec87f5cd0a3ed44877b451bc243cb15271fece113cfb1f155f"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/ProjectODataController.cs",
+      "sha256": "b16124b7e23d5edca86b208beb671f29bc678d34c23d4a9344bd7644e201ebef"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/ProjectTimeline.UI.WebApi.csproj",
+      "sha256": "7eb03e53f546de7e5a863b2399e54169d6ca80b5a7797f0cc9cc34f673d5eadb"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/ProjectTimelineEndpoints.cs",
+      "sha256": "f8d8b0544b98339b47a30cd4f94f071f15b2c1d9947bbf8e7626ab5608afcdc4"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactApplication.cs",
+      "sha256": "56d2d5e8125d632821c02160b0fbe277512ef871533af67f6f7730692a9c7266"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactEndpoints.cs",
+      "sha256": "44c43dd8bbc9f818b4379ce24e894185882be05647dc2db4761b934991d4688d"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactHosting.cs",
+      "sha256": "8291ff580782fb608ff03b9ca2da11c974c9fdab20826217081e47a46790f47c"
+    },
+    {
+      "path": "dotnet/src/ProjectTimeline.UI.WebApi/TimelineFactInformationEndpoints.cs",
+      "sha256": "c134d5ae8ca860bc405a80fe1c96db7315bd6568bb9e9c36ca369920d326b866"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentCostIntegrationTests.cs",
+      "sha256": "d2853be0751f01052908eacf60f183bc28c3735fcc4f29c001bb97cb0386d270"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentCostSessionTests.cs",
+      "sha256": "1383bbe26af5518598bacf5463b60e5a548b56b1eb1f76abbebb721eccd9b346"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentInputBudgetTests.cs",
+      "sha256": "6417dbcba244d40b83569aec584849f17191a7b73275da6159b748c2f5dff0de"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentModelPricingTests.cs",
+      "sha256": "fa6e496d935138c123d7072c5ec4bef266a56e41bae83def7d177c868574e38a"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentResearchExecutionTests.cs",
+      "sha256": "a0b8feae425596b2fa373f99723ff72df628bd83bb7bb59768de16bfcb119124"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTelemetryTests.cs",
+      "sha256": "6489afb2d3eb915bc15eb2f04e8b5b69b62ee08945cfb5ad9e76799b92d44e34"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/ConversationFixtureTests.cs",
+      "sha256": "1c2140e39c4971d378c10606a8e1f1599c1310273dc4c1a8aa947a39543d481d"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/CustomOpenAIClientIsolationTests.cs",
+      "sha256": "dfe208768f663d917885290966a429bce982e30056ed0b121b012f6c605664f9"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/EvaluationOracleTests.cs",
+      "sha256": "0bcc557c99959097c85c5a78efb49dbe854bbac377ce865a7581380004cd1def"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/FakeConversationRepositoryTests.cs",
+      "sha256": "2705e33899030c3df96035f12d7be6fa09a23f8cb39e6ba7fc60a70133a3cd6c"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/LiveModelCoverageTests.cs",
+      "sha256": "9ff7f5bc57ca0007bff67116cb5bbc222db2bcdc515661af1f44e8cfd57f8694"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/LiveModelCredentialsTests.cs",
+      "sha256": "ebc48e0770fab30531bd720f19281b4342fb3a05de324a8b24ad08b9028237ec"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/SearchEntriesLiveModelTests.cs",
+      "sha256": "8aad6336191e2b35e58139b78580d2677966f488298f592829277619ea345ecb"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/SearchFactsEvaluationRunnerTests.cs",
+      "sha256": "362d9186eeb1ffabfb646579046ba39839aa468910302d343f8e298c64226e9b"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/ConversationFixtures.cs",
+      "sha256": "eb9ea044ca6f68a89a87b9c91059fff0955e34a140588778a07162535d5ab007"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/FactAgentLiveAssertions.cs",
+      "sha256": "9e6298c5665da3774914262387d7ada8d9e4a95906e08973447c5499bfeadfd2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/FactAgentLiveFixtures.cs",
+      "sha256": "a289654cd7980374684db9066b0d9ddd9e6c77e7ee3dc3afe950b0eb67567370"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/FakeConversationRepository.cs",
+      "sha256": "a6c78f1d942cb89c5206066aa5eaef106038659dff7343a4367f0cc1e93da37f"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/HarnessScriptedTransport.cs",
+      "sha256": "947ed808194bff6f55c609bab58ac94590ea1d2a79776272248067f2dcf3d092"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/LiveModelCredentials.cs",
+      "sha256": "1367cd06c22cd5b7158aca878e7a6362a5ab96faef5f05ad1e94cacb9dc13866"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/Support/LiveModelGate.cs",
+      "sha256": "d63da1ba9b231679bc6500e4318cabafc7766383cb1b15a1acf1f42329bd392e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/TimelineFactExtractionLiveModelTests.cs",
+      "sha256": "9fc83955ccac1ad8a3a560a708098573b0a3935b61df96a0f79c99ffa5ab9565"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/TimelineFactOptimizationLiveModelTests.cs",
+      "sha256": "e835690851dcc6ff1c1074933e704c79f63d8faa570c6803c135e24f04c964d5"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTests/TimelineFactSemanticVerifierLiveModelTests.cs",
+      "sha256": "f57097ec77d81f4da82c5dd9162b444a49b6bac62276d79e8937f2231521c0b4"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AgentTraceContentTests.cs",
+      "sha256": "9dfbd474d279ac49adfaac393d604d542734382b0888a83972320fe71a9ddfc8"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/ApiPersistenceTests.cs",
+      "sha256": "0202fdd1873cb6214794df273c5a0b82c3d4fad568d1eccbec0261f9ebdfd7cc"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/AsyncSelectorPreselectionTests.cs",
+      "sha256": "3bca6c0bc07f85fbb46b1218d44d7a2a76802ef1593233c8da1af087be79e7c9"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/BusinessTests.cs",
+      "sha256": "8432e3a4080a0078d39352c6b934db433252e0211c12c3cc00065318b0bdfba6"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/CustomOpenAIClientEmbeddingTests.cs",
+      "sha256": "0d30907d760957762c0c0a16fd699e4247c6251e7a2cbfe346d8310cf9dbd5f0"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/DocumentConversionTests.cs",
+      "sha256": "e1b8e7d2c634d5a8b27d35c9d61c14c149355dc0fd1c632a9fd36f2cc96161fb"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EmbeddingCostTests.cs",
+      "sha256": "dcf87b8c6b65e44283153cbf3b42ea238df42c5ca9ad065344df463b53ea874a"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EntryDocumentTests.cs",
+      "sha256": "f438a7ce8cb9180dde453f3a9de0255f7b3ccb6f846c1f6d56bfe7bec53b6019"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationComparisonCsvTests.cs",
+      "sha256": "ebabf056f2519952675bfa18cbdc23b6fbc32c4e4ea9d3c204dc4d445cd7f1b2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationComparisonLibraryTests.cs",
+      "sha256": "029fbea1219901705a32759ef3f4b4d30f622af414f12e779933a6550de8fff2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationComparisonWebTests.cs",
+      "sha256": "df3d98cac74bc707e0100c369c7784251e264ef56051b6b84c269bca573ec0de"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationDirectorySettingsTests.cs",
+      "sha256": "3b3049ee973067d0aa4a40f1c8cbf0c2f686db0176e7da94723a9b33ca00433e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationFactScenarioTests.cs",
+      "sha256": "71ed2917bb9bc6e5c0445fa6563130cad2aedad0642a1cb1bb894cb101ee5311"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationInputTests.cs",
+      "sha256": "008cc325a914e6eeb2da255ef5dccf57ebe935c2ccf500fd4791f7a5690d5762"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationLabelerHttpTests.cs",
+      "sha256": "cfd9efbccdeb13fcb7ba615e4930cc6596a57d97005ec2a3858bb9b37c7cfe3e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationLabelerTests.cs",
+      "sha256": "8a9e4b1bc4877b5ddb50b8db0385d19a750803747017e3fd897904f3c298223e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/EvaluationProducerSettingsTests.cs",
+      "sha256": "ed6489f3aad31b86bf95e27bdf94326d2ddbf441b619b9b2885e9f6ba111a984"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactCapturingStructuredAgentTests.cs",
+      "sha256": "51760c374b08fe7ed4cd2efc8a2c84f29b806c9096ef182d09ab432c533e9670"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactComparisonRunnerTests.cs",
+      "sha256": "f69f7fe37653a476b8f7e4f059981e620e7225b2ba2c30b1ce982ccf59c2606e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactEvaluationAgentTests.cs",
+      "sha256": "5ba2c8daa6bb2754c33d353293a5ad49f768e3e281b293fbc4ad23b1d8ceb355"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactEvaluationDatasetTests.cs",
+      "sha256": "689a6f9c7b8a74124fe0dbdfca1fc382b24fda92cfa317d1c2016319007e94d5"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactEvaluationInputTests.cs",
+      "sha256": "fe41dcfa39fb33ee3d74a0a7279d51a2803d189011984a9fd17d1ea043f8bcb8"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactEvaluationRunnerTests.cs",
+      "sha256": "d49b15fcab3cd1d8d988ca96fad8fca9b946d4cddd89a2c2dd17b418df81ab15"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactEvaluatorCommandTests.cs",
+      "sha256": "0de8adcfaa3113046dd0a2ed0ce76d6676a3656eb551781b034e170ebd202ce7"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/FactScenarioMaterializerTests.cs",
+      "sha256": "c1f40e0041e6a6f446ac59ab46b26bfc230cbdfbcdde0be4230a2749102cb16b"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/HostedUiTests.cs",
+      "sha256": "c90ce86df992189362509cf3b6afaf6e3137b25454801294ce847d567ef01d5f"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/JudgeAgentTests.cs",
+      "sha256": "3341bc7e8424a1f27f609dd66af662aa5bae9fd7c008076dde1d62638625779c"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/LegacyEntryReviewRemovalTests.cs",
+      "sha256": "f16c2fe110dfc95fe1588ce971b443a5d53e0042da8f8445456acd9bd7e3887b"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/LogfireHttpTelemetryTests.cs",
+      "sha256": "4638260849951b3350ef58ad45643c65a2467a3414067c05a9901fd278368e84"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/LogfireTelemetryTests.cs",
+      "sha256": "5428ec71c812b515d2d4d830a3dc47570d916dc2f67d300ff989c5987a775dc1"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/NativeAgentIntegrationTests.cs",
+      "sha256": "2a7c9cea15a84e383b3e279005ee5f740fd168f0699bb48a8c266506e6efccc4"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/NativeAgentTelemetryPrivacyTests.cs",
+      "sha256": "dfc2592152290417143ce07ad061c68b1cdfd47c1732bfe5915d764354763add"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj",
+      "sha256": "b5c76c248e886a23e70181a81470d7f817f8520c3b6ec7fcb7079fc4d64d08e7"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/ProjectTimelineProvisioningTests.cs",
+      "sha256": "5fd0da9688ef7cfc4ea9c23e705a4ec56c82277dd2d3e441e115cde2d3f7dfff"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/SearchCitationAllowlistTests.cs",
+      "sha256": "7cfc97e79646cd1070a218835a16d70d0dcd129df1c4d92e2024e2fd7c3d4bb7"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/SearchComparisonInputTests.cs",
+      "sha256": "7883ec7ec6eff87fc8aa289feb02e4afdb0160b83b8ded1064c44c936aa38339"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/SearchComparisonIntegrationTests.cs",
+      "sha256": "74df59b301e5c9d9e9951dc0288082a916b6e88a661139f390eb01765345cf5c"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/SearchEntriesPromptContractTests.cs",
+      "sha256": "062691f50e9b0a47e6cce7de426213f6d03e8ab139955d415c88004036be2dc7"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/SearchResponseJudgeRunnerTests.cs",
+      "sha256": "9972b76e67394cecac4a502b8c05545c139f524159ef1bb534d7e16ff7050be2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/SearchResponseJudgeTests.cs",
+      "sha256": "e9b333efccab2c6caf2f400af4ffbfeac57553dbc3d8ee73a85d9e88b91df1a7"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/ServerControlledFactSearchTests.cs",
+      "sha256": "edacb108653f95190f9825a95ea5bd921315cc6606b9057b9a3406e1ff95da94"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/StructuredAgentRunTests.cs",
+      "sha256": "3034598584a534393986ece581f6eaaa47bda0abbfebefd51a2c8ab489dd7712"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/StructuredComparisonJudgeTests.cs",
+      "sha256": "a1d7018dab2cf65b6dd272a538560e74bd8a5bbc2a97abd3cf3cac439d2f824c"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineEntryClarificationApiTests.cs",
+      "sha256": "fe9517e7dab1315682a4e9aff2b9cca23209276803f40b5984b69ed7387e0205"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineEntryClarificationTests.cs",
+      "sha256": "b389ff8f89e2a81a09bd82ca6c5dd8555018faf9a7e832d1ebc3e44b454c38ef"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactApiTests.cs",
+      "sha256": "c9644b7711a5b1d0f69d4467f842ce1e62cf080d9cb635ba097be081a548ae30"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactClarificationProcessingTests.cs",
+      "sha256": "3a51a4db4315690089bdee126a51a3f6d253fe7f376fb8914af8fde4f1520e04"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactClarificationProviderTests.cs",
+      "sha256": "b3edeea1686178e3897360bc8814e37f21bb3b77216eca44d05de144db07b685"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactClarificationReviewTests.cs",
+      "sha256": "51ceaa5eea5b3c7033591558ee13a896b2d5bf2325a23ecf4c5b99a3d165dd06"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactClarificationTests.cs",
+      "sha256": "ff9d66a6106c100ab85c36a697bb6d1738b14267fbd2636a0009b19888f7a8b2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactContextReconciliationTests.cs",
+      "sha256": "8cebb69cfc495fb73dd607ebbc3ad7f4aa3355837873c623aa9a28fd3b662cad"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactDirectExtractionTests.cs",
+      "sha256": "d9182d4110614eafa545a029f1bd484cef69038329d6bd92022449f8a27a9c1e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactDraftCompletionTests.cs",
+      "sha256": "b0cc54fc29c5690e1df4f8a05c9673665e3aeacd63948ad02b4a673e1c5641a3"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactDraftMigrationTests.cs",
+      "sha256": "4b50fabb36da6edefc0734385ae7c4e922979f290fe305a0bd731390579562fd"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactExtractionAgentTests.cs",
+      "sha256": "10ec1d082c407e58be015fbfe76d7892df05f3cfcd66aa803508b900253f003f"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactFullTextSearchTests.cs",
+      "sha256": "f7ca96d675ef16ccd59d1322cc99206454eb15daf4a1d9304cf881f196c6b5da"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGenerationFeedbackTests.cs",
+      "sha256": "8b6f210edde6c5f896ac034711b0ea557a0403b4391f7020291579c9740b98fb"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGenerationTests.cs",
+      "sha256": "d88c06255bc5fa60adbcbac0af6bfeef1be80182091e844b020f4dc02a6e5c95"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedAnswerDeliveryTests.cs",
+      "sha256": "20ef11c53f308b2381c7f3db6f512087db5d9b7b8cff5ab2a7171140bf17ff8b"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedAnswerEvidenceTests.cs",
+      "sha256": "9037a7791d497dcdfedfd27d62df3f9d9e4ac28147fb10894789caa5ffd597df"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedCandidateDecisionAgentTests.cs",
+      "sha256": "d90b2ef39d5f9cf1b3f2e00bd101db82064efa03a4582e3b89f1f4acc4a3636a"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedContextDeliveryTests.cs",
+      "sha256": "05be55dca2901b307c6e614aba848201db2f059ba75234d4d50f1e99560fb9b1"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedContextResolverTests.cs",
+      "sha256": "2d060b45a0612c528e9d5546248e91642c43e7982d5cca2fdb796d0479df5b3e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedCurrentSourceDeliveryTests.cs",
+      "sha256": "c32cdd6a43067010ee6ccb9aa80fdb016b28dc346352bc603bf5b3a1d38ea3e1"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedEffectiveStateTests.cs",
+      "sha256": "70ceb1ea6a6d256a4c3897dea42597378288baf9f1c4f843734acf90cef355b8"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedHistoricalSourceDeliveryTests.cs",
+      "sha256": "d803c81faa41a7ba8a353f0ae8db6bda72ba9ed65b90b0a3e7d4cf72472e7089"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedOwnedInputTests.cs",
+      "sha256": "f43e16db4f2dc3fb3b7fa03e354b42e40692ae6ceae06b2e79662a2310dfbf14"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedPairJudgmentAgentTests.cs",
+      "sha256": "8532f33581b92895adfc59bff00b608ee6e034318051cae4362509c7889ca78d"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedReviewInputTests.cs",
+      "sha256": "caf47d58fca2b2bf02b5ade11fd9151f875791e4f496b26ead6fd677a8bab4ef"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedSemanticWorklistTests.cs",
+      "sha256": "e0a72728f4f8df3bbaa63ce9592ca43e63df6a23cc5c010efa8913708984c4b0"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedSessionFinalizationTests.cs",
+      "sha256": "b8a00ce913c131fde3f7cf51fb0e77bb804d572e92c549534645134818ed28ef"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedSessionQuestionTests.cs",
+      "sha256": "991dd85875696b60896a77cfe40237ac371c27c3e68ceebb4a8c883079d0b16e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedSessionStoreTests.cs",
+      "sha256": "d21054488cd073799d2469890abd400fb697de0a66972b82bf2c9953e1843df0"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedSessionTransitionTests.cs",
+      "sha256": "5a20ae0ac463fd26e4df57ae31560428938110848d26c1c61bf5a4b95d760db2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedSessionViewsTests.cs",
+      "sha256": "12a87aa3b36a60affe2173be2c15a94a1c401a590d8fdaa33ccd1beb0d52cbe5"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedToolConversationTests.cs",
+      "sha256": "44d0c3c80aa23c9ecd30c118e4612cc5b350d5d3db5c51c720cb588bbb35735f"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactGuidedWireTests.cs",
+      "sha256": "8013a004416b8e333fba59e3f31c7baf931346c32a9d9c78bf3da4dc502d8aad"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactHostingTests.cs",
+      "sha256": "ebb0a770a24992c78525ceb896a78d02150f4b87ef0f7077a4ba423024fa507d"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactHttpHost.cs",
+      "sha256": "770d044571a39715830994d252655e8e1237c1f921933a882895d92542b19d24"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactHttpTests.cs",
+      "sha256": "0c16e49178a867b4d15e323a89a5ec750b853abc9eb3cd33fd0c50c909e83e76"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactInformationTests.cs",
+      "sha256": "8e1134029ac3c1ad88e51e38ae0f67220810112e7e168ecb2f60a9904017b52d"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactInitializerTests.cs",
+      "sha256": "13700ebf89b935837f32c6abfbc59557eb4cb8ec807cea6be790feb55e805490"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactInvalidationCauseTests.cs",
+      "sha256": "32603e49657988d048dae1e027e4b4913f790d1f9bc4a8a84715cfac1763035f"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactModelTests.cs",
+      "sha256": "6646d1a76b9a38ef2793a016328606f8117c73039b69015df1177e1a9d3df0e4"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactPersistedReconciliationAgentTests.cs",
+      "sha256": "bfefb5809fa5a606df6863cbb5901456f8d38f9f33d9fd8291709f932ded3b00"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactPersistedReconciliationTests.cs",
+      "sha256": "95c3f3b8fc4af69ec9c99c7f12598146bdc29244f9999400163e20cfaa330602"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactPostgresTests.cs",
+      "sha256": "9b4c0ee12a27b67dd643872ac00ebd89a07e28487c1da5436ce9a2c23081dc31"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactProcessingTests.cs",
+      "sha256": "d54627978675db64f1db4ce1982a6a5871a065672b19e2ced9e60a049c6fecdf"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactProviderTests.cs",
+      "sha256": "3aa503ad7adb82845f3ec4875e6de332428c091338e7916c72fbdae7668bb36e"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReconciliationGuardTests.cs",
+      "sha256": "6b9ee2792e2165c8fe6c94535a8067b3ac270d3e9589b6915518db6c73cbbcdb"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactResearchBatchTests.cs",
+      "sha256": "0d885236e4208fa3908466f15888181f9073c42db33ea2f896ca943ba3ed1e6c"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactResearchTests.cs",
+      "sha256": "d5ceea77abb4b36bec5723e5e032c01cd6b8acc11f81027b4eb2ea3024c16a7b"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactResearchToolsTests.cs",
+      "sha256": "b3a50779cefb4d0aaa9319d08ccd657ca3794b7f1710dcf11177714b3d6943e3"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactRetryTests.cs",
+      "sha256": "592cc6d38b7d24b8dbafde4e05ece985246d3c77f7ed403b2a32d0670eaa4fee"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewAdjudicationTests.cs",
+      "sha256": "1ab8cfb5da9ea9969f97510bbd5b3d7ca1871f4e01462a78d8181b133efe7309"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewAssemblyTests.cs",
+      "sha256": "44e5bf5e0a267b7f2cbeec7043a23da1f85428c97c413bf6268ff4f9339c4888"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewBatchTests.cs",
+      "sha256": "7aa89a373c1f5927dba40b0992e87134e38cbffe93ace1af9b2b6a0d5e88b614"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewConflictTests.cs",
+      "sha256": "ced188fc624f104b672e85617cd9ab038d0b610c795d15415ef3fb50d390af68"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewEvidenceTests.cs",
+      "sha256": "844b13a83ab6233ebb0dfeebc7ce5509621d36eab4a04d2d9745513c943cb66b"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewPlannerTests.cs",
+      "sha256": "ab05195758cf24773d631943ce2a9884640eb1a930eb30d85a09b36f98f73abb"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewSnapshotProjectTests.cs",
+      "sha256": "6c74ceb18956ff5c58dc280b6eabc59c0ac16874e90e141a29e4697545f8150f"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewSnapshotTests.cs",
+      "sha256": "4c61b9f8ae5d6e86ee0cb8cc4f027c8c650e17a825289a99e4d60a9aa909d207"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactReviewToolsTests.cs",
+      "sha256": "67e09af641ed746d622f4752a78a64f60bf930c1705b92a292c51314d209c1a6"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactSearchTests.cs",
+      "sha256": "b89a2ac699179103e6319644345b5740559cf6f13abdbca9e61272a800557147"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactSelfContainedTests.cs",
+      "sha256": "117e4058852b3d63b4a029391e341059ee26563ef7ef453d5f439c96d6d5b555"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactSemanticVerifierTests.cs",
+      "sha256": "4f34cfbff1a074c115dd69d5a9516a07bc504236891872868352142d4be7ffd2"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactServiceTests.cs",
+      "sha256": "2e07d12c9f97e8677ecb22435af26150840c8cb09ce6f98b81ad1cbbad9dc0d0"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactStrictSchemaTests.cs",
+      "sha256": "78107131dd6d5ed14f831b8e96069baf681c891831cc3301d0b04fca7bdd4809"
+    },
+    {
+      "path": "dotnet/tests/ProjectTimeline.Tests/TimelineFactSupportedContinuationTests.cs",
+      "sha256": "2048c808455c37a89b6f1d3d1469367936e3bb9e8a106524307cee8225094efd"
+    },
+    {
+      "path": "evals/examples/evaluation-comparison.jsonl",
+      "sha256": "c3e88fcdcaed256ea84afb151a1a7d648500944e0de4ae6ada3d3a585d7265e4"
+    }
+  ]
+}

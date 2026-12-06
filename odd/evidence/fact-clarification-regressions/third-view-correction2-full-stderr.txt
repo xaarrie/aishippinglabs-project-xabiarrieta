@@ -1,0 +1,2 @@
+[xUnit.net 00:00:02.39]     ProjectTimeline.Tests.TimelineFactReviewSnapshotProjectTests.Genuine_capture_retains_project_without_changing_public_json_or_capture_budget [FAIL]
+No se pudo ejecutar la serie de pruebas.

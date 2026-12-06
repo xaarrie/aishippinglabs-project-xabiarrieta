@@ -1,0 +1,2 @@
+[xUnit.net 00:00:02.22]     ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [FAIL]
+No se pudo ejecutar la serie de pruebas.

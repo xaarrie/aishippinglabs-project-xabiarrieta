@@ -1,0 +1,40 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.86]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.91]   Starting:    ProjectTimeline.Tests
+capture fixture sourceFacts=0 staleProjectionBytes=930 actualProjectionBytes=947
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Snapshot_deep_copies_tracked_source_and_actual_answer_collections [959 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotProjectTests.Genuine_capture_retains_project_without_changing_public_json_or_capture_budget [992 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotProjectTests.Actual_project_move_during_capture_is_rejected_by_the_capture_bracket [190 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotProjectTests.Another_permitted_search_cannot_replace_the_original_project [12 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Actual_extraction_answers_and_support_remain_bound_after_the_model(mutation: "answerPermission") [663 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Actual_extraction_answers_and_support_remain_bound_after_the_model(mutation: "answer") [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Actual_extraction_answers_and_support_remain_bound_after_the_model(mutation: "support") [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.A_source_mutation_between_capture_reads_is_rejected_before_model_start [316 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.New_valid_generation_without_revision_change_rejects_an_absent_generation_baseline [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "status") [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "factAdditionIdentity") [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "draftChange") [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "newFact") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "revision") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "permission") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "writePermission") [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "author") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "newFactAccepted") [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Mutating_the_captured_scope_never_publishes_a_plan(change: "source") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Snapshot_capture_overflow_fails_before_the_model(bound: "bytes") [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Snapshot_capture_overflow_fails_before_the_model(bound: "facts") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Same_source_valid_generation_mutations_reject_even_question_only_results(change: "missingGeneration") [60 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Same_source_valid_generation_mutations_reject_even_question_only_results(change: "result") [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Same_source_valid_generation_mutations_reject_even_question_only_results(change: "generationIdentity") [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Same_source_valid_generation_mutations_reject_even_question_only_results(change: "candidateIdentity") [21 ms]
+[xUnit.net 00:00:03.79]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Capture_does_not_require_loading_all_historical_document_bodies [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReviewSnapshotTests.Effective_metadata_change_without_revision_is_not_a_new_search_baseline [54 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 27
+     Correcto: 27
+ Tiempo total: 4,4120 Segundos

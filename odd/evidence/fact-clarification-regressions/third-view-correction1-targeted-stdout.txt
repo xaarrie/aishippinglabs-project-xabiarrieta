@@ -1,0 +1,25 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.18]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.80]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.84]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [1 s]
+owned first rawBytes=3404 actualWireBytes=1090 savedBytes=2314 requests=3 costs=[78204,102024,119250] replies=[base=1994,compact-response:d3f91d9c-99b2-4684-be98-9c21c5a3e117=1090]
+owned second requests=4 costs=[64422,88242,99600,115986] replies=[base=1994,answers=540,compact-response:26c04e4d-564b-46ee-b1b6-a6ef53bacae9=1020]
+owned third requests=4 costs=[49824,73644,90048,103536] replies=[base=1994,answers=1111,compact-response:f922cb7f-e70d-429d-99f6-b9578a15065f=697]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "oversized-section", expectedCalls: 1) [221 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "extra-review", expectedCalls: 1) [236 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "malformed", expectedCalls: 1) [172 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-foreign-response", expectedCalls: 2) [288 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-field", expectedCalls: 1) [250 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-call", expectedCalls: 2) [276 ms]
+[xUnit.net 00:00:06.44]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-before-current", expectedCalls: 1) [219 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "unknown-section", expectedCalls: 1) [275 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 10
+     Correcto: 10
+ Tiempo total: 7,0788 Segundos

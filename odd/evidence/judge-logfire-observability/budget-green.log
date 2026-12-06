@@ -1,0 +1,314 @@
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garFkfuH\budget-build-m2afnek7\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\DocumentConversion.csproj (en 222 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj (en 239 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj (en 239 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj (en 238 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj (en 239 ms).
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garFkfuH\budget-build-m2afnek7\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garFkfuH\budget-build-m2afnek7\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garFkfuH\budget-build-m2afnek7\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garFkfuH\budget-build-m2afnek7\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garFkfuH\budget-build-m2afnek7\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:04.80
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:02.98
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     4, Omitido:     0, Total:     4, Duración: 84 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:02.27
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     5, Omitido:     0, Total:     5, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:02.67
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     6, Omitido:     0, Total:     6, Duración: 949 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     7, Omitido:     0, Total:     7, Duración: 874 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:06.35
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    10, Omitido:     0, Total:    10, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    10, Omitido:     0, Total:    10, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    12, Omitido:     0, Total:    12, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    12, Omitido:     0, Total:    12, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:03.11
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    15, Omitido:     0, Total:    15, Duración: 7 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:02.64
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    20, Omitido:     0, Total:    20, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:02.08]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(limit: 3000) [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(limit: 3000) [30 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 4277
+Actual:   4228
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 406
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 412
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:    19, Omitido:     0, Total:    20, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    20, Omitido:     0, Total:    20, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    21, Omitido:     0, Total:    21, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    21, Omitido:     0, Total:    21, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\production -p:RestoreLockedMode=true -p:NuGetAudit=false
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:02.10
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    23, Omitido:     0, Total:    23, Duración: 4 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 0

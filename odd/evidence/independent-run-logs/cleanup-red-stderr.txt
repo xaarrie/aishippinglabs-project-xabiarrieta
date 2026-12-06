@@ -1,0 +1,1 @@
+[xUnit.net 00:00:03.73]     ProjectTimeline.Tests.EvaluationScenarioIsolationTests.Checkpointed_cleanup_validates_remaining_owned_files_after_interruption(mode: "resume") [FAIL]

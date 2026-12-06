@@ -1,0 +1,2 @@
+[xUnit.net 00:00:04.17]     ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [FAIL]
+No se pudo ejecutar la serie de pruebas.

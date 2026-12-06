@@ -1,0 +1,47 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.25]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.97]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.00]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:03.62]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:03.62]       Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.62]       Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+[xUnit.net 00:00:03.62]       ---- ProjectTimeline.BusinessLogic.TimelineFactProviderException : Fact provider failed.
+[xUnit.net 00:00:03.62]       Stack Trace:
+[xUnit.net 00:00:03.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(78,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review()
+[xUnit.net 00:00:03.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(80,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review()
+[xUnit.net 00:00:03.62]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.62]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:03.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs(161,0): at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct)
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review [2 s]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+Actual:   typeof(ProjectTimeline.BusinessLogic.TimelineFactProviderException)
+---- ProjectTimeline.BusinessLogic.TimelineFactProviderException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 78
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 80
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs:line 161
+[xUnit.net 00:00:03.90]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:03.90]       Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+[xUnit.net 00:00:03.90]       Stack Trace:
+[xUnit.net 00:00:03.90]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(46,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results()
+[xUnit.net 00:00:03.90]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(49,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results()
+[xUnit.net 00:00:03.90]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.91]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results [289 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 46
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 49
+--- End of stack trace from previous location ---
+
+Pruebas totales: 2
+     Incorrecto: 2
+ Tiempo total: 4,6101 Segundos

@@ -1,0 +1,55 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset before every build/test command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0, "warnings": 0, "errors": 0,
+      "stdout": "third-view-correction1-build-stdout.txt", "stderr": "third-view-correction1-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 0, "passed": 10, "failed": 0, "skipped": 0, "total": 10,
+      "stdout": "third-view-correction1-targeted-stdout.txt", "stderr": "third-view-correction1-targeted-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~TimelineFactReconciliationGuardTests|FullyQualifiedName~TimelineFactPersistedReconciliationTests|FullyQualifiedName~TimelineFactClarificationTests|FullyQualifiedName~TimelineFactClarificationReviewTests|FullyQualifiedName~TimelineFactGuidedOwnedInputTests|FullyQualifiedName~TimelineFactGenerationFeedbackTests|FullyQualifiedName~TimelineFactClarificationProcessingTests|FullyQualifiedName~TimelineFactResearchBatchTests' --logger 'console;verbosity=normal'",
+      "exit": 1, "passed": 483, "failed": 29, "skipped": 0, "total": 512,
+      "stdout": "third-view-correction1-focused-stdout.txt", "stderr": "third-view-correction1-focused-stderr.txt"
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0, "warnings": 0, "errors": 0,
+      "stdout": "third-view-correction2-build-stdout.txt", "stderr": "third-view-correction2-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 0, "passed": 10, "failed": 0, "skipped": 0, "total": 10,
+      "stdout": "third-view-correction2-targeted-stdout.txt", "stderr": "third-view-correction2-targeted-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~TimelineFactReconciliationGuardTests|FullyQualifiedName~TimelineFactPersistedReconciliationTests|FullyQualifiedName~TimelineFactClarificationTests|FullyQualifiedName~TimelineFactClarificationReviewTests|FullyQualifiedName~TimelineFactGuidedOwnedInputTests|FullyQualifiedName~TimelineFactGenerationFeedbackTests|FullyQualifiedName~TimelineFactClarificationProcessingTests|FullyQualifiedName~TimelineFactResearchBatchTests' --logger 'console;verbosity=normal'",
+      "exit": 0, "passed": 512, "failed": 0, "skipped": 0, "total": 512,
+      "stdout": "third-view-correction2-focused-stdout.txt", "stderr": "third-view-correction2-focused-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~TimelineFactGuidedToolConversationTests' --logger 'console;verbosity=normal'",
+      "exit": 0, "passed": 992, "failed": 0, "skipped": 0, "total": 992,
+      "stdout": "third-view-correction2-projection-stdout.txt", "stderr": "third-view-correction2-projection-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~TimelineFact' --logger 'console;verbosity=normal'",
+      "exit": 1, "passed": 3629, "failed": 1, "skipped": 38, "total": 3668,
+      "stdout": "third-view-correction2-full-stdout.txt", "stderr": "third-view-correction2-full-stderr.txt",
+      "failure": "TimelineFactReviewSnapshotProjectTests.Genuine_capture_retains_project_without_changing_public_json_or_capture_budget: TimelineFactConflictException at TimelineFactReviewSnapshot.cs:78, test line 29."
+    }
+  ],
+  "thirdViewRoot": "Both first and second outcomes are Unresolved. CurrentViewPin.AdvanceAsync retains pin.View for each Unresolved decision; SubmitAnswers only records answers and releases the round. The old Alice-in-active-output assertion expected an unresolved prospective effect to have been installed.",
+  "actualWire": {
+    "first": {"costs": [78204, 102018, 119244], "baseBytes": 1993, "compactBytes": 1090, "compactAllowance": 1258},
+    "second": {"costs": [64422, 88236, 99594, 115980], "baseBytes": 1993, "answersBytes": 540, "compactBytes": 1020, "compactAllowance": 1662},
+    "third": {"costs": [49824, 73638, 90042, 103530], "baseBytes": 1993, "answersBytes": 1111, "compactBytes": 697, "compactAllowance": 3254}
+  },
+  "fullSuiteAnalysis": "Static diagnosis: test projection omits the sourceFacts property now included by CaptureAsync's serialized-byte fence. Existing sourceFacts fence must not be removed or weakened. Test source is outside this task's admitted edit surfaces; exact empty-state boundary adjustment is a candidate, not an observed fix.",
+  "correctionsConsumed": 2,
+  "note": "Full suite remains failing and skip reasons appear in full stdout. Separate migration/relational/security/shared-contract and pending-proposal proof remain open."
+}

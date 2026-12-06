@@ -1,0 +1,18 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.18]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.83]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.85]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_historical_document_limit_returns_terminal_evidence_free_budget_control(limit: "catalogue") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Native_historical_document_limit_returns_terminal_evidence_free_budget_control(limit: "source") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Eight_component_mixed_plan_returns_public_budget_before_any_model_or_persistence [510 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results [160 ms]
+[xUnit.net 00:00:03.25]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Targeted_mixed_search_then_zero_headroom_returns_budget_without_delivering_missing_fact [360 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Broad_mixed_search_exhaustion_returns_public_budget_without_durable_effects [50 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 6
+     Correcto: 6
+ Tiempo total: 3,9122 Segundos

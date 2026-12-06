@@ -1,0 +1,38 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.LogfireTraceDownloader -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.LogfireTraceDownloader\debug\ProjectTimeline.LogfireTraceDownloader.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Telemetry -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\.verification-artifacts\independent-run-logs\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+  Con error ProjectTimeline.Tests.FactTestRunTests.Held_aggregate_does_not_prevent_later_cases_and_resume_does_not_replay [4 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.FactTestRunTests.Held_aggregate_does_not_prevent_later_cases_and_resume_does_not_replay() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\FactTestRunTests.cs:line 303
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.SearchTestRunTests.Held_aggregate_preserves_both_cases_and_resume_does_not_replay [1 s]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.SearchTestRunTests.Held_aggregate_preserves_both_cases_and_resume_does_not_replay() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\SearchTestRunTests.cs:line 136
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     2, Superado:   134, Omitido:     0, Total:   136, Duración: 25 m - ProjectTimeline.Tests.dll (net10.0)

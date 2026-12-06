@@ -1,0 +1,19 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.87]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.91]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-binding", expectedRows: 0) [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "invalid-query", expectedRows: 3) [585 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Search_attempt_limit_is_enforced_at_actual_data_projection(scenario: "valid", expectedRows: 4) [470 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "source") [234 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Changed_uncited_emitted_fact_or_its_source_rejects_every_effect(change: "fact") [150 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: True, distinct: 20) [1 s]
+[xUnit.net 00:00:08.40]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Native_search_emits_exact_ten_per_query_and_forty_distinct_bound(overlapping: False, distinct: 40) [1 s]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 7
+     Correcto: 7
+ Tiempo total: 9,0974 Segundos

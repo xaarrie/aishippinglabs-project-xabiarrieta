@@ -1,0 +1,386 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.85]     ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity [4 ms]
+  Mensaje de error:
+   Assert.Single() Failure: The collection was empty
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs:line 48
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:    81, Omitido:     0, Total:    82, Duración: 656 ms - ProjectTimeline.Tests.dll (net10.0)
+Process exit code: 1; GREEN not achieved.
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.25]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Preserves_tree_and_scrubs_every_level_without_losing_identity [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Preserves_tree_and_scrubs_every_level_without_losing_identity [10 ms]
+  Mensaje de error:
+   System.Net.Http.HttpRequestException : OTLP sanitization failed; request was not sent.
+---- System.IO.InvalidDataException : Malformed structured content.
+  Seguimiento de la pila:
+     at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpHandler.cs:line 62
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpHandler.cs:line 26
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Preserves_tree_and_scrubs_every_level_without_losing_identity() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 36
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.CleanText(String text, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 67
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 50
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 52
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 46
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 46
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 46
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpSanitizer.cs:line 46
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpHandler.cs:line 52
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\LogfireDevelopmentOtlpHandler.cs:line 58
+
+Con error! - Con error:     1, Superado:     6, Omitido:     0, Total:     7, Duración: 144 ms - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     7, Omitido:     0, Total:     7, Duración: 156 ms - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     8, Omitido:     0, Total:     8, Duración: 195 ms - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     8, Omitido:     0, Total:     8, Duración: 167 ms - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     8, Omitido:     0, Total:     8, Duración: 140 ms - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     8, Omitido:     0, Total:     8, Duración: 241 ms - ProjectTimeline.Tests.dll (net10.0)
+Process exit code: 0.
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.77]     ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_structured_content_is_scrubbed_before_export [FAIL]
+[xUnit.net 00:00:01.78]     ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_drops_spans_with_immutable_metadata(addEvent: False) [FAIL]
+  Con error ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_structured_content_is_scrubbed_before_export [7 ms]
+  Mensaje de error:
+   Assert.DoesNotContain() Failure: Item found in collection
+                                                               ↓ (pos 2)
+Collection: ["gen_ai.operation.name", "gen_ai.input.messages", "gen_ai.output.messages"]
+Found:      "gen_ai.output.messages"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_structured_content_is_scrubbed_before_export() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\NativeAgentTelemetryPrivacyTests.cs:line 363
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_drops_spans_with_immutable_metadata(addEvent: False) [6 ms]
+  Mensaje de error:
+   Assert.Single() Failure: The collection contained 2 items
+Collection: [[10, 16, 36, 130, 25, ···], [10, 16, 36, 130, 25, ···]]
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_drops_spans_with_immutable_metadata(Boolean addEvent) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\NativeAgentTelemetryPrivacyTests.cs:line 489
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.78]     ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_drops_spans_with_immutable_metadata(addEvent: True) [FAIL]
+[xUnit.net 00:00:01.79]     ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_malformed_connection_string_disables_content_and_resource_name [FAIL]
+[xUnit.net 00:00:01.81]     ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_omits_unsupported_content [FAIL]
+  Con error ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_drops_spans_with_immutable_metadata(addEvent: True) [3 ms]
+  Mensaje de error:
+   Assert.Single() Failure: The collection contained 2 items
+Collection: [[10, 16, 15, 200, 47, ···], [10, 16, 15, 200, 47, ···]]
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_drops_spans_with_immutable_metadata(Boolean addEvent) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\NativeAgentTelemetryPrivacyTests.cs:line 489
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_malformed_connection_string_disables_content_and_resource_name [4 ms]
+  Mensaje de error:
+   Assert.Single() Failure: The collection was empty
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_malformed_connection_string_disables_content_and_resource_name() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\NativeAgentTelemetryPrivacyTests.cs:line 437
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_omits_unsupported_content [11 ms]
+  Mensaje de error:
+   Assert.All() Failure: 4 out of 4 items in the collection did not pass.
+[0]: Item:  [10, 16, 50, 223, 0, ···]
+     Error: Assert.DoesNotContain() Failure: Item found in collection
+                         ↓ (pos 0)
+            Collection: ["gen_ai.input.messages"]
+            Found:      "gen_ai.input.messages"
+[1]: Item:  [10, 16, 235, 101, 34, ···]
+     Error: Assert.DoesNotContain() Failure: Item found in collection
+                         ↓ (pos 0)
+            Collection: ["gen_ai.input.messages"]
+            Found:      "gen_ai.input.messages"
+[2]: Item:  [10, 16, 150, 220, 21, ···]
+     Error: Assert.DoesNotContain() Failure: Item found in collection
+                         ↓ (pos 0)
+            Collection: ["gen_ai.input.messages"]
+            Found:      "gen_ai.input.messages"
+[3]: Item:  [10, 16, 7, 139, 241, ···]
+     Error: Assert.DoesNotContain() Failure: Item found in collection
+                         ↓ (pos 0)
+            Collection: ["gen_ai.input.messages"]
+            Found:      "gen_ai.input.messages"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.NativeAgentTelemetryPrivacyTests.Development_omits_unsupported_content() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\NativeAgentTelemetryPrivacyTests.cs:line 469
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.10]     ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity [6 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 150
+Actual:   128
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs:line 52
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     6, Superado:    84, Omitido:     0, Total:    90, Duración: 805 ms - ProjectTimeline.Tests.dll (net10.0)
+Process exit code: 1; experimental wiring, 128 attribute limit observed.
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.76]     ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity [4 ms]
+  Mensaje de error:
+   Assert.Single() Failure: The collection was empty
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_exports_original_events_links_attributes_and_identity() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs:line 48
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:    89, Omitido:     0, Total:    90, Duración: 711 ms - ProjectTimeline.Tests.dll (net10.0)
+Process exit code: 1; experimental wiring removed, original guards retained.
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    90, Omitido:     0, Total:    90, Duración: 4 s - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    92, Omitido:     0, Total:    92, Duración: 6 s - ProjectTimeline.Tests.dll (net10.0)
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs(26,36): error ASPDEPR004: 'WebHostBuilder' está obsoleto: 'WebHostBuilder is deprecated in favor of HostBuilder and WebApplicationBuilder. For more information, visit https://aka.ms/aspnet/deprecate/004.' (https://aka.ms/aspnet/deprecate/004) [C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\ProjectTimeline.Tests.csproj]
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs(26,32): error CS1929: 'IWebHostBuilder' no contiene una definición para 'StartAsync' y la mejor sobrecarga del método de extensión 'HostingAbstractionsHostBuilderExtensions.StartAsync(IHostBuilder, CancellationToken)' requiere un receptor del tipo 'Microsoft.Extensions.Hosting.IHostBuilder' [C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\ProjectTimeline.Tests.csproj]
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    93, Omitido:     0, Total:    93, Duración: 6 s - ProjectTimeline.Tests.dll (net10.0)
+Process exit code: 0.
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\bin\Debug\net10.0\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Judges -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\bin\Debug\net10.0\ProjectTimeline.Judges.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\bin\Debug\net10.0\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\bin\Debug\net10.0\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\bin\Debug\net10.0\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\bin\Debug\net10.0\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\bin\Debug\net10.0\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:    93, Omitido:     0, Total:    93, Duración: 6 s - ProjectTimeline.Tests.dll (net10.0)

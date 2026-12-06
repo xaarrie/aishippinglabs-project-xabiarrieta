@@ -1,0 +1,45 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.21]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.86]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Starting:    ProjectTimeline.Tests
+F1_COUNT_ONLY allowance=695 compact=879 cost=105396
+[xUnit.net 00:00:04.23]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:04.23]       Stack Trace:
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(39,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(80,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes)
+[xUnit.net 00:00:04.23]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(103,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed()
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(202,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed()
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(62,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.23]            at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(334,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(381,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(381,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(382,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:04.23]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.24]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [3 s]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 39
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 80
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 103
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 202
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 62
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 334
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 381
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 381
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 382
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 4,9534 Segundos

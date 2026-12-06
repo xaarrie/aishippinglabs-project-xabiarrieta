@@ -1,0 +1,21 @@
+{
+  "status": "original-editorconfig-bound",
+  "snapshot": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\odd\\verification\\code-only-QCLFJh",
+  "baselineCommit": "644607cbf9c58dbbab69ed32d9e54ffe161cd442",
+  "candidateCommit": "f4ff20660a453445113196cad6eee91a499379af",
+  "previousBaseline": "a85f3458aeb56dc9d02156316696999a57104d7c",
+  "previousCandidate": "4977f9173352af2fcbe9980a61f868019457f004",
+  "originalHead": "2dc9008f34e03b65a56338f7df02fe131d370255",
+  "originalIndexHash": "c702032cb0562743e36ae80aa71f1b1de948b0b345ca0cf249180111f4f4786f",
+  "configurationPath": ".editorconfig",
+  "configurationSha256": "f208d63afd8ce078786264cf9f884b1c601f9e64f8fc339ece93fdcf080975bb",
+  "baselineConfigurationSha256": "7ff030eec768b1a7c8c5f93640725a2dd82c0d12be245b90e3e506124600a03a",
+  "configurationBytes": 64115,
+  "totalPayloadBytes": 6672274,
+  "originalRulesChanged": false,
+  "sourceFunctionalityChanged": false,
+  "gentleChanged": false,
+  "correctionsUsed": 1,
+  "correctionsMaximum": 2,
+  "probesRun": 0
+}

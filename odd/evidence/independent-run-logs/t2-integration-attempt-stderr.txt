@@ -1,0 +1,2 @@
+[xUnit.net 00:01:10.09]     ProjectTimeline.Tests.FactTestRunTests.Held_aggregate_does_not_prevent_later_cases_and_resume_does_not_replay [FAIL]
+[xUnit.net 00:24:57.99]     ProjectTimeline.Tests.SearchTestRunTests.Held_aggregate_preserves_both_cases_and_resume_does_not_replay [FAIL]

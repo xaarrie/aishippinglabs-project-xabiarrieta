@@ -1,0 +1,31 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.85]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.88]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:03.62]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:03.62]                                         ↓ (pos 1241)
+[xUnit.net 00:00:03.62]       String: ···"es now.\\u0022,\\u0022priorExplanations\\u00"···
+[xUnit.net 00:00:03.62]       Found:  "priorExplanations"
+[xUnit.net 00:00:03.62]       Stack Trace:
+[xUnit.net 00:00:03.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(337,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:03.62]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(342,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:03.63]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(343,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:03.63]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.65]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [2 s]
+  Mensaje de error:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                  ↓ (pos 1241)
+String: ···"es now.\\u0022,\\u0022priorExplanations\\u00"···
+Found:  "priorExplanations"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 337
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 342
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 343
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 4,3112 Segundos

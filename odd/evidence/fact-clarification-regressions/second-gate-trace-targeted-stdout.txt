@@ -1,0 +1,50 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.71]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.73]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [1 s]
+owned first rawBytes=3404 actualWireBytes=1090 savedBytes=2314 requests=3 costs=[78786,102606,119832] replies=[base=1994,compact-response:d8ca96d3-25a7-41d7-8dc2-82492530bbc8=1090]
+[xUnit.net 00:00:04.39]       Second decision failed: ProjectTimeline.BusinessLogic.TimelineFactProviderException: Fact provider failed.
+[xUnit.net 00:00:04.40]          at ProjectTimeline.BusinessLogic.TimelineFactProviderCall.RunAsync[T](Func`2 call, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactOpenAIProvider.cs:line 80
+[xUnit.net 00:00:04.40]          at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedCandidateDecisionAgent.Result.OwnedExecution.RunAsync(ICustomChatClient client, String model, DecisionCapability capability, Action`5 readProbe, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedCandidateDecisionAgent.cs:line 91
+[xUnit.net 00:00:04.40]          at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedToolConversation.CandidateOutcomeReceipt.ExecuteAsync(TimelineFactGuidedToolConversation owner, CandidateEvidenceFrame frame, TimelineFactGuidedCandidateDecisionAgent judge, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedToolConversation.cs:line 1126
+[xUnit.net 00:00:04.40]          at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedToolConversation.ThrowIfPoisoned() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedToolConversation.cs:line 1639
+[xUnit.net 00:00:04.40]          at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedToolConversation.CandidateOutcomeReceipt.ExecuteAsync(TimelineFactGuidedToolConversation owner, CandidateEvidenceFrame frame, TimelineFactGuidedCandidateDecisionAgent judge, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedToolConversation.cs:line 1147
+[xUnit.net 00:00:04.40]          at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.<>c__DisplayClass53_0.<<Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects>b__27>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2004
+[xUnit.net 00:00:04.40]       --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.40]          at Xunit.Record.ExceptionAsync(Func`1 testCode) in /_/src/xunit.core/Record.cs:line 76; calls=3; final=0; sections=[base,answers,compact-response:bddefa3c-0b2b-4c20-b690-630249485071]; costs=[65004,88824,100182]; wire=[base=1994,answers=540]; trace=[post-fresh/1994/7427/1/returned,post-fresh/540/3457/2/returned,reply-byte-limit/2790/1564/2/TimelineFactProviderException:MoveNext]
+[xUnit.net 00:00:04.40]       Stack Trace:
+[xUnit.net 00:00:04.40]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs(2005,0): at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
+[xUnit.net 00:00:04.40]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs(2062,0): at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
+[xUnit.net 00:00:04.40]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects [3 s]
+  Mensaje de error:
+   Second decision failed: ProjectTimeline.BusinessLogic.TimelineFactProviderException: Fact provider failed.
+   at ProjectTimeline.BusinessLogic.TimelineFactProviderCall.RunAsync[T](Func`2 call, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactOpenAIProvider.cs:line 80
+   at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedCandidateDecisionAgent.Result.OwnedExecution.RunAsync(ICustomChatClient client, String model, DecisionCapability capability, Action`5 readProbe, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedCandidateDecisionAgent.cs:line 91
+   at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedToolConversation.CandidateOutcomeReceipt.ExecuteAsync(TimelineFactGuidedToolConversation owner, CandidateEvidenceFrame frame, TimelineFactGuidedCandidateDecisionAgent judge, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedToolConversation.cs:line 1126
+   at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedToolConversation.ThrowIfPoisoned() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedToolConversation.cs:line 1639
+   at ProjectTimeline.BusinessLogic.Agents.TimelineFactGuidedToolConversation.CandidateOutcomeReceipt.ExecuteAsync(TimelineFactGuidedToolConversation owner, CandidateEvidenceFrame frame, TimelineFactGuidedCandidateDecisionAgent judge, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\TimelineFactGuidedToolConversation.cs:line 1147
+   at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.<>c__DisplayClass53_0.<<Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects>b__27>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2004
+--- End of stack trace from previous location ---
+   at Xunit.Record.ExceptionAsync(Func`1 testCode) in /_/src/xunit.core/Record.cs:line 76; calls=3; final=0; sections=[base,answers,compact-response:bddefa3c-0b2b-4c20-b690-630249485071]; costs=[65004,88824,100182]; wire=[base=1994,answers=540]; trace=[post-fresh/1994/7427/1/returned,post-fresh/540/3457/2/returned,reply-byte-limit/2790/1564/2/TimelineFactProviderException:MoveNext]
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2005
+   at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2062
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "oversized-section", expectedCalls: 1) [421 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "extra-review", expectedCalls: 1) [361 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "malformed", expectedCalls: 1) [333 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-foreign-response", expectedCalls: 2) [423 ms]
+[xUnit.net 00:00:07.42]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-field", expectedCalls: 1) [334 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-call", expectedCalls: 2) [429 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-before-current", expectedCalls: 1) [352 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "unknown-section", expectedCalls: 1) [368 ms]
+
+Pruebas totales: 10
+     Correcto: 9
+     Incorrecto: 1
+ Tiempo total: 8,0857 Segundos

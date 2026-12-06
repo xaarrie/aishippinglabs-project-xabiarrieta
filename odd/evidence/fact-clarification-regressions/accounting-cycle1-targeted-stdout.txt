@@ -1,0 +1,32 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.20]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.94]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:04.23]       compact response: requestIndex=1; sections=[base,compact-response:894e3f32-c02f-4dba-bd91-2f7cac7fe2d3]; costs=[77376,99744,114762]; context=128000; output=4096; safety=2048; reserve=12288; allowance=1637; producedRawBytes=1284; reserializedBytes=1284; actualWireBytes=2141
+[xUnit.net 00:00:04.23]       Stack Trace:
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs(1924,0): at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
+[xUnit.net 00:00:04.23]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs(2025,0): at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects()
+[xUnit.net 00:00:04.23]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects [3 s]
+  Mensaje de error:
+   compact response: requestIndex=1; sections=[base,compact-response:894e3f32-c02f-4dba-bd91-2f7cac7fe2d3]; costs=[77376,99744,114762]; context=128000; output=4096; safety=2048; reserve=12288; allowance=1637; producedRawBytes=1284; reserializedBytes=1284; actualWireBytes=2141
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 1924
+   at ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactGuidedOwnedInputTests.cs:line 2025
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "oversized-section", expectedCalls: 1) [451 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "extra-review", expectedCalls: 1) [297 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "malformed", expectedCalls: 1) [304 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-foreign-response", expectedCalls: 2) [332 ms]
+[xUnit.net 00:00:06.67]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-field", expectedCalls: 1) [211 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-call", expectedCalls: 2) [305 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-before-current", expectedCalls: 1) [263 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "unknown-section", expectedCalls: 1) [269 ms]
+
+Pruebas totales: 9
+     Correcto: 8
+     Incorrecto: 1
+ Tiempo total: 7,3293 Segundos

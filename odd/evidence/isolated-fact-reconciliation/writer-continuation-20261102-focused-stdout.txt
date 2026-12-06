@@ -1,0 +1,674 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.88]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.98]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "wrong-candidate") [302 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "wrong-input") [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "null-reason") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "duplicate-property") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "malformed-id") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "extra") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "refusal") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "null") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "blank-reason") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "duplicate-id") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "unknown-state") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "unknown-id") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "long-reason") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "length") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "malformed") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "accepted-reason") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "accepted-link") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "candidate-id") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "missing") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_replies_never_become_judgments(attack: "duplicate-envelope") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Provider_failure_does_not_retry_or_fabricate_a_verdict [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Explicit_semantic_decisions_bind_input_and_return_only_supplied_links(state: "Conflict") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Explicit_semantic_decisions_bind_input_and_return_only_supplied_links(state: "Accepted") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Explicit_semantic_decisions_bind_input_and_return_only_supplied_links(state: "Ambiguous") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.A_prior_response_cannot_be_replayed_for_an_equal_input [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_input_identities_fail_without_http(attack: "duplicate") [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_input_identities_fail_without_http(attack: "candidate") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Invalid_input_identities_fail_without_http(attack: "empty") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Empty_effective_evidence_may_still_yield_an_explicit_ambiguity [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Input_budget_rejects_without_http [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Cancellation_never_returns_a_judgment(after: False) [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Cancellation_never_returns_a_judgment(after: True) [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Capture_and_structured_input_limits_fail_before_http(size: 800000) [2 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Capture_and_structured_input_limits_fail_before_http(size: 8388609) [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationAgentTests.Typed_result_must_equal_the_admitted_raw_response [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "revision") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "provenance") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "version") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "permission") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "malformed-feedback") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Draft_from_another_entry_cannot_be_reconciled_in_scope [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "update-deadlock", normalized: False) [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Skipped") [116 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrong-inner", normalized: False) [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "revision") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "raw-deadlock", normalized: False) [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-outer", normalized: False) [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "timeout", normalized: False) [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "error") [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "generation") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "raw", normalized: True) [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "bare-update", normalized: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "malformed") [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-inner", normalized: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "scope") [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "concurrency", normalized: False) [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "noncurrent") [157 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-update", normalized: False) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "reference") [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "extra-wrapper", normalized: False) [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrong-wrapper", normalized: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "source") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "foreign") [201 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "update", normalized: True) [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Superseded") [135 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "cancel", normalized: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "support-id") [60 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "bare-invalid", normalized: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "ledger-hash") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "observed", normalized: True) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "unrelated", normalized: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "effective-hash") [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "revision") [142 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrapped-deadlock", normalized: False) [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "refusal") [190 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "addition-id") [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "budget") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "foreign") [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "answer-time") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "cancel") [20 ms]
+[xUnit.net 00:00:03.21]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.21]       Expected: OK
+[xUnit.net 00:00:03.21]       Actual:   BadGateway
+[xUnit.net 00:00:03.21]       Stack Trace:
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.21]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.21]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "answer-entry") [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "duplicate-identity") [149 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "support-text") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "support-index") [46 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-edit") [189 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "actual-question") [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "superseded") [34 ms]
+[xUnit.net 00:00:03.36]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:03.36]                  ↓ (pos 0)
+[xUnit.net 00:00:03.36]       Expected: "Unavailable"
+[xUnit.net 00:00:03.36]       Actual:   "InvalidResponse"
+[xUnit.net 00:00:03.36]                  ↑ (pos 0)
+[xUnit.net 00:00:03.36]       Stack Trace:
+[xUnit.net 00:00:03.36]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs(193,0): at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state()
+[xUnit.net 00:00:03.36]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs(196,0): at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state()
+[xUnit.net 00:00:03.36]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.39]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.39]       Expected: OK
+[xUnit.net 00:00:03.39]       Actual:   BadGateway
+[xUnit.net 00:00:03.39]       Stack Trace:
+[xUnit.net 00:00:03.39]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:03.39]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.39]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.39]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.39]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "answer-generation") [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "locked") [198 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "actual-answer") [51 ms]
+  Con error ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [298 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "Unavailable"
+Actual:   "InvalidResponse"
+           ↑ (pos 0)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs:line 193
+   at ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactPersistedReconciliationTests.cs:line 196
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-edit") [184 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Sequential_first_commit_survives_later_provider_failure [106 ms]
+[xUnit.net 00:00:03.59]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.59]       Expected: OK
+[xUnit.net 00:00:03.59]       Actual:   BadGateway
+[xUnit.net 00:00:03.59]       Stack Trace:
+[xUnit.net 00:00:03.59]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:03.59]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.59]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.59]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.59]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Completed") [174 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_embedding_service_acceptance_enqueues_once_and_replay_does_not_duplicate [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Forged_admin_does_not_authorize_read_or_judgment [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Unusable_lexical_seed_does_not_call_judge_or_accept [30 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-forge") [200 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_source_after_judgment_does_not_persist [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Accepted_with_successful_empty_search_is_persisted_with_explicit_coverage [37 ms]
+[xUnit.net 00:00:03.77]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.77]       Expected: OK
+[xUnit.net 00:00:03.77]       Actual:   BadGateway
+[xUnit.net 00:00:03.77]       Stack Trace:
+[xUnit.net 00:00:03.77]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:03.77]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.78]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.78]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.78]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "restore") [160 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Every_supplied_historical_fact_is_rechecked_even_when_not_cited [99 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-forge") [185 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "no-feedback") [147 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_uncited_historical_source_rejects_the_whole_frame [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Contradiction_or_ambiguity_is_durable_conflict(cite: False) [68 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Contradiction_or_ambiguity_is_durable_conflict(cite: True) [65 ms]
+[xUnit.net 00:00:03.96]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.96]       Expected: OK
+[xUnit.net 00:00:03.96]       Actual:   BadGateway
+[xUnit.net 00:00:03.96]       Stack Trace:
+[xUnit.net 00:00:03.96]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:03.96]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.96]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.96]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:03.96]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-delete") [185 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "unknown-retained") [142 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_judge_failure_remains_provider_failure [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_review_answers_survive_unresolved_native_replan_with_distinct_unanswered_followups [689 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_forward_complete_frozen_answer_input_and_outcome_through_two_checks(retry: False) [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "duplicate-index") [149 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_forward_complete_frozen_answer_input_and_outcome_through_two_checks(retry: True) [71 ms]
+[xUnit.net 00:00:04.18]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.18]       Expected: OK
+[xUnit.net 00:00:04.18]       Actual:   BadGateway
+[xUnit.net 00:00:04.18]       Stack Trace:
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:04.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:04.18]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.38]       Expected: OK
+[xUnit.net 00:00:04.38]       Actual:   BadGateway
+[xUnit.net 00:00:04.38]       Stack Trace:
+[xUnit.net 00:00:04.38]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:04.38]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(494,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:04.38]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(513,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:04.38]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(514,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack)
+[xUnit.net 00:00:04.38]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "cause-forge") [213 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(stage: "model") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "result") [184 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(stage: "accept") [104 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-delete") [197 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 494
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 513
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(String attack) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 514
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(stage: "prepare") [78 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-input") [148 ms]
+[xUnit.net 00:00:04.56]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.56]       Expected: OK
+[xUnit.net 00:00:04.56]       Actual:   BadGateway
+[xUnit.net 00:00:04.56]       Stack Trace:
+[xUnit.net 00:00:04.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:04.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(368,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote()
+[xUnit.net 00:00:04.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(386,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote()
+[xUnit.net 00:00:04.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(387,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote()
+[xUnit.net 00:00:04.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.74]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.74]       Expected: OK
+[xUnit.net 00:00:04.74]       Actual:   BadGateway
+[xUnit.net 00:00:04.74]       Stack Trace:
+[xUnit.net 00:00:04.74]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:04.74]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(330,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:04.74]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(353,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:04.74]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(354,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:04.74]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "key") [69 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote [181 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 368
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 386
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 387
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "answer") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Retry") [146 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "kind") [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "claim") [70 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [181 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 330
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 353
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 354
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.91]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.91]       Expected: OK
+[xUnit.net 00:00:04.91]       Actual:   BadGateway
+[xUnit.net 00:00:04.91]       Stack Trace:
+[xUnit.net 00:00:04.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:04.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(154,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve)
+[xUnit.net 00:00:04.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(171,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve)
+[xUnit.net 00:00:04.91]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve)
+[xUnit.net 00:00:04.91]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "all-supported") [150 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "type") [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Pending") [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_runners_report_waiting_without_retrying_or_creating_facts(retry: False) [138 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: True) [164 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 154
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 171
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-reason") [123 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_runners_report_waiting_without_retrying_or_creating_facts(retry: True) [121 ms]
+[xUnit.net 00:00:05.08]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.08]       Expected: OK
+[xUnit.net 00:00:05.08]       Actual:   BadGateway
+[xUnit.net 00:00:05.08]       Stack Trace:
+[xUnit.net 00:00:05.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:05.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(154,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve)
+[xUnit.net 00:00:05.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(171,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve)
+[xUnit.net 00:00:05.08]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(172,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve)
+[xUnit.net 00:00:05.08]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: False) [168 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 154
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 171
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(Boolean resolve) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 172
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "answer", afterStage: True) [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "technical-failure") [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "support", afterStage: True) [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "hash", afterStage: True) [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "support", afterStage: False) [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "source") [111 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "answer", afterStage: False) [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "hash", afterStage: False) [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "bad-workkey") [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Claim") [353 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Retry_runner_forwards_actual_answers_and_all_support_without_embeddings [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Status") [68 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Ambiguous_exact_identity_never_repairs_clarification_quote [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "foreign-generation") [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: True, denyAt: 1) [6 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: False, denyAt: 2) [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: True, denyAt: 2) [4 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: False, denyAt: 1) [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "InvalidationClarificationRevisionId") [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "Valid") [65 ms]
+[xUnit.net 00:00:05.87]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.87]       Expected: OK
+[xUnit.net 00:00:05.87]       Actual:   BadGateway
+[xUnit.net 00:00:05.87]       Stack Trace:
+[xUnit.net 00:00:05.87]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:05.87]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(189,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:05.87]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(275,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:05.87]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(276,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation()
+[xUnit.net 00:00:05.87]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:06.02]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:06.02]       Expected: OK
+[xUnit.net 00:00:06.02]       Actual:   BadGateway
+[xUnit.net 00:00:06.02]       Stack Trace:
+[xUnit.net 00:00:06.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:06.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(548,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects()
+[xUnit.net 00:00:06.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(557,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects()
+[xUnit.net 00:00:06.02]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(558,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects()
+[xUnit.net 00:00:06.02]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Generated_answers_flow_through_normal_review_and_explicit_acceptance_with_durable_identity [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "foreign-effective") [130 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "entry", property: "Status") [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "next-attempt") [145 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Repeated_question_text_retains_distinct_durable_actual_answers_across_review_rounds [161 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [162 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 189
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 275
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 276
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "proposal") [117 ms]
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects [148 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 548
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 557
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 558
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "support") [123 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "Running") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "lease") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_ineligible_or_invalid_feedback_is_never_authority_and_does_not_mutate(change: "unknown-excluded") [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "oversized") [124 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "authority") [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "candidates") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "oversized") [112 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "malformed") [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "invalid-guid") [116 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "authority") [124 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "empty") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "missing") [119 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "null") [111 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_allows_more_than_two_hundred_bounded_noop_attempts [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: True, kind: "candidates") [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_strict_body_and_existing_bounds_reject_client_selected_authority(chunked: False, kind: "empty-guid") [129 ms]
+[xUnit.net 00:00:07.85]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:07.85]       Expected: OK
+[xUnit.net 00:00:07.85]       Actual:   BadGateway
+[xUnit.net 00:00:07.85]       Stack Trace:
+[xUnit.net 00:00:07.85]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(139,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation)
+[xUnit.net 00:00:07.85]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(403,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision()
+[xUnit.net 00:00:07.85]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(451,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision()
+[xUnit.net 00:00:07.85]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(452,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision()
+[xUnit.net 00:00:07.85]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:07.99]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:07.99]       Expected: OK
+[xUnit.net 00:00:07.99]       Actual:   BadGateway
+[xUnit.net 00:00:07.99]       Stack Trace:
+[xUnit.net 00:00:07.99]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(22,0): at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response)
+[xUnit.net 00:00:07.99]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(39,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls)
+[xUnit.net 00:00:07.99]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(49,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls)
+[xUnit.net 00:00:07.99]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:08.13]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:08.13]       Expected: OK
+[xUnit.net 00:00:08.13]       Actual:   BadGateway
+[xUnit.net 00:00:08.13]       Stack Trace:
+[xUnit.net 00:00:08.13]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(22,0): at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response)
+[xUnit.net 00:00:08.13]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(39,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls)
+[xUnit.net 00:00:08.13]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(49,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls)
+[xUnit.net 00:00:08.13]         --- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision [173 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.ClarifyAsync(ApiHost host, TimelineFactReviewFixture f, TimelineFact fact, String explanation) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 139
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 403
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 451
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 452
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(explanation: "  ", expected: BadRequest, additionalCalls: 0) [139 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 22
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 39
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 49
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(explanation: "The roles refer to different years.", expected: BadGateway, additionalCalls: 1) [138 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 22
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 39
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_request_validation_and_provider_failure_leave_conflict_unchanged(String explanation, HttpStatusCode expected, Int32 additionalCalls) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 49
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_exact_body_boundary_is_allowed(chunked: False) [212 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_exact_body_boundary_is_allowed(chunked: True) [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "inactive", expected: Forbidden) [140 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "outsider", expected: Forbidden) [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Access_denied_before_agent_construction(identity: "anonymous", expected: Unauthorized) [112 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "author-inactive") [175 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "actor-permission") [143 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_rechecks_actor_and_source_author_after_an_eligible_read(change: "author-permission") [144 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 0, through: 2, size: 101) [123 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 0, through: 2, size: 0) [107 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: -1, through: 2, size: 50) [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_rejects_invalid_bounds_without_provider(after: 3, through: 2, size: 50) [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Provider_factory_and_execution_errors_return_safe_502_without_secret_traces(factory: True) [126 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Provider_factory_and_execution_errors_return_safe_502_without_secret_traces(factory: False) [135 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: True, body: "{\"state\":\"Accepted\",\"relatedIds\":[]}") [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: False, body: "{}") [104 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_rejects_every_supplied_body_without_constructing_provider(chunked: True, body: " ") [109 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Http_host_disposal_preserves_externally_owned_database [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_all_unsupported_returns_existing_explicit_empty_state [133 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Unsupported") [158 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Negation") [154 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Date") [152 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Actor") [160 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_closed_issues_and_false_without_issues_have_precise_findings_and_do_not_rewrite_audit(reason: "Numeric") [150 ms]
+[xUnit.net 00:00:12.19]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:12.19]       Expected: Conflict
+[xUnit.net 00:00:12.19]       Actual:   BadGateway
+[xUnit.net 00:00:12.19]       Stack Trace:
+[xUnit.net 00:00:12.19]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(922,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape)
+[xUnit.net 00:00:12.19]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(927,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape)
+[xUnit.net 00:00:12.19]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:12.32]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:12.32]       Expected: Conflict
+[xUnit.net 00:00:12.32]       Actual:   BadGateway
+[xUnit.net 00:00:12.32]       Stack Trace:
+[xUnit.net 00:00:12.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(922,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape)
+[xUnit.net 00:00:12.32]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(927,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape)
+[xUnit.net 00:00:12.32]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:12.47]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:12.47]       Expected: Conflict
+[xUnit.net 00:00:12.47]       Actual:   BadGateway
+[xUnit.net 00:00:12.47]       Stack Trace:
+[xUnit.net 00:00:12.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(922,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape)
+[xUnit.net 00:00:12.47]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(927,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape)
+[xUnit.net 00:00:12.47]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: False, body: " ") [129 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: False, body: "{}") [140 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: "{\"ready\":true,\"additions\":[]}") [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: " ") [122 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Acceptance_rejects_every_supplied_body(chunked: True, body: "{}") [140 ms]
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "raw") [155 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 922
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 927
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "update") [134 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 922
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 927
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(shape: "observed") [141 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 922
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_serialization_http_returns_sanitized_conflict_without_writes(String shape) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 927
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "reader", expected: Forbidden) [128 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "outsider", expected: Forbidden) [122 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "anonymous", expected: Unauthorized) [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_requires_active_scoped_writer_but_readers_can_see_findings(identity: "inactive", expected: Forbidden) [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Exact_64KiB_valid_json_is_allowed(chunked: True) [145 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Exact_64KiB_valid_json_is_allowed(chunked: False) [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "outsider", expected: Forbidden) [106 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "anonymous", expected: Unauthorized) [110 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "reader", expected: Forbidden) [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_requires_an_active_scoped_writer_before_provider_access(identity: "inactive", expected: Forbidden) [107 ms]
+[xUnit.net 00:00:14.37]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:14.37]       Expected: OK
+[xUnit.net 00:00:14.37]       Actual:   BadGateway
+[xUnit.net 00:00:14.37]       Stack Trace:
+[xUnit.net 00:00:14.37]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(22,0): at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response)
+[xUnit.net 00:00:14.37]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(722,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks()
+[xUnit.net 00:00:14.37]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(770,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks()
+[xUnit.net 00:00:14.37]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_genuine_clarification_or_tampered_actual_answer_lineage_cannot_continue(tamperAnswer: True) [165 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_genuine_clarification_or_tampered_actual_answer_lineage_cannot_continue(tamperAnswer: False) [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Clarification_binds_previous_id_and_question_index_to_stored_proposal [216 ms]
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks [155 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 22
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 722
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Explicit_generation_http_contract_displays_pending_then_reconciles_and_locks() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 770
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_stale_and_repeated_generations_conflict_without_duplicate_successors [251 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "oversized", expected: RequestEntityTooLarge) [112 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "null", expected: BadRequest) [111 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "malformed", expected: BadRequest) [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "oversized", expected: RequestEntityTooLarge) [109 ms]
+[xUnit.net 00:00:16.40]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:16.40]       Expected: OK
+[xUnit.net 00:00:16.40]       Actual:   BadGateway
+[xUnit.net 00:00:16.40]       Stack Trace:
+[xUnit.net 00:00:16.40]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(22,0): at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response)
+[xUnit.net 00:00:16.40]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(798,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall()
+[xUnit.net 00:00:16.40]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(861,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall()
+[xUnit.net 00:00:16.40]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "forged", expected: BadRequest) [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: False, kind: "malformed", expected: BadRequest) [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "forged", expected: BadRequest) [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Json_and_body_bounds_execute_over_http(chunked: True, kind: "null", expected: BadRequest) [102 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Reconciliation_http_provider_failure_is_sanitized_and_preserves_all_state [134 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Activation_is_bodyless_idempotent_source_preserving_and_get_is_safe [206 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Stale_missing_and_cross_entry_ids_do_not_activate_facts [224 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Backfill_is_bounded_resumable_idempotent_enqueue_only [151 ms]
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall [190 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 22
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 798
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_persisted_reason_links_and_reader_access_without_provider_recall() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 861
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:16.56]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:16.56]       Expected: OK
+[xUnit.net 00:00:16.56]       Actual:   BadGateway
+[xUnit.net 00:00:16.56]       Stack Trace:
+[xUnit.net 00:00:16.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(22,0): at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response)
+[xUnit.net 00:00:16.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(881,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details()
+[xUnit.net 00:00:16.56]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs(902,0): at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details()
+[xUnit.net 00:00:16.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:17.14]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details [155 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadGateway
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactHttpTests.JsonAsync(HttpResponseMessage response) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 22
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 881
+   at ProjectTimeline.Tests.TimelineFactHttpTests.Conflict_visibility_empty_ambiguity_draft_and_refresh_suppress_details() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactHttpTests.cs:line 902
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_http_mixed_batch_exposes_findings_then_keeps_exactly_17_generated_without_provider_or_acceptance [306 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactHttpTests.Discard_findings_get_is_side_effect_free_and_actual_answer_evidence_keeps_validated_lineage [273 ms]
+
+Pruebas totales: 247
+     Correcto: 224
+     Incorrecto: 23
+ Tiempo total: 17,8115 Segundos

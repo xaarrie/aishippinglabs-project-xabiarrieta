@@ -1,0 +1,2 @@
+[xUnit.net 00:00:07.59]     ProjectTimeline.Tests.EvaluationScenarioIsolationTests.Aggregate_write_failure_preserves_case_data_and_does_not_block_another_case [FAIL]
+[xUnit.net 00:00:09.37]     ProjectTimeline.Tests.EvaluationScenarioIsolationTests.Interrupted_cleanup_resumes_without_losing_results_or_human_annotations [FAIL]

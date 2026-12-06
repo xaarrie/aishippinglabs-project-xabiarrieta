@@ -1,0 +1,989 @@
+[
+  {
+    "label": "base restore",
+    "argv": [
+      "dotnet",
+      "restore",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\probe\\Probe.csproj",
+      "--configfile",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\NuGet.Config",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\artifacts",
+      "-p:NuGetAudit=false",
+      "-m:1"
+    ],
+    "cwd": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "  Determinando los proyectos que se van a restaurar...\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\lib\\Library.csproj (en 81 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\probe\\Probe.csproj (en 88 ms).\n",
+      "stderr": "\nEsto es .NET 10.0.\n---------------------\nVersi\u00c3\u00b3n del SDK: 10.0.404\n\n----------------\nEscribir su primera aplicaci\u00c3\u00b3n: https://aka.ms/dotnet-hello-world\nDescubra las novedades: https://aka.ms/dotnet-whats-new\nExplore la documentaci\u00c3\u00b3n: https://aka.ms/dotnet-docs\nNotificar problemas y encontrar el c\u00c3\u00b3digo fuente en GitHub: https://github.com/dotnet/core\nUse \"dotnet --help\" para ver los comandos disponibles o visite: https://aka.ms/dotnet-cli\n--------------------------------------------------------------------------------------\nSe encontr\u00c3\u00b3 un problema al comprobar las cargas de trabajo. Para obtener m\u00c3\u00a1s informaci\u00c3\u00b3n, ejecute \"dotnet workload update\".\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base build",
+    "argv": [
+      "dotnet",
+      "build",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\probe\\Probe.csproj",
+      "--no-restore",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\artifacts",
+      "-m:1",
+      "--verbosity",
+      "quiet"
+    ],
+    "cwd": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\lib\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\lib\\Library.csproj]\n\n\n\nC:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\lib\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\lib\\Library.csproj]\n    1 Advertencia(s)\n    0 Errores\n\nTiempo transcurrido 00:00:03.05\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base v1",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "v1",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\synthetic-v1"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "{\"suite\":\"extraction\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"guided-pair\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"isolated-reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"regeneration\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"search\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"verification\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base fresh",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "fresh",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\synthetic-fresh"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "{\"suite\":\"extraction\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"guided-pair\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"isolated-reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"regeneration\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"search\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"verification\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base parser",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "parser",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\synthetic-parser"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "ok:case:Human:offline:17\nerror:InvalidArguments\nerror:InvalidArguments\nerror:InvalidArguments\nerror:InvalidArguments\nok:input.jsonl:offline:60\nerror:InvalidArguments\nerror:InvalidArguments\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base help",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "help",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base\\synthetic-help"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "JudgeTestRunner search-judge [--test-id <id>] [--evaluations-root <directory>] [--judge human|llm]\n  --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>\n  [--model <id>] [--prompt <rubric.md>] [--timeout-seconds <1..600>]\nManaged mode prompts for test ID when omitted. Default role is llm; human captures unrated answers.\nThe root defaults to ./Evaluations. Missing search responses\nrequire an authorized read-only database connection and OPENAI_API_KEY in the launching process.\nCompleted/previously attempted paid phases are not replayed; inspect run.log.json for gaps.\nLegacy calibration (explicit):\nJudgeTestRunner search-judge --input <source.jsonl> --output <new-directory>\n  [--labels <annotations.csv>] [--model <id>] [--prompt <rubric.md>]\n  [--expected-sha256 <dataset-sha256>] [--timeout-seconds <1..600>]\nJudgeTestRunner search-judge --comparison <canonical.jsonl> [--model <id>] [--prompt <rubric.md>]\n  [--timeout-seconds <1..600>]\nLegacy comparison mode judges all captured Human answers (including unrated), replacing only LLM.\nIt cannot be combined with --input, --labels, --output or --expected-sha256.\nJudgeTestRunner search-judge --help\nDefaults: gpt-5.6-luna; 60 seconds per row. Legacy: sibling .labels.csv and copied Prompts/SearchResponseJudge.md.\nLegacy comparison: built-in captured-search rubric, or explicit --prompt; no answer generation/database access.\nUses only launching-process OPENAI_API_KEY. Results are calibration, not held-out evaluation.",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current restore",
+    "argv": [
+      "dotnet",
+      "restore",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\probe\\Probe.csproj",
+      "--configfile",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\NuGet.Config",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\artifacts",
+      "-p:NuGetAudit=false",
+      "-m:1"
+    ],
+    "cwd": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "  Determinando los proyectos que se van a restaurar...\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\probe\\Probe.csproj (en 74 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\lib\\Library.csproj (en 66 ms).\n",
+      "stderr": "\nEsto es .NET 10.0.\n---------------------\nVersi\u00c3\u00b3n del SDK: 10.0.404\n\n----------------\nEscribir su primera aplicaci\u00c3\u00b3n: https://aka.ms/dotnet-hello-world\nDescubra las novedades: https://aka.ms/dotnet-whats-new\nExplore la documentaci\u00c3\u00b3n: https://aka.ms/dotnet-docs\nNotificar problemas y encontrar el c\u00c3\u00b3digo fuente en GitHub: https://github.com/dotnet/core\nUse \"dotnet --help\" para ver los comandos disponibles o visite: https://aka.ms/dotnet-cli\n--------------------------------------------------------------------------------------\nSe encontr\u00c3\u00b3 un problema al comprobar las cargas de trabajo. Para obtener m\u00c3\u00a1s informaci\u00c3\u00b3n, ejecute \"dotnet workload update\".\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current build",
+    "argv": [
+      "dotnet",
+      "build",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\probe\\Probe.csproj",
+      "--no-restore",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\artifacts",
+      "-m:1",
+      "--verbosity",
+      "quiet"
+    ],
+    "cwd": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\lib\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\lib\\Library.csproj]\n\n\n\nC:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\lib\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\lib\\Library.csproj]\n    1 Advertencia(s)\n    0 Errores\n\nTiempo transcurrido 00:00:01.79\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current v1",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "v1",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\synthetic-v1"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "{\"suite\":\"extraction\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"guided-pair\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"isolated-reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"regeneration\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"search\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"verification\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current fresh",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "fresh",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\synthetic-fresh"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "{\"suite\":\"extraction\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"guided-pair\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"isolated-reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"reconciliation\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"regeneration\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"search\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n{\"suite\":\"verification\",\"stale\":true,\"versionPreserved\":true,\"phase\":\"Completed\",\"evidence\":\"fixed\",\"human\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MiwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6InNlY29uZCIsIkp1ZGdlVHlwZSI6Ikh1bWFuIiwiSW5wdXQiOm51bGwsIlJlc3BvbnNlIjp7IlRleHQiOiJhbnN3ZXIifX0K\",\"llm\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJHb29kIiwiQ29ycmVjdGlvbiI6bnVsbCwiRXhwbGFuYXRpb24iOiIiLCJKdWRnZVR5cGUiOiJMTE0iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"comparison\":\"eyJEYXRlIjoiMTk3MDAxMDEtMDA6MDA6MDAiLCJOdW1iZXIiOjEsIlF1ZXN0aW9uIjoicXVlc3Rpb24iLCJDYXRlZ29yeSI6ImNhdGVnb3J5IiwiU2NlbmFyaW9UeXBlIjoic2NlbmFyaW8iLCJSYXRpbmciOiJCYWQiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6ImZpcnN0IiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQp7IkRhdGUiOiIxOTcwMDEwMS0wMDowMDowMCIsIk51bWJlciI6MSwiUXVlc3Rpb24iOiJxdWVzdGlvbiIsIkNhdGVnb3J5IjoiY2F0ZWdvcnkiLCJTY2VuYXJpb1R5cGUiOiJzY2VuYXJpbyIsIlJhdGluZyI6Ikdvb2QiLCJDb3JyZWN0aW9uIjpudWxsLCJFeHBsYW5hdGlvbiI6IiIsIkp1ZGdlVHlwZSI6IkxMTSIsIklucHV0IjpudWxsLCJSZXNwb25zZSI6eyJUZXh0IjoiYW5zd2VyIn19CnsiRGF0ZSI6IjE5NzAwMTAxLTAwOjAwOjAwIiwiTnVtYmVyIjoyLCJRdWVzdGlvbiI6InF1ZXN0aW9uIiwiQ2F0ZWdvcnkiOiJjYXRlZ29yeSIsIlNjZW5hcmlvVHlwZSI6InNjZW5hcmlvIiwiUmF0aW5nIjoiR29vZCIsIkNvcnJlY3Rpb24iOm51bGwsIkV4cGxhbmF0aW9uIjoic2Vjb25kIiwiSnVkZ2VUeXBlIjoiSHVtYW4iLCJJbnB1dCI6bnVsbCwiUmVzcG9uc2UiOnsiVGV4dCI6ImFuc3dlciJ9fQo=\",\"ratings\":[{\"Number\":1,\"JudgeType\":0,\"Rating\":1,\"Explanation\":\"first\"},{\"Number\":1,\"JudgeType\":1,\"Rating\":0,\"Explanation\":\"\"},{\"Number\":2,\"JudgeType\":0,\"Rating\":0,\"Explanation\":\"second\"}]}\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current parser",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "parser",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\synthetic-parser"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "ok:case:Human:offline:17\nerror:InvalidArguments\nerror:InvalidArguments\nerror:InvalidArguments\nerror:InvalidArguments\nok:input.jsonl:offline:60\nerror:InvalidArguments\nerror:InvalidArguments\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current help",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\artifacts\\bin\\Probe\\debug\\Probe.dll",
+      "help",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current\\synthetic-help"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\gaeGbI8y\\independent-run-differential-nhpw3cvq\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "JudgeTestRunner search-judge [--test-id <id>] [--evaluations-root <directory>] [--judge human|llm]\n  --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>\n  [--model <id>] [--prompt <rubric.md>] [--timeout-seconds <1..600>]\nManaged mode prompts for test ID when omitted. Default role is llm; human captures unrated answers.\nThe root defaults to ./Evaluations. Missing search responses\nrequire an authorized read-only database connection and OPENAI_API_KEY in the launching process.\nCompleted/previously attempted paid phases are not replayed.\nNew runs: run.log.json is a manifest; state records are under .run-state/.\nReadLogSnapshotAsync reads logical state; legacy v1 keeps its mutable run.log.json.\nLegacy calibration (explicit):\nJudgeTestRunner search-judge --input <source.jsonl> --output <new-directory>\n  [--labels <annotations.csv>] [--model <id>] [--prompt <rubric.md>]\n  [--expected-sha256 <dataset-sha256>] [--timeout-seconds <1..600>]\nJudgeTestRunner search-judge --comparison <canonical.jsonl> [--model <id>] [--prompt <rubric.md>]\n  [--timeout-seconds <1..600>]\nLegacy comparison mode judges all captured Human answers (including unrated), replacing only LLM.\nIt cannot be combined with --input, --labels, --output or --expected-sha256.\nJudgeTestRunner search-judge --help\nDefaults: gpt-5.6-luna; 60 seconds per row. Legacy: sibling .labels.csv and copied Prompts/SearchResponseJudge.md.\nLegacy comparison: built-in captured-search rubric, or explicit --prompt; no answer generation/database access.\nUses only launching-process OPENAI_API_KEY. Results are calibration, not held-out evaluation.",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli restore",
+    "argv": [
+      "dotnet",
+      "restore",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj",
+      "--configfile",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\NuGet.Config",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\artifacts",
+      "-p:SkipClientBuild=true",
+      "-p:NuGetAudit=false",
+      "-p:RestoreLockedMode=true",
+      "-p:RestorePackagesWithLockFile=false",
+      "-m:1"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "  Determinando los proyectos que se van a restaurar...\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj (en 131 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\ProjectTimeline.EvaluationLabeler.csproj (en 131 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\DocumentConversion\\DocumentConversion.csproj (en 224 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.AgentFramework\\ProjectTimeline.AgentFramework.csproj (en 253 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.DataAccessLogic\\ProjectTimeline.DataAccessLogic.csproj (en 264 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.BusinessLogic\\ProjectTimeline.BusinessLogic.csproj (en 262 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Judges\\ProjectTimeline.Judges.csproj (en 262 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Telemetry\\ProjectTimeline.Telemetry.csproj (en 263 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.EvaluationAgents\\ProjectTimeline.EvaluationAgents.csproj (en 262 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj (en 267 ms).\n",
+      "stderr": "\nEsto es .NET 10.0.\n---------------------\nVersi\u00c3\u00b3n del SDK: 10.0.404\n\n----------------\nEscribir su primera aplicaci\u00c3\u00b3n: https://aka.ms/dotnet-hello-world\nDescubra las novedades: https://aka.ms/dotnet-whats-new\nExplore la documentaci\u00c3\u00b3n: https://aka.ms/dotnet-docs\nNotificar problemas y encontrar el c\u00c3\u00b3digo fuente en GitHub: https://github.com/dotnet/core\nUse \"dotnet --help\" para ver los comandos disponibles o visite: https://aka.ms/dotnet-cli\n--------------------------------------------------------------------------------------\nSe encontr\u00c3\u00b3 un problema al comprobar las cargas de trabajo. Para obtener m\u00c3\u00a1s informaci\u00c3\u00b3n, ejecute \"dotnet workload update\".\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli build",
+    "argv": [
+      "dotnet",
+      "build",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj",
+      "--no-restore",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\artifacts",
+      "-p:SkipClientBuild=true",
+      "-p:NuGetAudit=false",
+      "-p:RestoreLockedMode=true",
+      "-p:RestorePackagesWithLockFile=false",
+      "-m:1",
+      "--verbosity",
+      "quiet"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 1,
+      "stdout": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\EvaluationTestRun.Scenarios.cs(44,56): error CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj]\nCSC : error CS1566: Error al leer el recurso 'Labeler.labeler.js': 'Could not find a part of the path 'C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\wwwroot\\labeler.js'.' [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\ProjectTimeline.EvaluationLabeler.csproj]\n\n\n\nC:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\EvaluationTestRun.Scenarios.cs(44,56): error CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj]\nCSC : error CS1566: Error al leer el recurso 'Labeler.labeler.js': 'Could not find a part of the path 'C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\wwwroot\\labeler.js'.' [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-evw7jvz_\\base\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\ProjectTimeline.EvaluationLabeler.csproj]\n    0 Advertencia(s)\n    2 Errores\n\nTiempo transcurrido 00:00:06.78\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli restore",
+    "argv": [
+      "dotnet",
+      "restore",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj",
+      "--configfile",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\NuGet.Config",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts",
+      "-p:SkipClientBuild=true",
+      "-p:NuGetAudit=false",
+      "-p:RestoreLockedMode=true",
+      "-p:TreatWarningsAsErrors=false",
+      "-m:1"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "  Determinando los proyectos que se van a restaurar...\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj (en 146 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\ProjectTimeline.EvaluationLabeler.csproj (en 146 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\DocumentConversion\\DocumentConversion.csproj (en 264 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.DataAccessLogic\\ProjectTimeline.DataAccessLogic.csproj (en 279 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.AgentFramework\\ProjectTimeline.AgentFramework.csproj (en 279 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Judges\\ProjectTimeline.Judges.csproj (en 279 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.BusinessLogic\\ProjectTimeline.BusinessLogic.csproj (en 280 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Telemetry\\ProjectTimeline.Telemetry.csproj (en 281 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.EvaluationAgents\\ProjectTimeline.EvaluationAgents.csproj (en 280 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj (en 281 ms).\n",
+      "stderr": "\nEsto es .NET 10.0.\n---------------------\nVersi\u00c3\u00b3n del SDK: 10.0.404\n\n----------------\nEscribir su primera aplicaci\u00c3\u00b3n: https://aka.ms/dotnet-hello-world\nDescubra las novedades: https://aka.ms/dotnet-whats-new\nExplore la documentaci\u00c3\u00b3n: https://aka.ms/dotnet-docs\nNotificar problemas y encontrar el c\u00c3\u00b3digo fuente en GitHub: https://github.com/dotnet/core\nUse \"dotnet --help\" para ver los comandos disponibles o visite: https://aka.ms/dotnet-cli\n--------------------------------------------------------------------------------------\nSe encontr\u00c3\u00b3 un problema al comprobar las cargas de trabajo. Para obtener m\u00c3\u00a1s informaci\u00c3\u00b3n, ejecute \"dotnet workload update\".\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli build",
+    "argv": [
+      "dotnet",
+      "build",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj",
+      "--no-restore",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts",
+      "-p:SkipClientBuild=true",
+      "-p:NuGetAudit=false",
+      "-p:RestoreLockedMode=true",
+      "-p:TreatWarningsAsErrors=false",
+      "-m:1",
+      "--verbosity",
+      "quiet"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj]\n\n\n\nC:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj]\n    1 Advertencia(s)\n    0 Errores\n\nTiempo transcurrido 00:00:09.77\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli help",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "--help"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "JudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli no-args",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli unknown-family",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "unknown"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli search-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "search",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli search-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "search"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli extraction-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "extraction",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli extraction-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "extraction"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli validation-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "validation",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli validation-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "validation"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli reconciliation-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "reconciliation",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli reconciliation-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "reconciliation"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli isolated-reconciliation-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "isolated-reconciliation",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli isolated-reconciliation-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "isolated-reconciliation"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli regeneration-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "regeneration",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli regeneration-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "regeneration"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli guided-pair-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "guided-pair",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli guided-pair-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "guided-pair"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "base cli search-invalid-scope",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "search",
+      "--test-id",
+      "fixed",
+      "--actor-id",
+      "invalid"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\base",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli restore",
+    "argv": [
+      "dotnet",
+      "restore",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj",
+      "--configfile",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\NuGet.Config",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts",
+      "-p:SkipClientBuild=true",
+      "-p:NuGetAudit=false",
+      "-p:RestoreLockedMode=true",
+      "-p:TreatWarningsAsErrors=false",
+      "-m:1"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "  Determinando los proyectos que se van a restaurar...\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj (en 119 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.EvaluationLabeler\\ProjectTimeline.EvaluationLabeler.csproj (en 119 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\DocumentConversion\\DocumentConversion.csproj (en 207 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.AgentFramework\\ProjectTimeline.AgentFramework.csproj (en 215 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.DataAccessLogic\\ProjectTimeline.DataAccessLogic.csproj (en 215 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Judges\\ProjectTimeline.Judges.csproj (en 215 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.BusinessLogic\\ProjectTimeline.BusinessLogic.csproj (en 217 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.EvaluationAgents\\ProjectTimeline.EvaluationAgents.csproj (en 217 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Telemetry\\ProjectTimeline.Telemetry.csproj (en 217 ms).\n  Se ha restaurado C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj (en 217 ms).\n",
+      "stderr": "\nEsto es .NET 10.0.\n---------------------\nVersi\u00c3\u00b3n del SDK: 10.0.404\n\n----------------\nEscribir su primera aplicaci\u00c3\u00b3n: https://aka.ms/dotnet-hello-world\nDescubra las novedades: https://aka.ms/dotnet-whats-new\nExplore la documentaci\u00c3\u00b3n: https://aka.ms/dotnet-docs\nNotificar problemas y encontrar el c\u00c3\u00b3digo fuente en GitHub: https://github.com/dotnet/core\nUse \"dotnet --help\" para ver los comandos disponibles o visite: https://aka.ms/dotnet-cli\n--------------------------------------------------------------------------------------\nSe encontr\u00c3\u00b3 un problema al comprobar las cargas de trabajo. Para obtener m\u00c3\u00a1s informaci\u00c3\u00b3n, ejecute \"dotnet workload update\".\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli build",
+    "argv": [
+      "dotnet",
+      "build",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.JudgeTestRunner\\ProjectTimeline.JudgeTestRunner.csproj",
+      "--no-restore",
+      "--artifacts-path",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts",
+      "-p:SkipClientBuild=true",
+      "-p:NuGetAudit=false",
+      "-p:RestoreLockedMode=true",
+      "-p:TreatWarningsAsErrors=false",
+      "-m:1",
+      "--verbosity",
+      "quiet"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Evaluation\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj]\n\n\n\nC:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Evaluation\\EvaluationTestRun.Scenarios.cs(44,56): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\dotnet\\src\\ProjectTimeline.Evaluation\\ProjectTimeline.Evaluation.csproj]\n    1 Advertencia(s)\n    0 Errores\n\nTiempo transcurrido 00:00:08.20\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli help",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "--help"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 0,
+      "stdout": "JudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "stderr": "",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli no-args",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli unknown-family",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "unknown"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli search-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "search",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli search-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "search"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli extraction-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "extraction",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli extraction-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "extraction"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli validation-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "validation",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli validation-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "validation"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli reconciliation-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "reconciliation",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli reconciliation-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "reconciliation"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli isolated-reconciliation-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "isolated-reconciliation",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli isolated-reconciliation-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "isolated-reconciliation"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli regeneration-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "regeneration",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli regeneration-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "regeneration"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli guided-pair-unknown-option",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "guided-pair",
+      "--unknown",
+      "value"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli guided-pair-missing-id",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "guided-pair"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  },
+  {
+    "label": "current cli search-invalid-scope",
+    "argv": [
+      "dotnet",
+      "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current\\artifacts\\bin\\ProjectTimeline.JudgeTestRunner\\debug\\ProjectTimeline.JudgeTestRunner.dll",
+      "search",
+      "--test-id",
+      "fixed",
+      "--actor-id",
+      "invalid"
+    ],
+    "cwd": "C:\\Users\\biarunxa\\AppData\\Local\\Temp\\gpoXVytr\\galEcnRZ\\independent-run-differential-t8e_xyl0\\current",
+    "timeout_seconds": 600,
+    "observed": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid arguments.\nJudgeTestRunner: judge one managed CSV scenario suite.\nextraction|validation|search|reconciliation|isolated-reconciliation|regeneration|guided-pair --test-id <id> [--evaluations-root <directory>] [--config-file <path>]\nSearch additionally requires --actor-id <guid> --timeline-id <guid> --expected-project-id <guid>.\nRoot defaults to ./Evaluations. Search reuses captured answers, captures missing answers\nusing the authorized read-only scope, then judges them.\nUse environment variables OPENAI_API_KEY and ConnectionStrings__ProjectTimeline, or an explicit JSON config file; environment takes precedence.\nOptional Logfire__Endpoint and Logfire__Token enable tracing; both are required. Logfire__ServiceName is optional.\nDevelopment captures agent content by default; Logfire__CaptureAgentContent=false disables it. Other environments never enable content through this option.\nLogfire read keys are not used. No secrets belong in arguments. Exit 0 success, 2 failure, 130 cancellation.\n--help is offline. Legacy search-evaluate and search-judge commands are not supported.\n",
+      "timeout": false
+    }
+  }
+]

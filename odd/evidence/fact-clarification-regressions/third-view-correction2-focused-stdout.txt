@@ -1,0 +1,728 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.17]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.71]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.85]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "missing") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Changed_actual_answer_or_missing_lineage_cannot_ground_processing(attack: "time") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "invalid") [121 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Changed_actual_answer_or_missing_lineage_cannot_ground_processing(attack: "lineage") [91 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "malformedTail") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "foreign") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "revision") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "malformed") [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Changed_actual_answer_or_missing_lineage_cannot_ground_processing(attack: "record") [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "draft") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "scalar") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "provenance") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Changed_actual_answer_or_missing_lineage_cannot_ground_processing(attack: "generation") [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "null") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "version") [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "future") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Changed_actual_answer_or_missing_lineage_cannot_ground_processing(attack: "author") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "empty") [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "duplicate") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Cancellation_is_not_a_question_and_input_survives_retry [11 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changes_during_judgment_are_rechecked_before_persistence(change: "permission") [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_source_batches_are_sanitized_and_consume_the_phase(kind: "oversized") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Draft_from_another_entry_cannot_be_reconciled_in_scope [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_ids_must_be_distinct_effective_and_in_chronological_scope(attack: "self") [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Frozen_inputs_cannot_be_replaced_and_waiting_jobs_cannot_be_force_released [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_custom_outcomes_never_create_questions(attack: "oversized") [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_custom_outcomes_never_create_questions(attack: "null") [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_custom_outcomes_never_create_questions(attack: "declarative") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_custom_outcomes_never_create_questions(attack: "duplicate") [16 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_custom_outcomes_never_create_questions(attack: "evidence") [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Losing_lease_or_source_during_call_cannot_pause_or_complete(attack: "lease") [12 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Losing_lease_or_source_during_call_cannot_pause_or_complete(attack: "source") [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_persisted_input_fails_closed_before_provider(attack: "predecessor") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepted_generated_history_cannot_be_superseded(path: "helper", invalidated: True) [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-json", multipleEntries: False) [161 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_persisted_input_fails_closed_before_provider(attack: "missing") [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_persisted_input_fails_closed_before_provider(attack: "job") [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_persisted_input_fails_closed_before_provider(attack: "source") [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "update-deadlock", normalized: False) [168 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_persisted_input_fails_closed_before_provider(attack: "hash") [12 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Explicit_successor_receives_only_exact_predecessor_feedback_outside_evidence_and_freeze_preserves_it [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-list", multipleEntries: False) [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Malformed_persisted_input_fails_closed_before_provider(attack: "json") [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Cancellation_after_source_revocation_reports_lost_lease_not_a_successful_release [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepted_generated_history_cannot_be_superseded(path: "job", invalidated: False) [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrong-inner", normalized: False) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Technical_failures_never_create_questions(code: "Unavailable") [13 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_rechecks_lease_source_revision_and_author_at_atomic_save(attack: "author", questions: True) [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Technical_failures_never_create_questions(code: "InvalidResponse") [6 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_rechecks_lease_source_revision_and_author_at_atomic_save(attack: "expired", questions: True) [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepted_generated_history_cannot_be_superseded(path: "proposal", invalidated: False) [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "raw-deadlock", normalized: False) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-list", multipleEntries: True) [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_rechecks_lease_source_revision_and_author_at_atomic_save(attack: "revision", questions: False) [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_rechecks_lease_source_revision_and_author_at_atomic_save(attack: "lease", questions: False) [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepted_generated_history_cannot_be_superseded(path: "proposal", invalidated: True) [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-outer", normalized: False) [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_rechecks_lease_source_revision_and_author_at_atomic_save(attack: "source", questions: True) [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Answered_input_is_exactly_preserved_through_failure_cancellation_and_new_processor_instance(cancel: False) [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "disposition") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepted_generated_history_cannot_be_superseded(path: "job", invalidated: True) [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "empty") [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-array", multipleEntries: True) [71 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "timeout", normalized: False) [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "index") [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepted_generated_history_cannot_be_superseded(path: "helper", invalidated: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "generation") [10 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Answered_input_is_exactly_preserved_through_failure_cancellation_and_new_processor_instance(cancel: True) [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "version") [16 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "raw", normalized: True) [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Pending", afterStage: True) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "effective") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "direct", multipleEntries: True) [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "evidence") [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Completed", afterStage: True) [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "revision") [2 s]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "bare-update", normalized: False) [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Custom_provider_cannot_forge_or_discard_supporting_answer_identity(attack: "job-id") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "source") [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Completed", afterStage: False) [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Feedback_codec_rejects_incomplete_foreign_or_forged_output(attack: "issue") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-json", multipleEntries: True) [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-inner", normalized: False) [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Failed", afterStage: True) [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Custom_provider_cannot_forge_or_discard_supporting_answer_identity(attack: "missing-support") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Failed", afterStage: False) [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "sdk-array", multipleEntries: False) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "generation") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "concurrency", normalized: False) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Running", afterStage: True) [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Custom_provider_cannot_forge_or_discard_supporting_answer_identity(attack: "answer-id") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_normalize_before_limits_and_preserve_first_occurrence_order(binding: "direct", multipleEntries: False) [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "derived-update", normalized: False) [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Superseded", afterStage: True) [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Custom_provider_cannot_forge_or_discard_supporting_answer_identity(attack: "text") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Superseded", afterStage: False) [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "extra-wrapper", normalized: False) [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "scope") [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "unknown") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Running", afterStage: False) [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Custom_provider_cannot_forge_or_discard_supporting_answer_identity(attack: "primary") [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Competing_extraction_is_checked_at_staging_and_save(state: "Pending", afterStage: False) [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Legacy_no_answer_pending_job_gets_durable_input_at_first_acquisition [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrong-wrapper", normalized: False) [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Staging_rejects_stale_scope_and_forged_admin(attack: "source") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "factId") [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Staging_rejects_stale_scope_and_forged_admin(attack: "revision") [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "update", normalized: True) [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Staging_rejects_stale_scope_and_forged_admin(attack: "actor") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "reference") [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "foreign") [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Staging_rejects_stale_scope_and_forged_admin(attack: "version") [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "cancel", normalized: False) [42 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "actor") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "unemitted") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "bare-invalid", normalized: False) [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Reused_provider_keys_across_rounds_remain_unambiguous_without_dropping_answers [132 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "originalStatus") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Normal_preparation_rejects_changed_scope_revision_or_extraction_reference(change: "source") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "observed", normalized: True) [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Multiple_human_rounds_save_without_agents_and_restarted_retry_preserves_frozen_input [365 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "unmarkStatus") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_complete_entry_set_is_fatal_without_a_prefix_or_retry(kind: "missing") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "revision") [24 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Source_edit_then_restoration_never_revives_carried_answers [67 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "unrelated", normalized: False) [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "source") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "support-id") [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_save_normalizes_only_supported_shapes(shape: "wrapped-deadlock", normalized: False) [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "unrelated") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "ledger-hash") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_batch_groups_all_same_entry_anchors_and_counts_only_actual_output(binding: "server") [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "version") [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "budget") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Actual_processing_real_provider_passes_identical_persisted_answers_to_both_agents_and_retains_every_support_identity [96 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Save_revalidates_snapshot_and_rejects_unrelated_writes(attack: "payload") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "foreign") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Revision_change_during_question_call_cannot_partially_persist_the_pause [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "effective-hash") [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Technical_failure_cancellation_and_forged_ids_never_accept(failure: "cancel") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Questions_pause_atomically_and_repeated_processing_is_free [16 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_batch_groups_all_same_entry_anchors_and_counts_only_actual_output(binding: "sdk-json") [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "malformed") [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Real_provider_technical_schema_and_citation_failures_do_not_pause_even_when_unsupported(failure: "citation") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Real_provider_technical_schema_and_citation_failures_do_not_pause_even_when_unsupported(failure: "sdk") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Semantic_outcomes_stop_without_retry_or_partial_proposals(questions: True, expected: "AwaitingClarification") [203 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "addition-id") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Real_provider_technical_schema_and_citation_failures_do_not_pause_even_when_unsupported(failure: "schema") [14 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Real_provider_technical_schema_and_citation_failures_do_not_pause_even_when_unsupported(failure: "unsupported-with-bad-citation") [14 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "source") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "answer-time") [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Semantic_outcomes_stop_without_retry_or_partial_proposals(questions: False, expected: "Failed") [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Conflict_replaces_relations_and_each_transition_changes_version [144 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Completion_revalidates_actual_answers_after_remote_call [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "access") [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Stale_concurrent_context_cannot_repeat_transition [39 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "answer-entry") [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Approved_predecessor_does_not_reexport_feedback_from_its_own_older_input [93 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Unique_legacy_extraction_with_noncanonical_work_key_can_be_reconciled [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "server-source") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Forged_insert_replacement_clear_retry_and_completion_fail_closed(attack: "embedding") [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "support-text") [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Unfinished_or_missing_extraction_evidence_never_accepts_entry(attack: "proposal") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Forged_insert_replacement_clear_retry_and_completion_fail_closed(attack: "replace") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Forged_insert_replacement_clear_retry_and_completion_fail_closed(attack: "insert") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Unfinished_or_missing_extraction_evidence_never_accepts_entry(attack: "failed") [20 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "support-index") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "unknown") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Forged_insert_replacement_clear_retry_and_completion_fail_closed(attack: "clear") [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Unfinished_or_missing_extraction_evidence_never_accepts_entry(attack: "addition") [23 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Partial_answers_cannot_resume_and_full_answers_carry_across_refresh_before_supersession [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Forged_insert_replacement_clear_retry_and_completion_fail_closed(attack: "complete") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Unfinished_or_missing_extraction_evidence_never_accepts_entry(attack: "running") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Forged_insert_replacement_clear_retry_and_completion_fail_closed(attack: "retry") [14 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "actual-question") [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state [326 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Unfinished_or_missing_extraction_evidence_never_accepts_entry(attack: "missing") [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "revision") [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "foreign") [306 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Source_edit_restoration_does_not_search_historical_feedback_by_hash [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "superseded") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_post_projection_and_readback_fences_measure_retirement(readback: True, change: "retire") [3 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "server-fact") [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Historical_feedback_ids_never_bind_as_successor_citations_even_for_rejections(approved: False) [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_conflict_then_acceptance_enqueues_only_on_acceptance [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "answer-generation") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Historical_feedback_ids_never_bind_as_successor_citations_even_for_rejections(approved: True) [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Sequential_first_commit_survives_later_provider_failure [137 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Ambiguous_or_foreign_legacy_work_keys_never_authorize_reconciliation(attack: "foreign") [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Invalid_last_entry_is_checked_even_when_global_budget_would_omit_it(change: "fact") [88 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_embedding_service_acceptance_enqueues_once_and_replay_does_not_duplicate [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Corrupted_actual_records_or_full_support_fail_before_review_model(attack: "actual-answer") [84 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Ambiguous_or_foreign_legacy_work_keys_never_authorize_reconciliation(attack: "duplicate") [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Tampered_successor_feedback_or_predecessor_identity_fails_before_models(attack: "predecessor") [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_existing_evidence_fails_closed_without_repair(anomaly: "workkey") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Forged_admin_does_not_authorize_read_or_judgment [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_existing_evidence_fails_closed_without_repair(anomaly: "job") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Tampered_successor_feedback_or_predecessor_identity_fails_before_models(attack: "output") [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Unusable_lexical_seed_does_not_call_judge_or_accept [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Global_budget_returns_explicit_omissions_without_old_context_text_caps(binding: "server") [102 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Tampered_successor_feedback_or_predecessor_identity_fails_before_models(attack: "feedback") [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_invalid_provider_responses_leave_all_effects_unchanged(attack: "refusal") [261 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_existing_evidence_fails_closed_without_repair(anomaly: "vector") [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_source_after_judgment_does_not_persist [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Accepted_with_successful_empty_search_is_persisted_with_explicit_coverage [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Global_budget_returns_explicit_omissions_without_old_context_text_caps(binding: "sdk-json") [85 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Same_context_sequential_transitions_noop_and_replay_do_not_repeat_acceptance [110 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "oversized") [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Entry_remains_pending_until_the_last_fact_is_accepted [38 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Every_supplied_historical_fact_is_rechecked_even_when_not_cited [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "unknown") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_retains_reserved_baseline_when_acceptance_follows_check(path: "helper") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "missing") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_post_projection_and_readback_fences_measure_retirement(readback: False, change: "retire") [452 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_retains_reserved_baseline_when_acceptance_follows_check(path: "job") [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Changed_uncited_historical_source_rejects_the_whole_frame [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_retains_reserved_baseline_when_acceptance_follows_check(path: "proposal") [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "unknown") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Contradiction_or_ambiguity_is_durable_conflict(cite: False) [63 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Accepting_the_only_genuine_draft_accepts_entry_and_makes_fact_effective [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "oversized") [45 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_staged_job_changes_are_rejected_without_writes(attack: "extra") [35 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Contradiction_or_ambiguity_is_durable_conflict(cite: True) [59 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "unknown") [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_staged_job_changes_are_rejected_without_writes(attack: "modified-existing") [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactPersistedReconciliationTests.Reconciliation_serialization_judge_failure_remains_provider_failure [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_staged_job_changes_are_rejected_without_writes(attack: "replaced") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "oversized") [52 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_staged_job_changes_are_rejected_without_writes(attack: "tampered") [32 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_staged_job_changes_are_rejected_without_writes(attack: "missing") [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "missing") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-json", kind: "missing") [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-list", kind: "missing") [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "sdk-array", kind: "oversized") [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_post_projection_and_readback_fences_measure_retirement(readback: True, change: "admin") [457 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-edit") [712 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Duplicate_sources_do_not_hide_missing_unknown_or_excess_distinct_entries(binding: "direct", kind: "unknown") [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_reserves_revision_before_accepted_history_check(path: "helper") [272 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.One_shot_rejects_a_second_search_even_after_an_empty_first_batch [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_review_answers_survive_unresolved_native_replan_with_distinct_unanswered_followups [855 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_forward_complete_frozen_answer_input_and_outcome_through_two_checks(retry: False) [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_aggregate_exact_boundary_includes_envelope_escaping_and_only_returned_text(delta: -1) [125 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_forward_complete_frozen_answer_input_and_outcome_through_two_checks(retry: True) [58 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGenerationFeedbackTests.Migration_is_one_nullable_column_with_frozen_target_and_snapshot_agreement_offline [933 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationProcessingTests.Job_input_migration_is_additive_frozen_and_matches_runtime_model_without_database_access [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Source_aggregate_exact_boundary_includes_envelope_escaping_and_only_returned_text(delta: 0) [71 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-edit") [277 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(stage: "model") [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Aggregate_fact_cap_keeps_only_emitted_IDs_and_allows_required_fetch [50 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_reserves_revision_before_accepted_history_check(path: "proposal") [279 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(stage: "accept") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Server_fetch_uses_complete_committed_emission_order_and_all_anchors_not_sorted_final_ledger [97 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_post_projection_and_readback_fences_measure_retirement(readback: True, change: "caller-cancel") [436 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Groups_cache_normalization_within_batch_and_exact_aggregate_output [36 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Actual_proof_is_rechecked_after_model_and_at_both_persistence_boundaries(stage: "prepare") [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Single_batch_accepts_more_than_twenty_expressions_with_honest_unlimited_metadata [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "key") [65 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-forge") [236 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "answer") [66 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Supersession_reserves_revision_before_accepted_history_check(path: "job") [290 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Aggregate_fetch_accepts_all_four_emitted_entryIds_once [114 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Direct_relation_and_status_writes_are_rejected [18 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "kind") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Server_fetch_can_omit_all_contexts_but_still_finally_validates_every_emitted_source [57 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "claim") [62 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Per_expression_validation_cannot_be_skipped_by_earlier_resource_clipping [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Single_pass_exposes_only_two_tools_and_entryIds_source_schema [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_post_projection_and_readback_fences_measure_retirement(readback: False, change: "caller-cancel") [333 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactResearchBatchTests.Output_clipping_never_commits_hidden_facts_and_reserves_fetch_omissions [22 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-forge") [232 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Model_cannot_restore_changed_identity_or_replace_actual_answer(change: "type") [69 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Relational_staging_without_transaction_fails_before_connecting [156 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Legacy_generated_draft_does_not_require_newer_input_or_support_fields [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Related_fact_is_revalidated_at_save [40 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactReconciliationGuardTests.Reconciliation_embedding_acceptance_creates_exact_pending_job [37 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_runners_report_waiting_without_retrying_or_creating_facts(retry: False) [145 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "attempt-delete") [197 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_post_projection_and_readback_fences_measure_retirement(readback: False, change: "admin") [264 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Successor_sharing_descends_unique_parents_and_preserves_exact_source_identity(different: False) [21 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Successor_sharing_descends_unique_parents_and_preserves_exact_source_identity(different: True) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_runners_report_waiting_without_retrying_or_creating_facts(retry: True) [144 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "answer", afterStage: True) [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "support", afterStage: True) [49 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "cause-forge") [227 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "hash", afterStage: True) [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "support", afterStage: False) [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "answer", afterStage: False) [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Persisted_reconciliation_rechecks_actual_extraction_provenance_before_stage_and_save(attack: "hash", afterStage: False) [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_freezes_owned_literals_and_full_plan_without_semantic_authority(outputs: 0, compatible: True) [314 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_audit_and_cause_are_immutable_through_public_save(attack: "revision-delete") [194 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Retry_runner_forwards_actual_answers_and_all_support_without_embeddings [96 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Ambiguous_exact_identity_never_repairs_clarification_quote [69 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: True, denyAt: 1) [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: False, denyAt: 2) [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: True, denyAt: 2) [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Both_wrappers_preserve_pre_and_post_denial_and_invocation_counts(retry: False, denyAt: 1) [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Generated_answers_flow_through_normal_review_and_explicit_acceptance_with_durable_identity [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_reuses_literal_prior_explanation_for_unchanged_quote [267 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_freezes_owned_literals_and_full_plan_without_semantic_authority(outputs: 3, compatible: True) [302 ms]
+P1 rawBytes=14213 encodedBytes=10700 references=11
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationReviewTests.Repeated_question_text_retains_distinct_durable_actual_answers_across_review_rounds [122 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: True) [270 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_freezes_owned_literals_and_full_plan_without_semantic_authority(outputs: 3, compatible: False) [284 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_regenerates_same_id_and_only_resolved_result_invalidates(resolve: False) [232 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Claim") [70 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "candidate", property: "Status") [53 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_full_native_dispatch_keeps_history_three_outputs_and_questions(questions: False) [348 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "InvalidationClarificationRevisionId") [51 ms]
+P1 rawBytes=14491 encodedBytes=10947 references=13
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "target", property: "Valid") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarification_save_rejects_suppressed_required_modifications(part: "entry", property: "Status") [46 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_full_native_dispatch_keeps_history_three_outputs_and_questions(questions: True) [357 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "foreign-selected") [6 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "complete") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "foreign-output") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "target-active") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "old-drop") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "inactive") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "unapplied") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_full_plan_predicate_is_DATA_only(change: "old-selection") [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Repeated_identical_clarification_is_audited_without_new_revision_or_effects [268 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: False, change: "cancel", outputs: 0) [817 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: False, change: "admin", outputs: 0) [616 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_allows_more_than_two_hundred_bounded_noop_attempts [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Original_version_noop_explanation_remains_evidence_after_a_later_revision [269 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: True, change: "retire", outputs: 0) [665 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: True, change: "admin", outputs: 0) [547 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: False, change: "cancel", outputs: 3) [467 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: True, change: "retire", outputs: 3) [470 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: True, change: "admin", outputs: 3) [525 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: False, change: "admin", outputs: 3) [487 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: True, change: "cancel", outputs: 0) [520 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: False, change: "retire", outputs: 3) [441 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: False, change: "retire", outputs: 0) [421 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_final_materialization_and_readback_fences_are_fired(readback: True, change: "cancel", outputs: 3) [481 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_stale_owner_source_or_caller_cannot_mint(change: "retire") [71 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_stale_owner_source_or_caller_cannot_mint(change: "permission") [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_stale_owner_source_or_caller_cannot_mint(change: "source") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_stale_owner_source_or_caller_cannot_mint(change: "replace") [75 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_stale_owner_source_or_caller_cannot_mint(change: "admin") [73 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_stale_owner_source_or_caller_cannot_mint(change: "cancel") [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_missing_current_and_native_response_delivery(outputs: 1) [295 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_missing_current_and_native_response_delivery(outputs: 0) [292 ms]
+owned first rawBytes=3404 actualWireBytes=1090 savedBytes=2314 requests=3 costs=[78204,102024,119250] replies=[base=1994,compact-response:e1e78262-5602-4e60-8aed-124a8c73c7ec=1090]
+owned second requests=4 costs=[64422,88242,99600,115986] replies=[base=1994,answers=540,compact-response:6168a701-8f97-48a6-9ffe-2cef0403a124=1020]
+owned third requests=4 costs=[49824,73644,90048,103536] replies=[base=1994,answers=1111,compact-response:2171a2e8-59e4-4634-a73f-b6d27d6d48c5=697]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_rejects_missing_or_foreign_actual_outcomes(foreign: False) [598 ms]
+B2 owned metadata frame-only lowerBound=122632 available=121856
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_rejects_missing_or_foreign_actual_outcomes(foreign: True) [1 s]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Equal_valued_genuine_recapture_cannot_replace_the_registered_root [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_codec_preserves_marker_literals_pointers_numbers_and_order(repeated: False) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_codec_preserves_marker_literals_pointers_numbers_and_order(repeated: True) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Handoff_retains_original_and_registered_baseline_references(metadata: 1) [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Handoff_retains_original_and_registered_baseline_references(metadata: 0) [28 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Handoff_retains_original_and_registered_baseline_references(metadata: 2) [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_valid_metadata_frame_can_exceed_native_admission_without_dispatch [370 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "oversized-section", expectedCalls: 1) [158 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "extra-review", expectedCalls: 1) [186 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "malformed", expectedCalls: 1) [183 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-foreign-response", expectedCalls: 2) [241 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-field", expectedCalls: 1) [177 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "duplicate-call", expectedCalls: 2) [171 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "compact-before-current", expectedCalls: 1) [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_unissued_or_malformed_tool_calls(attack: "unknown-section", expectedCalls: 1) [151 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "source") [329 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "admin") [314 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "session-cancel") [396 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "retire") [321 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "caller-cancel") [317 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "permission") [275 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "questions") [353 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "replace") [215 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_final_freshness_races_are_sticky_and_zero_mutating(change: "version") [319 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "scope") [135 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "caller-cancel") [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "cancel") [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "permission") [80 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "admin") [115 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "replace") [113 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "retire") [144 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_owner_drift_is_sticky(change: "source") [136 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_suspended_HTTP_retirement_blocks_completion_and_stays_poisoned(change: "cancel") [76 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_suspended_HTTP_retirement_blocks_completion_and_stays_poisoned(change: "admin") [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_suspended_HTTP_retirement_blocks_completion_and_stays_poisoned(change: "retire") [34 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_suspended_HTTP_retirement_blocks_completion_and_stays_poisoned(change: "replace") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_suspended_HTTP_retirement_blocks_completion_and_stays_poisoned(change: "scope") [31 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_suspended_HTTP_retirement_blocks_completion_and_stays_poisoned(change: "actor") [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_foreign_or_unexecuted_proofs_do_not_borrow_authority(change: "missing-outcome") [190 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_foreign_or_unexecuted_proofs_do_not_borrow_authority(change: "frame") [160 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_foreign_or_unexecuted_proofs_do_not_borrow_authority(change: "outcome") [443 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_foreign_or_unexecuted_proofs_do_not_borrow_authority(change: "missing-frame") [191 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_readback_revalidates_actual_original_and_revokes_cached_coverage [108 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_issued_completion_revalidation_hook_revokes_readback(change: "admin") [47 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_issued_completion_revalidation_hook_revokes_readback(change: "retire") [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Retirement_across_real_context_acquisition_await_disposes_context(change: "retire") [19 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Retirement_across_real_context_acquisition_await_disposes_context(change: "replace") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Retirement_across_real_context_acquisition_await_disposes_context(change: "caller-cancel") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Retirement_across_real_context_acquisition_await_disposes_context(change: "cancel") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "provider", outputs: 0) [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "findings", outputs: 3) [152 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "omit", outputs: 3) [217 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "dedup", outputs: 3) [211 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "native-questions", outputs: 3) [201 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "findings-input-limit", outputs: 3) [216 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "reorder", outputs: 3) [231 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "nonce", outputs: 0) [241 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "malformed", outputs: 3) [215 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "reason", outputs: 3) [214 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "malformed", outputs: 0) [220 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "provider", outputs: 3) [96 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_bad_verdict_or_protocol_without_clarification_fallback(change: "nonce", outputs: 3) [229 ms]
+successor exactRepeatedOriginalIdentityBytes=867 occurrences=2
+successor exactRepeatedOriginalSourceBytes=247 occurrences=2
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor group paths=/selection/passages;/nativeResponses/0/retainedEvidence/0/Payload/passages;/nativeResponses/1/retainedEvidence/0/Payload/passages;/executionEvidence/0/payload/passages occurrences=4 bytes=369
+successor rawBytes=14055 encodedBytes=10982 derivedDecisionEnvelopeBytes=11559 derivedPreliminaryUnits=119138 derivedProjectedBytes=19515 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=1 derivedUnits=119138
+successor group paths=/historicalClaims/original;/historicalClaims/previous;/historicalClaims/next occurrences=3 bytes=550
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=2 derivedUnits=120266
+successor group paths=/historicalClaims/original/0;/historicalClaims/previous/0;/historicalClaims/next/0 occurrences=3 bytes=548
+successor rawBytes=14055 encodedBytes=11106 derivedDecisionEnvelopeBytes=11683 derivedPreliminaryUnits=120326 derivedProjectedBytes=19713 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=3 derivedUnits=120326
+successor group paths=/selection/id;/candidate;/nativeResponses/1/assignments/0;/nativeResponses/1/parsedResponse/additions/0/origins/0/source/candidateId;/nativeResponses/1/outputs/0/evidence/nativeOrigins/0/source/candidateId;/nativeResponses/1/retainedEvidence/0/Payload/candidateId;/executionEvidence/0/payload/candidateId occurrences=7 bytes=156
+successor rawBytes=14055 encodedBytes=11687 derivedDecisionEnvelopeBytes=12264 derivedPreliminaryUnits=125930 derivedProjectedBytes=20647 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=4 derivedUnits=125930
+successor group paths=/nativeResponses/0/originalEvidence/Identity;/nativeResponses/1/originalEvidence/Identity occurrences=2 bytes=867
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=5 derivedUnits=120266
+successor group paths=/nativeResponses/1/retainedEvidence/0/Payload;/executionEvidence/0/payload occurrences=2 bytes=864
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=6 derivedUnits=120266
+successor group paths=/selection/passages/1;/nativeResponses/0/retainedEvidence/0/Payload/passages/1;/nativeResponses/1/retainedEvidence/0/Payload/passages/1;/executionEvidence/0/payload/passages/1 occurrences=4 bytes=195
+successor rawBytes=14055 encodedBytes=11512 derivedDecisionEnvelopeBytes=12089 derivedPreliminaryUnits=123956 derivedProjectedBytes=20318 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=7 derivedUnits=123956
+successor group paths=/selection/passages/0;/nativeResponses/0/retainedEvidence/0/Payload/passages/0;/nativeResponses/1/retainedEvidence/0/Payload/passages/0;/executionEvidence/0/payload/passages/0 occurrences=4 bytes=171
+successor rawBytes=14055 encodedBytes=11584 derivedDecisionEnvelopeBytes=12161 derivedPreliminaryUnits=124388 derivedProjectedBytes=20390 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=8 derivedUnits=124388
+successor group paths=/nativeResponses/1/parsedResponse/additions/0/origins;/nativeResponses/1/outputs/0/evidence/nativeOrigins occurrences=2 bytes=486
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=9 derivedUnits=120266
+successor group paths=/nativeResponses/1/parsedResponse/additions/0/origins/0;/nativeResponses/1/outputs/0/evidence/nativeOrigins/0 occurrences=2 bytes=484
+successor rawBytes=14055 encodedBytes=11102 derivedDecisionEnvelopeBytes=11679 derivedPreliminaryUnits=120302 derivedProjectedBytes=19709 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=10 derivedUnits=120302
+successor group paths=/nativeResponses/1/parsedResponse/additions/0/origins/0/source;/nativeResponses/1/outputs/0/evidence/nativeOrigins/0/source occurrences=2 bytes=385
+successor rawBytes=14055 encodedBytes=11215 derivedDecisionEnvelopeBytes=11792 derivedPreliminaryUnits=121466 derivedProjectedBytes=19903 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=11 derivedUnits=121466
+successor group paths=/original/generation/candidates/1/candidate;/selection/candidate;/nativeResponses/1/retainedEvidence/0/Payload/candidate;/executionEvidence/0/payload/candidate occurrences=4 bytes=127
+successor rawBytes=14055 encodedBytes=11700 derivedDecisionEnvelopeBytes=12277 derivedPreliminaryUnits=124922 derivedProjectedBytes=20479 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=12 derivedUnits=124922
+successor group paths=/nativeResponses/0/originalEvidence/Passages;/nativeResponses/1/originalEvidence/Passages occurrences=2 bytes=369
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=13 derivedUnits=120266
+successor group paths=/nativeResponses/0/originalEvidence/Source;/nativeResponses/1/originalEvidence/Source occurrences=2 bytes=247
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=14 derivedUnits=120266
+successor group paths=/nativeResponses/0/originalEvidence/Passages/1;/nativeResponses/1/originalEvidence/Passages/1 occurrences=2 bytes=195
+successor rawBytes=14055 encodedBytes=11274 derivedDecisionEnvelopeBytes=11851 derivedPreliminaryUnits=121880 derivedProjectedBytes=19972 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=15 derivedUnits=121880
+successor group paths=/nativeResponses/0/originalEvidence/Passages/0;/nativeResponses/1/originalEvidence/Passages/0 occurrences=2 bytes=171
+successor rawBytes=14055 encodedBytes=11298 derivedDecisionEnvelopeBytes=11875 derivedPreliminaryUnits=122024 derivedProjectedBytes=19996 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=16 derivedUnits=122024
+successor group paths=/nativeResponses/0/assignments/0;/nativeResponses/0/retainedEvidence/0/Payload/candidateId occurrences=2 bytes=156
+successor group paths=/nativeResponses/0/originalEvidence/Identity/Scope;/nativeResponses/1/originalEvidence/Identity/Scope occurrences=2 bytes=153
+successor group paths=/original/identity/coverage;/original/coverage occurrences=2 bytes=139
+successor group paths=/nativeResponses/0/originalEvidence/Identity/Coverage;/nativeResponses/1/originalEvidence/Identity/Coverage occurrences=2 bytes=139
+successor group paths=/original/generation/candidates/0/candidate;/nativeResponses/0/retainedEvidence/0/Payload/candidate occurrences=2 bytes=133
+successor group paths=/next/activeOutputIds/0;/nativeResponses/1/outputs/0/id occurrences=2 bytes=99
+successor observedAgentFactories=1 decisionHTTP=4 httpBodyBytes=11994 reservedAtHTTP=4
+successor exactRepeatedOriginalIdentityBytes=867 occurrences=2
+successor exactRepeatedOriginalSourceBytes=247 occurrences=2
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor group paths=/selection/passages;/nativeResponses/0/retainedEvidence/0/Payload/passages;/nativeResponses/1/retainedEvidence/0/Payload/passages;/executionEvidence/0/payload/passages occurrences=4 bytes=369
+successor rawBytes=14055 encodedBytes=10982 derivedDecisionEnvelopeBytes=11559 derivedPreliminaryUnits=119138 derivedProjectedBytes=19515 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=1 derivedUnits=119138
+successor group paths=/historicalClaims/original;/historicalClaims/previous;/historicalClaims/next occurrences=3 bytes=550
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=2 derivedUnits=120266
+successor group paths=/historicalClaims/original/0;/historicalClaims/previous/0;/historicalClaims/next/0 occurrences=3 bytes=548
+successor rawBytes=14055 encodedBytes=11106 derivedDecisionEnvelopeBytes=11683 derivedPreliminaryUnits=120326 derivedProjectedBytes=19713 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=3 derivedUnits=120326
+successor group paths=/selection/id;/candidate;/nativeResponses/1/assignments/0;/nativeResponses/1/parsedResponse/additions/0/origins/0/source/candidateId;/nativeResponses/1/outputs/0/evidence/nativeOrigins/0/source/candidateId;/nativeResponses/1/retainedEvidence/0/Payload/candidateId;/executionEvidence/0/payload/candidateId occurrences=7 bytes=156
+successor rawBytes=14055 encodedBytes=11687 derivedDecisionEnvelopeBytes=12264 derivedPreliminaryUnits=125930 derivedProjectedBytes=20647 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=4 derivedUnits=125930
+successor group paths=/nativeResponses/0/originalEvidence/Identity;/nativeResponses/1/originalEvidence/Identity occurrences=2 bytes=867
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=5 derivedUnits=120266
+successor group paths=/nativeResponses/1/retainedEvidence/0/Payload;/executionEvidence/0/payload occurrences=2 bytes=864
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=6 derivedUnits=120266
+successor group paths=/selection/passages/1;/nativeResponses/0/retainedEvidence/0/Payload/passages/1;/nativeResponses/1/retainedEvidence/0/Payload/passages/1;/executionEvidence/0/payload/passages/1 occurrences=4 bytes=195
+successor rawBytes=14055 encodedBytes=11512 derivedDecisionEnvelopeBytes=12089 derivedPreliminaryUnits=123956 derivedProjectedBytes=20318 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=7 derivedUnits=123956
+successor group paths=/selection/passages/0;/nativeResponses/0/retainedEvidence/0/Payload/passages/0;/nativeResponses/1/retainedEvidence/0/Payload/passages/0;/executionEvidence/0/payload/passages/0 occurrences=4 bytes=171
+successor rawBytes=14055 encodedBytes=11584 derivedDecisionEnvelopeBytes=12161 derivedPreliminaryUnits=124388 derivedProjectedBytes=20390 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=8 derivedUnits=124388
+successor group paths=/nativeResponses/1/parsedResponse/additions/0/origins;/nativeResponses/1/outputs/0/evidence/nativeOrigins occurrences=2 bytes=486
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=9 derivedUnits=120266
+successor group paths=/nativeResponses/1/parsedResponse/additions/0/origins/0;/nativeResponses/1/outputs/0/evidence/nativeOrigins/0 occurrences=2 bytes=484
+successor rawBytes=14055 encodedBytes=11102 derivedDecisionEnvelopeBytes=11679 derivedPreliminaryUnits=120302 derivedProjectedBytes=19709 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=10 derivedUnits=120302
+successor group paths=/nativeResponses/1/parsedResponse/additions/0/origins/0/source;/nativeResponses/1/outputs/0/evidence/nativeOrigins/0/source occurrences=2 bytes=385
+successor rawBytes=14055 encodedBytes=11215 derivedDecisionEnvelopeBytes=11792 derivedPreliminaryUnits=121466 derivedProjectedBytes=19903 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=11 derivedUnits=121466
+successor group paths=/original/generation/candidates/1/candidate;/selection/candidate;/nativeResponses/1/retainedEvidence/0/Payload/candidate;/executionEvidence/0/payload/candidate occurrences=4 bytes=127
+successor rawBytes=14055 encodedBytes=11700 derivedDecisionEnvelopeBytes=12277 derivedPreliminaryUnits=124922 derivedProjectedBytes=20479 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=12 derivedUnits=124922
+successor group paths=/nativeResponses/0/originalEvidence/Passages;/nativeResponses/1/originalEvidence/Passages occurrences=2 bytes=369
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=13 derivedUnits=120266
+successor group paths=/nativeResponses/0/originalEvidence/Source;/nativeResponses/1/originalEvidence/Source occurrences=2 bytes=247
+successor rawBytes=14055 encodedBytes=11096 derivedDecisionEnvelopeBytes=11673 derivedPreliminaryUnits=120266 derivedProjectedBytes=19703 allowance=121856
+successor derivedPreliminary=admitted
+successor RAM-priority-group=14 derivedUnits=120266
+successor group paths=/nativeResponses/0/originalEvidence/Passages/1;/nativeResponses/1/originalEvidence/Passages/1 occurrences=2 bytes=195
+successor rawBytes=14055 encodedBytes=11274 derivedDecisionEnvelopeBytes=11851 derivedPreliminaryUnits=121880 derivedProjectedBytes=19972 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=15 derivedUnits=121880
+successor group paths=/nativeResponses/0/originalEvidence/Passages/0;/nativeResponses/1/originalEvidence/Passages/0 occurrences=2 bytes=171
+successor rawBytes=14055 encodedBytes=11298 derivedDecisionEnvelopeBytes=11875 derivedPreliminaryUnits=122024 derivedProjectedBytes=19996 allowance=121856
+successor derivedPreliminary=InputLimit
+successor RAM-priority-group=16 derivedUnits=122024
+successor group paths=/nativeResponses/0/assignments/0;/nativeResponses/0/retainedEvidence/0/Payload/candidateId occurrences=2 bytes=156
+successor group paths=/nativeResponses/0/originalEvidence/Identity/Scope;/nativeResponses/1/originalEvidence/Identity/Scope occurrences=2 bytes=153
+successor group paths=/original/identity/coverage;/original/coverage occurrences=2 bytes=139
+successor group paths=/nativeResponses/0/originalEvidence/Identity/Coverage;/nativeResponses/1/originalEvidence/Identity/Coverage occurrences=2 bytes=139
+successor group paths=/original/generation/candidates/0/candidate;/nativeResponses/0/retainedEvidence/0/Payload/candidate occurrences=2 bytes=133
+successor group paths=/next/activeOutputIds/0;/nativeResponses/1/outputs/0/id occurrences=2 bytes=99
+successor observedAgentFactories=1 decisionHTTP=4 httpBodyBytes=11994 reservedAtHTTP=4
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_invalid_complete_membership_is_DATA_failure_not_authority(selection: False) [60 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_invalid_complete_membership_is_DATA_failure_not_authority(selection: True) [71 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Successor_sharing_two_genuine_decisions_publish_or_cancel_without_losing_sources(cancel: True) [430 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Successor_sharing_two_genuine_decisions_publish_or_cancel_without_losing_sources(cancel: False) [516 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Actual_original_revalidation_hook_rejects_late_pin_or_caller_drift(change: "scope") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Actual_original_revalidation_hook_rejects_late_pin_or_caller_drift(change: "actor") [13 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Actual_original_revalidation_hook_rejects_late_pin_or_caller_drift(change: "retire") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Actual_original_revalidation_hook_rejects_late_pin_or_caller_drift(change: "admin") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_mismatch_is_rejected_before_provider_construction(change: "admin") [10 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_mismatch_is_rejected_before_provider_construction(change: "sibling") [15 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_mismatch_is_rejected_before_provider_construction(change: "operation") [17 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_mismatch_is_rejected_before_provider_construction(change: "prepared") [11 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_mismatch_is_rejected_before_provider_construction(change: "equal-data") [11 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_no_effect_outcome_readback_rechecks_current_source_permission_version_and_liveness(change: "version") [254 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_no_effect_outcome_readback_rechecks_current_source_permission_version_and_liveness(change: "permission") [194 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_no_effect_outcome_readback_rechecks_current_source_permission_version_and_liveness(change: "source") [358 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_no_effect_outcome_readback_rechecks_current_source_permission_version_and_liveness(change: "retire") [540 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_no_effect_outcome_readback_rechecks_current_source_permission_version_and_liveness(change: "replace") [433 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_no_effect_outcome_readback_rechecks_current_source_permission_version_and_liveness(change: "cancel") [440 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_installs_only_resolved_views_and_pauses_actual_questions(outputs: 1, unresolved: True) [337 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_installs_only_resolved_views_and_pauses_actual_questions(outputs: 0, unresolved: False) [302 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_installs_only_resolved_views_and_pauses_actual_questions(outputs: 1, unresolved: False) [335 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_and_legacy_completions_support_pure_repeated_readback(owned: True) [44 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_owned_and_legacy_completions_support_pure_repeated_readback(owned: False) [56 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "owner") [14 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "store") [11 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "caller-scope") [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "caller-owner") [11 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "constructed") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "replaced") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "scope") [8 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Foreign_ownership_or_operation_cannot_mint_input(change: "legacy") [9 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_both_raw_and_encoded_capture_limits_remain_enforced(compressible: True) [5 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_both_raw_and_encoded_capture_limits_remain_enforced(compressible: False) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_foreign_associations_cannot_borrow_owner(change: "missing") [155 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_foreign_associations_cannot_borrow_owner(change: "coverage") [191 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_foreign_associations_cannot_borrow_owner(change: "frame") [225 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_mintage_requires_this_actual_execution_and_issued_response(change: "clone") [43 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_mintage_requires_this_actual_execution_and_issued_response(change: "unissued") [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_mintage_requires_this_actual_execution_and_issued_response(change: "foreign") [61 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_unprofitable_aliases_keep_a_plain_readable_frame [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Whole_response_source_is_exact_frozen_data_while_current_owner_still_revalidates(outputs: 0, change: "source") [64 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Whole_response_source_is_exact_frozen_data_while_current_owner_still_revalidates(outputs: 1, change: "retire") [54 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Whole_response_source_is_exact_frozen_data_while_current_owner_still_revalidates(outputs: 0, change: "retire") [90 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Whole_response_source_is_exact_frozen_data_while_current_owner_still_revalidates(outputs: 0, change: "permission") [81 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Whole_response_source_is_exact_frozen_data_while_current_owner_still_revalidates(outputs: 0, change: "cancel") [88 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_exhausts_real_three_output_pairs_and_caches_without_approval(compatible: False) [165 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_exhausts_real_three_output_pairs_and_caches_without_approval(compatible: True) [105 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_uses_only_active_membership_of_genuine_native_outputs(active: 0) [77 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_uses_only_active_membership_of_genuine_native_outputs(active: 1) [82 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_uses_only_active_membership_of_genuine_native_outputs(active: 2) [100 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_rejects_malformed_or_recursive_references(text: "{\"format\":\"segment-graph-v1\",\"values\":[[{\"r"···) [1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_rejects_malformed_or_recursive_references(text: "{\"format\":\"segment-graph-v1\",\"values\":[],\"r"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_rejects_malformed_or_recursive_references(text: "{\"format\":\"segment-graph-v1\",\"values\":[],\"r"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_rejects_malformed_or_recursive_references(text: "{\"format\":\"segment-graph-v1\",\"values\":[],\"r"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_rejects_malformed_or_recursive_references(text: "{\"format\":\"segment-graph-v1\",\"values\":[],\"r"···) [< 1 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_missing_or_foreign_private_receipts_never_rebind_views(change: "coverage") [164 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_missing_or_foreign_private_receipts_never_rebind_views(change: "missing") [55 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_missing_or_foreign_private_receipts_never_rebind_views(change: "prospective") [88 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "provider") [101 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "admin") [89 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "permission") [103 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "source") [99 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "retire") [87 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "malformed") [88 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_second_real_pair_failure_or_await_drift_never_mints_partial_coverage(change: "cancel") [74 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_capability_rejects_foreign_frame_and_has_no_delegate_seam [86 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_readback_requires_exact_owned_input_and_actual_execution(change: "input") [25 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_readback_requires_exact_owned_input_and_actual_execution(change: "clone") [27 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Native_readback_requires_exact_owned_input_and_actual_execution(change: "execution") [48 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Original_source_or_current_permission_changes_fail(permission: False) [11 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Original_source_or_current_permission_changes_fail(permission: True) [7 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "scope") [168 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "caller-cancel") [183 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "permission") [202 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "wait-cancel") [243 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "admin") [185 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "retire") [160 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "source") [151 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_actual_HTTP_await_drift_and_waiter_cancellation_are_sticky(change: "operation-cancel") [157 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_does_not_reenter_expiry_cleanup_under_publication_gate [259 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_RAM_advance_cannot_republish_after_genuine_completion_and_finalization [248 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_resolution_without_original_source_delivery [141 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_executes_once_and_preserves_private_binding_and_question_prefix(unresolved: False, outputs: 3) [250 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_executes_once_and_preserves_private_binding_and_question_prefix(unresolved: True, outputs: 0) [179 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_executes_once_and_preserves_private_binding_and_question_prefix(unresolved: True, outputs: 3) [218 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_executes_once_and_preserves_private_binding_and_question_prefix(unresolved: False, outputs: 0) [287 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_reads_literal_original_evidence_through_scoped_native_tool [224 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_tool_result_after_cancel_or_expiry(expiry: False) [72 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Owned_decision_rejects_tool_result_after_cancel_or_expiry(expiry: True) [71 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_nonempty_native_response_retains_exact_provenance_and_membership(active: False) [54 ms]
+answered responseProjectionUtf8Bytes=7842 actualResponseUtf8Bytes=1933
+successor rawBytes=18029 encodedBytes=14097 derivedDecisionEnvelopeBytes=14674 derivedPreliminaryUnits=147110 derivedProjectedBytes=24177 allowance=121856
+successor derivedPreliminary=InputLimit
+successor rawBytes=18029 encodedBytes=14097 derivedDecisionEnvelopeBytes=14674 derivedPreliminaryUnits=147110 derivedProjectedBytes=24177 allowance=121856
+successor derivedPreliminary=InputLimit
+successor rawBytes=18029 encodedBytes=13531 derivedDecisionEnvelopeBytes=14108 derivedPreliminaryUnits=142394 derivedProjectedBytes=23391 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=1 paths=/selection/id;/candidate;/nativeResponses/0/assignments/0;/nativeResponses/0/outputs/0/evidence/guidedOrigins/0/reference/candidate;/guidedAnswers/0/reference/candidate;/guidedAnswers/1/reference/candidate;/guidedAnswers/2/reference/candidate occurrences=7 subtreeBytes=156 existingSource=/values/5 accepted=True aliases=18 pool=6
+successor rawBytes=18029 encodedBytes=13500 derivedDecisionEnvelopeBytes=14077 derivedPreliminaryUnits=141848 derivedProjectedBytes=23300 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=2 paths=/original/generation/candidates/0/candidate;/selection/candidate occurrences=2 subtreeBytes=133 existingSource=/values/6 accepted=True aliases=20 pool=7
+successor rawBytes=18029 encodedBytes=13445 derivedDecisionEnvelopeBytes=14022 derivedPreliminaryUnits=141398 derivedProjectedBytes=23225 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=3 paths=/original/identity/coverage;/original/coverage occurrences=2 subtreeBytes=139 existingSource=/values/7 accepted=True aliases=22 pool=8
+successor rawBytes=18029 encodedBytes=13429 derivedDecisionEnvelopeBytes=14006 derivedPreliminaryUnits=141302 derivedProjectedBytes=23209 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=4 paths=/nativeResponses/0/retainedEvidence/2/Arguments;/executionEvidence/2/arguments occurrences=2 subtreeBytes=132 existingSource=/values/8 accepted=True aliases=24 pool=9
+successor rawBytes=18029 encodedBytes=13423 derivedDecisionEnvelopeBytes=14000 derivedPreliminaryUnits=141266 derivedProjectedBytes=23203 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=5 paths=/next/activeOutputIds/0;/nativeResponses/0/outputs/0/id occurrences=2 subtreeBytes=99 existingSource=/values/9 accepted=True aliases=26 pool=10
+answer-compatible evaluated=5 accepted=5 bestUnits=141266 aliases=26 pool=10
+answer-graph rawBytes=18029 graphBytes=15988 derivedEnvelopeBytes=16565 derivedUnits=168986 allowance=121856 margin=-47130
+answer-graph derivedPreliminary=InputLimit
+answered nativeHTTP=4 decisionFactories=1 decisionHTTP=4 actualBytes=[6711,9323,11328,12364] actualCounter=[49974,75690,96744,110232] reservations=[1,2,3,4] requested=[base,answers,compact-response]
+answered responseProjectionUtf8Bytes=7842 actualResponseUtf8Bytes=1933
+successor rawBytes=18029 encodedBytes=14097 derivedDecisionEnvelopeBytes=14674 derivedPreliminaryUnits=147110 derivedProjectedBytes=24177 allowance=121856
+successor derivedPreliminary=InputLimit
+successor rawBytes=18029 encodedBytes=14097 derivedDecisionEnvelopeBytes=14674 derivedPreliminaryUnits=147110 derivedProjectedBytes=24177 allowance=121856
+successor derivedPreliminary=InputLimit
+successor rawBytes=18029 encodedBytes=13531 derivedDecisionEnvelopeBytes=14108 derivedPreliminaryUnits=142394 derivedProjectedBytes=23391 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=1 paths=/selection/id;/candidate;/nativeResponses/0/assignments/0;/nativeResponses/0/outputs/0/evidence/guidedOrigins/0/reference/candidate;/guidedAnswers/0/reference/candidate;/guidedAnswers/1/reference/candidate;/guidedAnswers/2/reference/candidate occurrences=7 subtreeBytes=156 existingSource=/values/5 accepted=True aliases=18 pool=6
+successor rawBytes=18029 encodedBytes=13500 derivedDecisionEnvelopeBytes=14077 derivedPreliminaryUnits=141848 derivedProjectedBytes=23300 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=2 paths=/original/generation/candidates/0/candidate;/selection/candidate occurrences=2 subtreeBytes=133 existingSource=/values/6 accepted=True aliases=20 pool=7
+successor rawBytes=18029 encodedBytes=13445 derivedDecisionEnvelopeBytes=14022 derivedPreliminaryUnits=141398 derivedProjectedBytes=23225 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=3 paths=/original/identity/coverage;/original/coverage occurrences=2 subtreeBytes=139 existingSource=/values/7 accepted=True aliases=22 pool=8
+successor rawBytes=18029 encodedBytes=13429 derivedDecisionEnvelopeBytes=14006 derivedPreliminaryUnits=141302 derivedProjectedBytes=23209 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=4 paths=/nativeResponses/0/retainedEvidence/2/Arguments;/executionEvidence/2/arguments occurrences=2 subtreeBytes=132 existingSource=/values/8 accepted=True aliases=24 pool=9
+successor rawBytes=18029 encodedBytes=13423 derivedDecisionEnvelopeBytes=14000 derivedPreliminaryUnits=141266 derivedProjectedBytes=23203 allowance=121856
+successor derivedPreliminary=InputLimit
+answer-compatible trial=5 paths=/next/activeOutputIds/0;/nativeResponses/0/outputs/0/id occurrences=2 subtreeBytes=99 existingSource=/values/9 accepted=True aliases=26 pool=10
+answer-compatible evaluated=5 accepted=5 bestUnits=141266 aliases=26 pool=10
+answer-graph rawBytes=18029 graphBytes=15988 derivedEnvelopeBytes=16565 derivedUnits=168986 allowance=121856 margin=-47130
+answer-graph derivedPreliminary=InputLimit
+answered nativeHTTP=4 decisionFactories=1 decisionHTTP=4 actualBytes=[6711,9323,11328,12364] actualCounter=[49974,75690,96744,110232] reservations=[1,2,3,4] requested=[base,answers,compact-response]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_nonempty_native_response_retains_exact_provenance_and_membership(active: True) [51 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_native_source_gate_rejects_structural_and_mixed_DATA_prefixes(mixed: False) [41 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_native_source_gate_rejects_structural_and_mixed_DATA_prefixes(mixed: True) [29 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answered_round_continues_same_candidate_through_native_GUIDED_delivery_and_real_decision(cancel: True) [415 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answered_round_continues_same_candidate_through_native_GUIDED_delivery_and_real_decision(cancel: False) [378 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Shared_frame_oversized_DATA_still_fails_real_native_admission_without_dispatch [3 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_final_mintage_and_readback_revalidation_retirements_are_measured(readback: False) [33 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_final_mintage_and_readback_revalidation_retirements_are_measured(readback: True) [30 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_foreign_receipt_and_changed_membership_do_not_rebind_authority [71 ms]
+[xUnit.net 00:00:41.26]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Coverage_final_batch_materialization_fence_blocks_mintage_after_all_pairs [127 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Whole_response_source_native_DATA_prefixes_reject_foreign_receivers_positions_and_outputs [94 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_rejects_oversized_and_excessively_deep_expansion [13 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Candidate_frame_rejects_owned_inactive_current_outputs [118 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Prospective_genuine_legacy_native_response_is_not_an_owned_pin_receipt [26 ms]
+  Correctas ProjectTimeline.Tests.TimelineFactGuidedOwnedInputTests.Answer_graph_prototype_preserves_literals_order_raw_numbers_and_nested_sharing [< 1 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 512
+     Correcto: 512
+ Tiempo total: 41,8970 Segundos

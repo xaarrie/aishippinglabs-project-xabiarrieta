@@ -1,0 +1,5 @@
+[xUnit.net 00:00:03.27]     ProjectTimeline.Tests.TimelineFactReviewBatchTests.Later_batch_failure_or_mutation_never_publishes_a_partial_plan(failure: "stickyRead") [FAIL]
+[xUnit.net 00:00:03.65]     ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: False) [FAIL]
+[xUnit.net 00:00:03.77]     ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 1, historicalAnswer: True) [FAIL]
+[xUnit.net 00:00:12.26]     ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_generated_historical_context_delivers_full_authenticated_explanation [FAIL]
+No se pudo ejecutar la serie de pruebas.

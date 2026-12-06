@@ -1,0 +1,299 @@
+  Determinando los proyectos que se van a restaurar...
+  Se omitirá el proyecto "/c/Data/formacion/aishippinglabs-project-xabiarrieta/dotnet/src/ProjectTimeline.BusinessLogic/ProjectTimeline.BusinessLogic.csproj" porque no se encuentra.
+  Se omitirá el proyecto "/c/Data/formacion/aishippinglabs-project-xabiarrieta/dotnet/src/ProjectTimeline.BusinessLogic/ProjectTimeline.BusinessLogic.csproj" porque no se encuentra.
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga3mbG05\tmp.Kt346RYkKy\Focused.csproj (en 211 ms).
+C:\Program Files\dotnet\sdk\10.0.404\Microsoft.Common.CurrentVersion.targets(2205,5): warning MSB9008: el /c/Data/formacion/aishippinglabs-project-xabiarrieta/dotnet/src/ProjectTimeline.BusinessLogic/ProjectTimeline.BusinessLogic.csproj de proyecto al que se hace referencia no existe. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga3mbG05\tmp.Kt346RYkKy\Focused.csproj]
+CSC : error CS2001: No se encontró el archivo de origen 'C:\c/Data/formacion/aishippinglabs-project-xabiarrieta/dotnet/tests/ProjectTimeline.Tests/TimelineFactBudgetDiagnosticTests.cs'. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga3mbG05\tmp.Kt346RYkKy\Focused.csproj]
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\artifacts -p:RestorePackagesWithLockFile=false -p:NuGetAudit=false -p:RestoreSources=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\empty --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+C:\Program Files\dotnet\sdk\10.0.404\NuGet.targets(198,5): error NU1005: Entrada de restauración no válida donde la propiedad RestorePackagesWithLockFile está establecida en false, pero existe un archivo de bloqueo de paquetes en C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\packages.lock.json. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj]
+C:\Program Files\dotnet\sdk\10.0.404\NuGet.targets(198,5): error NU1005: Entrada de restauración no válida donde la propiedad RestorePackagesWithLockFile está establecida en false, pero existe un archivo de bloqueo de paquetes en C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\packages.lock.json. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj]
+C:\Program Files\dotnet\sdk\10.0.404\NuGet.targets(198,5): error NU1005: Entrada de restauración no válida donde la propiedad RestorePackagesWithLockFile está establecida en false, pero existe un archivo de bloqueo de paquetes en C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\packages.lock.json. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj]
+C:\Program Files\dotnet\sdk\10.0.404\NuGet.targets(198,5): error NU1005: Entrada de restauración no válida donde la propiedad RestorePackagesWithLockFile está establecida en false, pero existe un archivo de bloqueo de paquetes en C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\packages.lock.json. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj]
+C:\Program Files\dotnet\sdk\10.0.404\NuGet.targets(198,5): error NU1005: Entrada de restauración no válida donde la propiedad RestorePackagesWithLockFile está establecida en false, pero existe un archivo de bloqueo de paquetes en C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\packages.lock.json. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj]
+  No se pudo restaurar C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj (en 109 ms).
+  No se pudo restaurar C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj (en 111 ms).
+  No se pudo restaurar C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\DocumentConversion.csproj (en 111 ms).
+  No se pudo restaurar C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj (en 111 ms).
+  No se pudo restaurar C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj (en 111 ms).
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaArWkBJ\budget-diag-0i952uit\Focused.csproj (en 860 ms).
+
+EXIT 1
+
+COMMAND dotnet build C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garM12V4\budget-diag-qo7rg52c\production -p:RestoreLockedMode=true -p:NuGetAudit=false -v:minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj (en 207 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj (en 207 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj (en 208 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\DocumentConversion.csproj (en 193 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj (en 208 ms).
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garM12V4\budget-diag-qo7rg52c\production\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garM12V4\budget-diag-qo7rg52c\production\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garM12V4\budget-diag-qo7rg52c\production\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garM12V4\budget-diag-qo7rg52c\production\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\garM12V4\budget-diag-qo7rg52c\production\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:05.24
+
+EXIT 0
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\Focused.csproj (en 182 ms).
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.21]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_review_reply_reports_serialized_bytes_without_content_in_event [FAIL]
+[xUnit.net 00:00:00.28]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_invalid_attempts_produce_terminal_safe_budget_cause [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_review_reply_reports_serialized_bytes_without_content_in_event [30 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnostic(Exception error, String kind, Int64 consumed, Int64 requested, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 77
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_review_reply_reports_serialized_bytes_without_content_in_event() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 48
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_invalid_attempts_produce_terminal_safe_budget_cause [53 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnostic(Exception error, String kind, Int64 consumed, Int64 requested, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 77
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_invalid_attempts_produce_terminal_safe_budget_cause() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 69
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     2, Superado:     2, Omitido:     0, Total:     4, Duración: 123 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaXyJPDD\budget-work-xv2pbgi6\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.26]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_binding_failures_exhaust_attempts_and_emit_safe_terminal_cause [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_binding_failures_exhaust_attempts_and_emit_safe_terminal_cause [1 s]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_binding_failures_exhaust_attempts_and_emit_safe_terminal_cause() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 95
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_binding_failures_exhaust_attempts_and_emit_safe_terminal_cause() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 102
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     4, Omitido:     0, Total:     5, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\Focused.csproj (en 257 ms).
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaTcLNh1\budget-native-b47vg7tv\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.39]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Native_raw_batch_overflow_does_not_dispatch_calls_and_reports_exact_counter [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Native_raw_batch_overflow_does_not_dispatch_calls_and_reports_exact_counter [137 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnostic(Exception error, String kind, Int64 consumed, Int64 requested, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 157
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Native_raw_batch_overflow_does_not_dispatch_calls_and_reports_exact_counter() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 128
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     5, Omitido:     0, Total:     6, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj (en 165 ms).
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.42]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes [1 s]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnosticRange(TimelineFactBudgetExceededException error, String kind, Int64 consumed, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 219
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 190
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 193
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.56]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars [FAIL]
+[xUnit.net 00:00:01.64]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars [27 ms]
+  Mensaje de error:
+   ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Invalid fact/proposal text.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactService.Require(String value, Int32 max) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactService.cs:line 295
+   at ProjectTimeline.BusinessLogic.TimelineFactService.ValidateDraft(TimelineFactDraft draft, TimelineEntry source, Boolean accepting) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactService.cs:line 270
+   at ProjectTimeline.BusinessLogic.TimelineFactService.PrepareAsync(TimelineFactScope scope, Guid actorId, Boolean administrator, Int64 expectedRevision, TimelineFactDraft draft, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactService.cs:line 62
+   at ProjectTimeline.BusinessLogic.TimelineFactService.PrepareAsync(TimelineFactScope scope, Guid actorId, Boolean administrator, Int64 expectedRevision, TimelineFactDraft draft, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactService.cs:line 88
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.DiagnosticFixture.CreateAsync(String historicalText) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 249
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 167
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes [83 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException)
+Actual:   typeof(ProjectTimeline.DataAccessLogic.TimelineFactConflictException)
+---- ProjectTimeline.DataAccessLogic.TimelineFactConflictException : Fact review serialized byte limit exceeded.
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 209
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 213
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 64
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ReserveCatalogue[T](T value, Boolean reviewBudget) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 286
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.CatalogueAsync(TimelineFactSearchHit fact, Boolean reviewBudget) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 222
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.<>c__DisplayClass47_0.<<fetch_fact_contexts>b__0>d.MoveNext() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 381
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ReadCoreAsync[T](Func`1 read) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 486
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ObserveAsync[T](Func`1 action) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 167
+
+Con error! - Con error:     3, Superado:     7, Omitido:     0, Total:    10, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaHlv5uQ\budget-three-lchrifr1\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:01.49]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes [FAIL]
+[xUnit.net 00:00:01.77]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars [FAIL]
+[xUnit.net 00:00:01.81]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes [1 s]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnosticRange(TimelineFactBudgetExceededException error, String kind, Int64 consumed, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 220
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 190
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Current_expansion_that_cannot_fit_is_terminal_and_reports_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 193
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars [168 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnosticRange(TimelineFactBudgetExceededException error, String kind, Int64 consumed, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 220
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 173
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Isolated_reply_overflow_preserves_emission_ledger_and_reports_chars() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 177
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes [44 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnosticRange(TimelineFactBudgetExceededException error, String kind, Int64 consumed, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 220
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 211
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Cumulative_catalogue_rejection_reports_existing_and_requested_bytes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 214
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     3, Superado:     7, Omitido:     0, Total:    10, Duración: 1 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\Focused.csproj (en 210 ms).
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs(333,35): error CS0246: El nombre del tipo o del espacio de nombres 'FunctionCallEventArgs' no se encontró (¿falta una directiva using o una referencia de ensamblado?) [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\Focused.csproj]
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs(329,48): error CS0738: 'TimelineFactBudgetDiagnosticTests.PlannerOfflineAgent' no implementa el miembro de interfaz 'ICustomAgent.FunctionCalled'. 'TimelineFactBudgetDiagnosticTests.PlannerOfflineAgent.FunctionCalled' no puede implementar 'ICustomAgent.FunctionCalled' porque no tiene el tipo de valor devuelto coincidente de 'EventHandler<FunctionCallEventArgs>'. [C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\Focused.csproj]
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaWxn0mn\budget-plan-54bqgt58\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:02.27]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Planner_translates_unknown_input_limit_without_inventing_counters [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Planner_translates_unknown_input_limit_without_inventing_counters [2 s]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Planner_translates_unknown_input_limit_without_inventing_counters() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 307
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Planner_translates_unknown_input_limit_without_inventing_counters() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 314
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.81]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_atomic_planner_input_rejects_before_agent_or_storage_changes [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_atomic_planner_input_rejects_before_agent_or_storage_changes [65 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_atomic_planner_input_rejects_before_agent_or_storage_changes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 286
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Oversized_atomic_planner_input_rejects_before_agent_or_storage_changes() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 295
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     2, Superado:    13, Omitido:     0, Total:    15, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\Focused.csproj (en 164 ms).
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga67rEDP\budget-standalone-l7jrjqlz\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:02.09]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(limit: 200) [FAIL]
+[xUnit.net 00:00:02.11]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(limit: 3000) [FAIL]
+[xUnit.net 00:00:02.14]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_distinct_fact_limit_reports_exact_attempt_without_emission [FAIL]
+[xUnit.net 00:00:02.16]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_initial_envelope_overflow_reports_measured_characters [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(limit: 200) [68 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 391
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 399
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(limit: 3000) [20 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 391
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_evidence_or_context_overflow_reports_first_failed_output_measurement(Int32 limit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 399
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_distinct_fact_limit_reports_exact_attempt_without_emission [16 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnosticValue(TimelineFactBudgetDiagnostic diagnostic, String kind, Int64 consumed, Int64 requested, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 443
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_distinct_fact_limit_reports_exact_attempt_without_emission() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 373
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_distinct_fact_limit_reports_exact_attempt_without_emission() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 376
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_initial_envelope_overflow_reports_measured_characters [14 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertDiagnosticValue(TimelineFactBudgetDiagnostic diagnostic, String kind, Int64 consumed, Int64 requested, Int64 limit, String unit) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 443
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_initial_envelope_overflow_reports_measured_characters() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 358
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Standalone_initial_envelope_overflow_reports_measured_characters() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 361
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     4, Superado:    16, Omitido:     0, Total:    20, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1
+
+COMMAND dotnet test C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\Focused.csproj --artifacts-path C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\artifacts -p:NuGetAudit=false --logger console;verbosity=minimal
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\Focused.csproj (en 299 ms).
+  Focused -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ganqaWgF\budget-repeated-ibq40mj5\artifacts\bin\Focused\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:02.63]     ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Repeated_isolated_overflow_preserves_first_failure_and_emits_one_event [FAIL]
+  Con error ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Repeated_isolated_overflow_preserves_first_failure_and_emits_one_event [78 ms]
+  Mensaje de error:
+   Assert.Single() Failure: The collection contained 2 items
+Collection: [System.Diagnostics.ActivityEvent, System.Diagnostics.ActivityEvent]
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.AssertSafeEvent(Activity activity, String forbidden) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 527
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Repeated_isolated_overflow_preserves_first_failure_and_emits_one_event() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 208
+   at ProjectTimeline.Tests.TimelineFactBudgetDiagnosticTests.Repeated_isolated_overflow_preserves_first_failure_and_emits_one_event() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetDiagnosticTests.cs:line 208
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:    22, Omitido:     0, Total:    23, Duración: 2 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT 1

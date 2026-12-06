@@ -1,0 +1,29 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.85]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.87]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:03.51]       Assert.DoesNotContain() Failure: Filter matched in collection
+[xUnit.net 00:00:03.51]                                                                             ↓ (pos 8)
+[xUnit.net 00:00:03.51]       Collection: [···, "Entry", "Only the later explanation applies now.", "  In 2020, Alice owned delivery.\r\n🧭  ", "  Original\nTitle  ", "Alice owns delivery.\nBob owns testing.  ", ···]
+[xUnit.net 00:00:03.51]       Stack Trace:
+[xUnit.net 00:00:03.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(347,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:03.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(353,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:03.51]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs(354,0): at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages()
+[xUnit.net 00:00:03.51]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.53]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages [2 s]
+  Mensaje de error:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                      ↓ (pos 8)
+Collection: [···, "Entry", "Only the later explanation applies now.", "  In 2020, Alice owned delivery.\r\n🧭  ", "  Original\nTitle  ", "Alice owns delivery.\nBob owns testing.  ", ···]
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 347
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 353
+   at ProjectTimeline.Tests.TimelineFactClarificationTests.Successive_clarifications_do_not_replay_prior_explanation_in_provider_messages() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactClarificationTests.cs:line 354
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 4,1748 Segundos

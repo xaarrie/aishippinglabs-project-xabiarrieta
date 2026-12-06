@@ -1,0 +1,50 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset before every build/test command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "answer-ref-repair1-build-stdout.txt",
+      "stderr": "answer-ref-repair1-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "answer-ref-repair1-targeted-stdout.txt",
+      "stderr": "answer-ref-repair1-targeted-stderr.txt",
+      "failure": "First decision failed after two requests, calculated response allowance 1005 bytes; first prior successful actual reply had been 1090 bytes."
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "answer-ref-repair2-build-stdout.txt",
+      "stderr": "answer-ref-repair2-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "answer-ref-repair2-targeted-stdout.txt",
+      "stderr": "answer-ref-repair2-targeted-stderr.txt",
+      "failure": "TimelineFactGuidedOwnedInputTests.cs:2039: expected Alice active output, actual empty; cause not established. Third decision not reached."
+    }
+  ],
+  "actualWire": {
+    "first": {"requestCosts": [78204, 102024, 119250], "baseBytes": 1994, "compactBytes": 1090, "compactAllowance": 1257},
+    "second": {"requestCosts": [64422, 88242, 99600, 115986], "baseBytes": 1994, "answersBytes": 540, "compactBytes": 1020, "compactAllowance": 1661}
+  },
+  "observations": "Both questions and same-conversation current/answer reconstruction, missing and foreign answer rejection passed before failure; public initial-input excess and eight malformed/foreign calls passed. Third decision and final validated effects not reached.",
+  "correctionsConsumed": 2,
+  "note": "Targeted still fails. Focused, projection and full suites not executed. New explicitly bounded continuation required."
+}

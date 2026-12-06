@@ -1,0 +1,3 @@
+[xUnit.net 00:00:03.62]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_invalid_tool_then_exhaustion_cannot_publish_a_valid_review [FAIL]
+[xUnit.net 00:00:03.90]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Earlier_nonbudget_failure_cannot_mask_later_exhaustion_or_release_cached_results [FAIL]
+No se pudo ejecutar la serie de pruebas.

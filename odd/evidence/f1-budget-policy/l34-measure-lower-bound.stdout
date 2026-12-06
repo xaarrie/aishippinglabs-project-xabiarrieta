@@ -1,0 +1,23 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.19]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.91]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.95]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:02.52]       components=8; countedSearches=1; reusedHit=1; pairs=28; min=113820; max=117318; fits=0
+[xUnit.net 00:00:02.52]       Stack Trace:
+[xUnit.net 00:00:02.52]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs(46,0): at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe()
+[xUnit.net 00:00:02.52]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs(46,0): at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe()
+[xUnit.net 00:00:02.52]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.53]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe [1 s]
+  Mensaje de error:
+   components=8; countedSearches=1; reusedHit=1; pairs=28; min=113820; max=117318; fits=0
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs:line 46
+   at ProjectTimeline.Tests.TimelineFactBudgetCostTests.Temporary_mixed_pair_size_probe() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetCostTests.cs:line 46
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 3,1587 Segundos

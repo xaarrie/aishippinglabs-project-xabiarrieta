@@ -1,0 +1,41 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.21]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.87]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.89]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:03.18]       ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+[xUnit.net 00:00:03.18]       Stack Trace:
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs(47,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBudgetBytes[T](T value, Int32 maximum)
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(81,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes)
+[xUnit.net 00:00:03.18]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(101,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfBudgetExceeded()
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs(106,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed()
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs(213,0): at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed()
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(60,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.18]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs(25,0): at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct)
+[xUnit.net 00:00:03.19]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs(157,0): at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct)
+[xUnit.net 00:00:03.19]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(28,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Fitting_mixed_fixture_runs_real_adjudication_without_activating_facts()
+[xUnit.net 00:00:03.19]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs(36,0): at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Fitting_mixed_fixture_runs_real_adjudication_without_activating_facts()
+[xUnit.net 00:00:03.19]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:03.20]   Finished:    ProjectTimeline.Tests
+  Con error ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Fitting_mixed_fixture_runs_real_adjudication_without_activating_facts [2 s]
+  Mensaje de error:
+   ProjectTimeline.BusinessLogic.TimelineFactBudgetExceededException : Fact provider failed.
+  Seguimiento de la pila:
+     at ProjectTimeline.BusinessLogic.TimelineFactReviewOptions.RequireBudgetBytes[T](T value, Int32 maximum) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewOptions.cs:line 47
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.BoundReply[T](T reply, Nullable`1 maximumBytes) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 81
+--- End of stack trace from previous location ---
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfBudgetExceeded() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 101
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewEvidence.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewEvidence.cs:line 106
+   at ProjectTimeline.BusinessLogic.Agents.Tools.TimelineFactReviewTools.ThrowIfFailed() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\Agents\Tools\TimelineFactReviewTools.cs:line 213
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanCoreAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 60
+   at ProjectTimeline.BusinessLogic.TimelineFactReviewPlanner.PlanAsync(Nullable`1 previousProposalId, IReadOnlyList`1 answers, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewPlanner.cs:line 25
+   at ProjectTimeline.UI.WebApi.TimelineFactApplication.PlanAsync(Guid entryId, Guid actor, Boolean admin, TimelineFactPlanRequest request, CancellationToken ct) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\TimelineFactApplication.cs:line 157
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Fitting_mixed_fixture_runs_real_adjudication_without_activating_facts() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 28
+   at ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Fitting_mixed_fixture_runs_real_adjudication_without_activating_facts() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactBudgetPolicyTests.cs:line 36
+--- End of stack trace from previous location ---
+
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 3,8814 Segundos

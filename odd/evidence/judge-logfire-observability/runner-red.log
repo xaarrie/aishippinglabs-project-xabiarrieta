@@ -1,0 +1,386 @@
+ARTIFACT_ROOT=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj
+RESULT_ROOT=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-results-b_5425vm
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\ProjectTimeline.EvaluationWeb.csproj (en 207 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\ProjectTimeline.EvaluationLabeler.csproj (en 192 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj (en 193 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\DocumentConversion.csproj (en 424 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj (en 479 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj (en 482 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj (en 481 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\ProjectTimeline.FactsInitializer.csproj (en 481 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\ProjectTimeline.JudgeTestRunner.csproj (en 482 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj (en 482 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj (en 506 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\ProjectTimeline.Database.csproj (en 505 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\ProjectTimeline.Tests.csproj (en 699 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\ProjectTimeline.UI.WebApi.csproj (en 773 ms).
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gajGl3Jo\judge-otel-artifacts-ynym9rcj\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:01.22]     ProjectTimeline.Tests.AdditionalJudgeConfigurationTests.ExplicitLogfireSettingsRespectEnvironmentPrecedence [FAIL]
+  Con error ProjectTimeline.Tests.AdditionalJudgeConfigurationTests.ExplicitLogfireSettingsRespectEnvironmentPrecedence [26 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   2
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.AdditionalJudgeConfigurationTests.ExplicitLogfireSettingsRespectEnvironmentPrecedence() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\AdditionalJudgeConfigurationTests.cs:line 169
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     0, Omitido:     0, Total:     1, DuraciÃ³n: 37 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1
+RUNTIME RED
+ARTIFACT_ROOT=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx
+RESULT_ROOT=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-results-fphz8i5g
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj (en 181 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\ProjectTimeline.EvaluationWeb.csproj (en 199 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\ProjectTimeline.EvaluationLabeler.csproj (en 181 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\DocumentConversion.csproj (en 465 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj (en 502 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj (en 500 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj (en 501 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj (en 503 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\ProjectTimeline.Telemetry.csproj (en 516 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\ProjectTimeline.Database.csproj (en 503 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\ProjectTimeline.FactsInitializer.csproj (en 507 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj (en 507 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\ProjectTimeline.JudgeTestRunner.csproj (en 526 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\ProjectTimeline.Tests.csproj (en 643 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\ProjectTimeline.UI.WebApi.csproj (en 753 ms).
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.Telemetry -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:02.15]     ProjectTimeline.Tests.JudgeTelemetryTests.DispatchIsCorrelatedUnderRunAndSuiteWithoutPrivateIdentifiers [FAIL]
+  Con error ProjectTimeline.Tests.JudgeTelemetryTests.DispatchIsCorrelatedUnderRunAndSuiteWithoutPrivateIdentifiers [25 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 7
+Actual:   2
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.JudgeTelemetryTests.DispatchIsCorrelatedUnderRunAndSuiteWithoutPrivateIdentifiers() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\JudgeTelemetryTests.cs:line 31
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     1, Omitido:     0, Total:     2, DuraciÃ³n: 57 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1
+
+BOUNDARY RED
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos estÃ¡n actualizados para la restauraciÃ³n.
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.Telemetry -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:01.34]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(value: "Authorization: Basic dXNlcjpwYXNz", forbidden: "dXNlcjpwYXNz") [FAIL]
+[xUnit.net 00:00:01.35]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(value: "password=\"alpha beta\"", forbidden: "beta") [FAIL]
+[xUnit.net 00:00:01.35]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(value: "\"\\u0053YNTHETIC_CANARY_123\"", forbidden: "YNTHETIC_CANARY_123") [FAIL]
+[xUnit.net 00:00:01.36]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Overdepth_structured_payload_is_rejected_without_exception_payload [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(value: "Authorization: Basic dXNlcjpwYXNz", forbidden: "dXNlcjpwYXNz") [155 ms]
+  Mensaje de error:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                         â†“ (pos 34)
+String: Â·Â·Â·"(*&Authorization: [REDACTED] dXNlcjpwYXNz"
+Found:  "dXNlcjpwYXNz"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(String value, String forbidden) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 116
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(value: "password=\"alpha beta\"", forbidden: "beta") [1 ms]
+  Mensaje de error:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                       â†“ (pos 29)
+String: "\n *password="[REDACTED] beta""
+Found:  "beta"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(String value, String forbidden) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 116
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(value: "\"\\u0053YNTHETIC_CANARY_123\"", forbidden: "YNTHETIC_CANARY_123") [< 1 ms]
+  Mensaje de error:
+   Assert.DoesNotContain() Failure: Sub-string found
+                          â†“ (pos 15)
+String: "\n!*"\\u0053YNTHETIC_CANARY_123""
+Found:  "YNTHETIC_CANARY_123"
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Serialized_otlp_never_exposes_encoded_or_quoted_credentials(String value, String forbidden) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 116
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Overdepth_structured_payload_is_rejected_without_exception_payload [5 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.Net.Http.HttpRequestException)
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Overdepth_structured_payload_is_rejected_without_exception_payload() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 125
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     4, Superado:     9, Omitido:     0, Total:    13, DuraciÃ³n: 220 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1
+
+STARTUP RED
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos estÃ¡n actualizados para la restauraciÃ³n.
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.Telemetry -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:05.92]     ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_startup_returns_only_after_all_limits_are_configured [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_startup_returns_only_after_all_limits_are_configured [4 s]
+  Mensaje de error:
+   Child exit 1
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrâ”œâ”‚n especificado.
+  Con error ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_startup_returns_only_after_all_limits_are_configured [39 ms]
+  Mensaje de error:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["OTEL_ATTRIBUTE_COUNT_LIMIT", "OTEL_ATTRIBUTE_COUNT_LIMIT", "OTEL_ATTRIBUTE_COUNT_LIMIT", "OTEL_ATTRIBUTE_COUNT_LIMIT", "OTEL_ATTRIBUTE_COUNT_LIMIT", â”¬Ã€â”¬Ã€â”¬Ã€]
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_startup_returns_only_after_all_limits_are_configured() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs:line 116
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     0, Omitido:     0, Total:     1, Duraciâ”œâ”‚n: 50 ms - ProjectTimeline.Tests.dll (net10.0)
+
+[xUnit.net 00:00:01.29]     ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_startup_returns_only_after_all_limits_are_configured [FAIL]
+
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentTraceTests.Development_startup_returns_only_after_all_limits_are_configured() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentTraceTests.cs:line 99
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     0, Omitido:     0, Total:     1, DuraciÃ³n: 4 s - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1
+
+PROFILE RED
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos estÃ¡n actualizados para la restauraciÃ³n.
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.Telemetry -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gaAgJ4AF\judge-runtime-artifacts-yudgo3bx\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:01.11]     ProjectTimeline.Tests.AdditionalJudgeConfigurationTests.SelectedProfileSuppliesOnlyAllowlistedLogfireSettings [FAIL]
+  Con error ProjectTimeline.Tests.AdditionalJudgeConfigurationTests.SelectedProfileSuppliesOnlyAllowlistedLogfireSettings [60 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   2
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.AdditionalJudgeConfigurationTests.SelectedProfileSuppliesOnlyAllowlistedLogfireSettings() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\AdditionalJudgeConfigurationTests.cs:line 193
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     0, Omitido:     0, Total:     1, DuraciÃ³n: 70 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1
+
+RUNNER BOUNDARY RED
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos estÃ¡n actualizados para la restauraciÃ³n.
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.Telemetry -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\gan2NvXz\judge-real-tests-artifacts-rt2mym5q\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:01.44]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Duplicate_json_keys_are_rejected_without_echo_or_inner_exception(synchronous: False) [FAIL]
+[xUnit.net 00:00:01.49]     ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Duplicate_json_keys_are_rejected_without_echo_or_inner_exception(synchronous: True) [FAIL]
+[xUnit.net 00:00:01.61]     ProjectTimeline.Tests.LogfireRunnerBoundaryTests.RunnerOnlyExportsActualFrameworkAndNativeSourcesBeneathRunner [FAIL]
+[xUnit.net 00:00:01.62]     ProjectTimeline.Tests.LogfireRunnerBoundaryTests.RunnerBudgetEventsAdmitEveryDefinedKindWithItsOwnUnitAndRejectInvalidValues [FAIL]
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Duplicate_json_keys_are_rejected_without_echo_or_inner_exception(synchronous: False) [138 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.Net.Http.HttpRequestException)
+Actual:   typeof(System.ArgumentException)
+---- System.ArgumentException : An item with the same key has already been added. Key: SYNTHETIC_CANARY_123 (Parameter 'key')
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Duplicate_json_keys_are_rejected_without_echo_or_inner_exception(Boolean synchronous) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 139
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Collections.ThrowHelper.ThrowDuplicateKey[TKey](TKey key)
+   at System.Collections.Generic.OrderedDictionary`2.TryInsert(Int32 index, TKey key, TValue value, InsertionBehavior behavior, Int32& keyIndex)
+   at System.Collections.Generic.OrderedDictionary`2.Add(TKey key, TValue value)
+   at System.Text.Json.Nodes.JsonObject.InitializeDictionary()
+   at System.Text.Json.Nodes.JsonObject.get_Count()
+   at System.Linq.Enumerable.ICollectionToArray[TSource](ICollection`1 collection)
+   at System.Linq.Enumerable.ToArray[TSource](IEnumerable`1 source)
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.CleanNode(JsonNode node, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 109
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.CleanText(String text, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 80
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 65
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 61
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 61
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 61
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpHandler.cs:line 59
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpHandler.cs:line 67
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpHandler.cs:line 30
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+  Con error ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Duplicate_json_keys_are_rejected_without_echo_or_inner_exception(synchronous: True) [2 ms]
+  Mensaje de error:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.Net.Http.HttpRequestException)
+Actual:   typeof(System.ArgumentException)
+---- System.ArgumentException : An item with the same key has already been added. Key: SYNTHETIC_CANARY_123 (Parameter 'key')
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.Duplicate_json_keys_are_rejected_without_echo_or_inner_exception(Boolean synchronous) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 139
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Collections.ThrowHelper.ThrowDuplicateKey[TKey](TKey key)
+   at System.Collections.Generic.OrderedDictionary`2.TryInsert(Int32 index, TKey key, TValue value, InsertionBehavior behavior, Int32& keyIndex)
+   at System.Collections.Generic.OrderedDictionary`2.Add(TKey key, TValue value)
+   at System.Text.Json.Nodes.JsonObject.InitializeDictionary()
+   at System.Text.Json.Nodes.JsonObject.get_Count()
+   at System.Linq.Enumerable.ICollectionToArray[TSource](ICollection`1 collection)
+   at System.Linq.Enumerable.ToArray[TSource](IEnumerable`1 source)
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.CleanNode(JsonNode node, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 109
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.CleanText(String text, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 80
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 65
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 61
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 61
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpSanitizer.Walk(IMessage message, Int32 depth) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpSanitizer.cs:line 61
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpHandler.cs:line 59
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Prepare(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpHandler.cs:line 67
+   at ProjectTimeline.UI.WebApi.LogfireDevelopmentOtlpHandler.Send(HttpRequestMessage request, CancellationToken cancellationToken) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\LogfireDevelopmentOtlpHandler.cs:line 24
+   at System.Net.Http.HttpClient.Send(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationToken cancellationToken)
+   at ProjectTimeline.Tests.LogfireDevelopmentOtlpTests.<>c__DisplayClass8_0.<Duplicate_json_keys_are_rejected_without_echo_or_inner_exception>b__0() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireDevelopmentOtlpTests.cs:line 140
+  Con error ProjectTimeline.Tests.LogfireRunnerBoundaryTests.RunnerOnlyExportsActualFrameworkAndNativeSourcesBeneathRunner [156 ms]
+  Mensaje de error:
+   Assert.NotNull() Failure: Value is null
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireRunnerBoundaryTests.RunnerOnlyExportsActualFrameworkAndNativeSourcesBeneathRunner() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireRunnerBoundaryTests.cs:line 30
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.LogfireRunnerBoundaryTests.RunnerBudgetEventsAdmitEveryDefinedKindWithItsOwnUnitAndRejectInvalidValues [17 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 14
+Actual:   4
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireRunnerBoundaryTests.RunnerBudgetEventsAdmitEveryDefinedKindWithItsOwnUnitAndRejectInvalidValues() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireRunnerBoundaryTests.cs:line 64
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     4, Superado:     0, Omitido:     0, Total:     4, DuraciÃ³n: 332 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1
+
+OWNED TRANSPORT RED
+ARTIFACT_ROOT=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e
+RESULT_ROOT=C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-results-c7pa9nsu
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\ProjectTimeline.EvaluationLabeler.csproj (en 113 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\ProjectTimeline.Evaluation.csproj (en 113 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\ProjectTimeline.EvaluationWeb.csproj (en 113 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\DocumentConversion.csproj (en 442 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\ProjectTimeline.Database.csproj (en 478 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\ProjectTimeline.DataAccessLogic.csproj (en 478 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.AgentFramework\ProjectTimeline.AgentFramework.csproj (en 477 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Judges\ProjectTimeline.Judges.csproj (en 478 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Telemetry\ProjectTimeline.Telemetry.csproj (en 480 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj (en 479 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.FactsInitializer\ProjectTimeline.FactsInitializer.csproj (en 480 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.JudgeTestRunner\ProjectTimeline.JudgeTestRunner.csproj (en 481 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationAgents\ProjectTimeline.EvaluationAgents.csproj (en 480 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\ProjectTimeline.Tests.csproj (en 538 ms).
+  Se ha restaurado C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.UI.WebApi\ProjectTimeline.UI.WebApi.csproj (en 590 ms).
+  ProjectTimeline.Evaluation -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.Evaluation\debug\ProjectTimeline.Evaluation.dll
+  DocumentConversion -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\DocumentConversion\debug\DocumentConversion.dll
+  ProjectTimeline.AgentFramework -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.AgentFramework\debug\ProjectTimeline.AgentFramework.dll
+  ProjectTimeline.DataAccessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.DataAccessLogic\debug\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.EvaluationLabeler\debug\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Judges -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.Judges\debug\ProjectTimeline.Judges.dll
+  ProjectTimeline.EvaluationWeb -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.EvaluationWeb\debug\ProjectTimeline.EvaluationWeb.dll
+  ProjectTimeline.Database -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.Database\debug\ProjectTimeline.Database.dll
+  ProjectTimeline.BusinessLogic -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.BusinessLogic\debug\ProjectTimeline.BusinessLogic.dll
+  ProjectTimeline.EvaluationAgents -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.EvaluationAgents\debug\ProjectTimeline.EvaluationAgents.dll
+  ProjectTimeline.FactsInitializer -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.FactsInitializer\debug\ProjectTimeline.FactsInitializer.dll
+  ProjectTimeline.Telemetry -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.Telemetry\debug\ProjectTimeline.Telemetry.dll
+  ProjectTimeline.JudgeTestRunner -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.JudgeTestRunner\debug\ProjectTimeline.JudgeTestRunner.dll
+  ProjectTimeline.UI.WebApi -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.UI.WebApi\debug\ProjectTimeline.UI.WebApi.dll
+  ProjectTimeline.Tests -> C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll
+Serie de pruebas para C:\Users\biarunxa\AppData\Local\Temp\gpoXVytr\ga9Llxkp\judge-ownership-artifacts-gj44ox2e\bin\ProjectTimeline.Tests\debug\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrÃ³n especificado.
+[xUnit.net 00:00:01.48]     ProjectTimeline.Tests.LogfireRunnerBoundaryTests.OwnedTransportIsDisposedWithProviderAfterFlush [FAIL]
+  Con error ProjectTimeline.Tests.LogfireRunnerBoundaryTests.OwnedTransportIsDisposedWithProviderAfterFlush [255 ms]
+  Mensaje de error:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.LogfireRunnerBoundaryTests.OwnedTransportIsDisposedWithProviderAfterFlush() in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\LogfireRunnerBoundaryTests.cs:line 85
+--- End of stack trace from previous location ---
+
+Con error! - Con error:     1, Superado:     0, Omitido:     0, Total:     1, DuraciÃ³n: 276 ms - ProjectTimeline.Tests.dll (net10.0)
+
+EXIT=1

@@ -1,0 +1,49 @@
+{
+  "environment": "PROJECT_TIMELINE_FACTS_POSTGRES_TESTS and PROJECT_TIMELINE_FACTS_TEST_CONNECTION unset before each command",
+  "runs": [
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "wire-followup1-build-stdout.txt",
+      "stderr": "wire-followup1-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "wire-followup1-targeted-stdout.txt",
+      "stderr": "wire-followup1-targeted-stderr.txt"
+    },
+    {
+      "command": "dotnet build dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-restore -p:SkipClientBuild=true",
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "stdout": "wire-followup2-build-stdout.txt",
+      "stderr": "wire-followup2-build-stderr.txt"
+    },
+    {
+      "command": "dotnet test dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj --no-build --no-restore -p:SkipClientBuild=true --filter 'FullyQualifiedName~Two_conflicts_publish_one_bound_question_each_and_preserve_only_validated_ram_effects|FullyQualifiedName~Owned_decision_rejects_unissued_or_malformed_tool_calls|FullyQualifiedName~Over_budget_public_reconciliation_is_controlled_and_preserves_durable_state' --logger 'console;verbosity=normal'",
+      "exit": 1,
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "total": 10,
+      "stdout": "wire-followup2-targeted-stdout.txt",
+      "stderr": "wire-followup2-targeted-stderr.txt"
+    }
+  ],
+  "accounting": {
+    "beforeThisContinuation": { "requestCost": 99744, "allowance": 1637, "producedJsonBytes": 1284, "actualWireBytes": 2141 },
+    "stringMarshalBeforeBaseReference": { "requestCost": 107280, "allowance": 381, "baseWireBytes": 2656, "baseStringProjectionBytes": 3912, "baseElementProjectionBytes": 2656 },
+    "stringMarshalWithBaseReference": { "requestCost": 102078, "allowance": 1248, "baseWireBytes": 1993, "baseStringProjectionBytes": 2897, "baseElementProjectionBytes": 1993, "verdictReached": false }
+  },
+  "publicServiceTest": "Passed on followup2: six authentic history hits and a six-units-per-byte lower bound exceeding available input; provider exception Unavailable, no inner exception, zero HTTP calls, unchanged serialized durable facts, timelines, entries, relations, jobs, proposals, additions, invalidations, clarifications, revisions and attempts.",
+  "correctionsConsumed": 2,
+  "note": "Compact base candidate remains unverified; two-conflicts test still fails before first verdict. No focused, projection or full suite run. Further changes require a separately authorized bounded continuation."
+}

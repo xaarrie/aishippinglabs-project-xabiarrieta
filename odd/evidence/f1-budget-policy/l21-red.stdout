@@ -1,0 +1,47 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.20]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:01.01]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:01.05]   Starting:    ProjectTimeline.Tests
+[xUnit.net 00:00:02.81]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.81]       Expected: 105246
+[xUnit.net 00:00:02.81]       Actual:   105210
+[xUnit.net 00:00:02.81]       Stack Trace:
+[xUnit.net 00:00:02.81]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(356,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:02.82]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(359,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:02.82]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.88]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.88]       Expected: 105252
+[xUnit.net 00:00:02.88]       Actual:   105216
+[xUnit.net 00:00:02.88]       Stack Trace:
+[xUnit.net 00:00:02.88]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(356,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:02.88]         C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs(359,0): at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer)
+[xUnit.net 00:00:02.88]         --- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Serialized_review_prompt_crlf_accounts_for_exact_six_byte_delta [785 ms]
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: False) [924 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 105246
+Actual:   105210
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 356
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 359
+--- End of stack trace from previous location ---
+  Con error ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 1, historicalAnswer: True) [76 ms]
+  Mensaje de error:
+   Assert.Equal() Failure: Values differ
+Expected: 105252
+Actual:   105216
+  Seguimiento de la pila:
+     at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 356
+   at ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(Int32 factCount, Boolean historicalAnswer) in C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\TimelineFactReviewBatchTests.cs:line 359
+--- End of stack trace from previous location ---
+  Correctas ProjectTimeline.Tests.TimelineFactReviewBatchTests.Shared_seed_passages_round_trip_each_complete_fact_context_or_refuse_oversized_scope(factCount: 2, historicalAnswer: True) [77 ms]
+[xUnit.net 00:00:04.40]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.TimelineFactClarificationTests.Clarified_historical_overflow_fails_on_full_http_route_without_durable_changes [3 s]
+
+Pruebas totales: 5
+     Correcto: 3
+     Incorrecto: 2
+ Tiempo total: 5,0804 Segundos

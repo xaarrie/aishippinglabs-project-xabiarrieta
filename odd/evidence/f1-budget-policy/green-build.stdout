@@ -1,0 +1,15 @@
+  ProjectTimeline.DataAccessLogic -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.DataAccessLogic\bin\Debug\net10.0\ProjectTimeline.DataAccessLogic.dll
+  ProjectTimeline.Evaluation -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Evaluation\bin\Debug\net10.0\ProjectTimeline.Evaluation.dll
+  ProjectTimeline.EvaluationLabeler -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationLabeler\bin\Debug\net10.0\ProjectTimeline.EvaluationLabeler.dll
+  ProjectTimeline.Database -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.Database\bin\Debug\net10.0\ProjectTimeline.Database.dll
+  DocumentConversion -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\DocumentConversion\bin\Debug\net10.0\DocumentConversion.dll
+  ProjectTimeline.EvaluationWeb -> C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.EvaluationWeb\bin\Debug\net10.0\ProjectTimeline.EvaluationWeb.dll
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(45,110): error CS9113: El parámetro 'search' no está leído. [C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj]
+
+ERROR al compilar.
+
+C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\TimelineFactReviewBatchPlanner.cs(45,110): error CS9113: El parámetro 'search' no está leído. [C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\src\ProjectTimeline.BusinessLogic\ProjectTimeline.BusinessLogic.csproj]
+    0 Advertencia(s)
+    1 Errores
+
+Tiempo transcurrido 00:00:02.28

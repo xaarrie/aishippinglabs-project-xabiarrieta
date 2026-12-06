@@ -1,0 +1,53 @@
+{
+  "runs": [
+    {
+      "label": "build",
+      "command": [
+        "dotnet",
+        "build",
+        "dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj",
+        "--no-restore",
+        "-p:SkipClientBuild=true"
+      ],
+      "exit": 0,
+      "signal": null,
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\odd\\evidence\\isolated-fact-test-integration\\build.log"
+    },
+    {
+      "label": "independent-33",
+      "command": [
+        "dotnet",
+        "test",
+        "dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj",
+        "--no-build",
+        "--no-restore",
+        "-p:SkipClientBuild=true",
+        "--filter",
+        "FullyQualifiedName~IndependentIsolatedFactProbes",
+        "--logger",
+        "console;verbosity=normal"
+      ],
+      "exit": 0,
+      "signal": null,
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\odd\\evidence\\isolated-fact-test-integration\\independent-33.log"
+    },
+    {
+      "label": "full-facts",
+      "command": [
+        "dotnet",
+        "test",
+        "dotnet/tests/ProjectTimeline.Tests/ProjectTimeline.Tests.csproj",
+        "--no-build",
+        "--no-restore",
+        "-p:SkipClientBuild=true",
+        "--filter",
+        "FullyQualifiedName~TimelineFact",
+        "--logger",
+        "console;verbosity=normal"
+      ],
+      "exit": 1,
+      "signal": null,
+      "log": "C:\\Data\\formacion\\aishippinglabs-project-xabiarrieta\\odd\\evidence\\isolated-fact-test-integration\\full-facts.log"
+    }
+  ]
+}

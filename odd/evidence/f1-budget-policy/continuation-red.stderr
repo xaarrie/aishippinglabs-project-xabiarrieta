@@ -1,0 +1,4 @@
+[xUnit.net 00:00:03.97]     ProjectTimeline.Tests.TimelineFactBudgetPolicyTests.Seed_native_binding_and_cached_model_attempts_share_cap_even_when_marker_is_ignored [FAIL]
+[xUnit.net 00:00:04.68]     ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "refusal") [FAIL]
+[xUnit.net 00:00:04.75]     ProjectTimeline.Tests.TimelineFactResearchTests.Budget_marker_is_terminal_at_http_even_if_native_model_ignores_it(ending: "exception") [FAIL]
+No se pudo ejecutar la serie de pruebas.

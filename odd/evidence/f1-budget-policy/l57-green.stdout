@@ -1,0 +1,14 @@
+Serie de pruebas para C:\Data\formacion\aishippinglabs-project-xabiarrieta\dotnet\tests\ProjectTimeline.Tests\bin\Debug\net10.0\ProjectTimeline.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.25]   Discovering: ProjectTimeline.Tests
+[xUnit.net 00:00:00.85]   Discovered:  ProjectTimeline.Tests
+[xUnit.net 00:00:00.88]   Starting:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.IndependentF1ContractProbes.Native_review_repeated_context_keeps_bounded_compact_delivery [3 s]
+[xUnit.net 00:00:04.33]   Finished:    ProjectTimeline.Tests
+  Correctas ProjectTimeline.Tests.IndependentF1ContractProbes.Repeated_direct_context_preserves_passage_references_without_repeating_text [140 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 2
+     Correcto: 2
+ Tiempo total: 5,1183 Segundos
