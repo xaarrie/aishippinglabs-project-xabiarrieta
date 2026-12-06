@@ -6,6 +6,8 @@ La información suele estar repartida entre conversaciones y documentos. Una afi
 
 La base de conocimiento es PostgreSQL. La implementación principal utiliza **.NET y React**, con un framework común sobre Microsoft Agent Framework y herramientas de evaluación independientes. El entorno Python de la raíz corresponde a exploración, no a la aplicación principal.
 
+Uno de los objetivos del proyecto es explorar la codificación autónoma y sus límites; consultá la [retrospectiva sobre desarrollo agéntico](documentation/agentic-development-es.md), incluida la excepción manual del framework.
+
 [English](README.md)
 
 Una entrada de la línea temporal contiene el material de origen; un hecho es una afirmación más pequeña extraída de él. Su procedencia permite volver a la fuente y revisar en qué se basa una respuesta, en lugar de confiar solo en que suene convincente.

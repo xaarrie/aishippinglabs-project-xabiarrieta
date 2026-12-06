@@ -4,6 +4,10 @@
 
 Start with [the application](applications.md) → [fact lifecycle](../dotnet/docs/timeline-facts.md) → [database](database.md) → [tests](agent-testing.md) → [saved results](evaluation-evidence.md). For setup, start with [installation](../installation/README.md) and [keys](../installation/keys.md). Live model calls can incur costs; saved results and illustrations are not fresh measurements.
 
+## Project goal and experience
+
+- [Agentic development retrospective](agentic-development.md): the author's experiment, recovery and lessons.
+
 ## Application and operations
 
 | Guide | Purpose |

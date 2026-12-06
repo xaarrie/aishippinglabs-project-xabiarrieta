@@ -4,6 +4,10 @@
 
 Empezá por [la aplicación](applications-es.md) → [ciclo de vida de hechos](../dotnet/docs/timeline-facts-es.md) → [base de datos](database-es.md) → [pruebas](agent-testing-es.md) → [resultados guardados](evaluation-evidence-es.md). Para instalar, consultá [instalación](../installation/README-es.md) y [claves](../installation/keys-es.md). Las llamadas a modelos pueden generar costes; los resultados guardados y ejemplos no son mediciones nuevas.
 
+## Objetivo y experiencia del proyecto
+
+- [Retrospectiva sobre desarrollo agéntico](agentic-development-es.md): experimento, recuperación y aprendizajes del autor.
+
 ## Aplicación y operación
 
 | Guía | Propósito |

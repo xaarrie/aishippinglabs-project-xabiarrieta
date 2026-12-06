@@ -6,6 +6,8 @@ Project knowledge is scattered across conversations and documents. A newer state
 
 PostgreSQL is the knowledge base. The main implementation is a **.NET application with a React web interface**, a shared agent framework built over Microsoft Agent Framework, and separate evaluation tools. The Python environment at the repository root is not the main application.
 
+One project goal is to explore autonomous coding and its limits; read the author's [agentic development retrospective](documentation/agentic-development.md), including the manual framework exception.
+
 [Español](README-es.md)
 
 A timeline entry is the source material; a fact is a smaller claim drawn from it. Its provenance points back to the source, so a reader can inspect the basis of an answer instead of relying on fluent wording alone.
