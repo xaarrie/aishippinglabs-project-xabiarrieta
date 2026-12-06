@@ -1,7 +1,53 @@
-# Desplegar y operar los hechos de cronología
+# Hechos de cronología: de la fuente al historial consultable
 
 [Inicio](../../README-es.md) · [English](timeline-facts.md)
 
+Los hechos de cronología convierten afirmaciones de las entradas en información revisable y consultable sin reescribir sus fuentes. Esta guía sigue una entrega desde la extracción hasta la revisión, la búsqueda y la corrección. Los ejemplos son ilustrativos, no una ejecución observada; los resultados reales dependen de la fuente, la revisión y la cobertura.
+
+## Vocabulario antes del ejemplo
+
+| Término | Significado |
+| --- | --- |
+| Entrada fuente | La entrada original de la cronología, incluido su texto; sigue siendo la fuente y no se reescribe como hechos. |
+| Hecho | Una afirmación autocontenida con evidencia de su fuente. También puede describir un atributo o una definición, no solo un evento. |
+| Borrador | Un hecho físico `Draft` guardado para una adición de extracción; no es evidencia efectiva para búsqueda. |
+| Propuesta | Un conjunto guardado de adiciones, invalidaciones y posibles preguntas. Una propuesta de extracción `Generated` es distinta de la propuesta de revisión pendiente. |
+| Aceptado | Una propuesta de revisión se ha aceptado explícitamente tras sus comprobaciones. Una extracción vacía también puede marcar la entrada como `Accepted` sin crear hechos. |
+| Efectivo | Un hecho aún válido y elegible para la búsqueda de información. Puede proceder de una revisión aceptada o de extracción directa heredada; aceptado no significa válido para siempre. |
+
+## Ejemplo: una entrega prevista para el viernes
+
+Imagina que una entrada fuente dice: **«La entrega está prevista para el viernes»**. Su equivalente en inglés es **“The delivery is planned for Friday.”** Supongamos que la entrada contiene contexto suficiente para identificar la entrega. «Prevista» importa: ninguna versión afirma que la entrega ya se haya realizado.
+
+1. **Extraer.** El extractor propone una afirmación autocontenida que conserva el contexto de la entrega y el plan del viernes, junto con una cita de la fuente. No debe convertir el viernes en una fecha de calendario que la fuente no establece.
+2. **Comprobar el respaldo.** Un modelo verificador independiente comprueba el candidato y su evidencia frente a la fuente. Puede plantear preguntas o rechazar el lote; su evaluación de respaldo no garantiza la verdad ni equivale a una aceptación humana. La propia fuente podría estar equivocada.
+3. **Guardar un borrador.** Si la extracción no vacía supera las comprobaciones, el sistema guarda una propuesta `Generated` y un hecho físico `Draft` para la adición. El trabajo puede terminar, pero el borrador aún no es un hecho efectivo consultable. La extracción por sí sola no encola embeddings.
+4. **Revisar por separado.** La reconciliación prepara otra propuesta de revisión. Una persona con acceso de escritura examina afirmaciones, evidencia y posibles preguntas y acepta explícitamente la propuesta almacenada. La aceptación vuelve a comprobar fuente, acceso y revisión; si está obsoleta, actualiza y regenera en vez de forzarla. La revisión se aplica de forma atómica.
+5. **Buscar.** Cuando la adición aceptada es válida y efectiva, una búsqueda puede recuperarla, sujeta al acceso y a la coincidencia acotada. No está garantizado que aparezca en todas las respuestas. La entrada original y su redacción permanecen intactas.
+
+Una extracción vacía es distinta: la entrada puede quedar marcada como `Accepted` sin hechos. Esto no demuestra que el historial completo esté cubierto.
+
+## Si el plan cambia al lunes
+
+Supongamos que una fuente posterior dice que la misma entrega está ahora prevista para el lunes y respalda ese cambio. Una revisión puede proponer la afirmación del lunes como adición y la del viernes como invalidación, seleccionando expresamente la adición del lunes como reemplazo. Hasta que se acepte esa propuesta independiente, la adición propuesta para el lunes no es efectiva y el hecho anterior válido del viernes sigue siéndolo.
+
+Al aceptar, se crea el hecho del lunes y se invalida el del viernes con un enlace a ese reemplazo. La fuente anterior, su cita y el historial se conservan; la afirmación anterior no se reescribe silenciosamente. El hecho invalidado del viernes deja de ser evidencia efectiva para la búsqueda. Si no hay un reemplazo respaldado, pide aclaración en vez de inventarlo. Las invalidaciones históricas pueden no tener reemplazo registrado; no lo inventes.
+
+## Si no queda claro de qué entrega se habla
+
+Si «La entrega está prevista para el viernes» no identifica la entrega ni su contexto necesario, una pregunta podría pedir que se indique de cuál se trata. Las preguntas válidas del extractor o del verificador pausan la generación sin publicar candidatos provisionales. Una persona proporciona una respuesta real; guardarla no llama al modelo y la reanudación explícita crea un sucesor. La evidencia puede incluir esa respuesta, identificada por separado como aclaración y no como texto de la entrada original. No inventes la entrega ni conviertas el viernes en una fecha no indicada. Una revisión también puede tener preguntas sin responder que impidan su aceptación.
+
+## Lee una respuesta de búsqueda junto a su evidencia
+
+Ante «¿Cuándo está prevista la entrega?», imagina que la búsqueda recupera el hecho efectivo del viernes antes de la corrección, o el del lunes después de aceptarla. Examina el hecho devuelto y la cita de su fuente, no solo la narrativa generada. Un borrador pendiente para el lunes no se busca como evidencia efectiva. La respuesta también puede mostrar contexto adicional recuperado y cobertura: una extracción incompleta, revisiones pendientes, coincidencia acotada o truncamiento pueden limitar lo que representa. No encontrar coincidencias no demuestra que no exista una entrega o un conflicto; la búsqueda no recurre a las entradas en bruto.
+
+La etiqueta de UI **Search accepted facts** es histórica: los hechos de extracción directa heredada que siguen válidos también pueden ser efectivos. Tienen procedencia de extracción, no ID de revisión de creación, así que no inventes una cita de revisión. Consulta los [detalles de búsqueda y evidencia](#respuestas-de-búsqueda-y-evidencia) y la [búsqueda conversacional](conversation-search-api-es.md).
+
+## Referencia operativa y técnica
+
+Las secciones siguientes conservan instrucciones de despliegue, límites, contratos y evidencia histórica. Son material de referencia, no prueba de que se haya ejecutado el ejemplo ilustrativo. En particular, no restablezcas una base de aplicación ni generes llamadas de pago sin autorización independiente.
+
+<a id="desplegar-y-operar-los-hechos-de-cronología"></a>
 **Verificación actual:** pasaron las comprobaciones de persistencia/rollback y recuperación híbrida con PostgreSQL desechable. La instalación nueva de dependencias y el arranque/autenticación aislados en modo de producción pasaron en el host de desarrollo existente; la calidad de modelos en vivo, el aprovisionamiento de una máquina nueva y el despliegue en una base existente siguen sin verificarse. Conserva los hechos regenerados existentes; estas comprobaciones no autorizan restablecer la base de datos de la aplicación. Consulta la [evidencia actual](#límite-de-evidencia).
 
 **Hito histórico solo de instalación (superado para la ejecución relacional desechable):** pgvector oficial v0.8.7 se compiló con herramientas Visual Studio C++ x64 y se instaló para PostgreSQL 18.6 mediante UAC confirmado por el usuario. Una verificación independiente cotejó los 47 archivos instalados por SHA-256 y tamaño; el servicio PostgreSQL sigue ejecutándose. No se realizó ninguna conexión a base de datos, `CREATE EXTENSION`, migración de aplicación, comprobación vectorial en ejecución ni llamada de pago. No inicies la aplicación contra el esquema incompleto de la base de datos. La verificación sin conexión no necesita restablecer bases de datos ni llamadas de pago.

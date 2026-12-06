@@ -1,5 +1,53 @@
-# Deploy and operate timeline facts
+# Timeline facts: from source to searchable history
 
+[Home](../../README.md) · [Español](timeline-facts-es.md)
+
+Timeline facts turn statements in entries into reviewable, searchable claims without rewriting their sources. This guide follows one delivery through extraction, review, search and correction. The examples are illustrative, not an observed run; real results depend on the source, review and coverage.
+
+## Vocabulary before the example
+
+| Term | Meaning |
+| --- | --- |
+| Source entry | The original timeline entry, including its text; it remains the source rather than being rewritten as facts. |
+| Fact | A self-contained claim with source evidence. A fact can describe an attribute or definition as well as an event. |
+| Draft | A physically stored `Draft` fact created for an extraction addition; it is not effective evidence for search. |
+| Proposal | A saved set of proposed additions, invalidations and possibly questions. A `Generated` extraction proposal is distinct from the pending review proposal. |
+| Accepted | A review proposal has been explicitly accepted after its checks. An empty extraction can also mark the entry `Accepted` without creating facts. |
+| Effective | A still-valid fact eligible for information search. Effective facts can have accepted-review or legacy direct-extraction provenance; accepted does not mean permanently valid. |
+
+## Example: a delivery planned for Friday
+
+Imagine a source entry says: **“The delivery is planned for Friday.”** Its Spanish counterpart is **«La entrega está prevista para el viernes»**. Assume the entry supplies enough context to identify the delivery. “Planned” matters: neither version says the delivery actually happened.
+
+1. **Extract.** The extractor proposes a self-contained claim preserving the delivery context and the Friday plan, together with a source quote. It must not turn Friday into a calendar date the source does not establish.
+2. **Check support.** An independent model verifier checks the candidate and evidence against the source. It may raise questions or reject the batch; its support assessment is not a guarantee of truth or a human acceptance. The source itself could be wrong.
+3. **Save a draft.** If the nonempty extraction passes the checks, the system saves a `Generated` proposal and a physical `Draft` fact for the addition. The job can complete, but the draft is not yet a searchable effective fact. Extraction alone does not queue embeddings.
+4. **Review separately.** Reconciliation prepares a separate review proposal. A person with write access examines its claims, evidence and any questions, then explicitly accepts the stored proposal. Acceptance rechecks the source, access and revision; if stale, refresh and regenerate rather than force it. Acceptance applies the review atomically.
+5. **Search.** Once the accepted addition is valid and effective, a search can retrieve it, subject to access and bounded matching. It is not guaranteed to appear in every answer. The original entry and its wording remain intact.
+
+An empty extraction is different: the entry can be marked `Accepted` with no facts. This does not establish that the wider history is complete.
+
+## If the plan changes to Monday
+
+Suppose a later source says the same delivery is now planned for Monday and supports that change. A review can propose the Monday claim as an addition and the Friday claim as an invalidation, explicitly selecting the Monday addition as its replacement. Until that separate proposal is accepted, the proposed Monday addition is not effective and the prior valid Friday fact remains effective.
+
+On acceptance, the Monday fact is created and the Friday fact is invalidated with a link to that replacement. The earlier source, quote and history remain available; the earlier statement is not silently rewritten. The invalidated Friday fact no longer qualifies as effective search evidence. If no supported replacement is available, ask for clarification rather than invent one. Historical invalidations may have no recorded replacement; do not fabricate one.
+
+## If the delivery is ambiguous
+
+If “The delivery is planned for Friday” does not identify which delivery or its necessary context, a question might ask which delivery is meant. Valid extractor or verifier questions pause generation without publishing provisional candidates. A person supplies an actual answer; saving it makes no model call, and explicit resume creates a successor. Evidence may include that answer, separately identified as clarification rather than original entry text. Do not invent a delivery or resolve Friday to an unstated date. A review can likewise have unanswered questions that prevent acceptance.
+
+## Read a search answer with its evidence
+
+For “When is the delivery planned?”, imagine search retrieves the effective Friday fact before the correction, or the effective Monday fact after acceptance. Inspect the returned fact and its source citation, not only the generated narrative. A pending Monday draft is not searchable as effective evidence. The response can also show additional retrieved context and coverage: incomplete extraction, pending reviews, bounded matching or truncation can limit what the answer represents. No match is not proof that no delivery or conflict exists; search does not fall back to raw entries.
+
+The UI label **Search accepted facts** is historical: still-valid legacy direct-extraction facts can also be effective. They carry extraction provenance rather than a creation-review ID, so do not invent a review citation. See [search and evidence details](#search-answers-and-evidence) and [conversation search](conversation-search-api.md).
+
+## Operational and technical reference
+
+The sections below retain deployment instructions, limits, contracts and historical evidence. They are reference material, not proof that the illustrative example was run. In particular, do not reset an application database or incur paid calls without separate authorization.
+
+<a id="deploy-and-operate-timeline-facts"></a>
 **Current verification:** disposable PostgreSQL persistence/rollback and hybrid retrieval checks passed. Fresh dependency installation and isolated production-mode startup/authentication passed on the existing development host; live-model quality, new-machine provisioning and existing-database deployment remain unverified. Preserve existing regenerated facts; these checks do not authorize an application-database reset. See [current evidence](#evidence-boundary).
 
 **Historical installation-only checkpoint (superseded for disposable relational execution):** Official pgvector v0.8.7 was compiled with Visual Studio C++ x64 tools and installed for PostgreSQL 18.6 through user-confirmed UAC. Independent verification matched all 47 installed files by SHA-256 and size; the PostgreSQL service remains running. No database connection, `CREATE EXTENSION`, application migration, runtime vector check or paid call was performed. Do not start the application against the incomplete database schema. Offline verification needs no database reset or paid call.
