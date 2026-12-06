@@ -1,53 +1,58 @@
-# Evidencia de evaluación humana y LLM
+# Valoraciones Human y del modelo guardadas
 
-[English](evaluation-evidence.md) · [Pruebas](agent-testing-es.md)
+[English](evaluation-evidence.md) · [Todas las ejecuciones](judge-runs-es.md) · [Búsqueda](search-run-es.md)
 
-La persona propietaria confirmó en conversación que revisó y calificó personalmente las entradas Human de extracción y verificación históricas. Es autoría declarada por la persona propietaria, no identidad autenticada de forma independiente ni prueba de revisión ciega. No se realizaron ejecuciones de modelos ni se editaron los artefactos para esta documentación. El [informe histórico traducido](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings-es.md) describía una instantánea sin calificar; los JSONL actuales contienen calificaciones.
+Estas son las etiquetas guardadas en el [paquete JsonFiles solicitado](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/), no una nueva ejecución. `Human` es el nombre del rol; los archivos no establecen autoría, independencia ni revisión ciega. La fila Human contiene la respuesta capturada y su valoración guardada; la fila LLM contiene la valoración del juez. Ninguna es una verdad de referencia.
 
-## Acuerdo sobre parejas capturadas
+## Acuerdo entre parejas guardadas
 
-Fuentes: [extraction.jsonl](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/extraction.jsonl) y [verification.jsonl](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/verification.jsonl). Se empareja por Number y se compara el `Rating` original de Human y LLM, no `Correction`. Cada pareja capturada tiene ambas calificaciones. Las columnas indican Human/LLM; las celdas ausentes valen cero.
+Se emparejan los archivos canónicos `human.jsonl` y `llm.jsonl` por `Number`; solo cuentan parejas con ambos `Rating` originales Good o Bad. Las columnas de la matriz indican Human/LLM, en orden GG, GB, BG, BB. `Correction` es una anotación separada, no sustituye la valoración original. Todas las correcciones LLM de esta instantánea son null. El acuerdo es el número de coincidencias / parejas elegibles; kappa de Cohen no está definido cuando el acuerdo esperado es 1.
 
-| Suite | Capturas / escenarios | Good/Good | Bad/Bad | Good/Bad | Acuerdo | Kappa de Cohen |
-|---|---:|---:|---:|---:|---:|---:|
-| Extracción | 29 / 30 | 23 | 4 | 2 | 27/29 (93,1 %) | 0,7603305785 |
-| Verificación | 45 / 53 | 27 | 18 | 0 | 45/45 (100 %) | 1 |
+| Suite | Escenarios | Registros Human / LLM | Parejas valoradas | GG / GB / BG / BB | Acuerdo | Kappa |
+|---|---:|---:|---:|---|---:|---:|
+| extraction | 30 | 30 / 30 | 30 | 26 / 0 / 0 / 4 | 30/30 (100 %) | 1 |
+| verification | 53 | 51 / 51 | 37 | 37 / 0 / 0 / 0 | 37/37 (100 %) | no definido |
+| search | 50 | 47 / 47 | 47 | 42 / 0 / 1 / 4 | 46/47 (97,9 %) | 0,8773 |
+| guided-pair | 3 | 3 / 3 | 3 | 2 / 1 / 0 / 0 | 2/3 (66,7 %) | 0 |
+| isolated-reconciliation | 3 | 3 / 3 | 3 | 3 / 0 / 0 / 0 | 3/3 (100 %) | no definido |
+| reconciliation | 3 | 3 / 3 | 3 | 2 / 1 / 0 / 0 | 2/3 (66,7 %) | 0 |
+| regeneration | 3 | 2 / 2 | 2 | 1 / 0 / 0 / 1 | 2/2 (100 %) | 1 |
 
-Los desacuerdos de extracción son los Number **6 y 15** (Human Good, LLM Bad). Ambos registros LLM tienen Correction Good; esas dos correcciones se excluyen del acuerdo. Las explicaciones Human de ambos desacuerdos están vacías, por lo que aquí no se establecen las razones de la diferencia. El informe original identifica un hueco técnico en extracción y, en verificación, seis huecos técnicos y dos casos NoModel; NoModel no equivale automáticamente a fallo ni implica necesariamente una llamada de pago. Estas capturas parciales y seleccionadas no establecen precisión poblacional. Juez y agente comparten modelo; no se ha demostrado que la revisión fuera ciega y las calificaciones Human no establecen una referencia manual independiente.
+Verification tiene 14 registros Human sin valoración y dos escenarios sin registros de rol; sus fases lógicas indican `NoModel`, que no significa automáticamente fallo. Search tiene dos capturas objetivo fallidas y un escenario sin fase objetivo; regeneration tiene una captura fallida. No se encontraron duplicados Number/rol en ninguno de los tres JSONL de cada suite. Una captura o etiqueta ausente no equivale a Bad. Las muestras pequeñas y seleccionadas dan acuerdos descriptivos, no precisión ni estimaciones poblacionales.
 
-El acuerdo indica con qué frecuencia coinciden las dos calificaciones registradas en las parejas capturadas. Kappa también tiene en cuenta el acuerdo esperado según la distribución de esas calificaciones; ninguna de las dos medidas demuestra que ambas sean correctas ni cubre los casos sin pareja.
+La comparación es una proyección derivada; para las etiquetas se usan los archivos canónicos actuales de cada rol. Las fases del diario documentan resultados operativos y pueden contener copias anteriores; no sustituyen las etiquetas Human editadas por el usuario. El `run.log.json` físico es solo el manifiesto: el diario encadenado por hashes `.run-state` contiene secciones lógicas posteriores. Fuentes: [reproducción del diario](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.Journal.cs), [inspección](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.ScenarioInspection.cs) y [lectura y recuperación](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.cs). `ReadAsync` y `OpenAsync` pueden recuperar o regenerar; no los uses para inspeccionar estos originales.
 
-## Reproducir sin llamar al modelo
+## Reproducir sin modelos
 
-El siguiente comando de solo lectura requiere Python 3 y se ejecuta desde la raíz. Agrupa por Number y rol, cuenta pares con ambas calificaciones originales Good/Bad e imprime la matriz, acuerdo y números con desacuerdo sin contenido de escenarios. Kappa usa el acuerdo observado `po` y el acuerdo esperado `pe` calculado con los marginales de ambas calificaciones: `(po - pe) / (1 - pe)`.
+Desde la raíz del repositorio, este código Python 3 de solo lectura imprime recuentos agregados y comprueba duplicados en los archivos de rol. Los denominadores y huecos operativos requieren además los CSV congelados y el diario; consultá [todas las ejecuciones](judge-runs-es.md). Kappa usa `(po - pe)/(1 - pe)`, con `po` acuerdo observado y `pe` acuerdo esperado según los marginales.
 
 ```sh
 python - <<'PY'
-import collections, json
+import json, collections
 from pathlib import Path
-root = Path('Evaluations/JsonFiles/agent-judgments-20261114T111753Z')
-for suite in ('extraction', 'verification'):
-    groups = collections.defaultdict(dict)
-    for line in (root / (suite + '.jsonl')).read_text(encoding='utf-8').splitlines():
-        if line.strip():
-            row = json.loads(line)
-            assert row['JudgeType'] not in groups[row['Number']]
-            groups[row['Number']][row['JudgeType']] = row
-    pairs = [(n, g['Human']['Rating'], g['LLM']['Rating'])
-             for n, g in groups.items() if 'Human' in g and 'LLM' in g
-             and g['Human']['Rating'] in ('Good', 'Bad') and g['LLM']['Rating'] in ('Good', 'Bad')]
-    matrix = collections.Counter((h, l) for _, h, l in pairs)
-    total = len(pairs)
-    agree = sum(h == l for _, h, l in pairs)
-    po = agree / total
-    pe = sum(sum(h == c for _, h, l in pairs) * sum(l == c for _, h, l in pairs)
-             for c in ('Good', 'Bad')) / total**2
-    print(suite, 'pairs', total, 'matrix', dict(matrix), 'agree', agree,
-          'percent', 100 * po, 'kappa', (po - pe) / (1 - pe),
-          'disagreements', [n for n, h, l in pairs if h != l])
+p = Path('Evaluations/JsonFiles/all-judges-20261202-134033-7250c6')
+for suite in ('extraction', 'verification', 'search', 'guided-pair',
+              'isolated-reconciliation', 'reconciliation', 'regeneration'):
+    roles = []
+    for role in ('human', 'llm'):
+        rows = [json.loads(x) for x in (p / suite / (role + '.jsonl')).read_text(encoding='utf-8-sig').splitlines() if x.strip()]
+        assert len(rows) == len({x['Number'] for x in rows})
+        roles.append({x['Number']: x for x in rows})
+    h, l = roles
+    pairs = [(h[n]['Rating'], l[n]['Rating']) for n in h.keys() & l.keys()
+             if h[n]['Rating'] in ('Good', 'Bad') and l[n]['Rating'] in ('Good', 'Bad')]
+    matrix = collections.Counter(pairs); n = len(pairs)
+    agree = sum(a == b for a, b in pairs)
+    pe = sum(sum(a == c for a, b in pairs) * sum(b == c for a, b in pairs)
+             for c in ('Good', 'Bad')) / n**2 if n else 1
+    kappa = (agree / n - pe) / (1 - pe) if n and pe != 1 else None
+    print(suite, 'records', len(h), len(l), 'pairs', n,
+          'GG GB BG BB', *(matrix[x] for x in (('Good','Good'), ('Good','Bad'), ('Bad','Good'), ('Bad','Bad'))),
+          'agree', agree, 'kappa', kappa,
+          'LLM corrections', sum(x['Correction'] is not None for x in l.values()))
 PY
 ```
 
-## Limitaciones
+## Evidencia histórica
 
-La persona revisora Human no ha explicado los motivos de los desacuerdos. La cobertura incompleta y la ausencia de evidencia de revisión ciega deben acompañar cualquier afirmación posterior.
+El [informe anterior](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings-es.md) corresponde a otro paquete y describía una instantánea sin calificar. La extracción histórica tenía un hueco técnico; verificación tenía seis huecos técnicos y dos casos NoModel. No son resultados del paquete solicitado. El acuerdo no prueba que una etiqueta sea correcta; los agregados no establecen las condiciones de revisión ni los motivos de desacuerdo.

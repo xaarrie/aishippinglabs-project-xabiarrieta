@@ -76,5 +76,6 @@ This is a conceptual flow, not a claim that every model autonomously calls tools
 | Review and reconciliation agents | [Agent contracts and orchestration](documentation/review-agents.md) |
 | Live tests, judges and new CSV scenarios | [Testing guide with per-case diagrams](documentation/agent-testing.md) |
 | Telemetry, dashboard and feedback | [Monitoring](documentation/monitoring.md) |
-| Requested search run | [Partial results and failure evidence](documentation/search-run.md) |
+| All seven judge suites | [Saved judge runs and artifacts](documentation/judge-runs.md) |
+| Requested search run | [Saved search results and gaps](documentation/search-run.md) |
 | Human and model measurements | [Evaluation evidence](documentation/evaluation-evidence.md) |

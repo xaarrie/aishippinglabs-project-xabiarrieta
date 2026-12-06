@@ -1,53 +1,58 @@
-# Human and LLM evaluation evidence
+# Saved human and model ratings
 
-[Español](evaluation-evidence-es.md) · [Testing](agent-testing.md)
+[Español](evaluation-evidence-es.md) · [All judge runs](judge-runs.md) · [Search run](search-run.md)
 
-The owner confirmed in conversation that they personally reviewed and rated the Human entries in the historical extraction and verification files. This is owner-declared authorship, not independently authenticated identity or proof of blind review. No model runs or artifact edits were made for this documentation. The earlier [findings report](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings.md) described an unrated historical snapshot; the current JSONL files contain ratings.
+These are the saved labels in the requested [JsonFiles package](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/), not a new model run. `Human` is the role name; the files do not establish authorship, independence or blind review. The Human row contains a captured target response and its saved rating; the LLM row contains the judge's rating. Neither is ground truth.
 
-## Captured-pair agreement
+## Agreement on saved pairs
 
-Sources: [extraction.jsonl](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/extraction.jsonl) and [verification.jsonl](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/verification.jsonl). Pair by Number and compare the original Human and LLM `Rating`, not `Correction`. Each captured pair has both ratings. Rows below are Human/LLM; missing matrix cells are zero.
+Pair canonical `human.jsonl` and `llm.jsonl` by `Number`, retaining only pairs with both original `Rating` values Good or Bad. Matrix columns are Human/LLM, in order GG, GB, BG, BB. `Correction` is a separate annotation, never a substitute for the original rating. All LLM Corrections in this snapshot are null. Agreement is matching original ratings / eligible pairs; Cohen's kappa is undefined when expected agreement is 1.
 
-| Suite | Captured / scenarios | Good/Good | Bad/Bad | Good/Bad | Agreement | Cohen's kappa |
-|---|---:|---:|---:|---:|---:|---:|
-| Extraction | 29 / 30 | 23 | 4 | 2 | 27/29 (93.1%) | 0.7603305785 |
-| Verification | 45 / 53 | 27 | 18 | 0 | 45/45 (100%) | 1 |
+| Suite | Scenarios | Human / LLM records | Rated pairs | GG / GB / BG / BB | Agreement | Kappa |
+|---|---:|---:|---:|---|---:|---:|
+| extraction | 30 | 30 / 30 | 30 | 26 / 0 / 0 / 4 | 30/30 (100%) | 1 |
+| verification | 53 | 51 / 51 | 37 | 37 / 0 / 0 / 0 | 37/37 (100%) | undefined |
+| search | 50 | 47 / 47 | 47 | 42 / 0 / 1 / 4 | 46/47 (97.9%) | 0.8773 |
+| guided-pair | 3 | 3 / 3 | 3 | 2 / 1 / 0 / 0 | 2/3 (66.7%) | 0 |
+| isolated-reconciliation | 3 | 3 / 3 | 3 | 3 / 0 / 0 / 0 | 3/3 (100%) | undefined |
+| reconciliation | 3 | 3 / 3 | 3 | 2 / 1 / 0 / 0 | 2/3 (66.7%) | 0 |
+| regeneration | 3 | 2 / 2 | 2 | 1 / 0 / 0 / 1 | 2/2 (100%) | 1 |
 
-Extraction disagreements are Numbers **6 and 15** (Human Good, LLM Bad). Both LLM records have Correction Good; these two corrections are excluded from agreement. The Human explanations for those two disagreements are empty, so the reasons for the differing judgments are not established here. The original report lists one technical extraction gap and, for verification, six technical gaps and two NoModel cases; NoModel is not automatically a failure and need not imply a paid call. These incomplete, selected captures cannot establish population accuracy. Judge and target share a model; the review was not established as blind, and the Human ratings do not establish independent manually authored ground truth.
+Verification has 14 Human records without a rating and two scenarios without role records; its logical target phases say `NoModel`, not automatically a failure. Search has two failed target captures and one scenario with no target phase; regeneration has one failed target. No duplicate Number/role rows were found in any of the three JSONL files per suite. Missing capture or label is not a Bad rating. Small and selected samples make these descriptive agreements, not accuracy or population estimates.
 
-Agreement answers how often the two recorded ratings match on the captured pairs. Kappa also accounts for agreement expected from the distribution of their ratings; neither measure shows that both ratings are correct or covers cases without a pair.
+The comparison is a derived projection; use the current canonical role files for labels. Journal phase entries document operational outcomes and can contain earlier copies, not replacements for user-edited canonical Human labels. The physical `run.log.json` is only the manifest: the hash-chained `.run-state` journal carries later logical sections. Source: [journal replay](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.Journal.cs), [inspection](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.ScenarioInspection.cs), and [read/recovery behavior](../dotnet/src/ProjectTimeline.Evaluation/EvaluationTestRun.cs). `ReadAsync` and `OpenAsync` can recover or regenerate; do not use them to inspect these originals.
 
-## Reproduce without a model call
+## Reproduce the rating table without model calls
 
-From the repository root, the following reads only the two existing JSONL files and prints aggregate counts and disagreement Numbers, not scenario content. It requires Python 3. Kappa uses observed agreement `po` and chance agreement `pe` from both rating marginals: `(po - pe) / (1 - pe)`.
+From the repository root, Python 3 reads only the role files, checks duplicates and prints aggregate counts. Corpus denominators and operational gaps require the frozen CSVs and journal separately; see [all runs](judge-runs.md).
 
 ```sh
 python - <<'PY'
-import collections, json
+import json, collections
 from pathlib import Path
-root = Path('Evaluations/JsonFiles/agent-judgments-20261114T111753Z')
-for suite in ('extraction', 'verification'):
-    groups = collections.defaultdict(dict)
-    for line in (root / (suite + '.jsonl')).read_text(encoding='utf-8').splitlines():
-        if line.strip():
-            row = json.loads(line)
-            assert row['JudgeType'] not in groups[row['Number']]
-            groups[row['Number']][row['JudgeType']] = row
-    pairs = [(n, g['Human']['Rating'], g['LLM']['Rating'])
-             for n, g in groups.items() if 'Human' in g and 'LLM' in g
-             and g['Human']['Rating'] in ('Good', 'Bad') and g['LLM']['Rating'] in ('Good', 'Bad')]
-    matrix = collections.Counter((h, l) for _, h, l in pairs)
-    total = len(pairs)
-    agree = sum(h == l for _, h, l in pairs)
-    po = agree / total
-    pe = sum(sum(h == c for _, h, l in pairs) * sum(l == c for _, h, l in pairs)
-             for c in ('Good', 'Bad')) / total**2
-    print(suite, 'pairs', total, 'matrix', dict(matrix), 'agree', agree,
-          'percent', 100 * po, 'kappa', (po - pe) / (1 - pe),
-          'disagreements', [n for n, h, l in pairs if h != l])
+p = Path('Evaluations/JsonFiles/all-judges-20261202-134033-7250c6')
+for suite in ('extraction', 'verification', 'search', 'guided-pair',
+              'isolated-reconciliation', 'reconciliation', 'regeneration'):
+    roles = []
+    for role in ('human', 'llm'):
+        rows = [json.loads(x) for x in (p / suite / (role + '.jsonl')).read_text(encoding='utf-8-sig').splitlines() if x.strip()]
+        assert len(rows) == len({x['Number'] for x in rows})
+        roles.append({x['Number']: x for x in rows})
+    h, l = roles
+    pairs = [(h[n]['Rating'], l[n]['Rating']) for n in h.keys() & l.keys()
+             if h[n]['Rating'] in ('Good', 'Bad') and l[n]['Rating'] in ('Good', 'Bad')]
+    matrix = collections.Counter(pairs); n = len(pairs)
+    agree = sum(a == b for a, b in pairs)
+    pe = sum(sum(a == c for a, b in pairs) * sum(b == c for a, b in pairs)
+             for c in ('Good', 'Bad')) / n**2 if n else 1
+    kappa = (agree / n - pe) / (1 - pe) if n and pe != 1 else None
+    print(suite, 'records', len(h), len(l), 'pairs', n,
+          'GG GB BG BB', *(matrix[x] for x in (('Good','Good'), ('Good','Bad'), ('Bad','Good'), ('Bad','Bad'))),
+          'agree', agree, 'kappa', kappa,
+          'LLM corrections', sum(x['Correction'] is not None for x in l.values()))
 PY
 ```
 
-## Limitations
+## Historical evidence
 
-The Human reviewer has not explained the disagreement reasons. Incomplete scenario coverage and unverified blind-review conditions must accompany any later claim.
+The earlier [findings](../Evaluations/JsonFiles/agent-judgments-20261114T111753Z/findings.md) concern a different package and described an unrated snapshot. Historical extraction had one technical gap; verification had six technical gaps and two NoModel cases. They are not results of the requested package. Agreement does not show whether either label is correct; conditions of review and explanations for disagreements are not established by these aggregates.

@@ -70,5 +70,6 @@ El agente de búsqueda puede invocar una herramienta de solo lectura; la aplicac
 - [Agentes de revisión y reconciliación](documentation/review-agents-es.md).
 - [Pruebas, jueces y nuevos CSV](documentation/agent-testing-es.md).
 - [Monitorización y feedback](documentation/monitoring-es.md).
-- [Ejecución de búsqueda: resultados parciales](documentation/search-run-es.md).
+- [Las siete suites de jueces y sus artefactos](documentation/judge-runs-es.md).
+- [Ejecución de búsqueda: resultados guardados y huecos](documentation/search-run-es.md).
 - [Evidencia de evaluación humana y LLM](documentation/evaluation-evidence-es.md).

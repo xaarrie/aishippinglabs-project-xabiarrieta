@@ -1,28 +1,18 @@
-# Search judge: resultado parcial
-[README](../README-es.md) · [English](search-run.md)
+# Juez de búsqueda: ejecución guardada solicitada
 
-La ejecución `reviewer-docs-20261126` utilizó `Evaluations/search_facts_evaluation_scenarios.csv` y el único timeline autorizado con datos de la base web de prueba. Terminó con **código 2** tras aproximadamente 2 minutos y 23 segundos: `Input/output or execution failed; inspect any reserved reports. No exception details are logged.`
+[English](search-run.md) · [Las siete suites](judge-runs-es.md) · [Comparación de valoraciones](evaluation-evidence-es.md)
 
-## Archivos generados
+La [suite search solicitada bajo JsonFiles](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/) tiene 50 [preguntas congeladas](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search_facts_evaluation_scenarios.csv), 47 respuestas capturadas y 47 registros del juez. Hay 47 parejas valoradas: 46 coinciden en sus valoraciones originales Good/Bad. Es acuerdo entre parejas disponibles, no precisión.
 
-- [Human JSONL](../Evaluations/reviewer-docs-20261126/search/human.jsonl): **13** respuestas; ninguna valorada todavía por una persona.
-- [LLM JSONL](../Evaluations/reviewer-docs-20261126/search/llm.jsonl): **12** juicios, todos Good.
-- [Comparación](../Evaluations/reviewer-docs-20261126/search/comparison.jsonl): **25** entradas, 12 pares completos y una respuesta solo Human.
-- [Registro](../Evaluations/reviewer-docs-20261126/search/run.log.json): estados y procedencia.
-- [CSV congelado](../Evaluations/reviewer-docs-20261126/search_facts_evaluation_scenarios.csv).
+## Qué se guardó
 
-Fallaron las capturas 1, 6, 8, 12, 16, 17, 18, 19 y 21. La captura 22 terminó, pero no tiene fase de juicio registrada. No se afirma que el corpus completo haya terminado. **12 Good no significa 100 % de precisión:** faltan capturas, un juicio y valoraciones humanas.
+- [Human](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/human.jsonl): respuestas y etiquetas Human guardadas, 42 Good y 5 Bad.
+- [LLM](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/llm.jsonl): valoraciones del juez, 43 Good y 4 Bad. Correction es null en todos los registros.
+- [Comparación](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/comparison.jsonl): vista derivada; los archivos canónicos de rol determinan las etiquetas guardadas.
+- [Manifiesto](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/run.log.json) y [.run-state](../Evaluations/JsonFiles/all-judges-20261202-134033-7250c6/search/.run-state/): el segundo debe reproducirse para conocer el estado lógico de las fases. El log físico por sí solo está incompleto.
 
-Una captura es una respuesta obtenida del agente evaluado; un juicio es la valoración de una respuesta capturada. Si falta una captura o un juicio, hay un hueco en el registro, no una calificación automática de calidad.
+El diario lógico registra 47 fases objetivo completadas, dos fallidas (14 y 46) y ninguna fase objetivo para el 10. Las 47 capturas completadas tienen fase de juez completada. Una captura fallida o ausente no equivale a Bad. La [tabla de acuerdo](evaluation-evidence-es.md#acuerdo-entre-parejas-guardadas) explica emparejamiento, huecos y límites; el [resumen](judge-runs-es.md#huecos-e-inspección) explica la inspección de solo lectura. No uses `OpenAsync` ni `ReadAsync` sobre los originales: pueden recuperar o regenerar archivos.
 
-## Ver sin gastar en API
+## Ejecución anterior, no este resultado
 
-```sh
-dotnet run --project dotnet/src/ProjectTimeline.EvaluationWeb --no-launch-profile -- --root Evaluations/reviewer-docs-20261126
-```
-
-Abrí http://127.0.0.1:7733, entrá en `search` y abrí `comparison.jsonl`. Copiá los archivos antes de anotar si querés preservar evidencia original.
-
-## Límite del diagnóstico
-
-La consola oculta detalles de excepciones. Inspeccionar [SearchManagedRunner](../dotnet/src/ProjectTimeline.JudgeTestRunner/Search/Calibration/SearchManagedRunner.cs) y [SearchJudgeConsole](../dotnet/src/ProjectTimeline.JudgeTestRunner/Search/Calibration/SearchJudgeConsole.cs) permite conocer las fases, no la causa subyacente. Las capturas fallidas/iniciadas no se repiten silenciosamente con el mismo identificador; usar otro puede repetir gasto. No se hicieron reintentos ciegos ni reparaciones de archivos. Completar la evaluación requiere diagnosticar el fallo de ejecución; se conservan los resultados parciales.
+La ejecución histórica [reviewer-docs-20261126](../Evaluations/reviewer-docs-20261126/search/) terminó con código 2 tras unos 2 minutos y 23 segundos; guardó 13 respuestas, 12 juicios y ninguna valoración Human. Fallaron nueve capturas objetivo indicadas y otra captura no tenía fase de juez. La consola ocultó los detalles de excepción. Es otro paquete: sus resultados parciales no describen esta ejecución ni establecen la causa del fallo. Reintentar con otro identificador puede generar costes; aquí no se implica ningún reintento ni reparación.
